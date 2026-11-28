@@ -13,7 +13,7 @@ describe("MediaService", () => {
   it("keeps a real PDF in storage and lists it on the lead", async () => {
     const { service, storage, prisma } = build(PDF);
     const out = await service.save({ leadId: "L1", mediaId: "m1", fileName: "salary slip.pdf", caption: "March" });
-    expect(out).toEqual({ saved: true, fileName: "salary slip.pdf" });
+    expect(out).toEqual({ saved: true, fileName: "salary slip.pdf", kind: "Salary slip" });
     const [key, , type] = storage.put.mock.calls[0];
     expect(key).toMatch(/^whatsapp\/L1\/[0-9a-f-]+\.pdf$/);
     expect(type).toBe("application/pdf");
