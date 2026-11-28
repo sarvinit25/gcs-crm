@@ -601,6 +601,7 @@ export function LenderPoliciesPage() {
   const [tab, setTab] = useState<"policies" | "outcomes" | "fields">("policies");
   const products = useProducts();
   const [lenderId, setLenderId] = useState("");
+  const [productId, setProductId] = useState("");
   const [editing, setEditing] = useState<PolicyRow | "new" | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const lenders = useLenders();
@@ -623,7 +624,11 @@ export function LenderPoliciesPage() {
     },
   });
 
-  const all = list.data ?? [];
+  const every = list.data ?? [];
+  // One loan product at a time shows every lender that has rules for it.
+  const perProduct = new Map<string, { name: string; count: number }>();
+  for (const r of every) perProduct.set(r.loanProductId, { name: r.loanProduct.name, count: (perProduct.get(r.loanProductId)?.count ?? 0) + 1 });
+  const all = productId ? every.filter((r) => r.loanProductId === productId) : every;
   const needsCheck = (r: PolicyRow) => r.freshness === "STALE" || r.freshness === "NEVER";
   const needAttention = all.filter(needsCheck).length;
   const fromOcr = (r: PolicyRow) => Boolean(r.source?.startsWith("Flyer reading"));
@@ -650,7 +655,13 @@ export function LenderPoliciesPage() {
             </button>
           ))}
           {tab === "policies" && (
-            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="field ml-auto w-56" aria-label="Filter by bank">
+            <select value={productId} onChange={(e) => { setProductId(e.target.value); setPicked(new Set()); }} className="field ml-auto w-64" aria-label="Filter by loan product">
+              <option value="">All loan products</option>
+              {[...perProduct].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, p]) => <option key={id} value={id}>{p.name} ({p.count})</option>)}
+            </select>
+          )}
+          {tab === "policies" && (
+            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="field w-56" aria-label="Filter by bank">
               <option value="">All banks &amp; NBFCs</option>
               {(lenders.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
@@ -682,6 +693,12 @@ export function LenderPoliciesPage() {
               )}
             </div>
             {verifyMany.isError && <p className="text-[13px] font-medium text-red-700">{(verifyMany.error as Error).message}</p>}
+            {productId && (
+              <p className="text-[13px] font-semibold text-navy">
+                {new Set(all.map((r) => r.lender.name)).size} lender{new Set(all.map((r) => r.lender.name)).size === 1 ? "" : "s"} for {perProduct.get(productId)?.name ?? "this loan product"}
+                <button type="button" className="ml-2 text-[12px] font-semibold text-muted underline" onClick={() => setProductId("")}>Show all products</button>
+              </p>
+            )}
             <section className="card overflow-x-auto">
               {list.isLoading ? (
                 <TableSkeleton rows={5} cols={6} />
@@ -698,7 +715,7 @@ export function LenderPoliciesPage() {
                       <tr key={p.id} className={clsx("border-t border-line", !p.active && "opacity-50", picked.has(p.id) && "bg-emerald-50/50")}>
                         {canEdit && <td className="py-2.5 pl-4"><input type="checkbox" aria-label={`Select ${p.lender.name} ${p.loanProduct.name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} /></td>}
                         <td className="px-4 py-2.5 font-semibold text-navy">{p.lender.name}</td>
-                        <td className="px-4 py-2.5">{p.loanProduct.name} <span className="text-[11px] text-muted">v{p.version}</span>
+                        <td className="px-4 py-2.5"><button type="button" className="font-medium hover:underline" title={`Show every lender for ${p.loanProduct.name}`} onClick={() => { setProductId(p.loanProductId); setPicked(new Set()); }}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
                           {p.source?.startsWith("Flyer reading") && (
                             <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-700" title={p.source}>OCR</span>
                           )}
