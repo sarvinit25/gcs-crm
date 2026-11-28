@@ -15,7 +15,7 @@ const KINDS: Kind[] = [
   { label: "Salary slip", words: /SALARY SLIP|PAY ?SLIP|PAYSLIP/, name: /salary slip|pay ?slip/, line: /salary slip|pay ?slip/ },
   { label: "Loan sanction letter", words: /SANCTION LETTER|PLEASED TO (SANCTION|APPROVE)|IN[- ]PRINCIPLE (SANCTION|APPROVAL)|LETTER OF SANCTION/, name: /sanction|\bsl\b/, line: /sanction/ },
   { label: "Loan statement", words: /LOAN ACCOUNT STATEMENT|STATEMENT OF ACCOUNT[\s\S]{0,800}(LOAN|PRINCIPAL OUTSTANDING|EMI DUE)|PRINCIPAL OUTSTANDING/, name: /\bsoa\b|loan statement|foreclos/, line: /\bsoa\b|loan statement|sanction/ },
-  { label: "Bank statement", words: /ACCOUNT STATEMENT|STATEMENT OF ACCOUNT|OPENING BALANCE|TRANSACTION DATE[\s\S]{0,200}BALANCE|WITHDRAWALS?[\s\S]{0,80}DEPOSITS?[\s\S]{0,80}BALANCE/, name: /bank statement|statement|passbook/, line: /bank statement/ },
+  { label: "Bank statement", words: /ACCOUNT STATEMENT|STATEMENT OF ACCOUNT|OPENING BALANCE|TRANSACTION DATE[\s\S]{0,200}BALANCE|WITHDRAWALS?[\s\S]{0,80}DEPOSITS?[\s\S]{0,80}BALANCE|CBS ACCOUNT|CUSTOMER (ID|NO)[\s\S]{0,1500}IFSC|IFSC[\s\S]{0,1500}(STATEMENT PERIOD|NOMINEE|CUSTOMER ID)/, name: /bank statement|statement|passbook/, line: /bank statement/ },
   { label: "Property agreement", words: /AGREEMENT FOR SALE|SALE DEED|AGREEMENT TO SELL|CONVEYANCE DEED|INDEX[\s-]*II\b/, name: /\bafs\b|agreement|sale deed|index/, line: /agreement|title|chain|sale deed/ },
   { label: "Share certificate", words: /SHARE CERTIFICATE/, name: /share cert/, line: /share certificate/ },
   { label: "Occupancy certificate", words: /OCCUPATION CERTIFICATE|OCCUPANCY CERTIFICATE/, name: /occupancy|occupation cert|\boc\b/, line: /occupancy|\boc\b/ },
