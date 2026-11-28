@@ -206,8 +206,10 @@ export class IntakeService {
       }
     }
     // A file, photo or voice note cannot be read here: nothing is learned from it, and the same question is asked again.
-    const extracted: Extracted | null = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : notSure || resume ? {} : await this.extract(turns, asked, before);
-    if (!extracted) return { text: null, handoff: true };
+    // "Yes, continue" typed to the question whether to go on is that yes.
+    const typedYes = resume && asked[0]?.key === "more_details";
+    // If the reader cannot be reached, nothing is learned from this message and the chat carries on: it is not ended.
+    const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume ? {} : ((await this.extract(turns, asked, before)) ?? {});
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
     let loanChanged: string | null = null;
     // These are decided on the customer's LATEST typed message only, in code, so an old message cannot keep raising them.
@@ -1063,7 +1065,7 @@ After that, ask your first question. If your first question is which loan they n
           ...(opts.json ? { response_format: { type: "json_object" } } : {}),
           ...(/^(gpt-5|o\d)/.test(model) ? { reasoning_effort: "low" } : { temperature: opts.temperature ?? 0 }),
         }),
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(25_000),
       });
       if (!res.ok) {
         this.log.error(`OpenAI answered HTTP ${res.status}`);
@@ -1078,7 +1080,8 @@ After that, ask your first question. If your first question is which loan they n
     } catch (error) {
       this.log.error(`OpenAI request failed (try ${attempt}): ${(error as Error).message}`);
       const timedOut = (error as Error).name === "TimeoutError" || (error as Error).name === "AbortError";
-      if (!timedOut && attempt < 3) {
+      // A slow answer is asked for once more; a customer should not wait for a third long silence.
+      if (attempt < (timedOut ? 2 : 3)) {
         await new Promise((r) => setTimeout(r, 700 * attempt));
         continue;
       }
