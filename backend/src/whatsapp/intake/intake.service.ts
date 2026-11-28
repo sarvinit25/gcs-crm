@@ -5,7 +5,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { SettingsService } from "../../settings/settings.service";
 import type { Interactive } from "../whatsapp.provider";
 import { LeadsService } from "../../leads/leads.service";
-import { ASKS_IF_BOT, CHANGES_MIND } from "./chat-signals";
+import { ASKS_IF_BOT, CHANGES_MIND, REJECTS_LOAN, WANTS_ANOTHER_LOAN } from "./chat-signals";
 import { withoutSharedStart } from "./intake.options";
 import { constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
@@ -42,6 +42,8 @@ type Extracted = {
   browse?: { step: "groups" } | { step: "group"; index: number } | null;
   /** They sent a file, photo, video or voice note instead of text: its kind. */
   sent_file?: string | null;
+  /** They said the loan noted is not what they want. */
+  dropped_loan?: boolean;
   /** They asked whether they are talking to a person. */
   asked_bot?: boolean;
 };
@@ -223,8 +225,17 @@ export class IntakeService {
       extracted.shared_private_number = scrub(raw) !== raw;
       extracted.asked_bot = ASKS_IF_BOT.test(raw);
       if (extracted.asked_bot) extracted.their_question = null;
-      // "Not a purchase, a loan on my own flat": the loan already noted is changed when their words clearly point elsewhere.
-      if (before.loanSlug && CHANGES_MIND.test(raw)) {
+      // "I don't need a home loan" / "I want a new loan": the loan noted is replaced by the one they name, or asked for again.
+      const another = WANTS_ANOTHER_LOAN.test(raw);
+      if (before.loanSlug && (another || REJECTS_LOAN.test(raw))) {
+        const named = bestNeed(raw.replace(REJECTS_LOAN, " "));
+        const product = named && named !== before.loanSlug && loanFor(named) ? await this.prisma.loanProduct.findUnique({ where: { slug: named }, select: { id: true } }) : null;
+        await this.prisma.lead.update({ where: { id: leadId }, data: { loanProduct: product ? { connect: { id: product.id } } : { disconnect: true }, ...(another && { amount: null }) } });
+        if (product) loanChanged = loanFor(named!)!.title;
+        else extracted.dropped_loan = true;
+        extracted.loan_slug = null;
+        before = await this.snapshot(leadId);
+      } else if (before.loanSlug && CHANGES_MIND.test(raw)) {
         const said = typeof extracted.loan_slug === "string" && loanFor(extracted.loan_slug) ? extracted.loan_slug : bestNeed(raw);
         if (said && said !== before.loanSlug && loanFor(said)) {
           const product = await this.prisma.loanProduct.findUnique({ where: { slug: said }, select: { id: true } });
@@ -548,7 +559,9 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
     }
     // The loan from what they need: if the AI hesitated but their words clearly point to one loan, take it.
     if (!snap.loanSlug && !(typeof x.loan_slug === "string" && loanFor(x.loan_slug))) {
-      const said = turns.filter((t) => t.role === "user" && !t.content.startsWith("(tapped)")).map((t) => t.content).join(" . ");
+      // Nothing said up to the point where they turned a loan down counts towards guessing the next one.
+      const dropped = turns.map((t) => t.role === "user" && (REJECTS_LOAN.test(t.content) || WANTS_ANOTHER_LOAN.test(t.content))).lastIndexOf(true);
+      const said = turns.slice(dropped + 1).filter((t) => t.role === "user" && !t.content.startsWith("(tapped)")).map((t) => t.content).join(" . ");
       const guess = bestNeed(said);
       if (guess && loanFor(guess)) x.loan_slug = guess;
     }
@@ -947,6 +960,7 @@ After that, ask your first question. If your first question is which loan they n
     else if (x.sent_file === "not_saved_failed") lines.push("They sent a file but it could not be saved just now. Apologise briefly, ask them to try once more, or say our expert will collect it later. Then ask the question again.");
     else if (x.sent_file === "video") lines.push("They sent a video, which cannot be opened here. Kindly ask for a photo or PDF instead, or say our expert will collect it later. Then ask the question again.");
     else if (x.sent_file && x.sent_file !== "saved_locked") lines.push("They sent something that cannot be opened here. Kindly say so and ask them to type or tap an option instead. Then ask the question again.");
+    if (x.dropped_loan) lines.push("They said they do not want the loan we had noted. Acknowledge that in a few words, and ask which loan they need instead. Do not mention the earlier loan again.");
     if (x.asked_bot) lines.push("They asked whether they are talking to a person. Begin by saying plainly that you are Ria, an automated AI assistant, and that they can type agent to reach a team member. Then ask the question below.");
     if (x.sent_file === "saved_locked") lines.push("The document they sent is locked with a password, so it cannot be opened. Kindly ask them to send a copy without a password. Then ask the question again.");
     if (x.shared_private_number) lines.push("They sent a private number (it was hidden from you). Tell them kindly not to share such numbers here.");

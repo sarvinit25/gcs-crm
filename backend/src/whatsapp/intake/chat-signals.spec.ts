@@ -28,3 +28,14 @@ describe("not asking again what the opening answer already said", () => {
     expect(withoutSharedStart(["Home Loan Balance Transfer", "Home Loan Top-Up"])).toEqual(["Balance Transfer", "Top-Up"]);
   });
 });
+
+describe("turning a loan down", () => {
+  const { REJECTS_LOAN, WANTS_ANOTHER_LOAN } = jest.requireActual("./chat-signals");
+  it("hears it, and a wish for a different one", () => {
+    for (const t of ["i don't need home loan", "I do not want a loan like this", "not a car loan", "home loan nahi chahiye"]) expect(REJECTS_LOAN.test(t)).toBe(true);
+    for (const t of ["a new loan i want", "I need another loan", "change the loan"]) expect(WANTS_ANOTHER_LOAN.test(t)).toBe(true);
+  });
+  it("leaves ordinary answers alone", () => {
+    for (const t of ["no loan on this property", "no other loan", "I don't know", "not now", "I need a home loan"]) expect(REJECTS_LOAN.test(t) || WANTS_ANOTHER_LOAN.test(t)).toBe(false);
+  });
+});

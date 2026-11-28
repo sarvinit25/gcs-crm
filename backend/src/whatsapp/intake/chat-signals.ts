@@ -13,3 +13,11 @@ export const CHANGES_MIND = /\b(no|not|nahi|nahin|actually|instead|rather|wrong|
 
 /** How many files may follow one another before "received" is said again. */
 export const FILE_ACK_QUIET_MS = 10 * 60_000;
+
+/** "I don't need a home loan", "not a car loan": the loan noted is not the one they want. */
+export const REJECTS_LOAN =
+  /\b(?:do ?n[o']?t|do not|dont|don’t|not)\s+(?:really )?(?:need|want|looking for|require|interested in)\b[^.,;]{0,25}?\bloan\b|\bnot\s+(?:a |an |the )?(?:home|housing|car|personal|business|education|property|gold)(?: [a-z]+)? loan\b|\bwrong loan\b|\bloan\b[^.,;]{0,15}\b(?:nahi|nahin) chahiye\b|लोन नहीं चाहिए|कर्ज नको/i;
+
+/** "I want a new loan", "change the loan": they are asking about something else. An answer such as "no other loan" is not this. */
+export const WANTS_ANOTHER_LOAN =
+  /\b(?:want|need|looking for|apply for)\b[^.,;]{0,20}?\b(?:new|another|different) loan\b|\b(?:new|another|different) loan\b[^.,;]{0,15}?\b(?:want|need|chahiye|please)\b|^\s*(?:a )?(?:new|another|different) loan\b|\bchange (?:the |my )?loan\b|\b(?:dusra|doosra|naya) loan chahiye\b|(?:दूसरा|नया) लोन चाहिए|(?:दुसरे|नवीन) कर्ज/i;
