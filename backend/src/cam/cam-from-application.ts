@@ -123,7 +123,10 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
       const row: Row = { lender: l.lenderName, type, outstanding: num(l.outstanding), emi: num(l.emi), monthsLeft: l.monthsLeft ?? undefined, foir: l.counted ? "Yes" : "No", status: "Live" };
       // The same loan: same lender, and neither the EMI nor the type says otherwise.
       const same = (r: Row, i: number) => !taken.has(i) && key(r.lender) === key(l.lenderName) && (num(r.emi) === undefined || num(r.emi) === num(l.emi)) && (blank(r.type) || !type || r.type === type);
-      const i = rows.findIndex(same);
+      // A row guessed from a bank statement with this instalment is this loan: the application's name for the lender replaces it.
+      const guess = rows.findIndex((r, i) => !taken.has(i) && /from bank statement/i.test(String(r.lender)) && num(r.emi) === num(l.emi));
+      if (guess >= 0) rows[guess] = { ...rows[guess]!, lender: l.lenderName };
+      const i = guess >= 0 ? guess : rows.findIndex(same);
       if (i >= 0) {
         rows[i] = fill(rows[i]!, row);
         taken.add(i);
