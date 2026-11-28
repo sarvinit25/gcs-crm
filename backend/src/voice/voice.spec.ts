@@ -305,3 +305,54 @@ describe("a separate work number, and a number to call back on", () => {
     expect(callNote(readCall({ interaction_id: "x", from: "9820592765", duration: 30, summary: "Asked about rates" }), new Date("2026-11-13T10:05:00Z")).split("\n")[0]).toMatch(/^AI phone call/);
   });
 });
+
+describe("VoiceService.understand", () => {
+  const long = [
+    "agent: Namaste, this is Jiya. How can I help?",
+    "user: Hello, my name is Ravi Kumar and I want a home loan of around 40 lakh for a flat in Pune. I am salaried and I need the loan within a month.",
+    "agent: Thank you.",
+  ].join("\n");
+  function setup(reading: unknown, enabled = true) {
+    const upsert = jest.fn(async () => ({}));
+    const update = jest.fn(async () => ({}));
+    const prisma = {
+      lead: { findUnique: jest.fn(async () => ({ name: "Phone enquiry", city: null, amount: null, loanProduct: { slug: "home-loan" }, answers: [] })), update },
+      leadAnswer: { upsert },
+    };
+    const reader = { enabled: () => enabled, read: jest.fn(async () => reading) };
+    return { service: new VoiceService(prisma as never, {} as never, undefined, reader as never), upsert, update, reader };
+  }
+  const call = { transcript: long, loanType: "Home loan", summary: null } as never;
+
+  it("saves only what is quoted from the caller and records what it read", async () => {
+    const { service, upsert, update } = setup({
+      name: "Ravi Kumar",
+      city: "Pune",
+      loan_amount: 4000000,
+      answers: [
+        { key: "applicantCategory", value: "Salaried", evidence: "I am salaried" },
+        { key: "timeline", value: "Immediately", evidence: "as soon as possible" },
+      ],
+    });
+    await service.understand("L1", call);
+    expect(update).toHaveBeenCalledWith({ where: { id: "L1" }, data: expect.objectContaining({ name: "Ravi Kumar", city: "Pune", amount: 4_000_000 }) });
+    const saved = (upsert.mock.calls as unknown as [unknown][]).map((c) => (c[0] as { create: { label: string; value: string } }).create);
+    expect(saved.find((s) => s.label === "Type of income (salaried, self-employed or NRI)")?.value).toBe("Salaried");
+    expect(saved.some((s) => s.value === "Immediately")).toBe(false);
+    expect(saved.some((s) => s.label === "Read from the phone call")).toBe(true);
+    expect((upsert.mock.calls as unknown as [unknown][]).every((c) => JSON.stringify((c[0] as { update: unknown }).update) === "{}" || (c[0] as { create: { label: string } }).create.label === "Read from the phone call")).toBe(true);
+  });
+  it("does nothing when the reader is off, or the caller said too little", async () => {
+    const off = setup({ answers: [] }, false);
+    await off.service.understand("L1", call);
+    expect(off.reader.read).not.toHaveBeenCalled();
+    const short = setup({ answers: [] });
+    await short.service.understand("L1", { transcript: "user: hello\nagent: hi" } as never);
+    expect(short.reader.read).not.toHaveBeenCalled();
+  });
+  it("never throws when the reading fails", async () => {
+    const { service, reader } = setup(null);
+    reader.read.mockRejectedValueOnce(new Error("boom"));
+    await expect(service.understand("L1", call)).resolves.toBeUndefined();
+  });
+});
