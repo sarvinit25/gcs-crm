@@ -325,6 +325,29 @@ export class CamService {
     return this.get(leadId, user);
   }
 
+  /** Emails the live CAM link to the customer's address on file. Only this lead's current link can be sent. */
+  async emailLink(leadId: string, url: string, user: AuthUser, ip?: string) {
+    const lead = await this.leadFor(leadId, user);
+    const c = await this.prisma.camCase.findUnique({ where: { leadId } });
+    if (!c?.tokenEnc || this.linkState(c) !== "open") throw new BadRequestException("There is no live link to send. Create one first.");
+    const to = this.emailOn(lead);
+    if (!to) throw new BadRequestException("Add the customer's email on the lead first.");
+    const token = decryptSecret(c.tokenEnc);
+    let ok = false;
+    try {
+      const u = new URL(url);
+      ok = (u.protocol === "https:" || u.protocol === "http:") && u.pathname.endsWith(`/cam/${token}`) && !u.search && !u.hash;
+    } catch {
+      ok = false;
+    }
+    if (!ok) throw new BadRequestException("That is not this customer's link.");
+    const until = (c.tokenExpiresAt ?? new Date()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+    const sent = await this.alerts!.applicationFormLinkEmail(to, lead.name.split(/\s+/)[0] ?? "there", url, lead.loanProduct?.name ?? "loan", until, true);
+    if (!sent) throw new ServiceUnavailableException("The email could not be sent. Check the mail settings.");
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM link emailed`, ip });
+    return { sent: true as const, to: maskEmail(to) };
+  }
+
   async revokeLink(leadId: string, user: AuthUser, ip?: string) {
     const lead = await this.leadFor(leadId, user);
     const c = await this.prisma.camCase.findUnique({ where: { leadId } });

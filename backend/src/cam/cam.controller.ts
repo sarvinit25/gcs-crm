@@ -36,6 +36,12 @@ export class CamController {
     return this.cam.createLink(id, user, ip);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post("link/email")
+  emailLink(@Param("leadId") id: string, @Body() body: { url?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.cam.emailLink(id, String(body?.url ?? ""), user, ip);
+  }
+
   @Delete("link")
   revoke(@Param("leadId") id: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.cam.revokeLink(id, user, ip);

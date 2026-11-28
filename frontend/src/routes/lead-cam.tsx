@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, Download, FileSpreadsheet, Link2, Loader2, MessageCircle, Save, Trash2 } from "lucide-react";
+import { Mail, ArrowLeft, Check, Copy, Download, FileSpreadsheet, Link2, Loader2, MessageCircle, Save, Trash2 } from "lucide-react";
 import { api, tokenStore } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { CamForm } from "../components/cam-form";
@@ -62,9 +62,17 @@ export function LeadCamPage() {
     mutationFn: (chosen?: string) => api<Cam>(`/leads/${leadId}/cam`, { method: "PUT", body: JSON.stringify({ family: chosen ?? family, data: draft }) }),
     onSuccess: take,
   });
+  const emailIt = useMutation({
+    mutationFn: (link: string) => api<{ sent: boolean; to: string }>(`/leads/${leadId}/cam/link/email`, { method: "POST", body: JSON.stringify({ url: link }) }),
+  });
   const makeLink = useMutation({
     mutationFn: async () => { if (dirty) await save.mutateAsync(undefined); return api<Cam>(`/leads/${leadId}/cam/link`, { method: "POST" }); },
-    onSuccess: (c) => queryClient.setQueryData(key, { ...c, data: draft ?? c.data }),
+    onSuccess: (c) => {
+      queryClient.setQueryData(key, { ...c, data: draft ?? c.data });
+      // A new link goes to the customer's email straight away, once.
+      emailIt.reset();
+      if (c.link.token && c.link.codeTo) emailIt.mutate(`${window.location.origin}/crm/cam/${c.link.token}`);
+    },
   });
   const revoke = useMutation({
     mutationFn: () => api<Cam>(`/leads/${leadId}/cam/link`, { method: "DELETE" }),
@@ -131,6 +139,7 @@ export function LeadCamPage() {
           <div className="flex flex-wrap items-center gap-2">
             <input readOnly className="field min-w-0 flex-1 text-[12px]" value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Customer link" />
             <button className="btn-ghost" onClick={async () => { await navigator.clipboard.writeText(url).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy"}</button>
+            {link.state === "open" && link.codeTo && <button className="btn-ghost" disabled={emailIt.isPending} onClick={() => emailIt.mutate(url)}>{emailIt.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} {emailIt.isSuccess ? "Email it again" : "Email the link"}</button>}
             {wa && <a className="btn-ghost" href={wa} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> WhatsApp</a>}
             <button className="btn-ghost" disabled={makeLink.isPending} onClick={() => makeLink.mutate()}><Link2 className="h-4 w-4" /> New link</button>
             <button className="btn-ghost text-red-700" disabled={revoke.isPending} onClick={() => revoke.mutate()}><Trash2 className="h-4 w-4" /> Withdraw</button>
@@ -138,6 +147,8 @@ export function LeadCamPage() {
         ) : (
           <button className="btn-primary" disabled={makeLink.isPending} onClick={() => makeLink.mutate()}>{makeLink.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} Create a link for the customer</button>
         )}
+        {emailIt.isSuccess && <p className="text-[13px] font-medium text-emerald-700">Emailed to {emailIt.data.to}.</p>}
+        {emailIt.isError && <p className="text-[13px] font-medium text-red-700">The link was made but not emailed: {(emailIt.error as Error).message}</p>}
         {(makeLink.isError || revoke.isError) && <p className="text-[13px] font-medium text-red-700">{((makeLink.error ?? revoke.error) as Error).message}</p>}
         <p className={`mb-1 text-[12px] font-semibold ${link.codeTo ? "text-emerald-700" : "text-amber-700"}`}>
           {link.codeTo ? `The link asks for a code, emailed to ${link.codeTo}.` : "This lead has no email, so the link opens without a code. Add the email on the lead to protect it."}
