@@ -1,5 +1,5 @@
 import { analyse } from "./cam-analysis";
-import { camFromApplication, checklistName, type CamApplication } from "./cam-from-application";
+import { camFromApplication, checklistName, documentOwner, type CamApplication } from "./cam-from-application";
 
 const app: CamApplication = {
   tenureMonths: 240,
@@ -55,5 +55,15 @@ describe("a loan first guessed from a bank statement", () => {
   it("takes the application's name for the lender and is not listed twice", () => {
     const r = camFromApplication({ obligations: { loans: [{ lender: "Cosmos Bank (from bank statement, confirm)", emi: 116510 }] } }, { applicants: [], references: [], documents: [], existingLoans: [{ lenderName: "Cosmos Co-op Bank", emi: 116510, counted: true }] });
     expect(r.obligations!.loans).toEqual([expect.objectContaining({ lender: "Cosmos Co-op Bank", emi: 116510 })]);
+  });
+});
+
+describe("whose a document is", () => {
+  const people = [{ isPrimary: true, name: "Asha Rao", employerName: "Shanti Facility Services LLP" }, { isPrimary: false, name: "Ravi Rao" }];
+  const who = (file: string) => documentOwner(file, people, people[0]).who;
+  it("is the person or firm named on the file, else the applicant", () => {
+    expect(who("PAN CARD - RAVI RAO.pdf")).toBe("Ravi Rao");
+    expect(who("PAN Card - Shanti Facility Services.pdf")).toBe("Shanti Facility Services LLP");
+    expect(who("Occupation certificate.pdf")).toBe("Asha Rao");
   });
 });

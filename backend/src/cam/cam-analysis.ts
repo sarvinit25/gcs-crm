@@ -285,7 +285,8 @@ export function analyse(family: Family, data: CamData, today: Date = new Date())
   };
   const avgBalance = avg(months.map((m) => num(m.avgBalance))) ?? abb;
   const c6 = avg(credits.slice(0, 6));
-  const cPrior = credits.length >= 7 ? avg(credits.slice(6, 12)) : null;
+  // Growth compares six months with the six before; with fewer than twelve there is nothing fair to compare.
+  const cPrior = credits.length >= 12 ? avg(credits.slice(6, 12)) : null;
   const recentAvgBalance = months.length >= 4 ? avg(months.slice(0, 3).map((m) => num(m.avgBalance))) : null;
   // The EMI cover is judged on the lower of the long average and the recent one: a balance that has run down is the real position.
   const coverBalance = avgBalance !== null && recentAvgBalance !== null ? Math.min(avgBalance, recentAvgBalance) : avgBalance;
@@ -309,7 +310,7 @@ export function analyse(family: Family, data: CamData, today: Date = new Date())
   const sales = g.map((m) => num(m.sales));
   const gstTotal = sum(sales);
   const recent = avg(sales.slice(0, 6));
-  const prior = avg(sales.slice(6, 12));
+  const prior = sales.length >= 12 ? avg(sales.slice(6, 12)) : null;
   const latestTurnover = financials.find((f) => f.turnover !== null)?.turnover ?? null;
   const annualised = g.length >= 6 ? (gstTotal / g.length) * 12 : null;
   const gst = {

@@ -3,6 +3,7 @@
 // twice. What a person has already written in the CAM is never replaced.
 
 import type { CamData } from "./cam-schema";
+import { whoseCard } from "../document-reader/id-parse";
 
 type D = Date | null | undefined;
 export type CamApplicant = {
@@ -50,6 +51,19 @@ const PROFILE: Record<string, string> = { SALARIED: "Salaried", PROFESSIONAL: "S
 const FIRM: Record<string, string> = { PROPRIETORSHIP: "Proprietorship", PARTNERSHIP: "Partnership", PRIVATE_LIMITED: "Private Limited", LLP: "LLP" };
 const LOAN_TYPES = ["Home loan", "Loan against property", "Car loan", "Personal loan", "Business loan", "Gold loan", "Education loan", "Two-wheeler / consumer"];
 const loanType = (t: string | null | undefined) => (t ? (LOAN_TYPES.find((x) => key(t).startsWith(key(x)) || key(x).startsWith(key(t))) ?? "Other") : undefined);
+
+/** Words of a firm's name that mark a file as the business's own. */
+const firmWords = (name: string | null | undefined) => String(name ?? "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !["llp", "pvt", "ltd", "private", "limited", "the", "and", "services", "enterprises", "company"].includes(w));
+
+/** Whose a filed document is, judged by its name: a co-applicant or the applicant by name, the business by its name, and otherwise the applicant. */
+export function documentOwner(fileName: string, people: CamApplicant[], main: CamApplicant | undefined): { who: string | undefined; firm: boolean } {
+  const person = whoseCard(people, "", fileName);
+  if (person) return { who: person.name, firm: false };
+  const own = firmWords(main?.employerName);
+  const there = new Set(fileName.toLowerCase().split(/[^a-z]+/));
+  if (own.length && own.slice(0, 2).every((w) => there.has(w))) return { who: main!.employerName!, firm: true };
+  return { who: main?.name, firm: false };
+}
 
 /** The document-checklist line a filed document answers, judged by its name and then its kind. */
 export function checklistName(category: string, fileName: string): string {
@@ -143,7 +157,13 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
   }
 
   if (app.documents.length && !list(out.documents?.list).length) {
-    section("documents", { list: app.documents.slice(0, 40).map((d) => ({ document: checklistName(d.category, d.fileName), who: main?.name, status: "Received", remark: d.fileName.slice(0, 200) })) });
+    section("documents", { list: app.documents.slice(0, 40).map((d) => {
+      const owner = documentOwner(d.fileName, app.applicants, main);
+      const line = checklistName(d.category, d.fileName);
+      // The firm's PAN is a business paper, not a person's identity card.
+      const document = owner.firm && line === "PAN card" ? "Business proof: shop act, Udyam, partnership deed, MOA / AOA" : line;
+      return { document, who: owner.who, status: "Received", remark: d.fileName.slice(0, 200) };
+    }) });
   }
 
   // Once the lender has sanctioned, the figures are worked at its rate and not at our assumption.
