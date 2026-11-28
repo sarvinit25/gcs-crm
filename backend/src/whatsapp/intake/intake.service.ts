@@ -96,6 +96,35 @@ export function scrub(text: string): string {
     .replace(/\b\d{13,19}\b/g, "[number removed]");
 }
 
+/** A bare number typed under a numbered list ("2", "2.", "2)") is that line of the list. */
+export function pickedByNumber(typed: string, lastShown: string | undefined, options: OptionSet | null): Tap | null {
+  const m = /^\s*(\d{1,2})\s*[.)]?\s*$/.exec(typed);
+  if (!m || !options || !/(^|\n)1\. /.test(lastShown ?? "")) return null;
+  const choice = options.choices[Number(m[1]) - 1];
+  return choice ? parseTap(choice.id) : null;
+}
+
+const BASIC_WORDING: Record<string, string> = {
+  name: "May I have your name?",
+  city: "Which city do you live or work in?",
+  loan_slug: "Which type of financial assistance are you looking for?",
+  loan_amount: "About how much do you need?",
+  applicant: "What describes you best?",
+  more_details: "Would you like to answer a few more questions, so that we can shortlist better offers for you?",
+};
+
+/** What is sent when the AI writer cannot be reached: the question in plain words, with its choices, so the chat carries on. */
+export function plainReply(plan: Plan, options: OptionSet | null): { text: string; options?: Interactive } {
+  if (plan.kind === "wrap") return { text: "Thank you. We have noted your details, and our loan specialist will contact you about the next steps." };
+  if (plan.kind !== "ask") return { text: "Thank you. A team member will message you here shortly." };
+  const ask = plan.ask[0]!;
+  const question = BASIC_WORDING[ask.key] ?? ask.question;
+  if (!options) return { text: ask.choices?.length && ask.choices.length <= 6 ? `${question}\n\n${ask.choices.join(" / ")}` : question };
+  const rows = options.choices.map((c, i) => ({ id: c.id, title: shorten(`${options.choices.length > 3 ? `${i + 1}. ` : ""}${c.english}`, options.titleLimit) }));
+  const full = options.kind === "list" ? `${question}\n\n${options.choices.map((c, i) => `${i + 1}. ${c.english}`).join("\n")}`.slice(0, 1000) : question;
+  return { text: full, options: options.kind === "buttons" ? { kind: "buttons", body: question, buttons: rows } : { kind: "list", body: full, button: "Choose", rows } };
+}
+
 /**
  * The WhatsApp assistant that collects a customer's details, in two parts like the website's two forms. Part 1 is short
  * (which loan, how much, name, city, what they are), one question at a time, mostly taps. Then she asks whether they
@@ -137,7 +166,7 @@ export class IntakeService {
     // 1. What did the customer say? A tap is exact; typed words are read by the AI.
     let before = await this.snapshot(leadId);
     await this.recordLanguage(leadId, turns);
-    const tap = parseTap(replyId);
+    let tap = parseTap(replyId);
     // Someone who said "not now" stays at "not now" until they clearly ask to go on; just writing again does not restart the questions.
     if (!tap && !media && before.more === "No" && before.basicsDone && RESUME_ASKING.test(lastTyped)) {
       await this.writeAnswer(leadId, ROW_MORE, "Yes");
@@ -149,6 +178,10 @@ export class IntakeService {
       before = await this.snapshot(leadId);
     }
     const asked = this.focus(before).ask;
+    // "2" or "2." typed under a numbered list is a pick from that list, exactly like tapping it.
+    const lastShown = [...turns].reverse().find((t) => t.role === "assistant")?.content;
+    const picked = !tap && !media ? pickedByNumber(lastTyped, lastShown, this.focus(before).options) : null;
+    if (picked) tap = picked;
     // "continue" after a reminder or a break just carries on with the open question: it is not an answer to it.
     const resume = !tap && !media && Boolean(asked[0]) && /^\s*(continue|go ahead|resume|chalo|haan chalo|yes continue)[\s.!]*$/i.test(lastTyped);
     // "Not sure" or "skip" on a question the form allows to skip: noted for the expert, and the chat moves on without pressing.
@@ -920,7 +953,7 @@ After that, ask your first question. If your first question is which loan they n
     if (!options) {
       messages.push({ role: "system", content: `TASK for your next message. Already known about the customer: ${known || "nothing yet"}.\n${lines.join("\n")}` });
       const text = await this.complete(messages, { maxTokens: 350, temperature: 0.7 });
-      return text ? { text: text.trim() } : null;
+      return text ? { text: text.trim() } : plainReply(plan, null);
     }
 
     // a tap-to-choose message: the AI words the question and translates the labels of the choices
@@ -930,7 +963,8 @@ After that, ask your first question. If your first question is which loan they n
     );
     messages.push({ role: "system", content: `TASK for your next message. Already known about the customer: ${known || "nothing yet"}.\n${lines.join("\n")}` });
     const raw = await this.complete(messages, { json: true, maxTokens: 500, temperature: 0.7 });
-    if (!raw) return null;
+    // The writer being unreachable must not end the chat: the same question goes out in plain words, with its choices.
+    if (!raw) return plainReply(plan, options);
     let body = "";
     let titles: string[] = [];
     let menu = "Choose";
@@ -963,6 +997,8 @@ After that, ask your first question. If your first question is which loan they n
 
   private async complete(messages: Chat[], opts: { json?: boolean; maxTokens: number; temperature?: number }): Promise<string | null> {
     const model = this.config.get<string>("WHATSAPP_AI_MODEL")?.trim() || "gpt-4.1-mini";
+    // A dropped connection or a busy server is not an answer, so it is tried again before giving up.
+    for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -978,13 +1014,23 @@ After that, ask your first question. If your first question is which loan they n
       });
       if (!res.ok) {
         this.log.error(`OpenAI answered HTTP ${res.status}`);
+        if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+          await new Promise((r) => setTimeout(r, 700 * attempt));
+          continue;
+        }
         return null;
       }
       const json = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
       return json.choices?.[0]?.message?.content ?? null;
     } catch (error) {
-      this.log.error(`OpenAI request failed: ${(error as Error).message}`);
+      this.log.error(`OpenAI request failed (try ${attempt}): ${(error as Error).message}`);
+      const timedOut = (error as Error).name === "TimeoutError" || (error as Error).name === "AbortError";
+      if (!timedOut && attempt < 3) {
+        await new Promise((r) => setTimeout(r, 700 * attempt));
+        continue;
+      }
       return null;
+    }
     }
   }
 }
