@@ -39,3 +39,17 @@ describe("turning a loan down", () => {
     for (const t of ["no loan on this property", "no other loan", "I don't know", "not now", "I need a home loan"]) expect(REJECTS_LOAN.test(t) || WANTS_ANOTHER_LOAN.test(t)).toBe(false);
   });
 });
+
+describe("coming back part way through", () => {
+  const { ONLY_GREETING, welcomeBack } = jest.requireActual("./chat-signals");
+  it("knows a bare greeting from a message that says something", () => {
+    for (const t of ["hi", "Hello!", "namaste", "good morning sir", "नमस्ते"]) expect(ONLY_GREETING.test(t)).toBe(true);
+    for (const t of ["hi i need a car loan", "hello what is the rate", "Thane"]) expect(ONLY_GREETING.test(t)).toBe(false);
+  });
+  it("offers to continue, start a new loan or reach the team", () => {
+    const r = welcomeBack("Home Loan", "en");
+    expect(r.text).toContain("Home Loan");
+    expect(r.options.buttons.map((b: { id: string }) => b.id)).toEqual(["back:continue", "back:new", "back:team"]);
+    expect(r.options.buttons.every((b: { title: string }) => b.title.length <= 20)).toBe(true);
+  });
+});

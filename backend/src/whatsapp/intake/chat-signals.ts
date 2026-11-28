@@ -21,3 +21,19 @@ export const REJECTS_LOAN =
 /** "I want a new loan", "change the loan": they are asking about something else. An answer such as "no other loan" is not this. */
 export const WANTS_ANOTHER_LOAN =
   /\b(?:want|need|looking for|apply for)\b[^.,;]{0,20}?\b(?:new|another|different) loan\b|\b(?:new|another|different) loan\b[^.,;]{0,15}?\b(?:want|need|chahiye|please)\b|^\s*(?:a )?(?:new|another|different) loan\b|\bchange (?:the |my )?loan\b|\b(?:dusra|doosra|naya) loan chahiye\b|(?:दूसरा|नया) लोन चाहिए|(?:दुसरे|नवीन) कर्ज/i;
+
+/** A message that is only a greeting. */
+export const ONLY_GREETING = /^\s*(hi+|hii+|hello+|hey+|hlo|helo|namaste|namaskar|good (morning|afternoon|evening)|नमस्ते|नमस्कार|हाय|हॅलो)(\s+(ria|sir|madam|team))?[\s.!,🙏👋]*$/i;
+
+const WELCOME_BACK = {
+  en: { text: (loan: string) => `Welcome back. We had started on your ${loan} enquiry. Would you like to continue it, or is it something else?`, go: "Continue", fresh: "A new loan", team: "Talk to the team" },
+  hi: { text: (loan: string) => `फिर से स्वागत है। आपकी ${loan} की पूछताछ शुरू हुई थी। क्या आप उसे आगे बढ़ाना चाहेंगे, या कुछ और चाहिए?`, go: "आगे बढ़ाएं", fresh: "नया लोन", team: "टीम से बात" },
+  mr: { text: (loan: string) => `पुन्हा स्वागत. तुमची ${loan} ची चौकशी सुरू झाली होती. ती पुढे सुरू ठेवायची, की दुसरे काही हवे आहे?`, go: "पुढे सुरू ठेवा", fresh: "नवीन कर्ज", team: "टीमशी बोला" },
+};
+
+/** What is asked of someone who comes back part way through, before any question of the form is repeated. */
+export function welcomeBack(loan: string, language: "en" | "hi" | "mr") {
+  const w = WELCOME_BACK[language];
+  const body = w.text(loan);
+  return { text: body, options: { kind: "buttons" as const, body, buttons: [{ id: "back:continue", title: w.go }, { id: "back:new", title: w.fresh }, { id: "back:team", title: w.team }] } };
+}

@@ -5,7 +5,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { SettingsService } from "../../settings/settings.service";
 import type { Interactive } from "../whatsapp.provider";
 import { LeadsService } from "../../leads/leads.service";
-import { ASKS_IF_BOT, CHANGES_MIND, REJECTS_LOAN, WANTS_ANOTHER_LOAN } from "./chat-signals";
+import { ASKS_IF_BOT, CHANGES_MIND, ONLY_GREETING, REJECTS_LOAN, WANTS_ANOTHER_LOAN, welcomeBack } from "./chat-signals";
 import { withoutSharedStart } from "./intake.options";
 import { constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
@@ -88,7 +88,7 @@ export const NOT_SURE = /^\s*(not sure|i('| a)?m not sure|don'?t know|do not kno
 /** Words that mean "let me talk to a person" or "I am unhappy". The AI's own judgement is not enough to hand a chat over. */
 const WANTS_PERSON = /\b(agent|human|person|real person|representative|executive|manager|call me|call back|callback|talk to|speak to|complaint|complain|fraud|cheat|cheated|useless|worst)\b|बात करनी|बात करना|कॉल करो|phone karo|call karo|baat karni|baat karna/i;
 /** A question about rates, approval, documents or charges: only then does the reply answer one. */
-const ASKS_ABOUT = /\b(rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
+const ASKS_ABOUT = /\b(can i|can you|could you|how do|how can|what is|what are|why|help me|rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
 
 /**
  * Numbers a customer should never send in a chat. They are hidden before anything is sent to OpenAI, so the AI
@@ -175,6 +175,20 @@ export class IntakeService {
 
     // 1. What did the customer say? A tap is exact; typed words are read by the AI.
     let before = await this.snapshot(leadId);
+    // Someone who only says hello part way through is first asked what they want, not handed the last question again.
+    if (!replyId && !media && !opts.another && ONLY_GREETING.test(lastTyped) && turns.some((t) => t.role === "assistant") && before.loanName && this.toAsk(before).length) {
+      const language = detectLanguage(turns);
+      return { handoff: false, ...welcomeBack(before.loanName, language === "hi" ? "hi" : language === "mr" ? "mr" : "en") };
+    }
+    // What they chose there.
+    if (replyId === "back:team") return { text: "Sure. A team member will message you here shortly.", handoff: true };
+    const startOver = replyId === "back:new";
+    if (startOver) {
+      await this.prisma.lead.update({ where: { id: leadId }, data: { loanProduct: { disconnect: true }, amount: null } });
+      before = await this.snapshot(leadId);
+    }
+    const carryOn = replyId === "back:continue";
+    if (carryOn || startOver) replyId = undefined;
     await this.recordLanguage(leadId, turns);
     let tap = parseTap(replyId);
     // Someone who said "not now" stays at "not now" until they clearly ask to go on; just writing again does not restart the questions.
@@ -193,7 +207,7 @@ export class IntakeService {
     const picked = !tap && !media ? pickedByNumber(lastTyped, lastShown, this.focus(before).options) : null;
     if (picked) tap = picked;
     // "continue" after a reminder or a break just carries on with the open question: it is not an answer to it.
-    const resume = !tap && !media && Boolean(asked[0]) && /^\s*(continue|go ahead|resume|chalo|haan chalo|yes continue)[\s.!]*$/i.test(lastTyped);
+    const resume = carryOn || startOver || !tap && !media && Boolean(asked[0]) && /^\s*(continue|go ahead|resume|chalo|haan chalo|yes continue)[\s.!]*$/i.test(lastTyped);
     // "Not sure" or "skip" on a question the form allows to skip: noted for the expert, and the chat moves on without pressing.
     let notSure = false;
     const open = asked[0];
@@ -209,7 +223,7 @@ export class IntakeService {
     }
     // A file, photo or voice note cannot be read here: nothing is learned from it, and the same question is asked again.
     // "Yes, continue" typed to the question whether to go on is that yes.
-    const typedYes = resume && asked[0]?.key === "more_details";
+    const typedYes = !carryOn && !startOver && resume && asked[0]?.key === "more_details";
     // If the reader cannot be reached, nothing is learned from this message and the chat carries on: it is not ended.
     const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume ? {} : ((await this.extract(turns, asked, before)) ?? {});
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
@@ -915,6 +929,7 @@ You are a courteous, efficient professional collecting details for an expert. Yo
 - Do not announce how many questions are left except when your task says so.
 
 STAY TRUE TO WHAT YOU ARE GIVEN
+- UNDERSTAND FIRST: read their latest message. If they ask something, object, correct you or want something else, respond to THAT in one short sentence before your question; never carry on as if they had said nothing. If it is something you cannot do here, say a team member will help with it.
 - Use only the question text and the facts you are given. Never invent details (a loan type, an amount, a place, a name) and never describe the question differently from how it is written. If a question says "they" or "their", it is about another person, not the customer.
 
 SAFETY
