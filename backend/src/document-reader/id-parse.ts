@@ -71,3 +71,10 @@ export function whoseCard<T extends { name: string }>(people: T[], text: string,
   const byText = find(text);
   return byText.length === 1 ? byText[0]! : null;
 }
+
+/** Whether the words on a picture show an identity card. A picture with hardly any readable words is treated as one, to be safe. */
+export function looksLikeIdentityPaper(text: string): boolean {
+  const upper = text.toUpperCase();
+  if (upper.replace(/[^A-Z]/g, "").length < 250) return true;
+  return Object.keys(parseId(text)).some((k) => k === "pan" || k === "aadhaarLast4") || /AADHAA?R|UNIQUE IDENTIFICATION|UIDAI|ELECTION COMMISSION|DRIVING LICEN[CS]E|REPUBLIC OF INDIA|PASSPORT|INCOME TAX DEPARTMENT[\s\S]{0,300}PERMANENT ACCOUNT NUMBER CARD/.test(upper);
+}

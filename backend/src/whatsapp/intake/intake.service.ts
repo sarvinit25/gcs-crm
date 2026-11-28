@@ -5,7 +5,9 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { SettingsService } from "../../settings/settings.service";
 import type { Interactive } from "../whatsapp.provider";
 import { LeadsService } from "../../leads/leads.service";
-import { answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
+import { ASKS_IF_BOT, CHANGES_MIND } from "./chat-signals";
+import { withoutSharedStart } from "./intake.options";
+import { constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
 import { bestNeed, loanPurposes } from "./intake.need";
 import { isReference, resolveReply } from "./intake.refs";
@@ -40,6 +42,8 @@ type Extracted = {
   browse?: { step: "groups" } | { step: "group"; index: number } | null;
   /** They sent a file, photo, video or voice note instead of text: its kind. */
   sent_file?: string | null;
+  /** They asked whether they are talking to a person. */
+  asked_bot?: boolean;
 };
 
 type ConversationRef = { id: string; leadId: string | null; name: string | null };
@@ -55,6 +59,8 @@ const MAX_HISTORY = 16;
 const ENOUGH_ANSWERS = 90;
 /** A question the customer has not answered usefully is explained once, then skipped for the expert to cover on the call. */
 const MAX_TRIES = 2;
+/** However they answer, one question is not put more than this many times running. */
+const MAX_SAME_QUESTION = 4;
 /** Whose question it is, for the follow-up questions that are about another person ("Their monthly income"). */
 const aboutKey = (key: string): string | undefined =>
   key !== "coApplicant" && /^coApplicant/.test(key) ? "the co-applicant, the person applying with the customer" : key !== "extraEarner" && /^extraEarner/.test(key) ? "the other earning member of the family whose income is counted" : undefined;
@@ -136,6 +142,8 @@ export function plainReply(plan: Plan, options: OptionSet | null): { text: strin
 export class IntakeService {
   private readonly log = new Logger("WhatsAppIntake");
   /** How many times in a row one question has gone unanswered, per chat. Kept in memory: a restart only gives a question a fresh chance. */
+  /** How many times running each open question has been put. */
+  private readonly asked = new Map<string, number>();
   private readonly tries = new Map<string, number>();
 
   constructor(
@@ -201,6 +209,7 @@ export class IntakeService {
     const extracted: Extracted | null = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : notSure || resume ? {} : await this.extract(turns, asked, before);
     if (!extracted) return { text: null, handoff: true };
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
+    let loanChanged: string | null = null;
     // These are decided on the customer's LATEST typed message only, in code, so an old message cannot keep raising them.
     if (!tap && !media) {
       const latest = await this.prisma.whatsAppMessage.findFirst({
@@ -210,6 +219,20 @@ export class IntakeService {
       });
       const raw = latest?.body ?? "";
       extracted.shared_private_number = scrub(raw) !== raw;
+      extracted.asked_bot = ASKS_IF_BOT.test(raw);
+      if (extracted.asked_bot) extracted.their_question = null;
+      // "Not a purchase, a loan on my own flat": the loan already noted is changed when their words clearly point elsewhere.
+      if (before.loanSlug && CHANGES_MIND.test(raw)) {
+        const said = typeof extracted.loan_slug === "string" && loanFor(extracted.loan_slug) ? extracted.loan_slug : bestNeed(raw);
+        if (said && said !== before.loanSlug && loanFor(said)) {
+          const product = await this.prisma.loanProduct.findUnique({ where: { slug: said }, select: { id: true } });
+          if (product) {
+            await this.prisma.lead.update({ where: { id: leadId }, data: { loanProduct: { connect: { id: product.id } } } });
+            loanChanged = loanFor(said)!.title;
+            before = await this.snapshot(leadId);
+          }
+        }
+      }
       extracted.wants_person = Boolean(extracted.wants_person) && WANTS_PERSON.test(raw);
       if (!ASKS_ABOUT.test(raw)) extracted.their_question = null;
     }
@@ -224,6 +247,10 @@ export class IntakeService {
     const volunteer = new Set(this.openAhead(before, asked).map((f) => f.key));
     const goingOn = tap?.kind === "more" && tap.yes;
     const { saved, figures, rejected, corrected } = await this.apply(leadId, extracted, allowed, tap || media ? "" : lastTyped, volunteer);
+    if (loanChanged) {
+      saved.push("loan");
+      corrected.push(`loan: ${loanChanged}`);
+    }
 
     // When the customer agrees to the longer questions, what they already said in earlier messages is read once, so nothing is asked again.
     if (goingOn) await this.catchUp(leadId, turns);
@@ -232,7 +259,9 @@ export class IntakeService {
     if (!tap && !media && asked.length === 1 && !saved.length && !corrected.length && !extracted.their_question && !extracted.wants_person && !notSure && !resume) {
       const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === asked[0]!.key) : undefined;
       const msg = lastTyped.trim();
-      if (field?.kind === "text" && msg.length >= 2 && msg.split(/\s+/).length <= 8 && !msg.includes("?") && !JUST_THANKS.test(msg) && !NOT_SURE.test(msg) && !STOP_ASKING.test(msg) && !RESUME_ASKING.test(msg)) {
+      // "My father owns it" is about ownership, not about where the property is.
+      const aboutOwner = /ocation|ddress/.test(`${field?.key} ${field?.label}`) && /\b(own(s|er|ed)?|father|mother|wife|husband|brother)\b/i.test(msg);
+      if (field?.kind === "text" && !aboutOwner && msg.length >= 2 && msg.split(/\s+/).length <= 8 && !msg.includes("?") && !JUST_THANKS.test(msg) && !NOT_SURE.test(msg) && !STOP_ASKING.test(msg) && !RESUME_ASKING.test(msg)) {
         const reading = resolveReply(field, msg, before.rows, before.loanSlug, before.lead?.city);
         if (reading.value) {
           await this.writeAnswer(leadId, field.label, reading.value.slice(0, 300));
@@ -303,6 +332,23 @@ export class IntakeService {
       this.tries.delete(`${leadId}:${openKey}`);
     }
 
+    // Whatever they say back, the same question is not put again and again: a person takes over, or it is left for the expert.
+    if (openKey && stillOpen && !media && !firstMessage) {
+      const k = `${leadId}:${openKey}`;
+      const times = (this.asked.get(k) ?? 0) + 1;
+      this.asked.set(k, times);
+      if (times >= MAX_SAME_QUESTION) {
+        this.asked.delete(k);
+        const field = after.loanSlug ? loanFor(after.loanSlug)?.fields.find((f) => f.key === openKey) : undefined;
+        if (field) {
+          await this.writeAnswer(leadId, field.label, "Not given on WhatsApp (for the expert to ask on the call)");
+          skipped = true;
+          retry = null;
+          after = await this.snapshot(leadId);
+        } else if (openKey !== "more_details") giveUp = true;
+      }
+    }
+
     // 2. Decide, in code, what to do next.
     let plan: Plan;
     let options: OptionSet | null = null;
@@ -334,7 +380,7 @@ export class IntakeService {
     }
 
     // 3. Word the reply.
-    const written = await this.write(turns, plan, extracted, saved, after, options, tap ? [] : figures, { retry, skipped, late, returning, corrected, noted, another: opts.another ?? null, resumed: resume, newSection: plan.kind === "ask" && plan.ask[0]?.section && plan.ask[0].section !== asked[0]?.section ? plan.ask[0].section : null, summary: justFinished && !late ? this.summaryOf(after) : null, checklist: justFinished && !late ? checklistUrl(this.siteUrl(), after.loanSlug, after.applicant) : null, loanHelp: Boolean(!tap && !media && !firstMessage && plan.kind === "ask" && plan.ask[0]?.key === "loan_slug" && lastTyped.trim().length > 12) });
+    const written = await this.write(turns, plan, extracted, saved, after, options, tap ? [] : figures, { retry, skipped, late, returning, corrected, noted, another: opts.another ?? null, resumed: resume, newSection: plan.kind === "ask" && plan.ask[0]?.section && plan.ask[0].section !== asked[0]?.section ? plan.ask[0].section : null, summary: justFinished && !late ? this.summaryOf(after) : null, checklist: justFinished && !late ? checklistUrl(this.siteUrl(), after.loanSlug, after.applicant) : null, loanHelp: Boolean(!tap && !media && !firstMessage && plan.kind === "ask" && plan.ask[0]?.key === "loan_slug" && lastTyped.trim().length > 12 && /property|flat|house|shop|office|factory|business|ghar|dukaan|घर|दुकान|व्यवसाय|मालमत्ता/i.test(lastTyped)) });
     if (!written) return { text: null, handoff: plan.kind === "handoff" };
     return { text: written.text, handoff: plan.kind === "handoff", ...(written.options ? { options: written.options } : {}) };
   }
@@ -371,6 +417,9 @@ export class IntakeService {
     const loanSlug = lead?.loanProduct?.slug ?? null;
     const answers = answersByKey(loanSlug, rows);
     const applicant = rows.find((r) => r.key === answerKey(ROW_YOU_ARE))?.value ?? null;
+    // "Proprietor" already says the income is self-employed and the business a proprietorship.
+    const loan = loanFor(loanSlug);
+    for (const seed of loan ? [incomeTypeSeed(loan, applicant), constitutionSeed(loan, applicant)] : []) if (seed && !(answers[seed.key] ?? "").trim()) answers[seed.key] = seed.value;
     const more = (rows.find((r) => r.key === answerKey(ROW_MORE))?.value as "Yes" | "No" | undefined) ?? undefined;
     const rangeLabel = rows.find((r) => r.key === answerKey("Loan amount asked (range chosen)"))?.value ?? null;
     // Part 1, in this order: the loan and the amount as tap lists, then who they are
@@ -482,6 +531,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
 - shared_private_number: true if they sent a PAN, Aadhaar, OTP, password, card or bank account number (these appear as [... removed]).
 - "evidence": copy the EXACT words from the customer's latest message that state the answer. Do not paraphrase. If you cannot quote words that state it, do not give that answer at all. A message that is a question, a complaint or a correction is NOT an answer to the question just asked: leave "answers" empty for it.
 - "corrections": only when the customer clearly says an earlier answer was wrong or changes it ("correction", "not X but Y", "actually", "I meant"). "key" must be one of the answers already given, or one of name, city, loan_amount, applicant (for those, "value" is the new name or city as plain text, or the amount as a rupee number); "value" is the new value, in the same form as an answer; "evidence" is their exact words.
+- city: write it in English letters, whatever language they typed in ("डोंबिवली" is Dombivli, "ठाणे" is Thane).
 - city: write the full name of the city ("mum" or "bom" means Mumbai, "blr" Bengaluru, "del" or "ndls" Delhi, "hyd" Hyderabad).
 - A reply such as "same", "same as above" or "wahi" points back at something they said before. Never give the word "same" as a value: give the earlier value itself (for a place, the place they named earlier${snap.lead?.city ? `, for example ${snap.lead.city}` : ""}), or leave it out if you cannot tell which.
 - their_question: a question asked in their LATEST message only (rates, approval, documents...) in a few words, else null. Do not repeat a question from an earlier message.`;
@@ -886,7 +936,7 @@ After that, ask your first question. If your first question is which loan they n
       );
     }
     if (x.sent_file === "audio") lines.push("They sent a voice note, which you cannot listen to here. Kindly say so and ask them to type, or tap an option, instead. Then ask the question again.");
-    else if (x.sent_file?.startsWith("saved")) {
+    else if (x.sent_file?.startsWith("saved") && x.sent_file !== "saved_locked") {
       const what = x.sent_file === "saved_image" ? "photo" : x.sent_file === "saved_video" ? "video" : x.sent_file === "saved_audio" ? "voice note" : "document";
       lines.push(`They sent a ${what} and it has been saved safely on their file. Say "${what}" exactly as written here, never another word. Thank them warmly in one line, say our expert will ${what === "voice note" ? "listen to" : "look at"} it, and that they need not send anything else for now. Then ask the question again.`);
     }
@@ -894,7 +944,9 @@ After that, ask your first question. If your first question is which loan they n
     else if (x.sent_file === "not_saved_too_large") lines.push("They sent a file that is too big (the limit is 16 MB). Kindly ask them to send a smaller one or a photo, or say our expert will collect it later. Then ask the question again.");
     else if (x.sent_file === "not_saved_failed") lines.push("They sent a file but it could not be saved just now. Apologise briefly, ask them to try once more, or say our expert will collect it later. Then ask the question again.");
     else if (x.sent_file === "video") lines.push("They sent a video, which cannot be opened here. Kindly ask for a photo or PDF instead, or say our expert will collect it later. Then ask the question again.");
-    else if (x.sent_file) lines.push("They sent something that cannot be opened here. Kindly say so and ask them to type or tap an option instead. Then ask the question again.");
+    else if (x.sent_file && x.sent_file !== "saved_locked") lines.push("They sent something that cannot be opened here. Kindly say so and ask them to type or tap an option instead. Then ask the question again.");
+    if (x.asked_bot) lines.push("They asked whether they are talking to a person. Begin by saying plainly that you are Ria, an automated AI assistant, and that they can type agent to reach a team member. Then ask the question below.");
+    if (x.sent_file === "saved_locked") lines.push("The document they sent is locked with a password, so it cannot be opened. Kindly ask them to send a copy without a password. Then ask the question again.");
     if (x.shared_private_number) lines.push("They sent a private number (it was hidden from you). Tell them kindly not to share such numbers here.");
     if (x.their_question) lines.push(`They asked: "${x.their_question}". It has been noted for the expert. If it is a decision question (which bank is best, whether they will get the loan, how much they can get, what rate), do NOT guess, do NOT name any bank, rate or amount: say plainly that an expert will review their details and give a proper answer, and that you have noted the question. Otherwise answer in one or two safe sentences with no promises. Then ask the question below again, because it is still open.`);
     if (extra.retry && /too small/i.test(extra.retry)) lines.push("Their last reply was a number that is too small to be rupees. In ONE short sentence say that it looks too small and ask whether they meant lakh or crore, asking them to type it with the unit, for example 5 crore. Say nothing else and do not mention any other detail.");
@@ -978,7 +1030,7 @@ After that, ask your first question. If your first question is which loan they n
     }
     if (!body) return null;
     // two choices must never show the same title (a long name cut short can look identical to another)
-    const shown = options.choices.map((c, i) => shorten(titles.length === options.choices.length && titles[i] ? titles[i]! : c.english, limit));
+    const shown = withoutSharedStart(options.choices.map((c, i) => (titles.length === options.choices.length && titles[i] ? titles[i]! : c.english))).map((t) => shorten(t, limit));
     const clash = shown.some((t, i) => shown.indexOf(t) !== i);
     const rows = options.choices.map((c, i) => {
       const title = clash ? shorten(`${i + 1}. ${shown[i]!.replace(/…$/, "")}`, limit) : shown[i]!;
@@ -988,7 +1040,8 @@ After that, ask your first question. If your first question is which loan they n
     });
     // when titles had to be shortened, the full names go in the message so none is ever unclear
     const cut = options.choices.some((c, i) => rows[i]!.title !== c.english);
-    const full = cut && options.kind === "list" ? `${body}\n\n${options.choices.map((c, i) => `${i + 1}. ${c.english}`).join("\n")}`.slice(0, 1000) : body;
+    const named = (i: number, english: string) => (detectLanguage(turns) !== "en" && titles.length === options.choices.length && titles[i] ? titles[i]! : english);
+    const full = cut && options.kind === "list" ? `${body}\n\n${options.choices.map((c, i) => `${i + 1}. ${named(i, c.english)}`).join("\n")}`.slice(0, 1000) : body;
     const content: Interactive = options.kind === "buttons" ? { kind: "buttons", body, buttons: rows } : { kind: "list", body: full, button: menu, rows };
     return { text: full, options: content };
   }

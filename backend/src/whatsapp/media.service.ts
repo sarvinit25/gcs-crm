@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, Optional } from "@nestjs/common";
+import { EventsService } from "../events/events.service";
 import { randomUUID } from "crypto";
 import { PrismaService } from "../prisma/prisma.service";
 import { detectMedia, safeFileName } from "../documents/file-sniff";
@@ -8,11 +9,23 @@ import { WHATSAPP_PROVIDER, type WhatsAppProvider } from "./whatsapp.provider";
 // WhatsApp itself stops at about 16 MB for a video, so that is the most that can arrive.
 const MAX_BYTES = 16 * 1024 * 1024;
 
-export type SavedFile = { saved: true; fileName: string } | { saved: false; reason: "unsupported" | "too_large" | "failed" };
+export type SavedFile = { saved: true; fileName: string; locked?: boolean } | { saved: false; reason: "unsupported" | "too_large" | "failed" };
+
+/** Whether a PDF cannot be opened without a password. Many bank PDFs are encrypted yet open freely, so it is really tried. */
+async function needsPassword(data: Buffer): Promise<boolean> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const pdfParse = require("pdf-parse/lib/pdf-parse.js") as (b: Buffer, o?: object) => Promise<unknown>;
+    await pdfParse(data, { max: 1 });
+    return false;
+  } catch (e) {
+    return (e as { name?: string })?.name === "PasswordException" || /password/i.test(String((e as Error)?.message ?? ""));
+  }
+}
 
 /**
  * Keeps a file a customer sent on WhatsApp: fetched from Meta, checked by its contents (the same rule as staff uploads),
- * filed in the private bucket and listed on the lead. Nothing is ever read out of it here.
+ * filed in the private bucket and listed on the lead. Reading it into the CAM happens afterwards, as for a file staff upload.
  */
 @Injectable()
 export class MediaService {
@@ -22,6 +35,7 @@ export class MediaService {
     private prisma: PrismaService,
     private storage: StorageService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
+    @Optional() private events?: EventsService,
   ) {}
 
   async save(input: { leadId: string; mediaId: string; fileName?: string | null; caption?: string | null }): Promise<SavedFile> {
@@ -34,15 +48,17 @@ export class MediaService {
       const fileName = safeFileName(input.fileName || `whatsapp-${new Date().toISOString().slice(0, 10)}${detected.extension}`, detected.extension);
       const objectKey = `whatsapp/${input.leadId}/${randomUUID()}${detected.extension}`;
       const stored = await this.storage.put(objectKey, data, detected.mime);
-      await this.prisma.leadFile.create({
+      const created = await this.prisma.leadFile.create({
         data: { leadId: input.leadId, fileName, objectKey, mimeType: detected.mime, sizeBytes: stored?.size ?? data.length, source: "whatsapp", caption: input.caption?.slice(0, 500) || null },
       });
       // A customer sending a document moves "Not received" to "Some received"; staff still decide when it is complete.
       await this.prisma.lead.updateMany({ where: { id: input.leadId, documentsStatus: "NONE" }, data: { documentsStatus: "PARTIAL" } });
-      return { saved: true, fileName };
+      const locked = detected.mime === "application/pdf" && (await needsPassword(data));
+      if (!locked) this.events?.emit("LEAD_FILE_ADDED", { leadId: input.leadId, fileId: created?.id });
+      return { saved: true, fileName, ...(locked && { locked }) };
     } catch (err) {
       this.log.error(`Could not save a WhatsApp file: ${(err as Error).message}`);
-      return { saved: false, reason: "failed" };
+      return { saved: false, reason: /too large|too big/i.test((err as Error).message) ? "too_large" : "failed" };
     }
   }
 }

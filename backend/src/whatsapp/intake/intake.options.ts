@@ -144,3 +144,12 @@ export function optionsFor(key: string, field?: Pick<IntakeField, "kind" | "opti
 }
 
 export { rupees };
+
+/** Choices that all begin with the same words ("Drop-Line Overdraft ...") would look alike once cut short: those words go. */
+export function withoutSharedStart(titles: string[]): string[] {
+  if (titles.length < 2) return titles;
+  const words = titles.map((t) => t.split(" "));
+  let n = 0;
+  while (words.every((w) => w.length > n + 1 && w[n] === words[0]![n])) n++;
+  return n >= 2 ? words.map((w) => w.slice(n).join(" ").replace(/^\((.*)\)$/, "$1")) : titles;
+}

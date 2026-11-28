@@ -63,6 +63,18 @@ export function incomeTypeSeed(loan: IntakeLoan, applicant: string | null | unde
   return value ? { key: field.key, value } : null;
 }
 
+/** What "what describes you best" already answers about how the business is set up, where only one choice can be meant. */
+export function constitutionSeed(loan: IntakeLoan, applicant: string | null | undefined): { key: string; value: string } | null {
+  const field = loan.fields.find((f) => f.key === "constitution");
+  const who = applicant?.trim().toLowerCase();
+  const want = who === "proprietor" ? /proprietor/i : who === "partner" ? /^partnership/i : who === "professional" ? /professional/i : null;
+  if (!field || !want) return null;
+  const hits = (field.options ?? []).filter((o) => want.test(o));
+  // "Partner" could mean a partnership or an LLP where they are listed apart.
+  if (hits.length !== 1 || (who === "partner" && (field.options ?? []).includes("LLP"))) return null;
+  return { key: field.key, value: hits[0]! };
+}
+
 /** What a chosen kind of loan already answers, and what a question already answered under another key answers, as part of the answers so far. */
 export function withSeeds(loan: IntakeLoan, answers: Answers): Answers {
   const seeds = answers["loanKind"] ? (loan.kindSeeds[answers["loanKind"]] ?? {}) : {};

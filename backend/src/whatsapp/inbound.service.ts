@@ -7,6 +7,7 @@ import { LeadsService } from "../leads/leads.service";
 import { AssistantService, type ChatMessage as ChatTurn } from "../assistant/assistant.service";
 import { ConversationsService } from "./conversations.service";
 import { IntakeService } from "./intake/intake.service";
+import { FILE_ACK_QUIET_MS, OPT_OUT } from "./intake/chat-signals";
 import { MediaService, type SavedFile } from "./media.service";
 import { CaLegalDesk } from "./ca-legal.service";
 import { asksForService } from "./ca-legal";
@@ -72,6 +73,8 @@ export class InboundService {
   private pending = new Set<Promise<void>>();
   /** A team member's running chat with the assistant, forgotten after the idle timeout. */
   private memory = new Map<string, { turns: ChatTurn[]; at: number }>();
+  /** When each chat was last told its file had arrived. */
+  private fileAcks = new Map<string, number>();
 
   constructor(
     private prisma: PrismaService,
@@ -310,6 +313,14 @@ export class InboundService {
     // Ria, when switched on, takes the conversation: she asks the website's questions and saves the answers on the lead.
     // "status" and a request for a person still work as before. If she cannot answer, the lines below take over.
     const wantsPerson = /^(agent|human|person|callback|call me|talk to)\b/.test(text);
+    // "Stop messaging me" is obeyed at once: one short goodbye, and nothing more is sent by the assistant.
+    if (m.type === "text" && !inProfile && OPT_OUT.test(m.body ?? "")) {
+      await this.flagForPerson(conversation, `Asked us to stop messaging: ${m.body ?? ""}`);
+      const bye = "Understood. We will not send you any more questions here. If you need help later, just send us a message.";
+      const sent = await this.say(phone, bye);
+      if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: bye, waMessageId: sent.waMessageId });
+      return;
+    }
     const typedOrTapped = m.type === "text" || (m.type === "interactive" && Boolean(m.replyId));
     // Someone asking about GST, ITR, an agreement or a title check is not asking about a loan. The CA & Legal desk answers,
     // takes down what they need, and hands the chat to the team.
@@ -330,7 +341,13 @@ export class InboundService {
       void this.provider.showTyping(m.id);
       // Everything they send is kept on the lead (above). Nothing is read out of it here.
       let kind = m.type;
-      if (kept) kind = kept.saved ? `saved_${m.type}` : `not_saved_${kept.reason}`;
+      if (kept) kind = kept.saved ? (kept.locked ? "saved_locked" : `saved_${m.type}`) : `not_saved_${kept.reason}`;
+      // Many files sent together get one "received", not one each; a file that failed or is locked is always spoken about.
+      if (kept?.saved && !kept.locked) {
+        const last = this.fileAcks.get(conversation.id) ?? 0;
+        this.fileAcks.set(conversation.id, Date.now());
+        if (Date.now() - last < FILE_ACK_QUIET_MS) return;
+      }
       const ai = await this.intake.reply({ id: conversation.id, leadId: conversation.leadId, name: conversation.name }, undefined, kind);
       if (ai.text) {
         const sent = ai.options ? await this.sayOptions(phone, ai.options) : await this.say(phone, ai.text);

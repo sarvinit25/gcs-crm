@@ -1,0 +1,30 @@
+import { ASKS_IF_BOT, CHANGES_MIND, OPT_OUT } from "./chat-signals";
+
+describe("what a customer's words signal", () => {
+  it("hears a request to stop", () => {
+    for (const t of ["stop", "STOP.", "you are useless, stop messaging me", "please don't message me", "unsubscribe", "message mat karo", "मेसेज मत करो", "मेसेज करू नका"]) expect(OPT_OUT.test(t)).toBe(true);
+    for (const t of ["I want to stop my old EMI", "don't know", "bus stop Andheri", "my shop is near the stop", "call me"]) expect(OPT_OUT.test(t)).toBe(false);
+  });
+  it("knows when they ask whether it is a person", () => {
+    for (const t of ["are you a real person or bot", "are you human?", "is this a bot", "aap bot ho kya"]) expect(ASKS_IF_BOT.test(t)).toBe(true);
+    expect(ASKS_IF_BOT.test("are you giving home loans")).toBe(false);
+  });
+  it("sees a change of mind", () => {
+    expect(CHANGES_MIND.test("nahi nahi ghar kharidna nahi hai")).toBe(true);
+    expect(CHANGES_MIND.test("I need a loan")).toBe(false);
+  });
+});
+
+describe("not asking again what the opening answer already said", () => {
+  const { constitutionSeed, loanFor, incomeTypeSeed } = jest.requireActual("./intake.engine");
+  const { withoutSharedStart } = jest.requireActual("./intake.options");
+  it("fills how the business is set up for a proprietor", () => {
+    expect(constitutionSeed(loanFor("dlod"), "Proprietor")).toEqual({ key: "constitution", value: "Proprietorship" });
+    expect(incomeTypeSeed(loanFor("dlod"), "Proprietor")?.value).toBe("Self-Employed");
+    expect(constitutionSeed(loanFor("dlod"), "Salaried")).toBeNull();
+  });
+  it("drops the words every choice begins with", () => {
+    expect(withoutSharedStart(["Drop-Line Overdraft (DOD)", "Drop-Line Overdraft Balance Transfer"])).toEqual(["DOD", "Balance Transfer"]);
+    expect(withoutSharedStart(["Home Loan Balance Transfer", "Home Loan Top-Up"])).toEqual(["Balance Transfer", "Top-Up"]);
+  });
+});

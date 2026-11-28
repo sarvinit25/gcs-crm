@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, Injectable, Logger, NotFoundException, OnModuleInit, Optional } from "@nestjs/common";
 import { EventsService } from "../events/events.service";
 import { classifyDocument } from "../documents/document-kinds";
-import { parseId, whoseCard } from "./id-parse";
+import { looksLikeIdentityPaper, parseId, whoseCard } from "./id-parse";
 import { readIdText } from "./id-ocr";
 import { belongsToApplicant, isNewLoanPaper, limitToFileKind, onlyBlanks } from "./cam-fill";
 import { ConfigService } from "@nestjs/config";
@@ -55,7 +55,9 @@ export class DocumentReaderService implements OnModuleInit {
       if (user && doc?.application.leadId) this.queueDocument(doc.application.leadId, doc, user as unknown as AuthUser);
     });
     this.events?.on("LEAD_FILE_ADDED", async (p) => {
-      const user = await this.prisma.user.findUnique({ where: { id: String(p.userId) }, select: { id: true, name: true, email: true, role: true } });
+      const pick = { id: true, name: true, email: true, role: true } as const;
+      // A file the customer sent on WhatsApp has no staff member behind it: it is read in an administrator's name.
+      const user = p.userId ? await this.prisma.user.findUnique({ where: { id: String(p.userId) }, select: pick }) : await this.prisma.user.findFirst({ where: { role: Role.ADMIN, active: true }, select: pick });
       if (user) await this.inTurn(String(p.leadId), () => this.readLeadFile(String(p.leadId), String(p.fileId), user as unknown as AuthUser));
     });
   }
@@ -73,6 +75,11 @@ export class DocumentReaderService implements OnModuleInit {
     // Identity papers never go to the AI: they are read on our own server and fill only the lead's own details.
     if (NEVER_READ_CATEGORIES.includes(file.category)) return this.idIntoLead(leadId, file, user);
     const buffer = await this.storage.get(file.objectKey);
+    // A photo rarely says what it is in its name, so it is looked at on our own server first: an identity card never goes out.
+    if (file.mimeType.startsWith("image/")) {
+      const seen = await readIdText(buffer, file.mimeType).catch(() => "");
+      if (looksLikeIdentityPaper(seen)) return this.idIntoLead(leadId, file, user);
+    }
     const local = await this.tryStatement(buffer, file.fileName);
     let patch: CamPatch | null = local ? (local.fill as unknown as CamPatch) : null;
     if (!local) {
