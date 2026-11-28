@@ -8,6 +8,8 @@ import { AssistantService, type ChatMessage as ChatTurn } from "../assistant/ass
 import { ConversationsService } from "./conversations.service";
 import { IntakeService } from "./intake/intake.service";
 import { FILE_ACK_QUIET_MS, OPT_OUT } from "./intake/chat-signals";
+import { DocumentAskService } from "./document-ask.service";
+import { ASKS_FOR_LIST } from "./doc-identify";
 import { MediaService, type SavedFile } from "./media.service";
 import { CaLegalDesk } from "./ca-legal.service";
 import { asksForService } from "./ca-legal";
@@ -88,6 +90,7 @@ export class InboundService {
     private profile: LoanProfileService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
     @Optional() private events?: EventsService,
+    @Optional() private documentsAsk?: DocumentAskService,
   ) {}
 
   /**
@@ -321,6 +324,15 @@ export class InboundService {
       if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: bye, waMessageId: sent.waMessageId });
       return;
     }
+    // "Which documents do you need?" is answered with the list for their loan, less what has already arrived.
+    if (m.type === "text" && !inProfile && conversation.leadId && this.documentsAsk && ASKS_FOR_LIST.test(m.body ?? "")) {
+      const list = await this.documentsAsk.message(conversation.leadId);
+      if (list) {
+        const sent = await this.say(phone, list);
+        if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: list, waMessageId: sent.waMessageId });
+        return;
+      }
+    }
     const typedOrTapped = m.type === "text" || (m.type === "interactive" && Boolean(m.replyId));
     // Someone asking about GST, ITR, an agreement or a title check is not asking about a loan. The CA & Legal desk answers,
     // takes down what they need, and hands the chat to the team.
@@ -342,6 +354,14 @@ export class InboundService {
       // Everything they send is kept on the lead (above). Nothing is read out of it here.
       let kind = m.type;
       if (kept) kind = kept.saved ? (kept.locked ? "saved_locked" : `saved_${m.type}`) : `not_saved_${kept.reason}`;
+      // A saved file is answered once the files stop coming: what arrived, and what the loan still needs.
+      if (kept?.saved && !kept.locked && this.documentsAsk && conversation.leadId) {
+        this.documentsAsk.arrived(conversation.id, conversation.leadId, kept.kind ?? null, async (text) => {
+          const sent = await this.say(phone, text);
+          if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: text, waMessageId: sent.waMessageId });
+        });
+        return;
+      }
       // Many files sent together get one "received", not one each; a file that failed or is locked is always spoken about.
       if (kept?.saved && !kept.locked) {
         const last = this.fileAcks.get(conversation.id) ?? 0;
