@@ -310,8 +310,9 @@ export class InboundService {
     let reply: string | null = null;
     let flag = false;
     const firstName = conversation.name ? conversation.name.split(" ")[0]! : null;
-    const wantsProfile = /^(apply|start|continue|resume|loan details|my details|loan profile|apply for (a )?loan)$/.test(text);
-    const inProfile = conversation.profileState === "active" && m.type === "text";
+    // The older fixed questionnaire answers these words only when Ria is off: with her on, "continue" belongs to her chat.
+    const wantsProfile = !this.intake.enabled() && /^(apply|start|continue|resume|loan details|my details|loan profile|apply for (a )?loan)$/.test(text);
+    const inProfile = !this.intake.enabled() && conversation.profileState === "active" && m.type === "text";
 
     // Ria, when switched on, takes the conversation: she asks the website's questions and saves the answers on the lead.
     // "status" and a request for a person still work as before. If she cannot answer, the lines below take over.
