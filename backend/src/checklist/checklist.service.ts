@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { ChecklistApplicantType, EmploymentType, Prisma, Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { placeDocuments } from "../customer-form/checklist-files";
 import type { AuthUser } from "../auth/auth.decorators";
 
 type ApplicantProfile = {
@@ -87,24 +88,27 @@ export class ChecklistService {
       select: {
         loanProductId: true,
         applicants: { where: { isPrimary: true }, take: 1 },
-        documents: { select: { category: true } },
+        documents: { select: { id: true, category: true, fileName: true, checklistItem: true } },
         checklistMarks: { select: { documentTypeId: true, given: true } },
       },
     });
     if (!application) throw new NotFoundException("Application not found");
 
     const bucket = resolveChecklistBucket(application.applicants[0]);
-    const uploadedCategories = new Set(application.documents.map((d) => d.category));
     const marks = new Map(application.checklistMarks.map((m) => [m.documentTypeId, m.given]));
 
     const items = await this.itemsFor(application.loanProductId, bucket);
+
+    // Each file counts for its own line, so one PAN card does not mark every identity paper as received.
+    const placed = placeDocuments(items.map((i) => ({ label: i.name, category: i.category })), application.documents);
+    const received = new Set(application.documents.map((d) => `${d.category}|${placed.get(d.id) ?? ""}`));
 
     const result = items.map((i) => ({
       id: i.id,
       label: i.name,
       description: i.description,
       category: i.category,
-      status: statusFor(i, marks, uploadedCategories),
+      status: statusFor({ id: i.id, category: `${i.category}|${i.name}` }, marks, received),
     }));
 
     return {

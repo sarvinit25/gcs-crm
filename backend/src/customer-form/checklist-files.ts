@@ -7,6 +7,9 @@ export type Filed = { id: string; category: string; fileName: string; checklistI
 
 /** Words that name one particular document, as people write them in labels and file names. */
 const KINDS: RegExp[] = [
+  // A running loan's papers and a property tax bill are named in several ways.
+  /\bsoa\b|statement of account|sanction letter|loan.*sanction|sanction.*loan/,
+  /tax (receipt|bill)|property tax/,
   /\bpan\b/,
   /aadh?a+r/,
   /passport[- ]size|photograph|\bphoto\b/,

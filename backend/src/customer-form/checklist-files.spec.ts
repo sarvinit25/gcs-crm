@@ -28,3 +28,12 @@ describe("the customer's own credit report", () => {
     expect(withCibilLine(lines)).toHaveLength(2);
   });
 });
+
+describe("running-loan papers and tax bills", () => {
+  const lines = [{ label: "Running loans: sanction letter and latest statement (SOA) for each", category: "Sanction letter" }, { label: "Plans", category: "Sanction letter" }];
+  it("go under their own lines", () => {
+    expect(placeDocuments(lines, [{ id: "1", category: "Sanction letter", fileName: "SOA HL Decor.pdf" }]).get("1")).toBe(lines[0]!.label);
+    const tax = [{ label: "Latest property tax receipt", category: "Property papers" }, { label: "Society share certificate", category: "Property papers" }];
+    expect(placeDocuments(tax, [{ id: "2", category: "Property papers", fileName: "Property Tax Bill 26-27.pdf" }]).get("2")).toBe(tax[0]!.label);
+  });
+});
