@@ -7,10 +7,18 @@ import type { CamData, CamSection } from "../lib/cam";
 
 type Company = { name: string; phone: string; email: string };
 type Closed = { state: "submitted" | "expired" | "revoked"; company: Company; firstName: string };
+type Gate = { state: "code"; company: Company; emailHint: string; validMinutes: number };
+
+// The pass given after the emailed code, kept only for this browser tab.
+const pass = {
+  get: (token: string) => { try { return sessionStorage.getItem(`gcs_cam_${token}`) ?? ""; } catch { return ""; } },
+  set: (token: string, value: string) => { try { sessionStorage.setItem(`gcs_cam_${token}`, value); } catch { /* the page still works until it is closed */ } memory.set(token, value); },
+};
+const memory = new Map<string, string>();
 type Open = { state: "open"; company: Company; firstName: string; familyLabel: string; expiresAt: string | null; sections: CamSection[]; data: CamData; progress: number; missing: { section: string; label: string }[] };
 
 async function call<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/crm/api/public/cam/${encodeURIComponent(token)}${path}`, { ...init, headers: { "Content-Type": "application/json", ...init.headers } });
+  const res = await fetch(`/crm/api/public/cam/${encodeURIComponent(token)}${path}`, { ...init, headers: { "Content-Type": "application/json", "x-form-session": memory.get(token) ?? pass.get(token), ...init.headers } });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const message = Array.isArray(body?.message) ? body.message.join(", ") : body?.message;
@@ -36,10 +44,57 @@ function Frame({ company, children }: { company?: Company; children: React.React
   );
 }
 
+/** Before the form opens: the customer types their email, gets a six-digit code, and enters it. */
+function CodeStep({ token, gate, onOpened }: { token: string; gate: Gate; onOpened: () => void }) {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (job: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try { await job(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+  const send = () => run(async () => { await call(token, "/code", { method: "POST", body: JSON.stringify({ email: email.trim() }) }); setSent(true); });
+  const verify = () => run(async () => {
+    const r = await call<{ session: string }>(token, "/verify", { method: "POST", body: JSON.stringify({ email: email.trim(), code }) });
+    pass.set(token, r.session);
+    onOpened();
+  });
+  return (
+    <div className="card p-6">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-pale text-gold-dark"><ShieldCheck className="h-5 w-5" /></span>
+      <h1 className="mt-4 text-base font-bold text-navy">Confirm it's you</h1>
+      <p className="mt-1 text-[13px] text-muted">To keep your details safe, we send a code to the email address we have for you ({gate.emailHint}). Type that email below to get it.</p>
+      <div className="mt-4 space-y-3">
+        <label className="block text-[12px] font-semibold text-muted">
+          Your email address
+          <input type="email" autoComplete="email" className="field mt-1 font-normal" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
+        </label>
+        {!sent ? (
+          <button className="btn-primary w-full justify-center" disabled={!email.includes("@") || busy} onClick={send}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Send me a code</button>
+        ) : (
+          <>
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">If that is the address we have, a code is on its way. It works for {gate.validMinutes} minutes.</p>
+            <label className="block text-[12px] font-semibold text-muted">
+              6-digit code
+              <input className="field mt-1 text-center font-mono text-lg tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+            </label>
+            <button className="btn-primary w-full justify-center" disabled={code.length !== 6 || busy} onClick={verify}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Open my form</button>
+            <button className="w-full text-center text-[13px] font-semibold text-navy underline" disabled={busy} onClick={() => { setSent(false); setCode(""); setError(null); }}>Send the code again</button>
+          </>
+        )}
+        {error && <p className="text-[13px] font-medium text-red-600">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
 /** The customer's side of the CAM: no login, the link is the credential. Saves as they go; sent in with one button. */
 export function CamPublicPage() {
   const { token } = useParams({ strict: false }) as { token: string };
-  const [view, setView] = useState<Open | Closed | null>(null);
+  const [view, setView] = useState<Open | Closed | Gate | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [data, setData] = useState<CamData>({});
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -49,14 +104,19 @@ export function CamPublicPage() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef<CamData>({});
 
-  useEffect(() => {
-    call<Open | Closed>(token, "").then((v) => { setView(v); if (v.state === "open") { setData(v.data); latest.current = v.data; } }).catch((e: Error) => setLoadError(e.message));
+  const load = useCallback(() => {
+    call<Open | Closed | Gate>(token, "").then((v) => { setView(v); if (v.state === "open") { setData(v.data); latest.current = v.data; } }).catch((e: Error) => setLoadError(e.message));
   }, [token]);
+  useEffect(load, [load]);
 
   const persist = useCallback(async () => {
     setSaved("saving");
-    try { await call(token, "", { method: "PUT", body: JSON.stringify({ data: latest.current }) }); setSaved("saved"); } catch { setSaved("error"); }
-  }, [token]);
+    try { await call(token, "", { method: "PUT", body: JSON.stringify({ data: latest.current }) }); setSaved("saved"); } catch (e) {
+      setSaved("error");
+      // The pass from the emailed code has run out: ask for a new one.
+      if (/confirm your email/i.test((e as Error).message)) load();
+    }
+  }, [token, load]);
 
   // saves a moment after the customer stops typing, so closing the page loses nothing
   const change = (section: string, key: string, value: unknown) => {
@@ -79,6 +139,8 @@ export function CamPublicPage() {
 
   if (loadError) return <Frame><div className="card p-6 text-center"><h1 className="text-base font-bold text-navy">This link is not valid</h1><p className="mt-2 text-sm text-muted">{loadError} Please ask us to send you a new one.</p></div></Frame>;
   if (!view) return <Frame><div className="grid place-items-center py-24"><Loader2 className="h-5 w-5 animate-spin text-navy" /></div></Frame>;
+
+  if (view.state === "code") return <Frame company={view.company}><CodeStep token={token} gate={view} onOpened={load} /></Frame>;
 
   if (done || view.state === "submitted") {
     return (

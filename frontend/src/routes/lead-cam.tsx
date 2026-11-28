@@ -10,7 +10,7 @@ import { CamLenderMatch } from "../components/cam-lender-match";
 import { StatementReader } from "../components/statement-reader";
 import type { CamData, CamSection } from "../lib/cam";
 
-type LinkInfo = { state: "open" | "submitted" | "expired" | "revoked" | null; token: string | null; expiresAt: string | null; createdAt: string | null; openedAt: string | null; lastSavedAt: string | null; submittedAt: string | null };
+type LinkInfo = { codeTo?: string | null; state: "open" | "submitted" | "expired" | "revoked" | null; token: string | null; expiresAt: string | null; createdAt: string | null; openedAt: string | null; lastSavedAt: string | null; submittedAt: string | null };
 type Cam = {
   lead: { id: string; leadNo: number; name: string; phone: string; productName: string | null };
   family: string;
@@ -139,6 +139,9 @@ export function LeadCamPage() {
           <button className="btn-primary" disabled={makeLink.isPending} onClick={() => makeLink.mutate()}>{makeLink.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} Create a link for the customer</button>
         )}
         {(makeLink.isError || revoke.isError) && <p className="text-[13px] font-medium text-red-700">{((makeLink.error ?? revoke.error) as Error).message}</p>}
+        <p className={`mb-1 text-[12px] font-semibold ${link.codeTo ? "text-emerald-700" : "text-amber-700"}`}>
+          {link.codeTo ? `The link asks for a code, emailed to ${link.codeTo}.` : "This lead has no email, so the link opens without a code. Add the email on the lead to protect it."}
+        </p>
         <p className="text-[12px] text-muted">The customer fills in their own details from the link and you fill in the rest here. Nothing from "Staff assessment" is ever shown to them.</p>
       </section>
 

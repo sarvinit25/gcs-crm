@@ -1951,6 +1951,11 @@ model CamCase {
   customerOpenedAt    DateTime?
   customerSavedAt     DateTime?
   customerSubmittedAt DateTime?
+  // The emailed one-time code that opens the link (only its hash is kept), and how it is being used.
+  otpHash             String?
+  otpExpiresAt        DateTime?
+  otpAttempts         Int       @default(0)
+  otpSentAt           DateTime?
 
   updatedByName String?
   createdAt     DateTime @default(now())

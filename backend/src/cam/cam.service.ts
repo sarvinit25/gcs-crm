@@ -1,13 +1,16 @@
 import { prefillFromAnswers } from "./cam-from-chat";
 import { EventsService } from "../events/events.service";
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { AuditAction, AuditActorType, Prisma, Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { LenderPoliciesService } from "../lender-policies/lender-policies.service";
 import { decryptSecret, encryptSecret } from "../security/secret-box";
-import { generateFormToken, hashFormToken, looksLikeFormToken } from "../customer-form/form-token";
+import { checkFormSession, generateFormCode, generateFormToken, hashFormCode, hashFormToken, looksLikeFormToken, maskEmail, signFormSession } from "../customer-form/form-token";
+import { AlertsService } from "../alerts/alerts.service";
+import { ConfigService } from "@nestjs/config";
+import { timingSafeEqual } from "node:crypto";
 import { formatDateTimeIST } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { analyse } from "./cam-analysis";
@@ -29,6 +32,10 @@ import {
 } from "./cam-schema";
 
 const DAY_MS = 86_400_000;
+const CODE_VALID_MINUTES = 10;
+const CODE_MAX_TRIES = 5;
+const CODE_RESEND_SECONDS = 60;
+const SESSION_HOURS = 3;
 /** Best fit first in the lender sheet. */
 const RANK: Record<string, number> = { STRONG: 0, POSSIBLE: 1, EXPERT_REVIEW: 2, EXCLUDED: 3 };
 
@@ -106,7 +113,54 @@ export class CamService {
     private settings: SettingsService,
     private policies: LenderPoliciesService,
     private events?: EventsService,
+    private alerts?: AlertsService,
+    private config?: ConfigService,
   ) {}
+
+  private get secret() {
+    return this.config!.getOrThrow<string>("JWT_SECRET");
+  }
+
+  /** The email the code goes to: the customer's, on file. None on file means the link opens without a code. */
+  private emailOn(lead: { email: string | null }): string | null {
+    return lead.email?.trim().toLowerCase() || null;
+  }
+
+  private requireSession(c: { id: string; lead: { email: string | null } }, session: string | undefined) {
+    if (this.emailOn(c.lead) && !checkFormSession(this.secret, c.id, session)) throw new ForbiddenException({ message: "Please confirm your email to continue.", code: "SESSION" });
+  }
+
+  /** Emails a one-time code to the address on file. The answer is the same whether or not the address matched. */
+  async sendCode(token: string, email: string) {
+    const c = await this.openCase(token);
+    const on = this.emailOn(c.lead);
+    if (!on) return { sent: false as const, codeRequired: false as const };
+    if (c.otpSentAt && Date.now() - c.otpSentAt.getTime() < CODE_RESEND_SECONDS * 1000) throw new BadRequestException("A code was sent a moment ago. Please check your email, or wait a minute for another.");
+    if (String(email ?? "").trim().toLowerCase() === on) {
+      const code = generateFormCode();
+      await this.prisma.camCase.update({ where: { id: c.id }, data: { otpHash: hashFormCode(this.secret, c.id, code), otpExpiresAt: new Date(Date.now() + CODE_VALID_MINUTES * 60_000), otpAttempts: 0, otpSentAt: new Date() } });
+      if (!(await this.alerts!.formCodeEmail(on, code, CODE_VALID_MINUTES))) throw new ServiceUnavailableException("We could not send the email just now. Please try again in a few minutes.");
+    }
+    return { sent: true as const, validMinutes: CODE_VALID_MINUTES };
+  }
+
+  /** Checks the emailed code and, if right, hands back a pass that opens this link for a few hours. */
+  async verifyCode(token: string, email: string, code: string) {
+    const c = await this.openCase(token);
+    const on = this.emailOn(c.lead);
+    const pass = () => ({ session: signFormSession(this.secret, c.id, Date.now() + SESSION_HOURS * 3_600_000) });
+    if (!on) return pass();
+    const bad = new BadRequestException("That code is not right, or it has expired. Please ask for a new one.");
+    if (!c.otpHash || !c.otpExpiresAt || c.otpExpiresAt <= new Date() || c.otpAttempts >= CODE_MAX_TRIES || String(email ?? "").trim().toLowerCase() !== on) throw bad;
+    const given = Buffer.from(hashFormCode(this.secret, c.id, String(code ?? "")));
+    const stored = Buffer.from(c.otpHash);
+    if (given.length !== stored.length || !timingSafeEqual(given, stored)) {
+      await this.prisma.camCase.update({ where: { id: c.id }, data: { otpAttempts: { increment: 1 } } });
+      throw bad;
+    }
+    await this.prisma.camCase.update({ where: { id: c.id }, data: { otpHash: null, otpExpiresAt: null, otpAttempts: 0 } });
+    return pass();
+  }
 
   private company() {
     return { name: this.settings.get<string>("org.name"), phone: this.settings.get<string>("org.phone"), email: this.settings.get<string>("org.email") };
@@ -225,6 +279,8 @@ export class CamService {
       missing: missingCore(family, data),
       link: {
         state,
+        // Who the code goes to; blank means the link opens without one.
+        codeTo: this.emailOn(lead) ? maskEmail(this.emailOn(lead)!) : null,
         token: state === "open" || state === "submitted" ? (c.tokenEnc ? decryptSecret(c.tokenEnc) : null) : null,
         expiresAt: c.tokenExpiresAt,
         createdAt: c.linkCreatedAt,
@@ -263,7 +319,7 @@ export class CamService {
     const now = new Date();
     await this.prisma.camCase.update({
       where: { id: c.id },
-      data: { tokenHash: hashFormToken(token), tokenEnc: encryptSecret(token), tokenExpiresAt: new Date(now.getTime() + days * DAY_MS), tokenRevokedAt: null, linkSentById: user.id, linkCreatedAt: now, customerSubmittedAt: null },
+      data: { tokenHash: hashFormToken(token), tokenEnc: encryptSecret(token), tokenExpiresAt: new Date(now.getTime() + days * DAY_MS), tokenRevokedAt: null, linkSentById: user.id, linkCreatedAt: now, customerSubmittedAt: null, otpHash: null, otpExpiresAt: null, otpAttempts: 0, otpSentAt: null },
     });
     await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM link`, ip });
     return this.get(leadId, user);
@@ -392,12 +448,15 @@ export class CamService {
     return c;
   }
 
-  async viewPublic(token: string) {
+  async viewPublic(token: string, session?: string) {
     const c = await this.loadByToken(token);
     const state = this.linkState(c)!;
     const company = this.company();
     const firstName = c.lead.name.split(/\s+/)[0] ?? c.lead.name;
     if (state !== "open") return { state, company, firstName };
+    // With an email on file the form stays shut until the emailed code has been entered.
+    const on = this.emailOn(c.lead);
+    if (on && !checkFormSession(this.secret, c.id, session)) return { state: "code" as const, company, emailHint: maskEmail(on), validMinutes: CODE_VALID_MINUTES };
     if (!c.customerOpenedAt) await this.prisma.camCase.update({ where: { id: c.id }, data: { customerOpenedAt: new Date() } });
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
@@ -419,8 +478,9 @@ export class CamService {
     };
   }
 
-  async savePublic(token: string, body: unknown) {
+  async savePublic(token: string, body: unknown, session?: string) {
     const c = await this.openCase(token);
+    this.requireSession(c, session);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };
@@ -430,8 +490,9 @@ export class CamService {
     return { ok: true, progress: progress(family, data, true), missing: missingCore(family, data, true) };
   }
 
-  async submitPublic(token: string, body: unknown) {
+  async submitPublic(token: string, body: unknown, session?: string) {
     const c = await this.openCase(token);
+    this.requireSession(c, session);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };
