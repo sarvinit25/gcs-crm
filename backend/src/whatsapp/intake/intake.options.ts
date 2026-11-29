@@ -41,6 +41,13 @@ export const AMOUNT_RANGES: { value: number; label: string }[] = [
   { value: 50_000_000, label: "Above ₹5 crore" },
 ];
 
+/** The range an amount falls in, by its label ("₹50 lakh – 1 crore" for 86 lakh). */
+export function rangeOf(amount: number): string | null {
+  const edges = [500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 50_000_000];
+  const i = edges.findIndex((e) => amount <= e);
+  return AMOUNT_RANGES[i === -1 ? AMOUNT_RANGES.length - 1 : i]?.label ?? null;
+}
+
 /** What the customer tapped, decoded from the id we put on the choice. */
 export type Tap =
   | { kind: "loan"; slug: string }

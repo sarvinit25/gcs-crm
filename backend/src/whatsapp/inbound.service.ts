@@ -127,10 +127,31 @@ export class InboundService {
     return given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
   }
 
+  /**
+   * Messages from one customer are handled one after another. Two typed in quick succession (or a tap and a typed answer) used
+   * to be worked on at the same time, each from the same saved answers, so each asked the next question: it came twice.
+   */
+  private lanes = new Map<string, Promise<void>>();
+
+  private laneOf(payload: unknown): string {
+    const from = ((payload as { entry?: { changes?: { value?: { messages?: { from?: string }[] } }[] }[] } | null)?.entry ?? [])
+      .flatMap((e) => e.changes ?? [])
+      .flatMap((c) => c.value?.messages ?? [])
+      .find((m) => m.from)?.from;
+    return from ?? "other";
+  }
+
   accept(payload: unknown) {
-    const work = this.process(payload)
+    const lane = this.laneOf(payload);
+    const behind = this.lanes.get(lane) ?? Promise.resolve();
+    const work: Promise<void> = behind
+      .then(() => this.process(payload))
       .catch((err: Error) => this.log.error(`Could not handle a WhatsApp call: ${err.message}`))
-      .finally(() => this.pending.delete(work));
+      .finally(() => {
+        this.pending.delete(work);
+        if (this.lanes.get(lane) === work) this.lanes.delete(lane);
+      });
+    this.lanes.set(lane, work);
     this.pending.add(work);
   }
 
