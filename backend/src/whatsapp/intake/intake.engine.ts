@@ -112,12 +112,45 @@ export function otherToSpecify(loanSlug: string, answers: Answers): IntakeField 
   return loan.fields.find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
 }
 
-/** The questions still to ask, in the form's order, and how many are left in all. */
-export function nextQuestions(loanSlug: string, answers: Answers, limit = 2) {
+/**
+ * Questions a first WhatsApp enquiry does not need. They stay on the website form, and the call-back covers them (and the AI
+ * still saves them if the customer volunteers the answer). Only the five most-asked loans are trimmed so far.
+ * Why: the chat asked for every existing loan's bank, size, rate and age; the co-applicant's income twice; rent in three places.
+ */
+const TRIMMED = new Set(["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan"]);
+const LATER = new Set([
+  // each running loan in detail: one total monthly EMI is enough to start (see EXISTING_LOAN_DETAIL for balance transfers)
+  "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
+  // "declined before" repeats the earlier "applied elsewhere" answers
+  "pastRejection", "pastRejectionNote",
+  // a second earner is the co-applicant, asked once; rent is asked once as other income
+  "extraEarner", "extraEarnerRelation", "extraEarnerAge", "extraEarnerWork", "extraEarnerEmployer", "extraEarnerIncome",
+  "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
+  "coApplicantMobile", "employerName",
+  // detail for the call-back
+  "salaryMode", "employerType", "bankStatements", "annualTurnover", "structure", "tenure", "propertyArea", "propertyUse", "monthlyRent", "ownerJoins", "mortgageWish",
+  "bookingPaid", "presentRate", "presentUsed", "primaryBank", "monthlyCredits", "constitution",
+]);
+/** For these the existing loan IS the case, so its details stay in the first conversation. */
+const EXISTING_LOAN_DETAIL = new Set(["loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "presentRate", "presentUsed", "mortgageWish"]);
+const TAKES_OVER = /balance transfer|top-?up|consolidat|refinanc|take.?over|move/i;
+
+/** Is this a question for the call-back, not the first chat? */
+export function isLater(loanSlug: string, key: string, answers: Answers): boolean {
+  if (!TRIMMED.has(loanSlug) || !LATER.has(key)) return false;
+  if (EXISTING_LOAN_DETAIL.has(key) && Object.entries(answers).some(([k, v]) => /^(homeLoanType|loanKind|requirement|purpose|structure|mortgageWish)$/.test(k) && TAKES_OVER.test(v))) return false;
+  return true;
+}
+
+/**
+ * The questions still to ask, in the form's order, and how many are left in all. With firstChat, the ones a first enquiry
+ * does not need are left out (the customer's own volunteered answers are still saved: see resolveField).
+ */
+export function nextQuestions(loanSlug: string, answers: Answers, limit = 2, firstChat = false) {
   const loan = loanFor(loanSlug);
   if (!loan) return { fields: [] as IntakeField[], remaining: 0 };
   const all = withSeeds(loan, answers);
-  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all));
+  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all) && !(firstChat && isLater(loanSlug, f.key, all)));
   return { fields: open.slice(0, limit), remaining: open.length };
 }
 

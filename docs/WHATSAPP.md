@@ -34,3 +34,6 @@ number or text is stored (as `lp-…` answers on the lead, shown with the lead's
 - Telecaller / staff: `GET /leads/:id/loan-profile` (progress, next question, answers) and `POST /leads/:id/loan-profile/answer` `{ reply, key? }`.
 - Website assistant (Ria): `GET /public/loan-profile/schema`, `GET /public/loan-profile/:leadId/next?token=…`, `POST /public/loan-profile/:leadId/answer` `{ reply, token }` using the lead's follow-up token.
 - Needs `OPENAI_API_KEY` only for the friendlier wording and for reading loosely written replies; without it the plain wording and reader are used.
+
+## Shorter first chat (five loans)
+For Home Loan, Loan Against Property, Business Loan, Overdraft Limit and Personal Loan the WhatsApp assistant no longer asks the per-loan detail of a first enquiry (each running loan's bank, size, rate and age; a second "declined before" question; a second earner and rent asked separately; salary mode and similar). One total monthly EMI is asked instead. These stay on the website form and for the call-back, and are still saved if the customer volunteers them. When the loan is a balance transfer, top-up or refinance, the existing loan's details are still asked. The list is `LATER` in `backend/src/whatsapp/intake/intake.engine.ts`; other loans are unchanged.

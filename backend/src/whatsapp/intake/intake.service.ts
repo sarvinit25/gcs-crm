@@ -439,7 +439,7 @@ export class IntakeService {
         const first = f.ask[0]!;
         const typeIt = (extracted.typing === "loan" && first.key === "loan_slug") || (extracted.typing === "amount" && first.key === "loan_amount");
         options = typeIt ? null : extracted.browse ? (extracted.browse.step === "groups" ? groupOptions() : groupLoanOptions(extracted.browse.index)) : f.options;
-        const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1).remaining : 0;
+        const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1, true).remaining : 0;
         plan = { kind: "ask", ask: f.ask, left };
       }
     }
@@ -527,7 +527,7 @@ export class IntakeService {
     if (snap.more === "No" || !snap.loanSlug) return [];
     const unclear = otherToSpecify(snap.loanSlug, snap.answers);
     if (unclear) return [{ key: `${unclear.key}__other`, question: `You chose "Other" for "${unclear.label}". Ask what it is, in a few words`, type: "text" }];
-    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1);
+    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1, true);
     const loan = loanFor(snap.loanSlug);
     return fields.map((f) => {
       // "Their monthly income" is the co-applicant's, never the customer's: the wording must say so.
@@ -910,7 +910,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
   /** The next few questions still open after the one just asked: the customer may answer these out of turn. */
   private openAhead(snap: Snapshot, asked: Ask[]) {
     if (!snap.loanSlug || !snap.basicsDone || snap.more !== "Yes") return [];
-    return nextQuestions(snap.loanSlug, snap.answers, 10).fields.filter((f) => !asked.some((a) => a.key === f.key));
+    return nextQuestions(snap.loanSlug, snap.answers, 10, true).fields.filter((f) => !asked.some((a) => a.key === f.key));
   }
 
   /** Is a loan question open right now? Then a reply is most likely its answer. */
