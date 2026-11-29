@@ -1,4 +1,4 @@
-import { SHEET_DEFINITIONS, cleanFormSheet, rupeeNumber } from "../customer-sheet/sheet-fields";
+import { SHEET_DEFINITIONS, cleanFormSheet, coApplicantFrom, rupeeNumber } from "../customer-sheet/sheet-fields";
 import { timingSafeEqual } from "node:crypto";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -72,7 +72,8 @@ function formFromRecords(app: FormApplication): FormData {
     tenureMonths: app.tenureMonths,
     purpose: app.purpose,
     references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation, address: r.address, kind: r.kind })),
-    sheet: { ...cleanFormSheet({ applicant: a?.details, property: app.sheetProperty }), loans: [] },
+    // co-applicants and loans staff already hold are not shown back on the link
+    sheet: cleanFormSheet({ applicant: a?.details, property: app.sheetProperty }),
   };
 }
 
@@ -528,6 +529,17 @@ export class CustomerFormService {
           const monthly = rupeeNumber(emi);
           if (!lender || monthly === null || seen.has(`${lender.toLowerCase()}|${monthly}`)) continue;
           await tx.existingLoan.create({ data: { applicationId: app.id, lenderName: lender, loanType: type ?? null, emi: monthly, details: details as Record<string, string>, note: "Listed by the customer on the application form" } });
+        }
+      }
+      // Co-applicants the customer added: a new person is created; one already on the file only has blanks filled.
+      for (const typed of sheet.coApplicants) {
+        const co = coApplicantFrom(typed);
+        if (!co) continue;
+        const held = (await tx.applicant.findMany({ where: { applicationId: app.id, isPrimary: false } })).find((x) => x.name.trim().toLowerCase() === co.name.toLowerCase());
+        if (!held) await tx.applicant.create({ data: { applicationId: app.id, isPrimary: false, name: co.name, ...co.columns, details: co.details } });
+        else {
+          const blanks = Object.fromEntries(Object.entries(co.columns).filter(([k]) => !(held as unknown as Record<string, unknown>)[k]));
+          await tx.applicant.update({ where: { id: held.id }, data: { ...blanks, details: { ...co.details, ...((held.details as Record<string, string> | null) ?? {}) } } });
         }
       }
       if (primary) {

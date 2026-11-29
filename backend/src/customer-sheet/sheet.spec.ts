@@ -1,7 +1,7 @@
 import { Workbook } from "exceljs";
 import { STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
-import { cleanFormSheet, knownAlready, rupeeNumber } from "./sheet-fields";
+import { cleanFormSheet, coApplicantFrom, knownAlready, rupeeNumber } from "./sheet-fields";
 
 const person = (id: string, name: string, isPrimary: boolean) => ({ id, isPrimary, name, phone: "9000000001", email: null, dateOfBirth: new Date("1969-11-25T00:00:00Z"), pan: null, aadhaarLast4: "1234", address: "Flat 2, Thane 400610", city: "Thane", pincode: "400610", employerName: "Test Services LLP", monthlyIncome: 100000, cibilScore: 760, details: { placeOfBirth: "PANVEL" } });
 const app: SheetApplication = {
@@ -64,9 +64,18 @@ describe("details already given elsewhere", () => {
   });
 });
 
+describe("a co-applicant from the form", () => {
+  it("splits into the applicant's columns and further details, dropping what is not valid", () => {
+    const co = coApplicantFrom({ name: "Asha", phone: "+91 98200 11122", dob: "1975-02-01", pan: "bad", businessName: "A Traders", fatherName: "F" })!;
+    expect(co.columns).toEqual({ phone: "9820011122", dateOfBirth: new Date("1975-02-01T00:00:00Z"), employerName: "A Traders" });
+    expect(co.details).toEqual({ fatherName: "F" });
+    expect(coApplicantFrom({ phone: "9820011122" })).toBeNull();
+  });
+});
+
 describe("what the form may send", () => {
   it("keeps only known boxes", () => {
-    expect(cleanFormSheet({ applicant: { fatherName: " A ", hack: "x" }, loans: [{ lender: "B", emi: "10" }] })).toEqual({ applicant: { fatherName: "A" }, property: {}, loans: [{ lender: "B", emi: "10" }] });
+    expect(cleanFormSheet({ applicant: { fatherName: " A ", hack: "x" }, loans: [{ lender: "B", emi: "10" }] })).toEqual({ applicant: { fatherName: "A" }, property: {}, loans: [{ lender: "B", emi: "10" }], coApplicants: [] });
     expect(rupeeNumber("₹ 13,50,000")).toBe(1350000);
     expect(rupeeNumber("4 CR")).toBeNull();
   });

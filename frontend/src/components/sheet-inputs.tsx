@@ -17,12 +17,38 @@ export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]
               </select>
             ) : f.type === "long" ? (
               <textarea className="field mt-1 min-h-16 font-normal" maxLength={300} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
+            ) : f.type === "date" ? (
+              <input type="date" className="field mt-1 font-normal" value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
             ) : (
               <input className="field mt-1 font-normal" maxLength={120} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
             )}
           </label>
         );
       })}
+    </div>
+  );
+}
+
+/** People applying together with the customer. */
+export function SheetPeople({ fields, people, onChange }: { fields: SheetInput[]; people: SheetValues[]; onChange: (next: SheetValues[]) => void }) {
+  return (
+    <div className="space-y-3">
+      {people.map((person, i) => (
+        <div key={i} className="space-y-2 rounded-lg border border-line p-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] font-bold tracking-wide text-muted uppercase">Co-applicant {i + 1}</p>
+            <button type="button" aria-label={`Remove co-applicant ${i + 1}`} className="rounded p-1 text-muted hover:bg-bg-light hover:text-red-600" onClick={() => onChange(people.filter((_, j) => j !== i))}>
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+          <SheetInputs fields={fields} values={person} onChange={(next) => onChange(people.map((x, j) => (j === i ? next : x)))} />
+        </div>
+      ))}
+      {people.length < 3 && (
+        <button type="button" className="btn-ghost w-full" onClick={() => onChange([...people, {}])}>
+          <Plus className="h-4 w-4" /> Add {people.length ? "another" : "a"} co-applicant
+        </button>
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
 import type { SheetDefinitions } from "../lib/customer-sheet";
-import { SheetInputs, SheetLoans } from "../components/sheet-inputs";
+import { SheetInputs, SheetLoans, SheetPeople } from "../components/sheet-inputs";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -348,6 +348,9 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <Extra title="Personal details the bank will ask for (optional)">
               <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
             </Extra>
+            <Extra title="Is someone applying with you? Add a co-applicant (optional)">
+              <SheetPeople fields={[...view.sheetFields.coApplicant, ...view.sheetFields.personal, ...view.sheetFields.business]} people={values.sheet.coApplicants} onChange={(coApplicants) => set("sheet", { ...values.sheet, coApplicants })} />
+            </Extra>
           </>
         )}
 
@@ -523,6 +526,7 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
     { label: "Work", value: values.employmentType ? `${EMPLOYMENT_TYPE_LABEL[values.employmentType]}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
     { label: "Monthly income", value: values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))}` : "", field: "monthlyIncome" },
     { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}${values.tenureMonths ? ` · ${tenureInWords(Number(values.tenureMonths))}` : ""}` : "", field: "requestedAmount" },
+    ...(values.sheet.coApplicants.some((c) => c.name?.trim()) ? [{ label: "Co-applicants", value: values.sheet.coApplicants.map((c) => c.name?.trim()).filter(Boolean).join(", "), field: "name" }] : []),
     { label: "References", value: values.references.filter((r) => r.name && r.phone).map((r) => r.name).join(", "), field: "references" },
     { label: "Documents", value: `${view.documents.length} uploaded`, field: "" },
   ];
