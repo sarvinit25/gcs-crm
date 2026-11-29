@@ -38,7 +38,7 @@ type Extracted = {
   /** The range the customer tapped for the amount, kept as an answer row. */
   amount_range_label?: string | null;
   /** The customer chose to type the loan or the amount themselves. */
-  typing?: "loan" | "amount" | null;
+  typing?: "loan" | "amount" | "emi" | null;
   /** The customer asked to see more loan types: the groups, or the loans inside one group. */
   browse?: { step: "groups" } | { step: "group"; index: number } | null;
   /** They sent a file, photo, video or voice note instead of text: its kind. */
@@ -266,6 +266,14 @@ export class IntakeService {
     const typedYes = !carryOn && !startOver && resume && asked[0]?.key === "more_details";
     // If the reader cannot be reached, nothing is learned from this message and the chat carries on: it is not ended.
     const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume || cityTap ? {} : change ? {} : ((await this.extract(turns, asked, before)) ?? {});
+    // A tapped EMI range is kept as the range it is, marked as such.
+    if (tap?.kind === "emi") {
+      const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === "existingEmi") : undefined;
+      if (field) {
+        await this.writeAnswer(leadId, field.label, `${tap.label} a month (range chosen)`);
+        before = await this.snapshot(leadId);
+      }
+    }
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
     let loanChanged: string | null = null;
     // These are decided on the customer's LATEST typed message only, in code, so an old message cannot keep raising them.
@@ -447,7 +455,7 @@ export class IntakeService {
       else {
         const f = this.focus(after);
         const first = f.ask[0]!;
-        const typeIt = (extracted.typing === "loan" && first.key === "loan_slug") || (extracted.typing === "amount" && first.key === "loan_amount");
+        const typeIt = (extracted.typing === "loan" && first.key === "loan_slug") || (extracted.typing === "amount" && first.key === "loan_amount") || (extracted.typing === "emi" && first.key === "existingEmi");
         options = typeIt ? null : extracted.browse ? (extracted.browse.step === "groups" ? groupOptions() : groupLoanOptions(extracted.browse.index)) : f.options;
         const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1, true, after.applicant).remaining : 0;
         plan = { kind: "ask", ask: f.ask, left };
@@ -573,6 +581,8 @@ export class IntakeService {
     if (tap.kind === "loan-group") return { browse: { step: "group", index: tap.index } };
     if (tap.kind === "amount") return { loan_amount: tap.value, amount_range_label: tap.label };
     if (tap.kind === "amount-type") return { typing: "amount" };
+    if (tap.kind === "emi-type") return { typing: "emi" };
+    if (tap.kind === "emi") return {};
     if (tap.kind === "you") return { applicant: YOU_ARE[tap.index] ?? null };
     if (tap.kind === "more") return { more_details: tap.yes };
     const field = loanFor(snap.loanSlug)?.fields.find((f) => f.key === tap.key);

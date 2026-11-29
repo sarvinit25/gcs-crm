@@ -48,8 +48,13 @@ export function rangeOf(amount: number): string | null {
   return AMOUNT_RANGES[i === -1 ? AMOUNT_RANGES.length - 1 : i]?.label ?? null;
 }
 
+/** Ranges of total monthly EMI to pick from; the range chosen is kept as it is, never turned into an exact figure. */
+export const EMI_RANGES = ["Below ₹10,000", "₹10,000 – 25,000", "₹25,000 – 50,000", "₹50,000 – 1 lakh", "₹1 – 2 lakh", "Above ₹2 lakh"];
+
 /** What the customer tapped, decoded from the id we put on the choice. */
 export type Tap =
+  | { kind: "emi"; label: string }
+  | { kind: "emi-type" }
   | { kind: "loan"; slug: string }
   | { kind: "loan-other" }
   | { kind: "loan-more" }
@@ -68,6 +73,8 @@ export function parseTap(id: string | undefined): Tap | null {
   if (kind === "loan" && a === "g" && b !== undefined && Number.isInteger(Number(b)) && Number(b) >= 0 && Number(b) < loanGroups().length) return { kind: "loan-group", index: Number(b) };
   if (kind === "loan" && a) return { kind: "loan", slug: a };
   if (kind === "amt" && a === "type") return { kind: "amount-type" };
+  if (kind === "emi" && a === "type") return { kind: "emi-type" };
+  if (kind === "emi" && a !== undefined && EMI_RANGES[Number(a)]) return { kind: "emi", label: EMI_RANGES[Number(a)]! };
   if (kind === "amt" && a) {
     const value = Number(a);
     const range = AMOUNT_RANGES.find((r) => r.value === value);
@@ -135,6 +142,13 @@ export function optionsFor(key: string, field?: Pick<IntakeField, "kind" | "opti
         ...AMOUNT_RANGES.map((r) => ({ id: `amt|${r.value}`, value: String(r.value), english: r.label })),
         { id: "amt|type", value: "type", english: "Type the exact amount" },
       ],
+    };
+  }
+  if (key === "existingEmi") {
+    return {
+      kind: "list",
+      titleLimit: 24,
+      choices: [...EMI_RANGES.map((label, i) => ({ id: `emi|${i}`, value: label, english: label })), { id: "emi|type", value: "type", english: "Type exact amount" }],
     };
   }
   const options = field?.options;

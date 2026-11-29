@@ -1,3 +1,4 @@
+import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
 import { archivedByMap, averageDays, daysInPipeline, lostReasons } from "./archive-view";
 import { channelFromUtm, cleanLandingPage, cleanTag } from "../marketing/channel.util";
@@ -791,6 +792,10 @@ export class LeadsService implements OnApplicationBootstrap {
       // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
       files: files.map((f) => ({ ...f, category: classifyDocument(f.fileName, f.caption) })),
       missingForMeeting: missingForMeeting(lead),
+      // shown only for leads the WhatsApp assistant collected answers on
+      teamSummary: lead.answers.some((a) => a.stage === "whatsapp")
+        ? teamSummary({ amount: lead.amount, city: lead.city, loanSlug: lead.loanProduct?.slug ?? null, loanName: lead.loanProduct?.name ?? null, answers: lead.answers })
+        : null,
       application: application && {
         id: application.id,
         status: application.status,

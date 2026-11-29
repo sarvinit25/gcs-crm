@@ -14,7 +14,7 @@ describe("the first WhatsApp chat asks less on the five most-asked loans", () =>
   });
   it("still asks the essentials", () => {
     const chat = keys("loan-against-property", { applicantCategory: "Salaried", hasLoans: "Yes", appliedElsewhere: "Yes", coApplicant: "Yes", coApplicantWork: "Salaried" }, true);
-    for (const k of ["propertyValue", "existingMortgage", "titleClear", "timeline", "netSalary", "existingEmi", "latePayments", "cibilKnown", "appliedBank", "appliedStatus", "coApplicantRelation", "coApplicantIncome", "coApplicantEmi", "age", "callTime"]) expect(chat).toContain(k);
+    for (const k of ["propertyValue", "existingMortgage", "titleClear", "timeline", "netSalary", "otherIncome", "existingEmi", "creditConcern", "cibilKnown", "appliedBank", "appliedStatus", "coApplicantRelation", "coApplicantIncome", "coApplicantEmi", "age", "callTime"]) expect(chat).toContain(k);
   });
   it("keeps the existing loan's details when the loan is a balance transfer or top-up", () => {
     const chat = keys("home-loan", { homeLoanType: "Home Loan Balance Transfer", hasLoans: "Yes" }, true);
@@ -23,7 +23,7 @@ describe("the first WhatsApp chat asks less on the five most-asked loans", () =>
   });
   it("trims the other loans only by the shared, clearly repeated questions", () => {
     expect(keys("gold-loan-not-real", {}, true)).toEqual([]);
-    for (const slug of Object.keys(INTAKE_GUIDE).filter((s) => !FIVE.includes(s))) {
+    for (const slug of Object.keys(INTAKE_GUIDE).filter((s) => !FIVE.includes(s) && s !== "dlod")) {
       const chat = keys(slug, { hasLoans: "Yes", hasRentalIncome: "Yes", pastRejection: "Yes" }, true);
       for (const k of ["loan1Bank", "loan1Roi", "pastRejection", "hasRentalIncome"]) expect(chat).not.toContain(k);
       // loan-specific questions are not touched

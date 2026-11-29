@@ -117,12 +117,17 @@ export function otherToSpecify(loanSlug: string, answers: Answers): IntakeField 
  * still saves them if the customer volunteers the answer). Only the five most-asked loans are trimmed so far.
  * Why: the chat asked for every existing loan's bank, size, rate and age; the co-applicant's income twice; rent in three places.
  */
-const TRIMMED = new Set(["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan"]);
+const TRIMMED = new Set(["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan", "dlod"]);
+/** Late payments are covered by "anything on your credit report?"; what is left on a mortgage waits for the call. */
+const SHARED_LATER = ["latePayments", "mortgageOutstanding"];
+/** Lenders size these on turnover, so it stays in the first chat. */
+const SIZED_ON_TURNOVER = new Set(["business-loan", "overdraft-limit", "dlod", "cash-credit"]);
 /**
  * Every other loan gets only the part of the trim that is clearly the same question everywhere: the loan-by-loan detail, a
  * repeated "declined before", rent asked apart from other income, and small details. Loan-specific questions stay.
  */
 const CORE_LATER = new Set([
+  ...SHARED_LATER, "employerType", "bookingPaid",
   "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
   "pastRejection", "pastRejectionNote",
   "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
@@ -131,6 +136,7 @@ const CORE_LATER = new Set([
 /** A professional (doctor, CA, consultant...) is not asked what only a trader needs. */
 const NOT_FOR_PROFESSIONALS = new Set(["gstRegistered", "annualTurnover", "bankStatements", "monthlyCredits", "constitution", "nature", "vintage"]);
 const LATER = new Set([
+  ...SHARED_LATER,
   // each running loan in detail: one total monthly EMI is enough to start (see EXISTING_LOAN_DETAIL for balance transfers)
   "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
   // "declined before" repeats the earlier "applied elsewhere" answers
@@ -144,14 +150,15 @@ const LATER = new Set([
   "bookingPaid", "presentRate", "presentUsed", "primaryBank", "monthlyCredits", "constitution",
 ]);
 /** For these the existing loan IS the case, so its details stay in the first conversation. */
-const EXISTING_LOAN_DETAIL = new Set(["loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "presentRate", "presentUsed", "mortgageWish"]);
+const EXISTING_LOAN_DETAIL = new Set(["loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "presentRate", "presentUsed", "mortgageWish", "mortgageOutstanding"]);
 const TAKES_OVER = /balance transfer|top-?up|consolidat|refinanc|take.?over|move/i;
 
 /** Is this a question for the call-back, not the first chat? */
 export function isLater(loanSlug: string, key: string, answers: Answers, applicant?: string | null): boolean {
   if (/^professional$/i.test((applicant ?? "").trim()) && NOT_FOR_PROFESSIONALS.has(key)) return true;
+  if (key === "annualTurnover" && SIZED_ON_TURNOVER.has(loanSlug)) return false;
   if (!(TRIMMED.has(loanSlug) ? LATER : CORE_LATER).has(key)) return false;
-  if (EXISTING_LOAN_DETAIL.has(key) && Object.entries(answers).some(([k, v]) => /^(homeLoanType|loanKind|requirement|purpose|structure|mortgageWish)$/.test(k) && TAKES_OVER.test(v))) return false;
+  if (EXISTING_LOAN_DETAIL.has(key) && Object.entries(answers).some(([k, v]) => /^(homeLoanType|loanKind|requirement|purpose|structure|mortgageWish)$/.test(k) && TAKES_OVER.test(v.replace(/ready[- ]to[- ]move([- ]in)?/gi, "")))) return false;
   return true;
 }
 

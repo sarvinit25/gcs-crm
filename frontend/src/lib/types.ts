@@ -142,6 +142,8 @@ export type FollowUp = {
 export type LeadDetail = Lead & {
   /** What is still needed before this lead is ready for a meeting. */
   missingForMeeting: string[];
+  /** The WhatsApp enquiry at a glance, with what to confirm on the call; null for other leads. */
+  teamSummary?: { rows: [string, string][]; confirm: string[] } | null;
   followUps: FollowUp[];
   application: { id: string; applicationNo: string; status: string } | null;
   /** What the visitor answered on the website forms, one row per question. */

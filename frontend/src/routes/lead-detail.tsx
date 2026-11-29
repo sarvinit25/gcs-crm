@@ -723,6 +723,29 @@ export function LeadDetailPage() {
             )}
           </section>
 
+          {lead.teamSummary && (
+            <section className="card p-5">
+              <h2 className="text-sm font-bold text-navy">Initial loan assessment</h2>
+              <p className="mt-1 text-[12px] text-muted">From the WhatsApp enquiry, as the customer said it. Check it before using it.</p>
+              <dl className="mt-3 divide-y divide-line/70">
+                {lead.teamSummary.rows.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-3 py-1.5">
+                    <dt className="text-[12px] text-muted">{label}</dt>
+                    <dd className="text-[13px] font-semibold break-words text-navy">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {lead.teamSummary.confirm.length > 0 && (
+                <div className="mt-3 rounded-md bg-amber-50 px-3 py-2.5 text-amber-900">
+                  <p className="text-[12px] font-bold">To confirm on the call</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12px]">
+                    {lead.teamSummary.confirm.map((c) => <li key={c}>{c}</li>)}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
           <LeadDocuments leadId={lead.id} files={lead.files ?? []} />
 
           <LeadSecondForm leadId={lead.id} />

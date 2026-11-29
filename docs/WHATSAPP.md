@@ -43,3 +43,6 @@ For Home Loan, Loan Against Property, Business Loan, Overdraft Limit and Persona
 - **Professionals:** a customer who says they are a professional (doctor, CA, consultant) is not asked GST, turnover, bank statements, monthly credits, constitution, industry or vintage.
 - **Conflicts:** if the customer says something that disagrees with a saved answer (a different age band, say) and it is not a clear correction, the saved answer stays and the lead gets a "To confirm on the call" row for staff.
 - A declined application with another lender now shows as a review reason for staff.
+- Late payments are covered by the one credit-report question; the amount left on a mortgage waits for the call unless the loan is a transfer. Drop-line overdraft gets the same trim.
+- Business loans and overdrafts still ask annual turnover. Total monthly EMI is offered as ranges with 'Type exact amount'; a range is saved as a range.
+- The lead page shows an **Initial loan assessment** with points to confirm on the call (`whatsapp/intake/team-summary.ts`).
