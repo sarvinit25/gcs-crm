@@ -2,7 +2,7 @@ import { BadGatewayException, BadRequestException, Injectable, Logger, NotFoundE
 import { EventsService } from "../events/events.service";
 import { classifyDocument } from "../documents/document-kinds";
 import { looksLikeIdentityPaper, parseId, whoseCard } from "./id-parse";
-import { readIdText } from "./id-ocr";
+import { isScannedPdf, readIdText } from "./id-ocr";
 import { belongsToApplicant, isNewLoanPaper, limitToFileKind, onlyBlanks } from "./cam-fill";
 import { ConfigService } from "@nestjs/config";
 import { AuditAction, Prisma, Role } from "@prisma/client";
@@ -76,7 +76,7 @@ export class DocumentReaderService implements OnModuleInit {
     if (NEVER_READ_CATEGORIES.includes(file.category)) return this.idIntoLead(leadId, file, user);
     const buffer = await this.storage.get(file.objectKey);
     // A photo rarely says what it is in its name, so it is looked at on our own server first: an identity card never goes out.
-    if (file.mimeType.startsWith("image/")) {
+    if (file.mimeType.startsWith("image/") || (file.mimeType === "application/pdf" && (await isScannedPdf(buffer)))) {
       const seen = await readIdText(buffer, file.mimeType).catch(() => "");
       if (looksLikeIdentityPaper(seen)) return this.idIntoLead(leadId, file, user);
     }
@@ -315,6 +315,10 @@ export class DocumentReaderService implements OnModuleInit {
       reading = { docType: "BANK_STATEMENT", summary: `Bank statement, ${local.analysis.monthsFound} month${local.analysis.monthsFound === 1 ? "" : "s"} read on our own server.`, fields: statementFields(local.analysis), cam: null };
       cam = local.fill as unknown as CamPatch;
     } else {
+      if (doc.mimeType.startsWith("image/") || (doc.mimeType === "application/pdf" && (await isScannedPdf(buffer)))) {
+        const seen = await readIdText(buffer, doc.mimeType).catch(() => "");
+        if (looksLikeIdentityPaper(seen)) throw new BadRequestException("This looks like an identity paper, so it is not read by the AI.");
+      }
       const ai = await this.readWithAi(buffer, doc.mimeType, doc.fileName);
       reading = ai.reading;
       cam = ai.reading.cam;

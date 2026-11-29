@@ -12,6 +12,8 @@ import {
   STEPS, STEP_OF, fieldErrors, firstStepWithProblem, formatBytes, fromServer, isBusiness, tenureInWords, toPayload, yearsBefore,
   type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
+import type { SheetDefinitions } from "../lib/customer-sheet";
+import { SheetInputs, SheetLoans } from "../components/sheet-inputs";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -24,6 +26,7 @@ type Open = {
   product: string;
   phone: string | null;
   form: ServerForm;
+  sheetFields: SheetDefinitions;
   checklist: { label: string; description?: string | null; category: string; received: boolean }[];
   categories: string[];
   documents: { id: string; category: string; item?: string | null; fileName: string; sizeBytes: number }[];
@@ -342,6 +345,9 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               <input type="checkbox" className="h-4 w-4 accent-navy" checked={values.isNRI} onChange={(e) => set("isNRI", e.target.checked)} />
               I am a Non-Resident Indian (NRI)
             </label>
+            <Extra title="Personal details the bank will ask for (optional)">
+              <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+            </Extra>
           </>
         )}
 
@@ -377,6 +383,11 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 </select>
               </Field>
             )}
+            {values.employmentType && values.employmentType !== "OTHER" && (
+              <Extra title="Company or business details (optional)">
+                <SheetInputs fields={view.sheetFields.business} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+              </Extra>
+            )}
             <Field label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
               <input className="field" inputMode="numeric" value={values.monthlyIncome} onChange={(e) => set("monthlyIncome", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("monthlyIncome")} />
             </Field>
@@ -397,6 +408,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <Field label="What is the loan for? (optional)">
               <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} />
             </Field>
+            <Extra title="Property being mortgaged or bought, if any (optional)">
+              <SheetInputs fields={view.sheetFields.property} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            </Extra>
+            <Extra title="Loans you are already repaying (optional)">
+              <SheetLoans fields={view.sheetFields.loan} loans={values.sheet.loans} onChange={(loans) => set("sheet", { ...values.sheet, loans })} />
+            </Extra>
           </>
         )}
 
@@ -416,6 +433,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
+                <Field label="Kind of reference">
+                  <select className="field" value={r.kind ?? "PERSONAL"} onChange={(e) => set("references", values.references.map((x, j) => (j === i ? { ...x, kind: e.target.value } : x)))}>
+                    <option value="PERSONAL">Personal (friend or relative)</option>
+                    <option value="TRADE">Trade (a client or supplier of your business)</option>
+                  </select>
+                </Field>
                 {(["name", "phone", "relation", "address"] as const).map((k) => (
                   <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How do they know you? (optional)", address: "Address (optional)" }[k]}>
                     <input
@@ -430,7 +453,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 ))}
               </div>
             ))}
-            {values.references.length < 4 && (
+            {values.references.length < 6 && (
               <button type="button" className="btn-ghost w-full" onClick={() => { set("references", [...values.references, { name: "", phone: "", relation: "", address: "" }]); touch("references"); }}>
                 <Plus className="h-4 w-4" /> Add {values.references.length ? "another" : "a"} reference
               </button>
@@ -478,6 +501,16 @@ function Wizard({ token, view }: { token: string; view: Open }) {
       {step === lastStep && allErrors && <p className="mt-2 text-right text-[12px] text-muted">Fix the items marked above to send your application.</p>}
       <Contact company={view.company} />
     </Frame>
+  );
+}
+
+/** Optional boxes, kept folded so the form stays short for those who skip them. */
+function Extra({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="rounded-lg border border-line p-3">
+      <summary className="cursor-pointer text-[13px] font-semibold text-navy">{title}</summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }
 

@@ -1,3 +1,4 @@
+import { SHEET_DEFINITIONS, cleanFormSheet, rupeeNumber } from "../customer-sheet/sheet-fields";
 import { timingSafeEqual } from "node:crypto";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -40,6 +41,7 @@ const APPLICATION_FOR_FORM = {
   requestedAmount: true,
   tenureMonths: true,
   purpose: true,
+  sheetProperty: true,
   loanProduct: { select: { name: true, slug: true } },
   applicants: { where: { isPrimary: true }, take: 1 },
   references: true,
@@ -69,7 +71,8 @@ function formFromRecords(app: FormApplication): FormData {
     requestedAmount: Number(app.requestedAmount),
     tenureMonths: app.tenureMonths,
     purpose: app.purpose,
-    references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation, address: r.address })),
+    references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation, address: r.address, kind: r.kind })),
+    sheet: { ...cleanFormSheet({ applicant: a?.details, property: app.sheetProperty }), loans: [] },
   };
 }
 
@@ -417,6 +420,7 @@ export class CustomerFormService {
       product: app.loanProduct.name,
       phone: app.applicants[0]?.phone ?? null,
       form,
+      sheetFields: SHEET_DEFINITIONS,
       checklist: asked.map((i) => ({ label: i.name, description: i.description, category: i.category, received: have.has(`${i.category}|${i.name}`) })),
       categories,
       documents: invite.documents.map((d) => ({ id: d.id, category: d.category, item: placed.get(d.id) ?? null, fileName: d.fileName, sizeBytes: d.sizeBytes })),
@@ -431,7 +435,8 @@ export class CustomerFormService {
   async save(token: string, dto: SaveFormDto, session?: string) {
     const invite = await this.openInvite(token);
     this.requireSession(invite, session);
-    const patch: FormData = { ...dto };
+    const { sheet, ...rest } = dto;
+    const patch: FormData = { ...rest, ...(sheet !== undefined && { sheet: sheet === null ? null : cleanFormSheet(sheet) }) };
     const merged = mergeForm((invite.draft ?? {}) as FormData, patch);
     await this.prisma.applicationInvite.update({
       where: { id: invite.id },
@@ -512,7 +517,19 @@ export class CustomerFormService {
 
     const before = formFromRecords(app);
     const primary = app.applicants[0];
+    const sheet = cleanFormSheet(form.sheet);
     await this.prisma.$transaction(async (tx) => {
+      // Running loans the customer listed are added once; ones already on the file are left as staff have them.
+      if (sheet.loans.length) {
+        const have = await tx.existingLoan.findMany({ where: { applicationId: app.id }, select: { lenderName: true, emi: true } });
+        const seen = new Set(have.map((l) => `${l.lenderName.toLowerCase()}|${Number(l.emi)}`));
+        for (const l of sheet.loans) {
+          const { lender, type, emi, ...details } = l;
+          const monthly = rupeeNumber(emi);
+          if (!lender || monthly === null || seen.has(`${lender.toLowerCase()}|${monthly}`)) continue;
+          await tx.existingLoan.create({ data: { applicationId: app.id, lenderName: lender, loanType: type ?? null, emi: monthly, details: details as Record<string, string>, note: "Listed by the customer on the application form" } });
+        }
+      }
       if (primary) {
         await tx.applicant.update({
           where: { id: primary.id },
@@ -530,12 +547,14 @@ export class CustomerFormService {
             isNRI: Boolean(form.isNRI),
             employerName: form.employerName || null,
             monthlyIncome: form.monthlyIncome,
+            // a box left blank never erases what is already held
+            details: { ...((primary.details as Record<string, string> | null) ?? {}), ...sheet.applicant },
           },
         });
       }
       await tx.application.update({
         where: { id: app.id },
-        data: { requestedAmount: form.requestedAmount!, tenureMonths: form.tenureMonths ?? null, purpose: form.purpose || null },
+        data: { requestedAmount: form.requestedAmount!, tenureMonths: form.tenureMonths ?? null, purpose: form.purpose || null, sheetProperty: { ...((app.sheetProperty as Record<string, string> | null) ?? {}), ...sheet.property } },
       });
       // The lead page is where staff look first, so what the customer typed goes there too (a blank never erases what staff hold).
       if (app.leadId) {
@@ -563,6 +582,7 @@ export class CustomerFormService {
           phone: r.phone,
           relation: r.relation || null,
           address: r.address || null,
+          kind: r.kind === "TRADE" ? "TRADE" : "PERSONAL",
         })),
       });
       await tx.applicationInvite.update({
@@ -575,7 +595,7 @@ export class CustomerFormService {
 
     const changes: Record<string, { from: unknown; to: unknown }> = {};
     for (const [key, value] of Object.entries(form)) {
-      if (key === "references") continue;
+      if (key === "references" || key === "sheet") continue;
       const was = (before as Record<string, unknown>)[key] ?? null;
       if (JSON.stringify(was) !== JSON.stringify(value ?? null)) changes[key] = { from: was, to: value ?? null };
     }

@@ -1,0 +1,53 @@
+import { Plus, Trash2 } from "lucide-react";
+import type { SheetInput, SheetValues } from "../lib/customer-sheet";
+
+/** A set of the banker's detail boxes, drawn from the list the server gives. */
+export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]; values: SheetValues; onChange: (next: SheetValues) => void }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {fields.map((f) => {
+        const set = (v: string) => onChange({ ...values, [f.key]: v });
+        return (
+          <label key={f.key} className={`block text-[12px] font-semibold text-navy ${f.type === "long" ? "sm:col-span-2" : ""}`}>
+            {f.label}
+            {f.type === "choice" ? (
+              <select className="field mt-1 font-normal" value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)}>
+                <option value="">Choose…</option>
+                {f.options?.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            ) : f.type === "long" ? (
+              <textarea className="field mt-1 min-h-16 font-normal" maxLength={300} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
+            ) : (
+              <input className="field mt-1 font-normal" maxLength={120} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The running loans the customer lists on the form. */
+export function SheetLoans({ fields, loans, onChange }: { fields: SheetInput[]; loans: SheetValues[]; onChange: (next: SheetValues[]) => void }) {
+  const all: SheetInput[] = [{ key: "lender", label: "Bank or NBFC" }, { key: "type", label: "Type of loan" }, { key: "emi", label: "Monthly EMI (₹)" }, ...fields];
+  return (
+    <div className="space-y-3">
+      {loans.map((loan, i) => (
+        <div key={i} className="space-y-2 rounded-lg border border-line p-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] font-bold tracking-wide text-muted uppercase">Loan {i + 1}</p>
+            <button type="button" aria-label={`Remove loan ${i + 1}`} className="rounded p-1 text-muted hover:bg-bg-light hover:text-red-600" onClick={() => onChange(loans.filter((_, j) => j !== i))}>
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+          <SheetInputs fields={all} values={loan} onChange={(next) => onChange(loans.map((x, j) => (j === i ? next : x)))} />
+        </div>
+      ))}
+      {loans.length < 15 && (
+        <button type="button" className="btn-ghost w-full" onClick={() => onChange([...loans, {}])}>
+          <Plus className="h-4 w-4" /> Add {loans.length ? "another" : "a"} running loan
+        </button>
+      )}
+    </div>
+  );
+}

@@ -738,6 +738,8 @@ model Application {
   rejectedAt      DateTime?
   /// The parts of this file staff have chosen to show the customer in the portal. Empty: only the stage and the basics.
   portalShared String[] @default([])
+  /// The mortgage property: address and values, for the customer details sheet.
+  sheetProperty Json?
   archivedAt DateTime?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -766,6 +768,14 @@ model Application {
   @@index([archivedAt])
 }
 
+/// A saved choice of details for one bank's or relationship manager's customer sheet.
+model SheetTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  fields    String[]
+  createdAt DateTime @default(now())
+}
+
 model Applicant {
   id            String      @id @default(cuid())
   applicationId String
@@ -792,6 +802,8 @@ model Applicant {
   // The date of the report that score came from, when known.
   cibilScoreDate DateTime?              @db.Date
   creditChecks   CreditCheck[]
+  /// Further details bankers ask for at login (customer-sheet/sheet-fields.ts).
+  details        Json?
 
   @@index([applicationId])
 }
@@ -804,6 +816,10 @@ model Reference {
   phone         String
   relation      String?
   address       String?
+  /// PERSONAL or TRADE.
+  kind          String      @default("PERSONAL")
+  /// Whose reference it is; blank means the main applicant.
+  applicantId   String?
 
   @@index([applicationId])
 }
@@ -1221,6 +1237,8 @@ model ExistingLoan {
   // Off when the loan will be closed before the new one is logged in, so its EMI is not counted.
   counted       Boolean     @default(true)
   note          String?
+  /// Original amount, tenor, EMI start, repayment account and the asset, for the customer details sheet.
+  details       Json?
   createdAt     DateTime    @default(now())
 
   @@index([applicationId])

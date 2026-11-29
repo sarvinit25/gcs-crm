@@ -22,6 +22,7 @@ import { SanctionPanel } from "../components/sanction-panel";
 import { EducationLoanDetailPanel } from "../components/education-loan-detail-panel";
 import { LoginStatusPanel } from "../components/login-status-panel";
 import { CustomerViewPanel } from "../components/customer-view-panel";
+import { CustomerSheetPanel } from "../components/customer-sheet-panel";
 import { RejectionModal, RejectionNote } from "../components/rejection";
 import { BorrowerPortalPanel } from "../components/borrower-portal-panel";
 import { CustomerFormPanel } from "../components/customer-form-panel";
@@ -257,6 +258,8 @@ export function ApplicationDetailPage() {
 
             <CreditEvaluationPanel applicationId={applicationId} />
             <ApplicationMatch applicationId={applicationId} leadId={app.lead?.id} />
+
+            <div id="banker-sheet"><CustomerSheetPanel applicationId={applicationId} /></div>
 
             <div id="login"><LoginStatusPanel applicationId={applicationId} /></div>
 

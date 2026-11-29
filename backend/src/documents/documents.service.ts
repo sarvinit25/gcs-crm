@@ -8,6 +8,7 @@ import { EventsService } from "../events/events.service";
 import { SettingsService } from "../settings/settings.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { detectFile, safeFileName } from "./file-sniff";
+import { imageToPdf } from "./image-to-pdf";
 
 /** Hard ceiling for the multipart parser; the configured limit is checked below it. */
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
@@ -99,10 +100,14 @@ export class DocumentsService {
     // Random key, not the filename — two applicants both uploading "pan.pdf"
     // must not collide, and object keys should not leak applicant names. The
     // extension comes from the detected type, never from the uploaded name.
-    const objectKey = `applications/${applicationId}/${randomUUID()}${detected.extension}`;
-    const fileName = safeFileName(file.originalname, detected.extension);
+    // A photo or screenshot of a paper is kept as a small, readable PDF. A person's photograph stays a picture.
+    const asPdf = /^image\/(jpeg|png|webp)$/.test(detected.mime) && !/photo/i.test(`${category} ${by.checklistItem ?? ""}`) ? await imageToPdf(file.buffer) : null;
+    const body = asPdf ?? file.buffer;
+    const kind = asPdf ? { mime: "application/pdf", extension: ".pdf" } : detected;
+    const objectKey = `applications/${applicationId}/${randomUUID()}${kind.extension}`;
+    const fileName = safeFileName(asPdf ? file.originalname.replace(/\.(jpe?g|png|webp)$/i, "") : file.originalname, kind.extension);
 
-    const stored = await this.storage.put(objectKey, file.buffer, detected.mime);
+    const stored = await this.storage.put(objectKey, body, kind.mime, { compress: !asPdf });
 
     return this.prisma.document.create({
       data: {
@@ -110,8 +115,8 @@ export class DocumentsService {
         category,
         fileName,
         objectKey,
-        mimeType: detected.mime,
-        sizeBytes: stored?.size ?? file.size,
+        mimeType: kind.mime,
+        sizeBytes: stored?.size ?? body.length,
         uploadedById: by.uploadedById,
         inviteId: by.inviteId,
         checklistItem: by.checklistItem,

@@ -1,0 +1,64 @@
+import { Workbook } from "exceljs";
+import { STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
+import { sheetPdf, sheetXlsx } from "./sheet-draw";
+import { cleanFormSheet, rupeeNumber } from "./sheet-fields";
+
+const person = (id: string, name: string, isPrimary: boolean) => ({ id, isPrimary, name, phone: "9000000001", email: null, dateOfBirth: new Date("1969-11-25T00:00:00Z"), pan: null, aadhaarLast4: "1234", address: "Flat 2, Thane 400610", city: "Thane", pincode: "400610", employerName: "Test Services LLP", monthlyIncome: 100000, cibilScore: 760, details: { placeOfBirth: "PANVEL" } });
+const app: SheetApplication = {
+  applicationNo: "GCS-1",
+  requestedAmount: 33000000,
+  sheetProperty: { propertyAddress: "A Wing", agreementValue: "3.50 CR" },
+  creditEvaluation: { propertyValue: 40000000 },
+  applicants: [person("b", "CO PERSON", false), person("a", "MAIN PERSON", true)],
+  references: [
+    { name: "Friend One", phone: "9000000002", relation: "Friend", address: null, kind: "PERSONAL", applicantId: null },
+    { name: "Client One", phone: "9000000003", relation: "Client", address: null, kind: "TRADE", applicantId: null },
+  ],
+  existingLoans: [
+    { lenderName: "A BANK", loanType: "HL", emi: 293734, applicantId: null, details: { amount: "3,30,00,000", emiStart: "2025-02-02" } },
+    { lenderName: "B BANK", loanType: "OTHERS", emi: 67993, applicantId: "b", details: { amount: "3300000" } },
+  ],
+};
+const flat = (grids: ReturnType<typeof buildSheet>) => grids.map((g) => g.rows.map((r) => r.map((c) => c.text).join(" | ")).join("\n")).join("\n");
+
+describe("the customer details sheet", () => {
+  it("puts the main applicant first, with references, trade references and property", () => {
+    const text = flat(buildSheet(app));
+    expect(text).toContain("Customer name | MAIN PERSON | CO PERSON");
+    expect(text).toContain("Ref 1: Name | Friend One | ");
+    expect(text).toContain("Ref 1: Name | Client One");
+    expect(text).toContain("Loan amount required | 3,30,00,000");
+    expect(text).toContain("Property agreement value | 3.50 CR");
+    expect(text).toContain("Property market value | 4,00,00,000");
+  });
+  it("lists the running loans with their totals and borrowers", () => {
+    const loans = flat([buildSheet(app)[1]!]);
+    expect(loans).toContain("3,63,00,000");
+    expect(loans).toContain("3,61,727");
+    expect(loans).toContain("CO PERSON");
+    expect(loans).toContain("02-02-2025");
+  });
+  it("leaves Aadhaar, income and CIBIL out unless chosen", () => {
+    expect(STANDARD).not.toContain("cibil");
+    expect(flat(buildSheet(app))).not.toContain("CIBIL score");
+    const only = buildSheet(app, ["name", "cibil"]);
+    expect(only).toHaveLength(1);
+    expect(flat(only)).toContain("CIBIL score | 760 | 760");
+    expect(flat(only)).not.toContain("Mobile no.");
+  });
+  it("draws a PDF and an Excel with both sheets", async () => {
+    const grids = buildSheet(app);
+    expect(sheetPdf(grids).subarray(0, 8).toString()).toContain("%PDF-");
+    const book = new Workbook();
+    await book.xlsx.load((await sheetXlsx(grids)) as never);
+    expect(book.worksheets.map((w) => w.name)).toEqual(["Customer details", "Running loans"]);
+  });
+});
+
+describe("what the form may send", () => {
+  it("keeps only known boxes", () => {
+    expect(cleanFormSheet({ applicant: { fatherName: " A ", hack: "x" }, loans: [{ lender: "B", emi: "10" }] })).toEqual({ applicant: { fatherName: "A" }, property: {}, loans: [{ lender: "B", emi: "10" }] });
+    expect(rupeeNumber("₹ 13,50,000")).toBe(1350000);
+    expect(rupeeNumber("4 CR")).toBeNull();
+  });
+});

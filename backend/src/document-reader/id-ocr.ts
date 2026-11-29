@@ -11,6 +11,14 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const OPTS = { timeout: 60_000, maxBuffer: 4 * 1024 * 1024 };
 
+/** True for a PDF that holds only pictures of pages (a scan or a converted photo), with no text of its own. */
+export async function isScannedPdf(buffer: Buffer): Promise<boolean> {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const pdfParse = require("pdf-parse/lib/pdf-parse.js") as (b: Buffer, o?: object) => Promise<{ text: string }>;
+  const text = (await pdfParse(buffer, { max: 3 }).catch(() => ({ text: "" }))).text;
+  return text.replace(/\s/g, "").length <= 80;
+}
+
 export async function readIdText(buffer: Buffer, mime: string): Promise<string> {
   if (mime === "application/pdf") {
     // eslint-disable-next-line @typescript-eslint/no-require-imports

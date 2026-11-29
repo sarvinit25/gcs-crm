@@ -203,6 +203,7 @@ const SECTIONS = [
   ["lender-match", "Lender match"],
   ["login", "Bank login"],
   ["customer-form", "Customer form"],
+  ["banker-sheet", "Banker sheet"],
   ["sanction", "Sanction"],
   ["disbursement", "Disbursal"],
   ["applicants", "Applicants"],

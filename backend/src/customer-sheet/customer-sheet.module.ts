@@ -1,0 +1,159 @@
+import { BadRequestException, Body, Controller, Delete, Get, Injectable, Ip, Module, NotFoundException, Param, Post, Put, Query, StreamableFile } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
+import { Type } from "class-transformer";
+import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsObject, IsOptional, IsString, Length, Matches, ValidateNested } from "class-validator";
+import { AuditAction, Role } from "@prisma/client";
+import { PrismaService } from "../prisma/prisma.service";
+import { AuditService } from "../audit/audit.service";
+import { SettingsService } from "../settings/settings.service";
+import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
+import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, rupeeNumber } from "./sheet-fields";
+import { CHOICES, STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
+import { sheetPdf, sheetXlsx } from "./sheet-draw";
+
+class PersonDto {
+  @IsString() id: string;
+  @IsObject() details: Record<string, string>;
+}
+class LoanDto {
+  @IsOptional() @IsString() id?: string;
+  @IsString() @Length(2, 120) lenderName: string;
+  @IsOptional() @IsString() @Length(0, 60) loanType?: string;
+  @IsString() @Matches(/^[\d,. ]+$/, { message: "EMI must be a number" }) emi: string;
+  @IsOptional() @IsString() applicantId?: string;
+  @IsObject() details: Record<string, string>;
+}
+class RefDto {
+  @IsString() @Length(2, 120) name: string;
+  @Matches(/^[6-9]\d{9}$/, { message: "A reference needs a 10-digit mobile number" }) phone: string;
+  @IsOptional() @IsString() @Length(0, 60) relation?: string;
+  @IsOptional() @IsString() @Length(0, 300) address?: string;
+  @IsIn(["PERSONAL", "TRADE"]) kind: "PERSONAL" | "TRADE";
+  @IsOptional() @IsString() applicantId?: string;
+}
+export class SaveSheetDto {
+  @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => PersonDto) applicants: PersonDto[];
+  @IsObject() property: Record<string, string>;
+  @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => LoanDto) loans: LoanDto[];
+  @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => RefDto) references: RefDto[];
+}
+export class TemplateDto {
+  @IsString() @Length(2, 80) name: string;
+  @IsArray() @ArrayNotEmpty() @IsIn(CHOICES.map((c) => c.key), { each: true }) fields: string[];
+}
+
+@Injectable()
+export class CustomerSheetService {
+  constructor(
+    private prisma: PrismaService,
+    private audit: AuditService,
+    private settings: SettingsService,
+  ) {}
+
+  private async file(id: string, user: AuthUser) {
+    const app = await this.prisma.application.findFirst({
+      where: { id, ...(user.role === Role.ADVISOR ? { ownerId: user.id } : {}) },
+      include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } }, creditEvaluation: { select: { propertyValue: true } } },
+    });
+    if (!app) throw new NotFoundException("Application not found");
+    return { ...app, applicationNo: this.settings.applicationNo(app.seq, app.createdAt) };
+  }
+
+  async view(id: string, user: AuthUser) {
+    const app = await this.file(id, user);
+    return {
+      definitions: SHEET_DEFINITIONS,
+      choices: CHOICES,
+      standard: STANDARD,
+      templates: await this.prisma.sheetTemplate.findMany({ orderBy: { name: "asc" } }),
+      applicants: app.applicants.map((a) => ({ id: a.id, name: a.name, isPrimary: a.isPrimary, details: a.details ?? {} })),
+      property: app.sheetProperty ?? {},
+      loans: app.existingLoans.map((l) => ({ id: l.id, lenderName: l.lenderName, loanType: l.loanType ?? "", emi: String(Number(l.emi)), applicantId: l.applicantId ?? "", details: l.details ?? {} })),
+      references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation ?? "", address: r.address ?? "", kind: r.kind, applicantId: r.applicantId ?? "" })),
+    };
+  }
+
+  /** Saves the extra details. Loans are added or changed here, never removed (that is done in credit evaluation). */
+  async save(id: string, dto: SaveSheetDto, user: AuthUser, ip?: string) {
+    const app = await this.file(id, user);
+    const people = new Set(app.applicants.map((a) => a.id));
+    const loans = new Set(app.existingLoans.map((l) => l.id));
+    if (dto.applicants.some((p) => !people.has(p.id)) || dto.loans.some((l) => l.id && !loans.has(l.id))) throw new BadRequestException("This file has changed. Refresh and try again.");
+    const person = (v?: string) => (v && people.has(v) ? v : null);
+    await this.prisma.$transaction(async (tx) => {
+      for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: cleanDetails(p.details, APPLICANT_DETAILS) } });
+      await tx.application.update({ where: { id }, data: { sheetProperty: cleanDetails(dto.property, PROPERTY) } });
+      for (const l of dto.loans) {
+        const emi = rupeeNumber(l.emi);
+        if (emi === null) throw new BadRequestException(`Enter the EMI of the ${l.lenderName} loan as a number`);
+        const data = { lenderName: l.lenderName.trim(), loanType: l.loanType?.trim() || null, emi, applicantId: person(l.applicantId), details: cleanDetails(l.details, LOAN) };
+        if (l.id) await tx.existingLoan.update({ where: { id: l.id }, data });
+        else await tx.existingLoan.create({ data: { ...data, applicationId: id } });
+      }
+      await tx.reference.deleteMany({ where: { applicationId: id } });
+      await tx.reference.createMany({ data: dto.references.map((r) => ({ applicationId: id, name: r.name.trim(), phone: r.phone, relation: r.relation?.trim() || null, address: r.address?.trim() || null, kind: r.kind, applicantId: person(r.applicantId) })) });
+    });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Application", entityId: id, entityLabel: `${app.applicationNo} · customer details sheet`, ip });
+    return this.view(id, user);
+  }
+
+  async export(id: string, format: "pdf" | "xlsx", fields: string | undefined, user: AuthUser, ip?: string) {
+    const app = await this.file(id, user);
+    const chosen = fields ? fields.split(",").filter((k) => CHOICES.some((c) => c.key === k)) : STANDARD;
+    if (!chosen.length) throw new BadRequestException("Choose at least one detail for the sheet");
+    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+    const buffer = format === "pdf" ? sheetPdf(grids) : await sheetXlsx(grids);
+    await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "FileDownload", entityId: id, entityLabel: `${app.applicationNo} · customer details sheet (${format}) downloaded`, ip });
+    const name = (app.applicants[0]?.name ?? "").replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim();
+    return { buffer, fileName: `Customer details ${name} ${app.applicationNo}.${format}` };
+  }
+
+  async saveTemplate(dto: TemplateDto) {
+    const name = dto.name.trim();
+    return this.prisma.sheetTemplate.upsert({ where: { name }, create: { name, fields: dto.fields }, update: { fields: dto.fields } });
+  }
+
+  async removeTemplate(templateId: string) {
+    await this.prisma.sheetTemplate.deleteMany({ where: { id: templateId } });
+    return { ok: true };
+  }
+}
+
+const TYPES = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+
+@Controller()
+export class CustomerSheetController {
+  constructor(private sheets: CustomerSheetService) {}
+
+  @Get("applications/:id/sheet")
+  view(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.sheets.view(id, user);
+  }
+
+  @Put("applications/:id/sheet")
+  save(@Param("id") id: string, @Body() dto: SaveSheetDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.sheets.save(id, dto, user, ip);
+  }
+
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Get("applications/:id/customer-sheet/:format")
+  async export(@Param("id") id: string, @Param("format") format: string, @Query("fields") fields: string | undefined, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    if (format !== "pdf" && format !== "xlsx") throw new NotFoundException();
+    const f = await this.sheets.export(id, format, fields, user, ip);
+    return new StreamableFile(f.buffer, { type: TYPES[format], length: f.buffer.length, disposition: `attachment; filename="${f.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(f.fileName)}` });
+  }
+
+  @Post("sheet-templates")
+  saveTemplate(@Body() dto: TemplateDto) {
+    return this.sheets.saveTemplate(dto);
+  }
+
+  @Delete("sheet-templates/:templateId")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  removeTemplate(@Param("templateId") templateId: string) {
+    return this.sheets.removeTemplate(templateId);
+  }
+}
+
+@Module({ controllers: [CustomerSheetController], providers: [CustomerSheetService] })
+export class CustomerSheetModule {}
