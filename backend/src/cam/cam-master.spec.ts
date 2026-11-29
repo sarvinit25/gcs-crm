@@ -32,7 +32,7 @@ describe("the Master CAM", () => {
   const v = (sheet: string, ref: string) => book.getWorksheet(sheet)!.getCell(ref).value;
 
   it("keeps the team's sheets in their order", () => {
-    expect(book.worksheets.map((w) => w.name)).toEqual(["Case Details", "PD Sheet", "Fin1", "Fin2", "Fin3", "FinCons", "Fin Snap", "Vanilla", "Vanilla Final", "GP", "Gross Turnover", "Banking", "RTR", "DSCR", "Pendancy ", "Amortisation Table"]);
+    expect(book.worksheets.map((w) => w.name)).toEqual(["Case Details", "PD Sheet", "Fin1", "Fin2", "Fin3", "FinCons", "Fin Snap", "Vanilla", "Vanilla Final", "GP", "Gross Turnover", "Banking", "RTR", "DSCR", "Pendency", "Amortisation Table"]);
   });
   it("fills the case, the people and the property, keeping the wording", () => {
     expect(v("Case Details", "B1")).toBe("LOAN STRUCTURE");
@@ -56,7 +56,7 @@ describe("the Master CAM", () => {
     expect(v("Banking", "Q18")).toBe(1);
     expect(v("RTR", "B3")).toBe("B Bank");
     expect(v("RTR", "D3")).toBe("CO PERSON");
-    expect(v("Pendancy ", "A3")).toBe("1. PAN card");
+    expect(v("Pendency", "A3")).toBe("1. PAN card");
     expect(v("Fin Snap", "M8")).toBe(700);
   });
   it("lets what is typed for the Master CAM replace what was worked out", async () => {
@@ -84,7 +84,7 @@ describe("the Master CAM", () => {
     expect(at("Banking", "AU4")).toBe("C Bank");
     expect(at("Banking", "AW18")).toBe(99);
     expect(at("PD Sheet", "B3")).toBe("Owner");
-    expect(at("Pendancy ", "A4")).toBe("2. Photos");
+    expect(at("Pendency", "A4")).toBe("2. Photos");
   }, 60_000);
   it("reads months however they are written", () => {
     expect(monthOf("Oct 2026")!.toISOString().slice(0, 7)).toBe("2026-10");

@@ -139,7 +139,7 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterPendency",
-    title: "Master CAM: pendency, customers and suppliers",
+    title: "Master CAM: pending items, customers and suppliers",
     fields: [{ key: "pending", label: "Pending items, one on each line", type: "longtext", hint: "Leave blank to list the pending documents and missing details automatically" }],
     tables: [
       table("customers", "Top major direct customers", 8, [text("name", "Name"), text("product", "Products sold"), money("amount", "Sales during previous year"), { key: "share", label: "% of total sales", type: "percent" }, text("place", "Location"), text("since", "Dealing since")]),

@@ -317,7 +317,7 @@ export async function buildMasterCam(i: MasterInput): Promise<Buffer> {
   for (const r of [7, 12, 13, 14, 15, 16, 17, 18, 22, 29, 30, 31, 32]) pd.getCell(`B${r}`).alignment = { ...pd.getCell(`B${r}`).alignment, wrapText: true, vertical: "top" };
 
   // ── Pendancy: what is still wanted, numbered as the team writes it ──
-  const pendancy = sheet("Pendancy ");
+  const pendancy = sheet("Pendency");
   const wanted = i.pending.slice(0, 12);
   if (i.pending.length > 12) wanted[11] = i.pending.slice(11).join("; ");
   wanted.forEach((text, n) => put(pendancy, `A${3 + n}`, `${n + 1}. ${text}`));
@@ -511,7 +511,7 @@ function typedForMaster(i: MasterInput, sheet: (name: string) => Sheet) {
   });
 
   const q = part("masterPendency");
-  const pendancy = sheet("Pendancy ");
+  const pendancy = sheet("Pendency");
   const lines = str(q.pending).split(/\n+/).map((l) => l.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
   if (lines.length) {
     const shown = lines.slice(0, 12);
