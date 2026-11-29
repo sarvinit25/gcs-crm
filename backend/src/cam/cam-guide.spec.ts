@@ -19,6 +19,12 @@ describe("the CAM's guide sheet", () => {
     const { wb, ws } = book();
     expect(inWords(wb, ws, 'IFERROR(B3/B2,"")')).toBe("[Running EMIs] ÷ [Income a month]");
   });
+  it("leaves a stroke inside a name alone", () => {
+    const { wb, ws } = book();
+    ws.getCell("A5").value = "Cash/Bank";
+    ws.getCell("B5").value = 1;
+    expect(inWords(wb, ws, "B5/B2")).toBe("[Cash/Bank, Income a month] ÷ [Income a month]".replace(", Income a month", ""));
+  });
   it("lists each formula once, with how many cells use it, and comes last", () => {
     const { wb } = book();
     addGuide(wb);

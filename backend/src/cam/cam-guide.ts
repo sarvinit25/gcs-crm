@@ -102,7 +102,13 @@ function nameOf(ws: ExcelJS.Worksheet, row: number, col: number): string {
   let head = "";
   for (let r = row - 1; r >= 1 && r >= row - 60; r--) {
     const t = textOf(ws.findCell(r, col));
-    if (t.length > 1) { head = t; break; }
+    if (t.length > 1) {
+      // a heading names its column only when its row names others too; a lone band across the sheet does not
+      let texts = 0;
+      ws.getRow(r).eachCell((c) => { if (textOf(c).length > 0) texts += 1; });
+      if (texts > 1) head = t;
+      break;
+    }
   }
   const short = (t: string) => (t.length > 60 ? `${t.slice(0, 57)}…` : t);
   if (label && head && head !== label && head.length <= 30) return `${short(label)}, ${head}`;
@@ -119,7 +125,9 @@ export function inWords(wb: ExcelJS.Workbook, ws: ExcelJS.Worksheet, formula: st
   if (blank) body = blank[1]!;
   const inner = /^IFERROR\((.*),\s*(""|0)\)$/s.exec(body);
   if (inner) body = inner[1]!;
+  // the signs are changed first, so that a name such as "Cash/Bank" is never touched
   return body
+    .replace(/"[^"]*"|'[^']*'|\*|\//g, (t) => (t === "*" ? " × " : t === "/" ? " ÷ " : t))
     .replace(REF, (whole, sheet: string | undefined, _a, letters: string, _b, digits: string) => {
       const other = sheet ? wb.getWorksheet(sheet.slice(0, -1).replace(/^'|'$/g, "")) : ws;
       if (!other) return whole;
@@ -129,9 +137,7 @@ export function inWords(wb: ExcelJS.Workbook, ws: ExcelJS.Worksheet, formula: st
       const name = own || nameOf(other, row, col);
       const where = other === ws ? "" : `${other.name}: `;
       return name ? `[${where}${name}]` : whole;
-    })
-    .replace(/\*/g, " × ")
-    .replace(/\//g, " ÷ ");
+    });
 }
 
 /** Formulas that differ only by where they sit count as one. */
