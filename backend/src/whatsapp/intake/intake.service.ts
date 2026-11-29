@@ -13,7 +13,7 @@ import { bestNeed, loanPurposes } from "./intake.need";
 import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
 import { isReference, resolveReply } from "./intake.refs";
 import { foir, ltv } from "../../credit-evaluation/credit-calcs";
-import { YOU_ARE, groupLoanOptions, groupOptions, optionsFor, parseTap, shorten, type OptionSet, type Tap } from "./intake.options";
+import { AMOUNT_RANGES, YOU_ARE, groupLoanOptions, rangeOf, groupOptions, optionsFor, parseTap, shorten, type OptionSet, type Tap } from "./intake.options";
 
 type Turn = { role: "user" | "assistant"; content: string };
 type Chat = { role: "system" | "user" | "assistant"; content: string };
@@ -77,6 +77,14 @@ const QUESTIONS_NOTE = "Questions for the expert";
 const GENERIC_NAME = /^(whatsapp enquiry|unknown)$/i;
 /** The answer rows that record the short first part and the choice to go on. */
 const ROW_YOU_ARE = "You are";
+/** The amount for the summary: an exact amount the customer typed always beats the range they tapped earlier (or on an earlier enquiry). */
+export function amountLine(amount: unknown, rangeLabel: string | null): string | null {
+  const n = Number(amount ?? 0);
+  if (!n) return rangeLabel ? `amount wanted (the range chosen): ${rangeLabel}` : null;
+  const fromRange = AMOUNT_RANGES.some((r) => r.value === n);
+  return fromRange && rangeLabel ? `amount wanted (the range chosen): ${rangeLabel}` : `amount: ${rupees(n)}`;
+}
+
 const ROW_MORE = "Agreed to answer more questions";
 /** A message that only says thanks or ok, in the languages we write in. */
 const JUST_THANKS = /^\s*(ok|okay|k|thanks?|thank you|thanks a lot|thx|ty|great|fine|cool|dhanyavad|dhanyawad|shukriya|bahut dhanyavad|theek hai|thik hai|ji|धन्यवाद|बहुत धन्यवाद|शुक्रिया|ठीक है|जी|आभारी आहे|ठीक आहे|ok thanks|okay thanks|ok thank you)[\s.!🙏👍]*$/i;
@@ -86,6 +94,8 @@ export const STOP_ASKING = /\b(on (the )?(call|phone)|during (the )?call|call (p
 export const RESUME_ASKING = /\b(continue|go ahead|go on|ask (me|away)|more questions|ask now|chalo|haan|haa|yes|sure|ok ask)\b|चलो|हाँ|हां|होय/i;
 /** "I do not know" in the languages we write in: the question is left for the expert, never pressed. */
 export const NOT_SURE = /^\s*(not sure|i('| a)?m not sure|don'?t know|do not know|dont know|no idea|not known|i don'?t have (this|that|the) (info|information)|i need (some )?(help|assistance)|need (help|assistance)|will confirm( it)? later|confirm later|skip( it| this)?|pass|nahi pata|pata nahi|maloom nahi|मुझे नहीं पता|पता नहीं|माहित नाही|माहीत नाही)[\s.!]*$/i;
+/** "Leave it", "later", "I don't want to say": the question is left for the expert, whatever else the message goes on to say. */
+export const LEAVE_IT = /^\s*(leave (it|this)( for now| out)?|skip (it|this)|(i('ll| will)|will) (do|share|tell|give|send)( it| this)?( with| in| on)?\s*(you |the )?(later|letter|call|expert)|(i )?(don'?t|do not) want to (disclose|share|say|tell|answer|give)|rather not (say|share|tell|answer)|not now|ask (me )?later|baad (me|mein)|chhod do|chod do)\b/i;
 /** Words that mean "let me talk to a person" or "I am unhappy". The AI's own judgement is not enough to hand a chat over. */
 const WANTS_PERSON = /\b(agent|human|person|real person|representative|executive|manager|call me|call back|callback|talk to|speak to|complaint|complain|fraud|cheat|cheated|useless|worst)\b|बात करनी|बात करना|कॉल करो|phone karo|call karo|baat karni|baat karna/i;
 /** A question about rates, approval, documents or charges: only then does the reply answer one. */
@@ -242,7 +252,7 @@ export class IntakeService {
     let notSure = false;
     const open = asked[0];
     const basicKeys = ["name", "city", "loan_slug", "loan_amount", "applicant", "more_details"];
-    if (!tap && !media && !cityTap && open && !basicKeys.includes(open.key) && NOT_SURE.test(lastTyped)) {
+    if (!tap && !media && !cityTap && open && !basicKeys.includes(open.key) && (NOT_SURE.test(lastTyped) || LEAVE_IT.test(lastTyped))) {
       const real = open.key.endsWith("__other") ? open.key.replace(/__other$/, "") : open.key;
       const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === real) : undefined;
       if (field) {
@@ -655,7 +665,10 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
       saved.push("city");
     }
     const amount = allowed.has("loan_amount") && x.loan_amount !== null && x.loan_amount !== undefined && (!typed || hasFigure(typed)) ? parseMoney(String(x.loan_amount)) : null;
-    if (amount && amount > 0) {
+    const exactInRange = Boolean(x.amount_range_label && current?.amount && !AMOUNT_RANGES.some((r) => r.value === Number(current.amount)) && rangeOf(Number(current.amount)) === x.amount_range_label);
+    if (amount && amount > 0 && exactInRange) {
+      // they typed an exact amount that sits in the range they now tapped: the exact amount stays
+    } else if (amount && amount > 0) {
       data.amount = amount;
       saved.push("loan amount");
       figures.push(`loan amount ${rupees(amount)}`);
@@ -933,7 +946,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
   private summaryOf(snap: Snapshot): string {
     const bits = [
       snap.loanName ? `loan: ${snap.loanName}` : null,
-      snap.rangeLabel ? `amount wanted (the range chosen): ${snap.rangeLabel}` : snap.lead?.amount ? `amount: ${rupees(Number(snap.lead.amount))}` : null,
+      amountLine(snap.lead?.amount, snap.rangeLabel),
       snap.lead?.city ? `city: ${snap.lead.city}` : null,
       snap.applicant ? `applicant: ${snap.applicant}` : null,
     ].filter(Boolean) as string[];
@@ -1113,7 +1126,10 @@ After that, ask your first question. If your first question is which loan they n
     }
     if (!body) return null;
     // two choices must never show the same title (a long name cut short can look identical to another)
-    const shown = withoutSharedStart(options.choices.map((c, i) => (titles.length === options.choices.length && titles[i] ? titles[i]! : c.english))).map((t) => shorten(t, limit));
+    const make = (useAi: boolean) => withoutSharedStart(options.choices.map((c, i) => (useAi && titles.length === options.choices.length && titles[i] ? titles[i]! : c.english))).map((t) => shorten(t, limit));
+    let shown = make(true);
+    // the writer's short titles can come out the same ("Yes, returns filed" twice): the form's own wording tells them apart
+    if (shown.some((t, i) => shown.indexOf(t) !== i)) shown = make(false);
     const clash = shown.some((t, i) => shown.indexOf(t) !== i);
     const rows = options.choices.map((c, i) => {
       const title = clash ? shorten(`${i + 1}. ${shown[i]!.replace(/…$/, "")}`, limit) : shown[i]!;
