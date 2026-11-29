@@ -165,7 +165,10 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
         "loan.account": d.repayAccount ?? "",
       } as Record<string, string>;
     });
-    const total = (values: unknown[]) => indian(values.reduce<number>((s, v) => s + (rupeeNumber(text(v)) ?? 0), 0));
+    const total = (values: unknown[]) => {
+      const sum = values.reduce<number>((s, v) => s + (rupeeNumber(text(v)) ?? 0), 0);
+      return sum ? indian(sum) : ""; // nothing filled in yet is left blank, not shown as zero
+    };
     const table: Cell[][] = [
       [{ text: `Running loans: ${primary?.name ?? ""}`, span: cols.length + 1, bold: true }],
       [{ text: "S.No.", bold: true, fill: "head", align: "center" }, ...cols.map((c): Cell => ({ text: c.label, bold: true, fill: "head", align: "center" }))],
