@@ -11,6 +11,8 @@ export const FAMILY_LABEL: Record<Family, string> = {
   OTHER: "Other loan",
 };
 
+import { MASTER_SECTIONS } from "./cam-master-schema";
+
 export type FieldType = "text" | "longtext" | "number" | "money" | "percent" | "date" | "select" | "yesno" | "phone" | "email";
 
 /** Show this only while another answer is one of these values. `path` is "sectionId.fieldKey". */
@@ -41,6 +43,8 @@ export type Section = {
   show?: Cond;
   fields: Field[];
   tables: Table[];
+  /** Optional boxes that do not count towards how much of the CAM is filled. */
+  extra?: boolean;
 };
 
 const YES_NO = ["Yes", "No"];
@@ -563,6 +567,8 @@ export const SECTIONS: Section[] = [
   },
 ];
 
+SECTIONS.push(...MASTER_SECTIONS);
+
 export const SECTION_BY_ID = new Map(SECTIONS.map((s) => [s.id, s]));
 
 /** The loan family a CRM loan-type slug belongs to. */
@@ -678,7 +684,7 @@ export function progress(family: Family, data: CamData, forCustomer = false): nu
   let total = 0;
   let done = 0;
   for (const s of sectionsFor(family, forCustomer)) {
-    if (!visible(s.show, data)) continue;
+    if (s.extra || !visible(s.show, data)) continue;
     for (const f of s.fields) {
       if (!visible(f.show, data)) continue;
       total += 1;

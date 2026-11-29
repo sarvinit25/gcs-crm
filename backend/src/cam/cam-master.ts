@@ -4,6 +4,7 @@
 import { join } from "node:path";
 import ExcelJS from "exceljs";
 import type { CamData } from "./cam-schema";
+import { FIN_HEADS } from "./cam-master-schema";
 
 export const MASTER_TEMPLATE = join(__dirname, "..", "..", "assets", "master-cam.xlsx");
 
@@ -326,8 +327,201 @@ export async function buildMasterCam(i: MasterInput): Promise<Buffer> {
   amort.getCell("K9").value = first;
   amort.getCell("K9").numFmt = "dd-mm-yyyy";
 
+  typedForMaster(i, sheet);
+
   // formulas carry no stored results: the spreadsheet works them all out when the file is opened
   wb.calcProperties = { fullCalcOnLoad: true };
   wb.creator = "Growth Capital Services";
   return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+/** What staff typed in the Master CAM boxes of the CRM. It is written last, so it replaces anything worked out above. */
+function typedForMaster(i: MasterInput, sheet: (name: string) => Sheet) {
+  const d = i.data as Record<string, Row>;
+  const part = (id: string) => d[id] ?? {};
+  const when = (ws: Sheet, ref: string, v: unknown, format = "dd-mm-yyyy") => {
+    const day = dayOf(v);
+    if (!day) return;
+    ws.getCell(ref).value = day;
+    ws.getCell(ref).numFmt = format;
+  };
+  const share = (v: unknown) => (num(v) === null ? null : num(v)! / 100);
+  const lakh = (v: unknown) => (num(v) === null ? null : Math.round(num(v)!) / 1e5);
+
+  const c = part("masterCase");
+  const cd = sheet("Case Details");
+  put(cd, "C10", str(c.collateralType));
+  put(cd, "C11", str(c.bankBranch));
+  put(cd, "C12", str(c.rmName));
+  put(cd, "C13", str(c.loanType));
+  put(cd, "H19", str(c.caName));
+  put(cd, "H22", str(c.caAddress));
+  put(cd, "H23", str(c.caContact));
+  for (const r of rows(c.shares)) {
+    const n = str(r.who) === "Applicant" ? 0 : Number(/(\d)$/.exec(str(r.who))?.[1] ?? NaN);
+    if (n >= 0 && n <= 4) put(cd, `${"CDEFG"[n]}25`, share(r.share));
+  }
+  // the four property blocks start on these rows
+  const BLOCK = [33, 49, 65, 81];
+  for (const r of rows(c.properties)) {
+    const top = BLOCK[Number(r.property) - 1];
+    if (!top) continue;
+    put(cd, `C${top}`, str(r.title));
+    put(cd, `C${top + 1}`, str(r.address));
+    put(cd, `F${top}`, str(r.note) && `Note : ${str(r.note)}`);
+  }
+  for (const r of rows(c.valuations)) {
+    const top = BLOCK[Number(r.property) - 1];
+    const col = "CDE"[Number(r.valuation) - 1];
+    if (!top || !col) continue;
+    if (str(r.valuer)) put(cd, `${col}${top + 2}`, `Valuation ${r.valuation} (${str(r.valuer)})`);
+    put(cd, `${col}${top + 3}`, num(r.carpet));
+    // on the first block built-up area is typed; on the others it is typed over the sheet's carpet-plus-loading formula
+    put(cd, `${col}${top + 4}`, num(r.builtUp));
+    put(cd, `${col}${top + 5}`, num(r.rate));
+    put(cd, `${col}${top + 6}`, num(r.parking));
+    put(cd, `${col}${top + 8}`, num(r.agreement));
+    const market = `${col}${top + 9}`;
+    if (num(r.market) !== null) cd.getCell(market).value = num(r.market);
+    // with an area and a rate, the sheet's own formula works the market value out
+    else if (num(r.builtUp) !== null && num(r.rate) !== null) cd.getCell(market).value = { formula: `${col}${top + 4}*${col}${top + 5}+${col}${top + 6}` };
+  }
+
+  const f = part("masterFin");
+  (["fin1", "fin2", "fin3"] as const).forEach((key, n) => {
+    const ws = sheet(`Fin${n + 1}`);
+    if (n > 0) put(ws, "B1", str(f[`entity${n + 1}`]));
+    const typed = rows(f[key]);
+    if (!typed.length) return;
+    "BDF".split("").forEach((col, y) => {
+      if (!typed.some((r) => num(r[`y${y + 1}`]) !== null)) return;
+      // a year typed head by head replaces the worked-out figures, the balancing one included
+      for (const [, row] of FIN_HEADS) ws.getCell(`${col}${row}`).value = null;
+      put(ws, `${col}2`, str(f[`year${y + 1}`]));
+      put(ws, `${col}3`, 12);
+      put(ws, `${col}4`, str(f.audited));
+      for (const r of typed) {
+        const row = FIN_HEADS.find((h) => h[0] === r.head)?.[1];
+        if (row) put(ws, `${col}${row}`, lakh(r[`y${y + 1}`]));
+      }
+    });
+    if (n === 0) ws.getCell("G2").value = str(f.comments) || null;
+    else put(ws, "G2", str(f.comments));
+  });
+
+  const sales = part("masterSales");
+  const snap = sheet("Fin Snap");
+  put(snap, "M4", str(sales.industry));
+  const monthly = (list: unknown, monthCol: string, amountCol: string, first: number) =>
+    rows(list).slice(0, 12).forEach((r, n) => {
+      const m = monthOf(r.month);
+      if (m) {
+        snap.getCell(`${monthCol}${first + n}`).value = m;
+        snap.getCell(`${monthCol}${first + n}`).numFmt = "mmm-yy";
+      }
+      put(snap, `${amountCol}${first + n}`, num(r.amount));
+    });
+  monthly(sales.cst, "Q", "R", 8);
+  monthly(sales.register, "L", "M", 24);
+  monthly(sales.register2, "Q", "R", 24);
+
+  const e = part("masterEligibility");
+  for (const name of ["Vanilla", "Vanilla Final"]) {
+    put(sheet(name), "D27", str(e.propertyType));
+    put(sheet(name), "D25", str(e.product));
+  }
+  put(sheet("GP"), "D28", str(e.product));
+  put(sheet("Gross Turnover"), "B7", str(e.professionalType));
+  put(sheet("DSCR"), "N14", share(e.foirPct));
+
+  const b = part("masterBanking");
+  const bank = sheet("Banking");
+  const column = (n: number) => bank.getColumn(n).letter;
+  const blockOf = (no: unknown) => (Number(no) >= 1 && Number(no) <= 13 ? 15 + 14 * (Number(no) - 1) : null);
+  for (const r of rows(b.accounts)) {
+    const start = blockOf(r.no);
+    if (start === null) continue;
+    [str(r.bank), str(r.last4), str(r.type), num(r.limit)].forEach((v, n) => put(bank, `${column(start + 4)}${4 + n}`, v));
+  }
+  const typedMonths = rows(b.months).filter((r) => blockOf(r.no) !== null && monthOf(r.month));
+  if (typedMonths.length) {
+    // all accounts share one calendar: the one already on the sheet, else the earliest month typed
+    const held = bank.getCell("O14").value;
+    const start = held instanceof Date ? held : new Date(Math.min(...typedMonths.map((r) => monthOf(r.month)!.getTime())));
+    for (let k = 0; k < 13; k++) {
+      const cell = bank.getCell(`${column(15 + 14 * k)}14`);
+      if (k === 0 || !cell.formula) cell.value = start;
+      cell.numFmt = "mmm-yy";
+    }
+    for (const r of typedMonths) {
+      const m = monthOf(r.month)!;
+      const n = (m.getUTCFullYear() - start.getUTCFullYear()) * 12 + m.getUTCMonth() - start.getUTCMonth();
+      if (n < 0 || n > 11) continue;
+      const first = blockOf(r.no)!;
+      const row = 14 + n * 4;
+      if (num(r.bal20) !== null) bank.getCell(`${column(first + 1)}${row + 3}`).value = 20;
+      [r.bal5, r.bal10, r.bal15, r.bal20].forEach((v, k) => put(bank, `${column(first + 2)}${row + k}`, num(v)));
+      [r.debitNo, r.debit, r.creditNo, r.credit, r.exceptionNo, r.exception].forEach((v, k) => put(bank, `${column(first + 3 + k)}${row}`, num(v)));
+      put(bank, `${column(first + 11)}${row}`, num(r.inward));
+      put(bank, `${column(first + 12)}${row}`, num(r.outward));
+    }
+  }
+
+  const rtr = sheet("RTR");
+  for (const r of rows(part("masterRtr").rows)) {
+    const n = Number(r.sno);
+    if (!Number.isInteger(n) || n < 1 || n > 20) continue;
+    const row = n + 2;
+    put(rtr, `C${row}`, str(r.account));
+    (["cibil", "banking", "financials", "letter"] as const).forEach((k, col) => put(rtr, `${"EFGH"[col]}${row}`, str(r[k])));
+    put(rtr, `I${row}`, num(r.amount));
+    put(rtr, `L${row}`, num(r.tenure));
+    when(rtr, `M${row}`, r.start);
+    put(rtr, `W${row}`, str(r.repay));
+  }
+
+  const p = part("masterPd");
+  const pd = sheet("PD Sheet");
+  const BOXES: [string, string][] = [["personMet", "B3"], ["location", "B4"], ["doneBy", "B6"], ["background", "B7"], ["group", "B12"], ["shareholding", "B13"], ["cibil", "B14"], ["groupCibil", "B15"], ["banking", "B16"], ["conduct", "B17"], ["turnover", "B18"], ["emi", "B22"], ["eligibility", "B29"], ["endUse", "B30"], ["other", "B31"], ["basis", "B32"]];
+  for (const [key, ref] of BOXES) {
+    if (!str(p[key])) continue;
+    put(pd, ref, str(p[key]));
+    pd.getCell(ref).alignment = { ...pd.getCell(ref).alignment, wrapText: true, vertical: "top" };
+  }
+  when(pd, "B5", p.date);
+  put(pd, "B20", str(p.gtiYear1) && `GTI - (FY - ${str(p.gtiYear1)})`);
+  put(pd, "B21", str(p.gtiYear2) && `GTI - (FY - ${str(p.gtiYear2)})`);
+  rows(p.itr).slice(0, 2).forEach((r, n) => {
+    const col = "CE"[n]!;
+    put(pd, `${col}19`, str(r.name));
+    put(pd, `${col}20`, num(r.gti1));
+    put(pd, `${col}21`, num(r.gti2));
+  });
+  rows(p.networth).slice(0, 4).forEach((r, n) => {
+    put(pd, `B${24 + n}`, str(r.property));
+    put(pd, `C${24 + n}`, str(r.year));
+    put(pd, `D${24 + n}`, lakh(r.value));
+    put(pd, `E${24 + n}`, str(r.free));
+  });
+
+  const q = part("masterPendency");
+  const pendancy = sheet("Pendancy ");
+  const lines = str(q.pending).split(/\n+/).map((l) => l.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean);
+  if (lines.length) {
+    const shown = lines.slice(0, 12);
+    if (lines.length > 12) shown[11] = lines.slice(11).join("; ");
+    for (let n = 0; n < 12; n++) pendancy.getCell(`A${3 + n}`).value = shown[n] ? `${n + 1}. ${shown[n]}` : null;
+  }
+  const parties = (list: unknown, first: number, max: number) =>
+    rows(list).slice(0, max).forEach((r, n) => {
+      [str(r.name), str(r.product), num(r.amount), share(r.share), str(r.place), str(r.since)].forEach((v, k) => put(pendancy, `${"ABCDEF"[k]}${first + n}`, v));
+    });
+  parties(q.customers, 18, 8);
+  parties(q.suppliers, 27, 2); // the sheet has two lines before item 13
+
+  const a = part("masterRepayment");
+  const amort = sheet("Amortisation Table");
+  when(amort, "E5", a.disbursal);
+  when(amort, "K9", a.firstEmi);
+  put(amort, "N8", num(a.fee));
 }

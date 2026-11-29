@@ -59,6 +59,33 @@ describe("the Master CAM", () => {
     expect(v("Pendancy ", "A3")).toBe("1. PAN card");
     expect(v("Fin Snap", "M8")).toBe(700);
   });
+  it("lets what is typed for the Master CAM replace what was worked out", async () => {
+    const typed = {
+      ...input,
+      data: {
+        ...input.data,
+        masterCase: { rmName: "R M", shares: [{ who: "Co-Applicant 1", share: 50 }], valuations: [{ property: "2", valuation: "1", builtUp: 100, rate: 10 }] },
+        masterFin: { fin1: [{ head: "Sales", y1: 500000 }], entity2: "Second Firm", fin2: [{ head: "Cash/Bank", y1: 200000 }] },
+        masterBanking: { accounts: [{ no: "3", bank: "C Bank" }], months: [{ no: "3", month: "Oct 2026", credit: 99 }] },
+        masterPd: { personMet: "Owner" },
+        masterPendency: { pending: "1. Light bill\nPhotos" },
+      } as never,
+    };
+    const b = new ExcelJS.Workbook();
+    await b.xlsx.load((await buildMasterCam(typed)) as never);
+    const at = (sheet: string, ref: string) => b.getWorksheet(sheet)!.getCell(ref).value;
+    expect(at("Case Details", "C12")).toBe("R M");
+    expect(at("Case Details", "D25")).toBe(0.5);
+    expect(at("Case Details", "C58")).toMatchObject({ formula: "C53*C54+C55" });
+    expect(at("Fin1", "B7")).toBe(5);
+    expect(at("Fin1", "B17")).toBeNull();
+    expect(at("Fin2", "B1")).toBe("Second Firm");
+    expect(at("Fin2", "B75")).toBe(2);
+    expect(at("Banking", "AU4")).toBe("C Bank");
+    expect(at("Banking", "AW18")).toBe(99);
+    expect(at("PD Sheet", "B3")).toBe("Owner");
+    expect(at("Pendancy ", "A4")).toBe("2. Photos");
+  }, 60_000);
   it("reads months however they are written", () => {
     expect(monthOf("Oct 2026")!.toISOString().slice(0, 7)).toBe("2026-10");
     expect(monthOf("2026-02")!.toISOString().slice(0, 7)).toBe("2026-02");
