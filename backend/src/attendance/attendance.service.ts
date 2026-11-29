@@ -155,6 +155,8 @@ export class AttendanceService {
             date: m.date.toISOString().slice(0, 10),
             status: m.status,
             note: m.note,
+            checkInAt: m.checkInAt,
+            checkOutAt: m.checkOutAt,
           })),
           present: own.filter((m) => m.status === AttendanceStatus.PRESENT).length,
           halfDays: own.filter((m) => m.status === AttendanceStatus.HALF_DAY).length,
@@ -210,7 +212,15 @@ export class AttendanceService {
   }
 
   /** Marks every unmarked active staff member present for a day. */
-  async bulkPresent(dateInput: string, actor: AuthUser, ip?: string) {
+  bulkPresent(dateInput: string, actor: AuthUser, ip?: string) {
+    return this.bulkMark(dateInput, AttendanceStatus.PRESENT, actor, ip);
+  }
+
+  /**
+   * Marks every active staff member who has no mark yet for a day (all present, a holiday, a week off...). A mark someone
+   * already set by hand is never overwritten.
+   */
+  async bulkMark(dateInput: string, status: AttendanceStatus, actor: AuthUser, ip?: string) {
     const day = new Date(new Date(dateInput).toISOString().slice(0, 10));
     if (day.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
       throw new BadRequestException("Attendance cannot be marked for a future date");
@@ -233,7 +243,7 @@ export class AttendanceService {
         data: missing.map((s) => ({
           userId: s.id,
           date: day,
-          status: AttendanceStatus.PRESENT,
+          status,
         })),
       });
 
@@ -242,7 +252,7 @@ export class AttendanceService {
         action: AuditAction.CREATE,
         entity: "Attendance",
         entityId: day.toISOString().slice(0, 10),
-        entityLabel: `Bulk present · ${day.toISOString().slice(0, 10)}`,
+        entityLabel: `Bulk ${status.toLowerCase().replace("_", " ")} · ${day.toISOString().slice(0, 10)}`,
         changes: { marked: { from: null, to: missing.length } },
         ip,
       });

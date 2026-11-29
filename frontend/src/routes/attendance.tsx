@@ -8,23 +8,8 @@ import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/app-shell";
 import { PunchCard } from "../components/punch-card";
 import { MonthPicker } from "../components/date-picker";
-import { isFutureDay, nowParts, todayIST } from "../lib/date";
-
-type Status = "PRESENT" | "ABSENT" | "LEAVE" | "HALF_DAY" | "HOLIDAY";
-
-type StaffMonth = {
-  id: string;
-  name: string;
-  designation: string | null;
-  days: { date: string; status: Status; note: string | null }[];
-  present: number;
-  halfDays: number;
-  leave: number;
-  absent: number;
-  worked: number;
-};
-
-type MonthData = { month: number; year: number; firstYear: number; daysInMonth: number; staff: StaffMonth[] };
+import { nowParts, todayIST } from "../lib/date";
+import { AttendanceGrid, type MonthData, type Status } from "../components/attendance-grid";
 
 type PayrollRow = {
   id: string;
@@ -40,65 +25,10 @@ type PayrollRow = {
   } | null;
 };
 
-/** Cycles on click, so marking a month is one pass rather than a dropdown per cell. */
-const CYCLE: Status[] = ["PRESENT", "HALF_DAY", "LEAVE", "ABSENT", "HOLIDAY"];
-
-const CELL: Record<Status, string> = {
-  PRESENT: "bg-emerald-100 text-emerald-800",
-  HALF_DAY: "bg-sky-100 text-sky-800",
-  LEAVE: "bg-amber-100 text-amber-800",
-  ABSENT: "bg-red-100 text-red-800",
-  HOLIDAY: "bg-slate-100 text-slate-500",
-};
-
-const LETTER: Record<Status, string> = {
-  PRESENT: "P",
-  HALF_DAY: "H",
-  LEAVE: "L",
-  ABSENT: "A",
-  HOLIDAY: "—",
-};
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-
-const TILES: { status: Status; label: string; tone: string }[] = [
-  { status: "PRESENT", label: "Present", tone: "bg-emerald-50 text-emerald-700" },
-  { status: "ABSENT", label: "Absent", tone: "bg-red-50 text-red-700" },
-  { status: "HALF_DAY", label: "Half day", tone: "bg-sky-50 text-sky-700" },
-  { status: "LEAVE", label: "On leave", tone: "bg-amber-50 text-amber-700" },
-  { status: "HOLIDAY", label: "Holiday", tone: "bg-slate-100 text-slate-600" },
-];
-
-/** Today's headcount by status, from the month grid already loaded. */
-function TodayTiles({ data }: { data: MonthData | undefined }) {
-  if (!data) return null;
-  const today = todayIST();
-  // "Today" only means something while looking at the current month.
-  if (data.year !== Number(today.slice(0, 4)) || data.month !== Number(today.slice(5, 7))) return null;
-  const counts = new Map<Status, number>();
-  for (const s of data.staff) {
-    const mark = s.days.find((d) => d.date === today);
-    if (mark) counts.set(mark.status, (counts.get(mark.status) ?? 0) + 1);
-  }
-  const unmarked = data.staff.length - [...counts.values()].reduce((a, b) => a + b, 0);
-  return (
-    <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      {TILES.map((t) => (
-        <div key={t.status} className={clsx("rounded-xl px-4 py-3", t.tone)}>
-          <p className="text-2xl font-bold">{counts.get(t.status) ?? 0}</p>
-          <p className="text-[11px] font-bold tracking-wide uppercase">{t.label} today</p>
-        </div>
-      ))}
-      <div className="rounded-xl bg-bg-light px-4 py-3 text-muted ring-1 ring-line">
-        <p className="text-2xl font-bold">{unmarked}</p>
-        <p className="text-[11px] font-bold tracking-wide uppercase">Not marked</p>
-      </div>
-    </div>
-  );
-}
 
 export function AttendancePage() {
   const { user } = useAuth();
@@ -124,14 +54,14 @@ export function AttendancePage() {
   });
 
   const mark = useMutation({
-    mutationFn: (body: { userId: string; date: string; status: Status }) =>
+    mutationFn: (body: { userId: string; date: string; status: Status; note?: string }) =>
       api("/attendance", { method: "PUT", body: JSON.stringify(body) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendance"] }),
   });
 
   const bulkPresent = useMutation({
-    mutationFn: (date: string) =>
-      api("/attendance/bulk-present", { method: "POST", body: JSON.stringify({ date }) }),
+    mutationFn: (body: { date: string; status: Status }) =>
+      api("/attendance/bulk", { method: "POST", body: JSON.stringify(body) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendance"] }),
   });
 
@@ -148,15 +78,8 @@ export function AttendancePage() {
   });
 
   const error = [mark, bulkPresent, savePayroll, setPaid].find((m) => m.isError)?.error;
-  const days = attendance.data
-    ? Array.from({ length: attendance.data.daysInMonth }, (_, i) => i + 1)
-    : [];
-
   // Every year since the firm was founded, through next year — so old months stay reachable.
   const firstYear = Math.min(attendance.data?.firstYear ?? now.year - 1, year);
-
-  const dateFor = (day: number) =>
-    `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
   return (
     <>
@@ -166,7 +89,7 @@ export function AttendancePage() {
         actions={
           tab === "attendance" && (
             <button
-              onClick={() => bulkPresent.mutate(todayIST())}
+              onClick={() => bulkPresent.mutate({ date: todayIST(), status: "PRESENT" })}
               disabled={bulkPresent.isPending}
               className="btn-primary"
             >
@@ -220,83 +143,18 @@ export function AttendancePage() {
         )}
 
         {tab === "attendance" ? (
-          <>
-            <TodayTiles data={attendance.data} />
-            <div className="card overflow-x-auto">
-              {attendance.isPending ? (
-                <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-                </div>
-              ) : (
-                <table className="text-left text-[12px]">
-                  <thead className="border-b border-line bg-bg-light/60">
-                    <tr>
-                      <th className="sticky left-0 z-10 bg-bg-light px-3 py-2 text-[11px] font-bold tracking-wide text-muted uppercase">
-                        Staff
-                      </th>
-                      {days.map((d) => (
-                        <th key={d} className="w-7 px-0 py-2 text-center font-bold text-muted">
-                          {d}
-                        </th>
-                      ))}
-                      <th className="px-3 py-2 text-[11px] font-bold tracking-wide text-muted uppercase">
-                        Worked
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendance.data?.staff.map((s) => {
-                      const byDate = new Map(s.days.map((d) => [d.date, d]));
-                      return (
-                        <tr key={s.id} className="border-b border-line/70 last:border-0">
-                          <td className="sticky left-0 z-10 bg-white px-3 py-2 whitespace-nowrap">
-                            <p className="font-semibold text-navy">{s.name}</p>
-                            <p className="text-[11px] text-muted">{s.designation ?? "—"}</p>
-                          </td>
-                          {days.map((d) => {
-                            const entry = byDate.get(dateFor(d));
-                            const isFuture = isFutureDay(dateFor(d));
-                            return (
-                              <td key={d} className="p-0.5 text-center">
-                                <button
-                                  disabled={isFuture || mark.isPending}
-                                  title={entry?.note ?? undefined}
-                                  onClick={() => {
-                                    // An empty cell marks Present; marked cells cycle onward.
-                                    const next = entry
-                                      ? CYCLE[(CYCLE.indexOf(entry.status) + 1) % CYCLE.length]
-                                      : "PRESENT";
-                                    mark.mutate({ userId: s.id, date: dateFor(d), status: next });
-                                  }}
-                                  className={clsx(
-                                    "h-6 w-6 rounded text-[10px] font-bold transition",
-                                    entry ? CELL[entry.status] : "bg-bg-light text-muted/40",
-                                    isFuture && "cursor-not-allowed opacity-30",
-                                  )}
-                                >
-                                  {entry ? LETTER[entry.status] : "·"}
-                                </button>
-                              </td>
-                            );
-                          })}
-                          <td className="px-3 py-2 font-bold whitespace-nowrap text-navy">
-                            {s.worked}
-                            <span className="ml-1 text-[11px] font-normal text-muted">
-                              P{s.present} L{s.leave} A{s.absent}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
+          attendance.isPending ? (
+            <div className="card flex items-center justify-center gap-2 py-16 text-sm text-muted">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading…
             </div>
-            <p className="mt-3 text-[12px] text-muted">
-              Click a cell to cycle Present → Half day → Leave → Absent → Holiday. Future dates
-              cannot be marked.
-            </p>
-          </>
+          ) : attendance.data ? (
+            <AttendanceGrid
+              data={attendance.data}
+              busy={mark.isPending || bulkPresent.isPending}
+              onMark={(body) => mark.mutate(body)}
+              onBulk={(body) => bulkPresent.mutate(body)}
+            />
+          ) : null
         ) : (
           <div className="card overflow-x-auto">
             {payroll.isPending ? (
