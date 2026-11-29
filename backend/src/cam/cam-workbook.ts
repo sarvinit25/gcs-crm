@@ -4,6 +4,7 @@ import { loanForEmi } from "../credit-evaluation/credit-calcs";
 import { type Analysis } from "./cam-analysis";
 import { addExtraSheets } from "./cam-extra-sheets";
 import { addServiceSheet, serviceOf } from "./cam-service-sheets";
+import { addGuide } from "./cam-guide";
 import { FAMILY_LABEL, missingCore, sectionsFor, visible, type CamData, type Family, type Field, type Section } from "./cam-schema";
 
 // The Excel CAM: one sheet per part of the appraisal, so an analyst can read it top to bottom or jump to one sheet. The
@@ -831,6 +832,7 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
   if (service) addServiceSheet(wb, service, data, a, sub);
 
   fillFormulaResults(wb);
+  addGuide(wb);
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 

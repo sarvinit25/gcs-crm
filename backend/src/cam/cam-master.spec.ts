@@ -32,7 +32,7 @@ describe("the Master CAM", () => {
   const v = (sheet: string, ref: string) => book.getWorksheet(sheet)!.getCell(ref).value;
 
   it("keeps the team's sheets in their order", () => {
-    expect(book.worksheets.map((w) => w.name)).toEqual(["Case Details", "PD Sheet", "Fin1", "Fin2", "Fin3", "FinCons", "Fin Snap", "Vanilla", "Vanilla Final", "GP", "Gross Turnover", "Banking", "RTR", "DSCR", "Pendency", "Amortisation Table"]);
+    expect(book.worksheets.map((w) => w.name)).toEqual(["Case Details", "PD Sheet", "Fin1", "Fin2", "Fin3", "FinCons", "Fin Snap", "Vanilla", "Vanilla Final", "GP", "Gross Turnover", "Banking", "RTR", "DSCR", "Pendency", "Amortisation Table", "Guide"]);
   });
   it("fills the case, the people and the property, keeping the wording", () => {
     expect(v("Case Details", "B1")).toBe("LOAN STRUCTURE");

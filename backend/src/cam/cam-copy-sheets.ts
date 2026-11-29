@@ -27,6 +27,8 @@ export async function appendSheets(target: ExcelJS.Workbook, source: Buffer) {
     renamed.reduce((f, [old, now]) => f.replace(new RegExp(`(^|[^A-Za-z0-9_' ])(?:'${old}'|${old})!`, "g"), (_, before: string) => `${before}${quoted(now)}!`), formula);
 
   for (const ws of from.worksheets) {
+    // the joined workbook gets one guide of its own, covering every sheet
+    if (ws.name === "Guide") continue;
     const copy = target.addWorksheet(names.get(ws.name)!, { properties: { ...ws.properties }, pageSetup: plainPage(ws.pageSetup), views: ws.views });
     dropOutline(copy);
     for (let c = 1; c <= ws.columnCount; c++) if (ws.getColumn(c).width) copy.getColumn(c).width = ws.getColumn(c).width!;
