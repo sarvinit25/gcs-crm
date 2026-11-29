@@ -10,6 +10,7 @@ import { withoutSharedStart } from "./intake.options";
 import { constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
 import { bestNeed, loanPurposes } from "./intake.need";
+import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
 import { isReference, resolveReply } from "./intake.refs";
 import { foir, ltv } from "../../credit-evaluation/credit-calcs";
 import { YOU_ARE, groupLoanOptions, groupOptions, optionsFor, parseTap, shorten, type OptionSet, type Tap } from "./intake.options";
@@ -190,6 +191,21 @@ export class IntakeService {
     const carryOn = replyId === "back:continue";
     if (carryOn || startOver) replyId = undefined;
     await this.recordLanguage(leadId, turns);
+    // The answer to "Shall I change your city?"
+    // Tapped, or "yes" / "no" typed under that question.
+    const cityAsked = /^Shall I change your city from .+ to (.+)\?$/m.exec([...turns].reverse().find((t) => t.role === "assistant")?.content ?? "")?.[1];
+    const typedReply = !replyId && !media && cityAsked ? (/^\s*(yes|yes please|haan|ha|ok|okay|change it)[\s.!]*$/i.test(lastTyped) ? `city:set:${cityAsked}` : /^\s*(no|nahi|keep it)[\s.!]*$/i.test(lastTyped) ? "city:keep:" : null) : null;
+    const cityTap = /^city:(set|keep):(.*)$/.exec(typedReply ?? replyId ?? "");
+    let confirmedCity: string | null = null;
+    let keptCity = false;
+    if (cityTap) {
+      if (cityTap[1] === "set" && cityTap[2]) {
+        confirmedCity = cityTap[2];
+        await this.prisma.lead.update({ where: { id: leadId }, data: { city: confirmedCity } });
+        before = await this.snapshot(leadId);
+      } else keptCity = true;
+      replyId = undefined;
+    }
     let tap = parseTap(replyId);
     // Someone who said "not now" stays at "not now" until they clearly ask to go on; just writing again does not restart the questions.
     if (!tap && !media && before.more === "No" && before.basicsDone && RESUME_ASKING.test(lastTyped)) {
@@ -204,15 +220,29 @@ export class IntakeService {
     const asked = this.focus(before).ask;
     // "2" or "2." typed under a numbered list is a pick from that list, exactly like tapping it.
     const lastShown = [...turns].reverse().find((t) => t.role === "assistant")?.content;
-    const picked = !tap && !media ? pickedByNumber(lastTyped, lastShown, this.focus(before).options) : null;
+    const picked = !tap && !media && !cityTap ? pickedByNumber(lastTyped, lastShown, this.focus(before).options) : null;
     if (picked) tap = picked;
+    // A change to the amount or city, read in code: it is applied (or confirmed first), never taken as the open question's answer.
+    let change: Change = !tap && !media && !cityTap && !picked && turns.some((t) => t.role === "assistant") ? readChange(lastTyped, before.lead?.city) : null;
+    const openAbout = `${asked[0]?.key ?? ""} ${asked[0]?.question ?? ""}`;
+    // Asked where something is, "I am in Thane" is the answer to that, not a move to another city.
+    if (change?.kind === "city" && !change.sure && /city|locat|address|area|where/i.test(openAbout)) change = null;
+    // The amount question itself takes an amount in the ordinary way.
+    if (change?.kind === "amount" && asked[0]?.key === "loan_amount") change = null;
+    if (change?.kind === "city" && !change.sure) {
+      const from = before.lead!.city!.trim();
+      const to = change.value.slice(0, 40);
+      const language = detectLanguage(turns);
+      const w = language === "hi" ? { body: `क्या मैं आपका शहर ${from} से बदलकर ${to} कर दूँ?`, yes: "हाँ, बदलें", no: "नहीं" } : language === "mr" ? { body: `तुमचे शहर ${from} ऐवजी ${to} करू का?`, yes: "हो, बदला", no: "नको" } : { body: `Shall I change your city from ${from} to ${to}?`, yes: "Yes, change it", no: `No, keep it` };
+      return { handoff: false, text: w.body, options: { kind: "buttons", body: w.body, buttons: [{ id: `city:set:${to}`, title: w.yes }, { id: `city:keep:`, title: w.no }] } };
+    }
     // "continue" after a reminder or a break just carries on with the open question: it is not an answer to it.
     const resume = carryOn || startOver || !tap && !media && Boolean(asked[0]) && /^\s*(continue|go ahead|resume|chalo|haan chalo|yes continue)[\s.!]*$/i.test(lastTyped);
     // "Not sure" or "skip" on a question the form allows to skip: noted for the expert, and the chat moves on without pressing.
     let notSure = false;
     const open = asked[0];
     const basicKeys = ["name", "city", "loan_slug", "loan_amount", "applicant", "more_details"];
-    if (!tap && !media && open && !basicKeys.includes(open.key) && NOT_SURE.test(lastTyped)) {
+    if (!tap && !media && !cityTap && open && !basicKeys.includes(open.key) && NOT_SURE.test(lastTyped)) {
       const real = open.key.endsWith("__other") ? open.key.replace(/__other$/, "") : open.key;
       const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === real) : undefined;
       if (field) {
@@ -225,11 +255,11 @@ export class IntakeService {
     // "Yes, continue" typed to the question whether to go on is that yes.
     const typedYes = !carryOn && !startOver && resume && asked[0]?.key === "more_details";
     // If the reader cannot be reached, nothing is learned from this message and the chat carries on: it is not ended.
-    const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume ? {} : ((await this.extract(turns, asked, before)) ?? {});
+    const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume || cityTap ? {} : change ? {} : ((await this.extract(turns, asked, before)) ?? {});
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
     let loanChanged: string | null = null;
     // These are decided on the customer's LATEST typed message only, in code, so an old message cannot keep raising them.
-    if (!tap && !media) {
+    if (!tap && !media && !cityTap) {
       const latest = await this.prisma.whatsAppMessage.findFirst({
         where: { conversationId: conversation.id, direction: WhatsAppDirection.IN, type: "text", body: { not: null } },
         orderBy: { createdAt: "desc" },
@@ -271,9 +301,26 @@ export class IntakeService {
     if (firstMessage) ["loan_slug", "loan_amount", "name", "city", "applicant"].forEach((k) => allowed.add(k));
     // Continuing the chat is the customer's consent to be contacted about this enquiry: kept on the lead, once, with the date.
     if (turns.every((t) => t.role === "user") && !media) await this.recordConsent(leadId);
+    const self = !tap && !media && !cityTap && !before.applicant ? saidApplicant(lastTyped) : null;
+    if (self) {
+      extracted.applicant = self;
+      allowed.add("applicant");
+    }
     const volunteer = new Set(this.openAhead(before, asked).map((f) => f.key));
     const goingOn = tap?.kind === "more" && tap.yes;
-    const { saved, figures, rejected, corrected } = await this.apply(leadId, extracted, allowed, tap || media ? "" : lastTyped, volunteer);
+    const { saved, figures, rejected, corrected } = await this.apply(leadId, extracted, allowed, tap || media || cityTap ? "" : lastTyped, volunteer);
+    if (change?.kind === "amount") {
+      await this.prisma.lead.update({ where: { id: leadId }, data: { amount: change.value } });
+      saved.push("loan amount");
+      figures.push(`loan amount ${rupees(change.value)}`);
+      corrected.push(`loan amount: ${rupees(change.value)}`);
+    }
+    const newCity = confirmedCity ?? (change?.kind === "city" ? change.value : null);
+    if (newCity) {
+      if (!confirmedCity) await this.prisma.lead.update({ where: { id: leadId }, data: { city: newCity } });
+      saved.push("city");
+      corrected.push(`city: ${newCity}`);
+    }
     if (loanChanged) {
       saved.push("loan");
       corrected.push(`loan: ${loanChanged}`);
@@ -283,7 +330,7 @@ export class IntakeService {
     if (goingOn) await this.catchUp(leadId, turns);
 
     // A short reply to a free-text question (a locality, a bank, a reason) is its own answer, even if the AI did not hand it back.
-    if (!tap && !media && asked.length === 1 && !saved.length && !corrected.length && !extracted.their_question && !extracted.wants_person && !notSure && !resume) {
+    if (!tap && !media && !cityTap && asked.length === 1 && !saved.length && !corrected.length && !extracted.their_question && !extracted.wants_person && !notSure && !resume) {
       const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === asked[0]!.key) : undefined;
       const msg = lastTyped.trim();
       // "My father owns it" is about ownership, not about where the property is.
@@ -299,7 +346,7 @@ export class IntakeService {
 
     // What the customer said that no question took: kept for the expert, never lost. Questions they ask are kept too.
     let noted = false;
-    if (!tap && !media && lastTyped.trim()) {
+    if (!tap && !media && !cityTap && lastTyped.trim()) {
       if (extracted.their_question) {
         await this.addNote(leadId, QUESTIONS_NOTE, lastTyped);
       } else if (!saved.length && !corrected.length && !rejected && lastTyped.trim().length >= 15 && !extracted.wants_person && !JUST_THANKS.test(lastTyped) && !STOP_ASKING.test(lastTyped) && !RESUME_ASKING.test(lastTyped) && !NOT_SURE.test(lastTyped) && (/\d/.test(lastTyped) || lastTyped.trim().length >= 40)) {
@@ -328,13 +375,15 @@ export class IntakeService {
     const lastOut = await this.prisma.whatsAppMessage.findFirst({ where: { conversationId: conversation.id, direction: WhatsAppDirection.OUT }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
     const returning = Boolean(lastOut?.createdAt) && Date.now() - new Date(lastOut!.createdAt).getTime() > RETURN_AFTER_MS && turns.some((t) => t.role === "assistant");
 
+    const pointsBack = !tap && !media && SAME_AS_BEFORE.test(lastTyped);
     // A question that did not get a usable answer: say once exactly what is needed, then move on instead of asking a third time.
     let retry: string | null = null;
     let skipped = notSure;
     let giveUp = false;
     const openKey = asked[0]?.key;
     const stillOpen = Boolean(openKey) && this.toAsk(after)[0]?.key === openKey;
-    const noAnswer = !tap && !media && !notSure && !resume && !corrected.length && !noted && !extracted.browse && !extracted.typing && !extracted.their_question && !extracted.wants_person && !firstMessage;
+    const noAnswer = !tap && !media && !cityTap && !notSure && !resume && !pointsBack && !corrected.length && !noted && !extracted.browse && !extracted.typing && !extracted.their_question && !extracted.wants_person && !firstMessage;
+    if (openKey && stillOpen && pointsBack) retry = "They said it is the same as before, but nothing earlier answers this question. Ask them to write the actual answer.";
     if (openKey && stillOpen && noAnswer) {
       const tryKey = `${leadId}:${openKey}`;
       const n = (this.tries.get(tryKey) ?? 0) + 1;
@@ -360,7 +409,7 @@ export class IntakeService {
     }
 
     // Whatever they say back, the same question is not put again and again: a person takes over, or it is left for the expert.
-    if (openKey && stillOpen && !media && !firstMessage) {
+    if (openKey && stillOpen && !media && !firstMessage && !cityTap && !corrected.length && !keptCity) {
       const k = `${leadId}:${openKey}`;
       const times = (this.asked.get(k) ?? 0) + 1;
       this.asked.set(k, times);
@@ -401,7 +450,7 @@ export class IntakeService {
 
     // Something the customer adds after the questions are over (a figure, a correction) is kept for the expert, never lost.
     let late = false;
-    if (plan.kind === "wrap" && !plan.declined && asked.length === 0 && !tap && !media && after.basicsDone && !extracted.wants_person && !extracted.their_question && !JUST_THANKS.test(lastTyped) && !STOP_ASKING.test(lastTyped) && !RESUME_ASKING.test(lastTyped) && (/\d/.test(lastTyped) || lastTyped.trim().length >= 25)) {
+    if (plan.kind === "wrap" && !plan.declined && asked.length === 0 && !tap && !media && !cityTap && after.basicsDone && !extracted.wants_person && !extracted.their_question && !JUST_THANKS.test(lastTyped) && !STOP_ASKING.test(lastTyped) && !RESUME_ASKING.test(lastTyped) && (/\d/.test(lastTyped) || lastTyped.trim().length >= 25)) {
       await this.addLate(leadId, lastTyped);
       late = true;
     }

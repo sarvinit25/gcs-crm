@@ -20,7 +20,7 @@ export const REJECTS_LOAN =
 
 /** "I want a new loan", "change the loan": they are asking about something else. An answer such as "no other loan" is not this. */
 export const WANTS_ANOTHER_LOAN =
-  /\b(?:want|need|looking for|apply for)\b[^.,;]{0,20}?\b(?:new|another|different) loan\b|\b(?:new|another|different) loan\b[^.,;]{0,15}?\b(?:want|need|chahiye|please)\b|^\s*(?:a )?(?:new|another|different) loan\b|\bchange (?:the |my )?loan\b|\b(?:dusra|doosra|naya) loan chahiye\b|(?:दूसरा|नया) लोन चाहिए|(?:दुसरे|नवीन) कर्ज/i;
+  /\b(?:want|need|looking for|apply for)\b[^.,;]{0,20}?\b(?:new|another|different) loan\b|\b(?:new|another|different) loan\b[^.,;]{0,15}?\b(?:want|need|chahiye|please)\b|^\s*(?:a )?(?:new|another|different) loan\b|\bchange (?:the |my )?loan\b(?! (?:amount|tenure|emi))|\b(?:dusra|doosra|naya) loan chahiye\b|(?:दूसरा|नया) लोन चाहिए|(?:दुसरे|नवीन) कर्ज/i;
 
 /** A message that is only a greeting. */
 export const ONLY_GREETING = /^\s*(hi+|hii+|hello+|hey+|hlo|helo|namaste|namaskar|good (morning|afternoon|evening)|नमस्ते|नमस्कार|हाय|हॅलो)(\s+(ria|sir|madam|team))?[\s.!,🙏👋]*$/i;
