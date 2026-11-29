@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsBooleanString, IsEnum, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Min, ValidateNested, ArrayUnique, IsIn } from "class-validator";
+import { IsArray, IsBoolean, IsBooleanString, IsEnum, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Min, ValidateNested, ArrayUnique, IsIn , IsObject } from "class-validator";
 import { PORTAL_PARTS } from "../../borrower-portal/portal-shared";
 import { ApplicantConstitution, ApplicationStatus, EmploymentType } from "@prisma/client";
 import { DateInput } from "../../common/date-input.decorator";
@@ -28,6 +28,8 @@ export class ApplicantDto {
   @IsOptional() @IsString() employerName?: string;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
   @IsOptional() @IsInt() @Min(300) cibilScore?: number;
+  /** Further details for the banker's sheet; only the listed boxes are kept. */
+  @IsOptional() @IsObject() details?: Record<string, string>;
 }
 
 /** Same shape as ApplicantDto, but every field is optional — for PATCHing one applicant. */
@@ -58,9 +60,13 @@ export class ReferenceDto {
   @Matches(PHONE) phone: string;
   @IsOptional() @IsString() @Length(1, 60) relation?: string;
   @IsOptional() @IsString() @Length(0, 300) address?: string;
+  @IsOptional() @IsIn(["PERSONAL", "TRADE"]) kind?: string;
 }
 
 export class CreateApplicationDto {
+  /** The mortgage property, for the banker's sheet. */
+  @IsOptional() @IsObject() sheetProperty?: Record<string, string>;
+
   /** Set when raising the application off an existing lead. */
   @IsOptional() @IsString() leadId?: string;
 

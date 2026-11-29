@@ -6,6 +6,8 @@ import { api } from "../lib/api";
 import { formatCompact } from "../lib/format";
 import { Modal } from "./modal";
 import { DatePicker } from "./date-picker";
+import { SheetInputs } from "./sheet-inputs";
+import type { SheetDefinitions, SheetValues } from "../lib/customer-sheet";
 import { todayIST } from "../lib/date";
 import {
   CONSTITUTION_LABEL,
@@ -134,7 +136,20 @@ function referenceFromForm(f: FormData, prefix: string) {
     phone: str(f, `${prefix}Phone`) ?? "",
     relation: str(f, `${prefix}Relation`),
     address: str(f, `${prefix}Address`),
+    kind: prefix.startsWith("trade") ? "TRADE" : "PERSONAL",
   };
+}
+
+/** The optional boxes the banker's sheet needs, folded so the quick path stays quick. */
+function BankerBoxes({ title, fields, values, onChange }: { title: string; fields: SheetDefinitions["personal"]; values: SheetValues; onChange: (v: SheetValues) => void }) {
+  return (
+    <details className="mt-3 rounded-lg border border-line p-3">
+      <summary className="cursor-pointer text-[13px] font-semibold text-navy">{title}</summary>
+      <div className="mt-3">
+        <SheetInputs fields={fields} values={values} onChange={onChange} />
+      </div>
+    </details>
+  );
 }
 
 export function NewApplicationWizard({
@@ -169,6 +184,10 @@ export function NewApplicationWizard({
     queryKey: ["loan-products"],
     queryFn: () => api<Product[]>("/loan-products"),
   });
+  const sheet = useQuery({ queryKey: ["sheet-fields"], queryFn: () => api<SheetDefinitions>("/sheet-fields") });
+  const [primaryDetails, setPrimaryDetails] = useState<SheetValues>({});
+  const [coDetails, setCoDetails] = useState<SheetValues>({});
+  const [property, setProperty] = useState<SheetValues>({});
   const lenders = useQuery({ queryKey: ["lenders"], queryFn: () => api<Lender[]>("/lenders") });
   const staff = useQuery({
     queryKey: ["team-assignable"],
@@ -245,6 +264,7 @@ export function NewApplicationWizard({
           const coApplicant = applicantFromForm(f, "coApplicant", false);
           const reference1 = referenceFromForm(f, "reference1");
           const reference2 = referenceFromForm(f, "reference2");
+          const trade = [referenceFromForm(f, "trade1"), referenceFromForm(f, "trade2")];
 
           create.mutate({
             leadId,
@@ -254,8 +274,9 @@ export function NewApplicationWizard({
             purpose: str(f, "purpose"),
             lenderId: str(f, "lenderId"),
             ownerId: str(f, "ownerId"),
-            applicants: [primary, coApplicant].filter(Boolean),
-            references: [reference1, reference2].filter(Boolean),
+            applicants: [primary && { ...primary, details: primaryDetails }, coApplicant && { ...coApplicant, details: coDetails }].filter(Boolean),
+            references: [reference1, reference2, ...trade].filter(Boolean),
+            sheetProperty: property,
           });
         }}
       >
@@ -271,6 +292,7 @@ export function NewApplicationWizard({
             Primary Applicant
           </p>
           <ApplicantFields prefix="" defaults={prefill} />
+          {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={primaryDetails} onChange={setPrimaryDetails} />}
         </div>
 
         <div className={step === 1 ? "" : "hidden"}>
@@ -283,6 +305,7 @@ export function NewApplicationWizard({
             className="field mb-2.5"
           />
           <ApplicantFields prefix="coApplicant" />
+          {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={coDetails} onChange={setCoDetails} />}
         </div>
 
         <div className={step === 2 ? "" : "hidden"}>
@@ -339,6 +362,7 @@ export function NewApplicationWizard({
               className="field min-h-[70px] resize-none sm:col-span-2"
             />
           </div>
+          {sheet.data && <BankerBoxes title="Mortgage property, for the banker (optional)" fields={sheet.data.property} values={property} onChange={setProperty} />}
         </div>
 
         <div className={step === 3 ? "" : "hidden"}>
@@ -352,6 +376,17 @@ export function NewApplicationWizard({
                 <input name={`reference${i}Phone`} placeholder="Phone" className="field" />
                 <input name={`reference${i}Relation`} placeholder="Relation" className="field" />
                 <input name={`reference${i}Address`} placeholder="Address" className="field" />
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">Trade references (self-employed, optional)</p>
+          <div className="space-y-3">
+            {[1, 2].map((i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-2">
+                <input name={`trade${i}Name`} placeholder={`Trade reference ${i} name`} className="field" />
+                <input name={`trade${i}Phone`} placeholder="Phone" className="field" />
+                <input name={`trade${i}Relation`} placeholder="Relation (client, supplier)" className="field" />
+                <input name={`trade${i}Address`} placeholder="Address" className="field" />
               </div>
             ))}
           </div>

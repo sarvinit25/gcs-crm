@@ -1,7 +1,7 @@
 import { Workbook } from "exceljs";
 import { STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
-import { cleanFormSheet, rupeeNumber } from "./sheet-fields";
+import { cleanFormSheet, knownAlready, rupeeNumber } from "./sheet-fields";
 
 const person = (id: string, name: string, isPrimary: boolean) => ({ id, isPrimary, name, phone: "9000000001", email: null, dateOfBirth: new Date("1969-11-25T00:00:00Z"), pan: null, aadhaarLast4: "1234", address: "Flat 2, Thane 400610", city: "Thane", pincode: "400610", employerName: "Test Services LLP", monthlyIncome: 100000, cibilScore: 760, details: { placeOfBirth: "PANVEL" } });
 const app: SheetApplication = {
@@ -52,6 +52,15 @@ describe("the customer details sheet", () => {
     const book = new Workbook();
     await book.xlsx.load((await sheetXlsx(grids)) as never);
     expect(book.worksheets.map((w) => w.name)).toEqual(["Customer details", "Running loans"]);
+  });
+});
+
+describe("details already given elsewhere", () => {
+  it("are taken from the lead and the CAM", () => {
+    const k = knownAlready({ designation: "Partner", experienceYears: 22, currentExperienceYears: null, workLocation: "Thane" }, { applicant: { maritalStatus: "Married", spouseName: "S" }, property: { agreementValue: 35000000 } });
+    expect(k.applicant).toEqual({ maritalStatus: "Married", spouseName: "S", designation: "Partner", totalExperience: "22 years", businessAddress: "Thane" });
+    expect(k.property).toEqual({ agreementValue: "35000000" });
+    expect(knownAlready(null, null)).toEqual({ applicant: {}, property: {} });
   });
 });
 

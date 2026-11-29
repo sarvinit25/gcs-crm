@@ -7,7 +7,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
-import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, rupeeNumber } from "./sheet-fields";
+import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
 import { CHOICES, STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 
@@ -53,10 +53,17 @@ export class CustomerSheetService {
   private async file(id: string, user: AuthUser) {
     const app = await this.prisma.application.findFirst({
       where: { id, ...(user.role === Role.ADVISOR ? { ownerId: user.id } : {}) },
-      include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } }, creditEvaluation: { select: { propertyValue: true } } },
+      include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } }, creditEvaluation: { select: { propertyValue: true } }, lead: { select: { designation: true, experienceYears: true, currentExperienceYears: true, workLocation: true, camCase: { select: { data: true } } } } },
     });
     if (!app) throw new NotFoundException("Application not found");
-    return { ...app, applicationNo: this.settings.applicationNo(app.seq, app.createdAt) };
+    // Details already given elsewhere (the lead, the CAM) fill the blanks, so nothing is asked twice.
+    const known = knownAlready(app.lead, app.lead?.camCase?.data);
+    return {
+      ...app,
+      applicants: app.applicants.map((a, i) => (i === 0 && a.isPrimary ? { ...a, details: { ...known.applicant, ...((a.details as Details | null) ?? {}) } } : a)),
+      sheetProperty: { ...known.property, ...((app.sheetProperty as Details | null) ?? {}) },
+      applicationNo: this.settings.applicationNo(app.seq, app.createdAt),
+    };
   }
 
   async view(id: string, user: AuthUser) {
@@ -124,6 +131,12 @@ const TYPES = { pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-of
 @Controller()
 export class CustomerSheetController {
   constructor(private sheets: CustomerSheetService) {}
+
+  /** The extra boxes, for screens that collect them before a file exists. */
+  @Get("sheet-fields")
+  fields() {
+    return SHEET_DEFINITIONS;
+  }
 
   @Get("applications/:id/sheet")
   view(@Param("id") id: string, @CurrentUser() user: AuthUser) {

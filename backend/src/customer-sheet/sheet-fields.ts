@@ -72,6 +72,32 @@ export function cleanFormSheet(input: unknown): FormSheet {
   };
 }
 
+type LeadFacts = { designation?: string | null; experienceYears?: unknown; currentExperienceYears?: unknown; workLocation?: string | null } | null | undefined;
+
+/**
+ * What the lead and the CAM already know, so it is not asked a second time. Only used where the file itself holds nothing:
+ * the applicant's own details for the main applicant, and the property.
+ */
+export function knownAlready(lead: LeadFacts, cam: unknown): { applicant: Details; property: Details } {
+  const data = (cam ?? {}) as { applicant?: Record<string, unknown>; income?: Record<string, unknown>; property?: Record<string, unknown> };
+  const years = (v: unknown) => (v === null || v === undefined || v === "" ? undefined : `${Number(v)} years`);
+  const applicant = cleanDetails(
+    {
+      maritalStatus: data.applicant?.maritalStatus,
+      spouseName: data.applicant?.spouseName,
+      education: data.applicant?.education,
+      permanentAddress: data.applicant?.permanentAddress,
+      designation: lead?.designation || data.income?.designation,
+      totalExperience: years(lead?.experienceYears ?? data.income?.totalExperience),
+      currentExperience: years(lead?.currentExperienceYears),
+      businessAddress: lead?.workLocation,
+    },
+    APPLICANT_DETAILS,
+  );
+  const property = cleanDetails({ propertyAddress: data.property?.address, agreementValue: data.property?.agreementValue, marketValue: data.property?.marketValue }, PROPERTY);
+  return { applicant, property };
+}
+
 /** A rupee amount typed as "13,50,000" or "1350000"; null for anything else. */
 export function rupeeNumber(text: string | undefined): number | null {
   const t = String(text ?? "").replace(/[₹,\s]|rs\.?/gi, "");

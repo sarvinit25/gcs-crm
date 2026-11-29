@@ -17,6 +17,7 @@ import {
   UpdateApplicationDto,
 } from "./dto/application.dto";
 import { EventsService } from "../events/events.service";
+import { APPLICANT_DETAILS, PROPERTY, cleanDetails } from "../customer-sheet/sheet-fields";
 
 
 const LIST_INCLUDE = {
@@ -120,6 +121,7 @@ export class ApplicationsService {
           requestedAmount: dto.requestedAmount,
           tenureMonths: dto.tenureMonths,
           purpose: dto.purpose,
+          ...(dto.sheetProperty && { sheetProperty: cleanDetails(dto.sheetProperty, PROPERTY) }),
           lenderId: dto.lenderId,
           ownerId: dto.ownerId ?? inheritedOwnerId ?? user.id,
           portalAccessCode: generatePortalAccessCode(),
@@ -387,8 +389,8 @@ export class ApplicationsService {
   }
 
   private applicantData(a: ApplicantDto) {
-    const { id: _id, isPrimary: _isPrimary, ...rest } = a;
-    return rest;
+    const { id: _id, isPrimary: _isPrimary, details, ...rest } = a;
+    return { ...rest, ...(details && { details: cleanDetails(details, APPLICANT_DETAILS) }) };
   }
 
   private referenceData(r: ReferenceDto) {
