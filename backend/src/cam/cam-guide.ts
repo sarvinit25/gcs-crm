@@ -80,7 +80,8 @@ export function inWords(wb: ExcelJS.Workbook, ws: ExcelJS.Worksheet, formula: st
       const row = Number(digits);
       const col = colNumber(letters);
       const own = textOf(other.findCell(row, col));
-      const name = own || nameOf(other, row, col);
+      // the cell's place names it; what is typed in it is the customer's figure or detail, not its name
+      const name = nameOf(other, row, col) || own;
       const where = other === ws ? "" : `${other.name}: `;
       return name ? `[${where}${name}]` : whole;
     });
