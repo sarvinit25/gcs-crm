@@ -27,6 +27,8 @@ describe("other things said in passing", () => {
     expect(saidApplicant("50 lakh, i live in Thane and i am salaried")).toBe("Salaried");
     expect(saidApplicant("I'm a proprietor")).toBe("Proprietor");
     expect(saidApplicant("my wife is salaried")).toBeNull();
+    for (const t of ["i am a doctor", "I'm a CA", "my name is X, i am in Mumbai, i am an architect"]) expect(saidApplicant(t)).toBe("Professional");
+    expect(saidApplicant("i am a car dealer")).toBeNull();
   });
   it("knows 'same as before'", () => {
     for (const t of ["same as before", "same", "wahi", "as I said"]) expect(SAME_AS_BEFORE.test(t)).toBe(true);

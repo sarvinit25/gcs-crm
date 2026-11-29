@@ -45,11 +45,12 @@ const SELF: [RegExp, string][] = [
   [/(?:a )?partner in\b/i, "Partner"],
   [/(?:a )?director\b/i, "Director"],
   [/(?:an )?nri\b/i, "NRI"],
+  [/\b(?:doctor|dentist|physician|surgeon|chartered accountant|ca|architect|lawyer|advocate|consultant)\b/i, "Professional"],
 ];
 
 /** "I am salaried", said in passing: what they are, when they say it of themselves. */
 export function saidApplicant(typed: string): string | null {
-  const m = /\b(?:i am|i'm|im)\s+(?:also )?((?:a |an )?(?:salaried|proprietor|partner in|director|nri))\b/i.exec(String(typed ?? ""));
+  const m = /\b(?:i am|i'm|im)\s+(?:also )?((?:a |an )?(?:salaried|proprietor|partner in|director|nri|doctor|dentist|physician|surgeon|chartered accountant|ca|architect|lawyer|advocate|consultant))\b/i.exec(String(typed ?? ""));
   return m ? (SELF.find(([re]) => re.test(m[1]!))?.[1] ?? null) : null;
 }
 
