@@ -37,3 +37,9 @@ number or text is stored (as `lp-…` answers on the lead, shown with the lead's
 
 ## Shorter first chat (five loans)
 For Home Loan, Loan Against Property, Business Loan, Overdraft Limit and Personal Loan the WhatsApp assistant no longer asks the per-loan detail of a first enquiry (each running loan's bank, size, rate and age; a second "declined before" question; a second earner and rent asked separately; salary mode and similar). One total monthly EMI is asked instead. These stay on the website form and for the call-back, and are still saved if the customer volunteers them. When the loan is a balance transfer, top-up or refinance, the existing loan's details are still asked. The list is `LATER` in `backend/src/whatsapp/intake/intake.engine.ts`; other loans are unchanged.
+
+### Also in the shorter chat
+- **Other loans:** the shared repeated questions are left for the call-back on every loan (each running loan in detail, "declined before", rent asked apart from other income, co-applicant mobile, employer name, salary mode). Loan-specific questions are untouched, and the second earner is still asked on loans other than the five.
+- **Professionals:** a customer who says they are a professional (doctor, CA, consultant) is not asked GST, turnover, bank statements, monthly credits, constitution, industry or vintage.
+- **Conflicts:** if the customer says something that disagrees with a saved answer (a different age band, say) and it is not a clear correction, the saved answer stays and the lead gets a "To confirm on the call" row for staff.
+- A declined application with another lender now shows as a review reason for staff.
