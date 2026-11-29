@@ -1,3 +1,4 @@
+import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
@@ -452,6 +453,37 @@ export class CamService {
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM downloaded` }).catch(() => undefined);
     const safe = lead.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "customer";
     return { buffer, fileName: `CAM-${lead.leadNo}-${safe}.xlsx` };
+  }
+
+  /** The team's Master CAM layout, filled from the same figures as the CRM's own CAM. */
+  async exportMasterXlsx(leadId: string, user: AuthUser) {
+    const lead = await this.leadFor(leadId, user);
+    const c = await this.peek(leadId);
+    const stored = (c.data ?? {}) as CamData;
+    const family = this.familyOf(lead, stored);
+    const { data, application } = await this.dataFor(lead, stored);
+    const analysis = analyse(family, data);
+    const file = application ? await this.prisma.application.findUnique({ where: { leadId }, include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } } } }) : null;
+    const documents = ((data.documents?.list ?? []) as { document?: string; status?: string }[]).filter((d) => d.document && !/received|not needed|waived/i.test(d.status ?? ""));
+    const sanction = application?.sanction;
+    const buffer = await buildMasterCam({
+      data,
+      leadName: lead.name,
+      productName: lead.loanProduct?.name ?? "",
+      lenderName: application?.lender?.name ?? "",
+      amount: sanction?.sanctionedAmount ? Number(sanction.sanctionedAmount) : file ? Number(file.requestedAmount) : analysis.requested,
+      rate: sanction?.interestRate ? Number(sanction.interestRate) : analysis.rate,
+      tenureMonths: sanction?.tenureMonths ?? analysis.tenureMonths,
+      people: file?.applicants ?? [],
+      references: file?.references ?? [],
+      loans: file?.existingLoans ?? [],
+      firstEmi: sanction?.firstEmiDate ?? null,
+      pending: [...documents.map((d) => d.document!), ...missingCore(family, data).map((m) => `${m.section}: ${m.label}`)],
+      today: new Date(),
+    });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · Master CAM downloaded` }).catch(() => undefined);
+    const safe = lead.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "customer";
+    return { buffer, fileName: `Master-CAM-${lead.leadNo}-${safe}.xlsx` };
   }
 
   // ── customer side (no login; the link is the credential) ────

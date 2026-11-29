@@ -61,6 +61,13 @@ export class CamController {
     return this.cam.matchForScreen(id, user);
   }
 
+  @Get("export-master")
+  @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+  async exportMaster(@Param("leadId") id: string, @CurrentUser() user: AuthUser) {
+    const { buffer, fileName } = await this.cam.exportMasterXlsx(id, user);
+    return new StreamableFile(buffer, { disposition: `attachment; filename="${fileName}"` });
+  }
+
   @Get("export")
   @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
   async export(@Param("leadId") id: string, @CurrentUser() user: AuthUser) {

@@ -79,9 +79,9 @@ export function LeadCamPage() {
     onSuccess: (c) => queryClient.setQueryData(key, { ...c, data: draft ?? c.data }),
   });
   const download = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (master?: boolean) => {
       if (dirty) await save.mutateAsync(undefined);
-      const res = await fetch(`/crm/api/leads/${leadId}/cam/export`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
+      const res = await fetch(`/crm/api/leads/${leadId}/cam/export${master ? "-master" : ""}`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
       if (!res.ok) { const b = await res.json().catch(() => null); throw new Error(b?.message ?? "Could not build the CAM"); }
       const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "CAM.xlsx";
       const url = URL.createObjectURL(await res.blob());
@@ -115,7 +115,8 @@ export function LeadCamPage() {
           <div className="flex flex-wrap items-center gap-2">
             {dirty && <span className="text-[12px] font-semibold text-amber-700">Unsaved changes</span>}
             <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save</button>
-            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate()}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
+            <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><FileSpreadsheet className="h-4 w-4" /> Master CAM</button>
+            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
           </div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-light"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${cam.progress}%` }} /></div>
@@ -183,7 +184,8 @@ export function LeadCamPage() {
 
       <div className="flex justify-end gap-2 pb-6">
         <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}><Save className="h-4 w-4" /> Save</button>
-        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate()}><Download className="h-4 w-4" /> Download Excel CAM</button>
+        <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><Download className="h-4 w-4" /> Master CAM</button>
+        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}><Download className="h-4 w-4" /> Download Excel CAM</button>
       </div>
     </div>
   );
