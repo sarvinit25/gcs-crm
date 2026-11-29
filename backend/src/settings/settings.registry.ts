@@ -56,6 +56,14 @@ export const SETTINGS: SettingDef[] = [
     default: false,
   },
   {
+    key: "voice.readTranscript",
+    group: "WhatsApp",
+    label: "Read phone-call transcripts for form answers",
+    help: "On: after an AI phone call, the transcript is read against the loan's own form questions and answers the caller clearly gave are saved on the lead. Each one must be quoted from the caller's own words and pass the same checks as the website form; anything unclear is left for the call-back and listed on the lead. Needs the Sarvam key on the server. Off: only the details the agent itself reported are saved.",
+    type: "boolean",
+    default: true,
+  },
+  {
     key: "lenderOffers.autoAdd",
     group: "Lenders",
     label: "Add a read flyer to the lender automatically",
