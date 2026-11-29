@@ -7,7 +7,9 @@ import { Modal } from "./modal";
 import { SheetInputs } from "./sheet-inputs";
 import { ask } from "./confirm";
 
-type Loan = { id?: string; lenderName: string; loanType: string; emi: string; applicantId: string; details: SheetValues };
+type Loan = { id?: string; lenderName: string; loanType: string; emi: string; applicantId: string; details: SheetValues; extra?: SheetValues };
+
+const EXTRA_GROUP = "Extra loan columns";
 type Ref = { name: string; phone: string; relation: string; address: string; kind: "PERSONAL" | "TRADE"; applicantId: string };
 type Editable = { applicants: { id: string; name: string; isPrimary: boolean; details: SheetValues }[]; property: SheetValues; loans: Loan[]; references: Ref[] };
 type Sheet = Editable & {
@@ -38,6 +40,9 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   const [name, setName] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [editing, setEditing] = useState(false);
+  const [own, setOwn] = useState("");
+  // the format waiting while the extra columns are filled
+  const [asking, setAsking] = useState<"pdf" | "xlsx" | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: ["customer-sheet", applicationId] });
 
   const get = useMutation({
@@ -54,13 +59,25 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   if (!s) return null;
   const chosen = picked ?? s.standard;
   const groups = [...new Set(s.choices.map((c) => c.group))];
+  const ownColumns = chosen.filter((k) => k.startsWith("custom:"));
+  const extraKeys = chosen.filter((k) => k.startsWith("custom:") || s.choices.some((c) => c.key === k && c.group.startsWith(EXTRA_GROUP)));
+  const start = (format: "pdf" | "xlsx", fields?: string[]) => {
+    if (fields && extraKeys.length && s.loans.length) setAsking(format);
+    else get.mutate({ format, fields });
+  };
+  const addOwn = () => {
+    const label = own.replace(/,/g, " ").replace(/\s+/g, " ").trim();
+    if (label.length < 2) return;
+    toggle([`custom:${label}`], true);
+    setOwn("");
+  };
   const toggle = (keys: string[], on: boolean) => setPicked(on ? [...new Set([...chosen, ...keys])] : chosen.filter((k) => !keys.includes(k)));
   const buttons = (fields?: string[]) => (
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="btn-primary" disabled={get.isPending || fields?.length === 0} onClick={() => get.mutate({ format: "pdf", fields })}>
+      <button type="button" className="btn-primary" disabled={get.isPending || fields?.length === 0} onClick={() => start("pdf", fields)}>
         {get.isPending && get.variables?.format === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} PDF
       </button>
-      <button type="button" className="btn-ghost" disabled={get.isPending || fields?.length === 0} onClick={() => get.mutate({ format: "xlsx", fields })}>
+      <button type="button" className="btn-ghost" disabled={get.isPending || fields?.length === 0} onClick={() => start("xlsx", fields)}>
         {get.isPending && get.variables?.format === "xlsx" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Excel
       </button>
     </div>
@@ -131,6 +148,19 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
                 </fieldset>
               );
             })}
+            <div>
+              {ownColumns.map((k) => (
+                <label key={k} className="mr-4 inline-flex items-center gap-2 text-[13px] text-ink">
+                  <input type="checkbox" checked onChange={() => toggle([k], false)} /> {k.slice(7)}
+                </label>
+              ))}
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <input className="field w-56" placeholder="Your own loan column" maxLength={40} value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } }} />
+                <button type="button" className="btn-ghost" disabled={own.trim().length < 2} onClick={addOwn}>
+                  <Plus className="h-4 w-4" /> Add column
+                </button>
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <input className="field w-56" placeholder="Name of bank or RM" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
               <button type="button" className="btn-ghost" disabled={name.trim().length < 2 || !chosen.length || keep.isPending} onClick={() => keep.mutate({ name, fields: chosen })}>
@@ -147,8 +177,54 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
         )}
       </div>
 
+      {asking && (
+        <Extras
+          applicationId={applicationId}
+          loans={s.loans}
+          columns={extraKeys.map((k) => ({ key: k, label: k.startsWith("custom:") ? k.slice(7) : s.choices.find((c) => c.key === k)!.label }))}
+          format={asking}
+          onClose={() => setAsking(null)}
+          onSaved={() => { const format = asking; setAsking(null); get.mutate({ format, fields: chosen }); }}
+        />
+      )}
       {editing && <Editor applicationId={applicationId} sheet={s} onClose={() => setEditing(false)} />}
     </section>
+  );
+}
+
+/** Asked only at export: the extra loan columns, already filled where the loan knows the answer. */
+function Extras({ applicationId, loans, columns, format, onClose, onSaved }: { applicationId: string; loans: Loan[]; columns: { key: string; label: string }[]; format: "pdf" | "xlsx"; onClose: () => void; onSaved: () => void }) {
+  const client = useQueryClient();
+  const [values, setValues] = useState<SheetValues[]>(() => loans.map((l) => Object.fromEntries(columns.map((c) => [c.key, l.extra?.[c.key] ?? ""]))));
+  const save = useMutation({
+    mutationFn: () => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: loans.map((l, i) => ({ id: l.id, values: values[i] })) }) }),
+    onSuccess: (data) => { client.setQueryData(["customer-sheet", applicationId], data); onSaved(); },
+  });
+  return (
+    <Modal title="Fill the extra columns" subtitle="Leave any box blank if it is not needed. What you type is remembered for next time." onClose={onClose} maxWidth="max-w-3xl">
+      <form className="max-h-[70vh] space-y-3 overflow-y-auto pr-1" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        {loans.map((l, i) => (
+          <div key={l.id} className="rounded-lg border border-line p-3">
+            <p className="text-[13px] font-bold text-navy">{l.lenderName}{l.loanType ? ` · ${l.loanType}` : ""} · EMI {l.emi}</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {columns.map((c) => (
+                <label key={c.key} className="block text-[12px] font-semibold text-navy">
+                  {c.label}
+                  <input className="field mt-1 font-normal" maxLength={160} value={values[i]![c.key] ?? ""} onChange={(e) => setValues(values.map((v, j) => (j === i ? { ...v, [c.key]: e.target.value } : v)))} />
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+        {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
+        <div className="sticky bottom-0 flex justify-end gap-2 border-t border-line bg-white pt-3">
+          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="submit" disabled={save.isPending} className="btn-primary">
+            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Download {format === "pdf" ? "PDF" : "Excel"}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

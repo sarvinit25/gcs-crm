@@ -6,6 +6,7 @@ export type Cell = { text: string; span?: number; bold?: boolean; fill?: "head" 
 export type Grid = { name: string; landscape: boolean; widths: number[]; rows: Cell[][] };
 
 type Day = Date | string | null | undefined;
+export type LoanRecord = { lenderName: string; loanType: string | null; emi: unknown; applicantId: string | null; details: unknown; outstanding?: unknown; monthsLeft?: number | null; counted?: boolean; note?: string | null };
 export type SheetApplication = {
   applicationNo: string;
   requestedAmount: unknown;
@@ -13,7 +14,7 @@ export type SheetApplication = {
   creditEvaluation?: { propertyValue: unknown } | null;
   applicants: { id: string; isPrimary: boolean; name: string; phone: string | null; email: string | null; dateOfBirth: Day; pan: string | null; aadhaarLast4: string | null; address: string | null; city: string | null; pincode: string | null; employerName: string | null; monthlyIncome: unknown; cibilScore: number | null; details: unknown }[];
   references: { name: string; phone: string; relation: string | null; address: string | null; kind: string; applicantId: string | null }[];
-  existingLoans: { lenderName: string; loanType: string | null; emi: unknown; applicantId: string | null; details: unknown }[];
+  existingLoans: LoanRecord[];
 };
 
 type Applicant = SheetApplication["applicants"][number];
@@ -71,6 +72,38 @@ const LOAN_COLUMNS = [
   { key: "loan.account", label: "EMI repayment bank account", width: 17 },
 ];
 
+/**
+ * Further loan columns some bankers ask for. They are never in the standard form and are not asked on any other screen: what
+ * is not already on the loan is typed while exporting.
+ */
+export const EXTRA_COLUMNS = [
+  { key: "loan.outstanding", label: "Outstanding amount", width: 11 },
+  { key: "loan.monthsLeft", label: "Balance tenor (months)", width: 9 },
+  { key: "loan.closing", label: "To be closed / balance transfer", width: 11 },
+  { key: "loan.remarks", label: "Remarks", width: 16 },
+  { key: "loan.rate", label: "Interest rate %", width: 8 },
+  { key: "loan.accountNo", label: "Loan account number", width: 15 },
+  { key: "loan.endDate", label: "EMI end date", width: 10 },
+  { key: "loan.emisPaid", label: "EMIs paid", width: 7 },
+  { key: "loan.delays", label: "Delays or bounces", width: 11 },
+  { key: "loan.secured", label: "Secured / unsecured", width: 10 },
+];
+
+/** A column the team named themselves: "custom:Foreclosure charges". No commas, as the chosen list is sent comma-separated. */
+export const CUSTOM_COLUMN = /^custom:[^,]{2,40}$/;
+const columnFor = (key: string) => ({ key, label: key.slice("custom:".length), width: 12 });
+
+/** What an extra column shows for one loan: what was typed at export, else what the loan record already says. */
+export function extraValue(loan: LoanRecord, key: string): string {
+  const typed = bag(loan.details)[`x.${key}`];
+  if (typed) return typed;
+  if (key === "loan.outstanding") return amount(loan.outstanding);
+  if (key === "loan.monthsLeft") return text(loan.monthsLeft);
+  if (key === "loan.closing") return loan.counted === false ? "Yes" : "";
+  if (key === "loan.remarks") return loan.note ?? "";
+  return "";
+}
+
 export type Choice = { key: string; label: string; group: string };
 /** Everything that can be put on a sheet, for the customised form. */
 export const CHOICES: Choice[] = [
@@ -81,10 +114,12 @@ export const CHOICES: Choice[] = [
   { key: "loanAmountRequired", label: "Loan amount required", group: "Mortgage property" },
   ...PROPERTY.map((f) => ({ key: f.key, label: f.label, group: "Mortgage property" })),
   ...LOAN_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Running loans" })),
+  ...EXTRA_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Extra loan columns (asked while exporting)" })),
 ];
+export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CHOICES.some((c) => c.key === key);
 
 /** The ready-made short form: what bankers ask for at login. Aadhaar, income and CIBIL are added only when chosen. */
-export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !["aadhaar", "monthlyIncome", "cibil"].includes(k));
+export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !["aadhaar", "monthlyIncome", "cibil"].includes(k) && !EXTRA_COLUMNS.some((c) => c.key === k));
 
 export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): Grid[] {
   const want = new Set(chosen);
@@ -148,12 +183,14 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
   const grids: Grid[] = [];
   if (rows.length) grids.push({ name: "Customer details", landscape: columns > 2, widths: [24, ...blank.map(() => 22)], rows });
 
-  const cols = LOAN_COLUMNS.filter((c) => want.has(c.key));
+  const extras = [...EXTRA_COLUMNS.filter((c) => want.has(c.key)), ...chosen.filter((k) => CUSTOM_COLUMN.test(k)).map(columnFor)];
+  const cols = [...LOAN_COLUMNS.filter((c) => want.has(c.key)), ...extras];
   if (cols.length) {
     const primary = people[0];
     const loans = app.existingLoans.map((l) => {
       const d = bag(l.details);
       return {
+        ...Object.fromEntries(extras.map((c) => [c.key, extraValue(l, c.key)])),
         "loan.lender": l.lenderName,
         "loan.security": d.security ?? "",
         "loan.borrower": d.borrower || people.find((p) => p.id === l.applicantId)?.name || primary?.name || "",

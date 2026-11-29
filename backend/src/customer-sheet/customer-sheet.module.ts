@@ -8,7 +8,7 @@ import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
-import { CHOICES, STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
+import { CHOICES, CUSTOM_COLUMN, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 
 class PersonDto {
@@ -39,8 +39,20 @@ export class SaveSheetDto {
 }
 export class TemplateDto {
   @IsString() @Length(2, 80) name: string;
-  @IsArray() @ArrayNotEmpty() @IsIn(CHOICES.map((c) => c.key), { each: true }) fields: string[];
+  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(120) @Matches(new RegExp(`^(${CHOICES.map((c) => c.key.replace(".", "\\.")).join("|")}|custom:[^,]{2,40})$`), { each: true }) fields: string[];
 }
+
+class ExtraLoanDto {
+  @IsString() id: string;
+  @IsObject() values: Record<string, string>;
+}
+export class ExtrasDto {
+  @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => ExtraLoanDto) loans: ExtraLoanDto[];
+}
+
+const isExtra = (key: string) => CUSTOM_COLUMN.test(key) || EXTRA_COLUMNS.some((c) => c.key === key);
+/** The values typed while exporting, which saving the other details must not wipe. */
+const typedExtras = (details: unknown) => Object.fromEntries(Object.entries((details ?? {}) as Details).filter(([k]) => k.startsWith("x.")));
 
 @Injectable()
 export class CustomerSheetService {
@@ -75,7 +87,7 @@ export class CustomerSheetService {
       templates: await this.prisma.sheetTemplate.findMany({ orderBy: { name: "asc" } }),
       applicants: app.applicants.map((a) => ({ id: a.id, name: a.name, isPrimary: a.isPrimary, details: a.details ?? {} })),
       property: app.sheetProperty ?? {},
-      loans: app.existingLoans.map((l) => ({ id: l.id, lenderName: l.lenderName, loanType: l.loanType ?? "", emi: String(Number(l.emi)), applicantId: l.applicantId ?? "", details: l.details ?? {} })),
+      loans: app.existingLoans.map((l) => ({ id: l.id, lenderName: l.lenderName, loanType: l.loanType ?? "", emi: String(Number(l.emi)), applicantId: l.applicantId ?? "", details: l.details ?? {}, extra: Object.fromEntries([...EXTRA_COLUMNS.map((c) => c.key), ...Object.keys(typedExtras(l.details)).map((k) => k.slice(2))].map((k) => [k, extraValue(l, k)])) })),
       references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation ?? "", address: r.address ?? "", kind: r.kind, applicantId: r.applicantId ?? "" })),
     };
   }
@@ -93,7 +105,8 @@ export class CustomerSheetService {
       for (const l of dto.loans) {
         const emi = rupeeNumber(l.emi);
         if (emi === null) throw new BadRequestException(`Enter the EMI of the ${l.lenderName} loan as a number`);
-        const data = { lenderName: l.lenderName.trim(), loanType: l.loanType?.trim() || null, emi, applicantId: person(l.applicantId), details: cleanDetails(l.details, LOAN) };
+        const kept = typedExtras(app.existingLoans.find((x) => x.id === l.id)?.details);
+        const data = { lenderName: l.lenderName.trim(), loanType: l.loanType?.trim() || null, emi, applicantId: person(l.applicantId), details: { ...kept, ...cleanDetails(l.details, LOAN) } };
         if (l.id) await tx.existingLoan.update({ where: { id: l.id }, data });
         else await tx.existingLoan.create({ data: { ...data, applicationId: id } });
       }
@@ -104,9 +117,28 @@ export class CustomerSheetService {
     return this.view(id, user);
   }
 
+  /** Keeps what was typed for the extra loan columns, so it is there at the next export. A box emptied is forgotten. */
+  async saveExtras(id: string, dto: ExtrasDto, user: AuthUser, ip?: string) {
+    const app = await this.file(id, user);
+    for (const row of dto.loans) {
+      const loan = app.existingLoans.find((l) => l.id === row.id);
+      if (!loan) throw new BadRequestException("This file has changed. Refresh and try again.");
+      const details: Details = { ...((loan.details ?? {}) as Details) };
+      for (const [key, value] of Object.entries(row.values)) {
+        if (!isExtra(key)) continue;
+        const text = String(value ?? "").trim().slice(0, 160);
+        if (text) details[`x.${key}`] = text;
+        else delete details[`x.${key}`];
+      }
+      await this.prisma.existingLoan.update({ where: { id: loan.id }, data: { details } });
+    }
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Application", entityId: id, entityLabel: `${app.applicationNo} · extra loan columns`, ip });
+    return this.view(id, user);
+  }
+
   async export(id: string, format: "pdf" | "xlsx", fields: string | undefined, user: AuthUser, ip?: string) {
     const app = await this.file(id, user);
-    const chosen = fields ? fields.split(",").filter((k) => CHOICES.some((c) => c.key === k)) : STANDARD;
+    const chosen = fields ? fields.split(",").filter(isChoice) : STANDARD;
     if (!chosen.length) throw new BadRequestException("Choose at least one detail for the sheet");
     const grids = buildSheet(app as unknown as SheetApplication, chosen);
     const buffer = format === "pdf" ? sheetPdf(grids) : await sheetXlsx(grids);
@@ -146,6 +178,11 @@ export class CustomerSheetController {
   @Put("applications/:id/sheet")
   save(@Param("id") id: string, @Body() dto: SaveSheetDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.sheets.save(id, dto, user, ip);
+  }
+
+  @Put("applications/:id/sheet/extras")
+  saveExtras(@Param("id") id: string, @Body() dto: ExtrasDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.sheets.saveExtras(id, dto, user, ip);
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })

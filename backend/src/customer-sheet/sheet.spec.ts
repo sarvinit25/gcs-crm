@@ -46,6 +46,13 @@ describe("the customer details sheet", () => {
     expect(flat(only)).toContain("CIBIL score | 760 | 760");
     expect(flat(only)).not.toContain("Mobile no.");
   });
+  it("adds extra and own-named loan columns only when chosen, preferring what was typed", () => {
+    expect(STANDARD).not.toContain("loan.outstanding");
+    const loans = [{ lenderName: "A BANK", loanType: "HL", emi: 100, applicantId: null, outstanding: 500000, note: "pre-EMI", details: { "x.custom:Foreclosure charges": "2%", "x.loan.remarks": "typed" } }];
+    const text = flat(buildSheet({ ...app, existingLoans: loans }, ["loan.lender", "loan.outstanding", "loan.remarks", "custom:Foreclosure charges"]));
+    expect(text).toContain("Bank / financier | Outstanding amount | Remarks | Foreclosure charges");
+    expect(text).toContain("A BANK | 5,00,000 | typed | 2%");
+  });
   it("draws a PDF and an Excel with both sheets", async () => {
     const grids = buildSheet(app);
     expect(sheetPdf(grids).subarray(0, 8).toString()).toContain("%PDF-");
