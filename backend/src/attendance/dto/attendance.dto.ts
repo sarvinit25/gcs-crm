@@ -22,6 +22,12 @@ export class BulkPresentDto {
   @DateInput() date: string;
 }
 
+export class BulkMarkDto {
+  @DateInput() date: string;
+
+  @IsEnum(AttendanceStatus) status: AttendanceStatus;
+}
+
 export class UpsertPayrollDto {
   @IsString() userId: string;
 
