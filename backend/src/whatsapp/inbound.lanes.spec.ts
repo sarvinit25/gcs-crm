@@ -64,3 +64,19 @@ describe("leaving a question for later", () => {
   it.each(["Leave it", "Leave it I will do with letter you are asking too much queries", "I don't want to disclose", "I will share later", "not now", "skip this", "baad me bataunga"])("%s", (t) => expect(LEAVE_IT.test(t)).toBe(true));
   it.each(["13 %", "Leave a note for my wife", "I live in Mumbai", "yes"])("does not catch %s", (t) => expect(LEAVE_IT.test(t)).toBe(false));
 });
+
+describe("one reply per customer message", () => {
+  const check = (found: unknown) => {
+    const findFirst = jest.fn(async () => found);
+    const svc = new InboundService({ whatsAppMessage: { findFirst } } as never, ...(Array(11).fill({}) as [never, never, never, never, never, never, never, never, never, never, never]));
+    return { run: () => (svc as unknown as { repliedSince: (c: string, d: Date) => Promise<boolean> }).repliedSince("c1", new Date("2026-11-29T10:00:00Z")), findFirst };
+  };
+  it("says so when the bot has already replied since this message started", async () => {
+    const { run, findFirst } = check({ id: "m1" });
+    expect(await run()).toBe(true);
+    expect(findFirst).toHaveBeenCalledWith({ where: { conversationId: "c1", sender: "BOT", createdAt: { gt: new Date("2026-11-29T10:00:00Z") } }, select: { id: true } });
+  });
+  it("lets the reply go when nothing was sent meanwhile", async () => {
+    expect(await check(null).run()).toBe(false);
+  });
+});

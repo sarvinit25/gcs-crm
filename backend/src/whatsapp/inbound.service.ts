@@ -296,7 +296,20 @@ export class InboundService {
 
   // ── Customers ───────────────────────────────────────────────
 
+  /**
+   * Has the bot already answered in this chat since `since`? One customer message must get one reply: if another run got there
+   * first (whatever made two runs happen), this one stays quiet rather than ask the same question a second time.
+   */
+  private async repliedSince(conversationId: string, since: Date): Promise<boolean> {
+    const row = await this.prisma.whatsAppMessage.findFirst({
+      where: { conversationId, sender: WhatsAppSender.BOT, createdAt: { gt: since } },
+      select: { id: true },
+    });
+    return Boolean(row);
+  }
+
   private async handleCustomer(phone: string, m: Incoming) {
+    const startedAt = new Date();
     const recorded = await this.conversations.recordInbound({
       phone,
       name: m.name,
@@ -406,6 +419,10 @@ export class InboundService {
       void this.provider.showTyping(m.id);
       const ai = await this.intake.reply({ id: conversation.id, leadId: conversation.leadId, name: conversation.name }, m.replyId);
       if (ai.silent) return;
+      if (ai.text && (await this.repliedSince(conversation.id, startedAt))) {
+        this.log.warn(`A reply to ${phone.slice(-4)} was already sent while this one was being written: not sending it twice`);
+        return;
+      }
       if (ai.text) {
         if (ai.handoff) await this.flagForPerson(conversation, m.body ?? "");
         const sent = ai.options ? await this.sayOptions(phone, ai.options) : await this.say(phone, ai.text);
