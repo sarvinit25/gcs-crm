@@ -432,8 +432,9 @@ export function extraSheetsFor(family: Family, a: Pick<Analysis, "profile">): st
   return out;
 }
 
-export function addExtraSheets(wb: ExcelJS.Workbook, kit: Kit, family: Family, data: CamData, a: Analysis, sub: string) {
-  const wanted = extraSheetsFor(family, a);
+export function addExtraSheets(wb: ExcelJS.Workbook, kit: Kit, family: Family, data: CamData, a: Analysis, sub: string, service?: string | null) {
+  // a service with its own sizing sheet does not also carry the working-capital one, which would mix the two
+  const wanted = extraSheetsFor(family, a).filter((name) => !(service && name === "Working capital MPBF"));
   let at: Record<string, number> = {};
   if (wanted.includes("Ratios")) at = ratiosSheet(wb, kit, data, sub);
   if (wanted.includes("Eligibility methods")) methodsSheet(wb, kit, family, data, a, sub, at);

@@ -439,7 +439,7 @@ export class CamService {
         sanction: application.sanction,
         disbursements: application.disbursements,
       },
-      lead: { leadNo: lead.leadNo, name: lead.name, phone: lead.phone, email: lead.email, city: lead.city, productName: lead.loanProduct?.name ?? null, source: lead.source },
+      lead: { leadNo: lead.leadNo, name: lead.name, phone: lead.phone, email: lead.email, city: lead.city, productName: lead.loanProduct?.name ?? null, productSlug: lead.loanProduct?.slug ?? null, source: lead.source },
       family,
       data,
       analysis,
@@ -466,7 +466,10 @@ export class CamService {
     const file = application ? await this.prisma.application.findUnique({ where: { leadId }, include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } } } }) : null;
     const documents = ((data.documents?.list ?? []) as { document?: string; status?: string }[]).filter((d) => d.document && !/received|not needed|waived/i.test(d.status ?? ""));
     const sanction = application?.sanction;
+    // the CRM's own sheets, with the one for this loan service, follow the Master CAM's
+    const own = await this.exportXlsx(leadId, user);
     const buffer = await buildMasterCam({
+      crmSheets: Buffer.from(own.buffer),
       data,
       leadName: lead.name,
       productName: lead.loanProduct?.name ?? "",

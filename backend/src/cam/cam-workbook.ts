@@ -3,6 +3,7 @@ import { fillFormulaResults } from "./formula-results";
 import { loanForEmi } from "../credit-evaluation/credit-calcs";
 import { type Analysis } from "./cam-analysis";
 import { addExtraSheets } from "./cam-extra-sheets";
+import { addServiceSheet, serviceOf } from "./cam-service-sheets";
 import { FAMILY_LABEL, missingCore, sectionsFor, visible, type CamData, type Family, type Field, type Section } from "./cam-schema";
 
 // The Excel CAM: one sheet per part of the appraisal, so an analyst can read it top to bottom or jump to one sheet. The
@@ -32,7 +33,7 @@ export type CamBookInput = {
     sanction: { sanctionedAmount?: unknown; interestRate?: unknown; tenureMonths?: number | null; emiAmount?: unknown; sanctionLetterNo?: string | null; sanctionDate?: Date | null; firstEmiDate?: Date | null; processingFee?: unknown } | null;
     disbursements: { disbursedAt: Date; amount: unknown; netAmount?: unknown; loanAccountNo?: string | null }[];
   } | null;
-  lead: { leadNo: number; name: string; phone: string; email: string | null; city: string | null; productName: string | null; source: string | null };
+  lead: { leadNo: number; name: string; phone: string; email: string | null; city: string | null; productName: string | null; productSlug?: string | null; source: string | null };
   family: Family;
   data: CamData;
   analysis: Analysis;
@@ -191,6 +192,7 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
   wb.created = new Date();
   const sub = `${lead.name} · ${FAMILY_LABEL[family]} · generated ${b.generatedAt} by ${b.generatedBy}`;
   const secs = sectionsFor(family);
+  const service = serviceOf(lead.productSlug);
   const sec = (id: string) => secs.find((s) => s.id === id);
 
   // ── 1. Summary ──
@@ -769,7 +771,7 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
   }
 
   // ── 10d. Ratios, income methods, repayment track, working capital, fund flow and the repayment schedule ──
-  addExtraSheets(wb, { sheet, heading, tableHeader }, family, data, a, sub);
+  addExtraSheets(wb, { sheet, heading, tableHeader }, family, data, a, sub, service);
 
   // ── 11. Lender match ──
   {
@@ -825,6 +827,8 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
       for (const x of pending) { put2(ws, r, 1, x.document ?? null); put2(ws, r, 2, [x.who, x.remark].filter(Boolean).join(" · ") || null); r += 1; }
     }
   }
+
+  if (service) addServiceSheet(wb, service, data, a, sub);
 
   fillFormulaResults(wb);
   return Buffer.from(await wb.xlsx.writeBuffer());

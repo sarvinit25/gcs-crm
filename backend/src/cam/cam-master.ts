@@ -5,12 +5,15 @@ import { join } from "node:path";
 import ExcelJS from "exceljs";
 import type { CamData } from "./cam-schema";
 import { FIN_HEADS } from "./cam-master-schema";
+import { appendSheets, dropOutline } from "./cam-copy-sheets";
 
 export const MASTER_TEMPLATE = join(__dirname, "..", "..", "assets", "master-cam.xlsx");
 
 export type MasterPerson = { name: string; relation?: string | null; isPrimary?: boolean; phone?: string | null; pan?: string | null; dateOfBirth?: Date | string | null; address?: string | null; city?: string | null; pincode?: string | null; constitution?: string | null; employerName?: string | null; details?: unknown };
 export type MasterLoan = { lenderName: string; loanType: string | null; emi: unknown; outstanding?: unknown; counted?: boolean; applicantId?: string | null; details?: unknown };
 export type MasterInput = {
+  /** The CRM's own CAM, whose sheets are added after the Master CAM's. */
+  crmSheets?: Buffer;
   data: CamData;
   leadName: string;
   productName: string;
@@ -328,6 +331,9 @@ export async function buildMasterCam(i: MasterInput): Promise<Buffer> {
   amort.getCell("K9").numFmt = "dd-mm-yyyy";
 
   typedForMaster(i, sheet);
+  if (i.crmSheets) await appendSheets(wb, i.crmSheets);
+
+  wb.worksheets.forEach(dropOutline);
 
   // formulas carry no stored results: the spreadsheet works them all out when the file is opened
   wb.calcProperties = { fullCalcOnLoad: true };
