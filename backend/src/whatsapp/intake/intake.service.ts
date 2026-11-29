@@ -7,7 +7,7 @@ import type { Interactive } from "../whatsapp.provider";
 import { LeadsService } from "../../leads/leads.service";
 import { ASKS_IF_BOT, CHANGES_MIND, ONLY_GREETING, REJECTS_LOAN, WANTS_ANOTHER_LOAN, welcomeBack } from "./chat-signals";
 import { withoutSharedStart } from "./intake.options";
-import { constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
+import { conflicts, constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
 import { bestNeed, loanPurposes } from "./intake.need";
 import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
@@ -439,7 +439,7 @@ export class IntakeService {
         const first = f.ask[0]!;
         const typeIt = (extracted.typing === "loan" && first.key === "loan_slug") || (extracted.typing === "amount" && first.key === "loan_amount");
         options = typeIt ? null : extracted.browse ? (extracted.browse.step === "groups" ? groupOptions() : groupLoanOptions(extracted.browse.index)) : f.options;
-        const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1).remaining : 0;
+        const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1, true, after.applicant).remaining : 0;
         plan = { kind: "ask", ask: f.ask, left };
       }
     }
@@ -527,7 +527,7 @@ export class IntakeService {
     if (snap.more === "No" || !snap.loanSlug) return [];
     const unclear = otherToSpecify(snap.loanSlug, snap.answers);
     if (unclear) return [{ key: `${unclear.key}__other`, question: `You chose "Other" for "${unclear.label}". Ask what it is, in a few words`, type: "text" }];
-    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1);
+    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1, true, snap.applicant);
     const loan = loanFor(snap.loanSlug);
     return fields.map((f) => {
       // "Their monthly income" is the co-applicant's, never the customer's: the wording must say so.
@@ -784,6 +784,9 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
       saved.push(field.label);
       corrected.push(`${field.label}: ${checked.value}`);
     }
+    // Something said that disagrees with a saved answer is not written over it: a person confirms it on the call.
+    const clash = typed ? conflicts(snap.loanSlug, snap.answers, (Array.isArray(x.answers) ? x.answers : []).filter((c) => supportedBy(typed, c?.evidence)).map((c) => ({ key: String(c?.key ?? ""), value: String(c?.value ?? "") })).filter((c) => answers[c.key] === snap.answers[c.key])) : [];
+    if (clash.length) await this.writeAnswer(leadId, "To confirm on the call", clash.join("; "));
     return { saved, figures, rejected, corrected };
   }
 
@@ -910,7 +913,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
   /** The next few questions still open after the one just asked: the customer may answer these out of turn. */
   private openAhead(snap: Snapshot, asked: Ask[]) {
     if (!snap.loanSlug || !snap.basicsDone || snap.more !== "Yes") return [];
-    return nextQuestions(snap.loanSlug, snap.answers, 10).fields.filter((f) => !asked.some((a) => a.key === f.key));
+    return nextQuestions(snap.loanSlug, snap.answers, 10, true, snap.applicant).fields.filter((f) => !asked.some((a) => a.key === f.key));
   }
 
   /** Is a loan question open right now? Then a reply is most likely its answer. */

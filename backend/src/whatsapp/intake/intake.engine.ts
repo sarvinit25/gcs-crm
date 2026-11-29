@@ -112,12 +112,58 @@ export function otherToSpecify(loanSlug: string, answers: Answers): IntakeField 
   return loan.fields.find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
 }
 
-/** The questions still to ask, in the form's order, and how many are left in all. */
-export function nextQuestions(loanSlug: string, answers: Answers, limit = 2) {
+/**
+ * Questions a first WhatsApp enquiry does not need. They stay on the website form, and the call-back covers them (and the AI
+ * still saves them if the customer volunteers the answer). Only the five most-asked loans are trimmed so far.
+ * Why: the chat asked for every existing loan's bank, size, rate and age; the co-applicant's income twice; rent in three places.
+ */
+const TRIMMED = new Set(["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan"]);
+/**
+ * Every other loan gets only the part of the trim that is clearly the same question everywhere: the loan-by-loan detail, a
+ * repeated "declined before", rent asked apart from other income, and small details. Loan-specific questions stay.
+ */
+const CORE_LATER = new Set([
+  "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
+  "pastRejection", "pastRejectionNote",
+  "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
+  "coApplicantMobile", "employerName", "salaryMode",
+]);
+/** A professional (doctor, CA, consultant...) is not asked what only a trader needs. */
+const NOT_FOR_PROFESSIONALS = new Set(["gstRegistered", "annualTurnover", "bankStatements", "monthlyCredits", "constitution", "nature", "vintage"]);
+const LATER = new Set([
+  // each running loan in detail: one total monthly EMI is enough to start (see EXISTING_LOAN_DETAIL for balance transfers)
+  "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
+  // "declined before" repeats the earlier "applied elsewhere" answers
+  "pastRejection", "pastRejectionNote",
+  // a second earner is the co-applicant, asked once; rent is asked once as other income
+  "extraEarner", "extraEarnerRelation", "extraEarnerAge", "extraEarnerWork", "extraEarnerEmployer", "extraEarnerIncome",
+  "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
+  "coApplicantMobile", "employerName",
+  // detail for the call-back
+  "salaryMode", "employerType", "bankStatements", "annualTurnover", "structure", "tenure", "propertyArea", "propertyUse", "monthlyRent", "ownerJoins", "mortgageWish",
+  "bookingPaid", "presentRate", "presentUsed", "primaryBank", "monthlyCredits", "constitution",
+]);
+/** For these the existing loan IS the case, so its details stay in the first conversation. */
+const EXISTING_LOAN_DETAIL = new Set(["loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "presentRate", "presentUsed", "mortgageWish"]);
+const TAKES_OVER = /balance transfer|top-?up|consolidat|refinanc|take.?over|move/i;
+
+/** Is this a question for the call-back, not the first chat? */
+export function isLater(loanSlug: string, key: string, answers: Answers, applicant?: string | null): boolean {
+  if (/^professional$/i.test((applicant ?? "").trim()) && NOT_FOR_PROFESSIONALS.has(key)) return true;
+  if (!(TRIMMED.has(loanSlug) ? LATER : CORE_LATER).has(key)) return false;
+  if (EXISTING_LOAN_DETAIL.has(key) && Object.entries(answers).some(([k, v]) => /^(homeLoanType|loanKind|requirement|purpose|structure|mortgageWish)$/.test(k) && TAKES_OVER.test(v))) return false;
+  return true;
+}
+
+/**
+ * The questions still to ask, in the form's order, and how many are left in all. With firstChat, the ones a first enquiry
+ * does not need are left out (the customer's own volunteered answers are still saved: see resolveField).
+ */
+export function nextQuestions(loanSlug: string, answers: Answers, limit = 2, firstChat = false, applicant?: string | null) {
   const loan = loanFor(loanSlug);
   if (!loan) return { fields: [] as IntakeField[], remaining: 0 };
   const all = withSeeds(loan, answers);
-  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all));
+  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all) && !(firstChat && isLater(loanSlug, f.key, all, applicant)));
   return { fields: open.slice(0, limit), remaining: open.length };
 }
 
@@ -326,6 +372,7 @@ export function reviewReasons(loanSlug: string | null | undefined, answers: Answ
     else if (/late or missed emi or card payments/i.test(f.label) && /more often/i.test(v)) say("Late or missed payments in the last year, more than once or twice");
     else if (/anything on your credit report/i.test(f.label) && /write-off|settlement|overdue|cheque bounce/i.test(v)) say(`Credit report concern: ${v}`);
     else if (/declined before/i.test(f.label) && v === "Yes") say("A similar application was declined before");
+    else if (/where does that application stand/i.test(f.label) && /declin|reject/i.test(v)) say("An application with another lender was declined");
     else if (/whose name is the property in/i.test(f.label) && v !== "My own name") say("The property is not in the applicant's own name");
     else if (/is the title clear/i.test(f.label) && !/^Yes/.test(v)) say("Property title is not confirmed clear");
   }
@@ -386,4 +433,24 @@ export function sharesWordWith(label: string, message: string): boolean {
     .split(" ")
     .filter((w) => w.length >= 4 && !LABEL_STOP.has(w))
     .some((w) => m.includes(w.slice(0, Math.max(4, w.length - 2))));
+}
+
+/**
+ * Something the customer said that disagrees with an answer already saved (an age of 60, then of 30). The saved answer is not
+ * replaced: a person confirms it. Returns "Label: saved X, now says Y" lines.
+ */
+export function conflicts(loanSlug: string, saved: Answers, said: { key: string; value: string }[]): string[] {
+  const loan = loanFor(loanSlug);
+  if (!loan) return [];
+  const out: string[] = [];
+  for (const a of said) {
+    const field = loan.fields.find((f) => f.key === a.key);
+    const before = (saved[a.key] ?? "").trim();
+    if (!field || !before || /^Not (sure|given)/i.test(before) || field.kind === "text") continue;
+    const checked = checkAnswer(field, a.value);
+    if (!checked.ok || checked.value === before) continue;
+    const line = `${field.label}: saved "${before}", now says "${checked.value}"`;
+    if (!out.includes(line)) out.push(line);
+  }
+  return out.slice(0, 5);
 }
