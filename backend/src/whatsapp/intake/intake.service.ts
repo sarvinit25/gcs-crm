@@ -1080,7 +1080,8 @@ After that, ask your first question. If your first question is which loan they n
       } else {
         const aboutNote = a.about ? ` [This question is about ${a.about}. Make that plain in your wording ("the co-applicant", "the other earning member"), and never say "you" for that person.]` : "";
         const followNote = a.followUp ? ` [It follows up on "${a.followUp.question}", which the customer answered "${a.followUp.answer}". Word it as a natural follow-up to that, so it makes sense on its own.]` : "";
-        const amountNote = a.type === "amount" ? ` [this needs an amount in rupees as a number: say so briefly with an example such as 55,000${a.allowZero ? ", and that they can type 0 if there is none" : ""}]` : "";
+        // the monthly EMI total is offered as ranges to tap, so no figure is demanded
+        const amountNote = a.type === "amount" && a.key !== "existingEmi" ? ` [this needs an amount in rupees as a number: say so briefly with an example such as 55,000${a.allowZero ? ", and that they can type 0 if there is none" : ""}]` : "";
         lines.push(`Ask exactly this ONE question:\n${a.question}${aboutNote}${followNote}${amountNote}${!options && a.choices ? (a.choices.length > 6 ? ` [there are many possible answers; do NOT list them: just ask openly, you may give two or three examples such as ${a.choices.slice(0, 3).join(", ")}]` : ` [choices: ${a.choices.join(" | ")}]`) : ""}${a.help ? ` [background note, never read out or quoted: ${a.help}]` : ""}`);
         if (snap.more === "Yes" && plan.left > 0) {
           lines.push(
