@@ -284,6 +284,10 @@ export type Application = {
 };
 
 export type ApplicationDetail = Application & {
+  rejectionReason: string | null;
+  rejectedAt: string | null;
+  /** The parts of the file the customer may see in the portal. */
+  portalShared: string[];
   references: Reference[];
   lead: { id: string; leadNo: number; name: string; source: string } | null;
   sanction: unknown | null;

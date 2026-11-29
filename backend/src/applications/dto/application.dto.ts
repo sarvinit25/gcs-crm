@@ -1,18 +1,6 @@
 import { Type } from "class-transformer";
-import {
-  IsArray,
-  IsBoolean,
-  IsBooleanString,
-  IsEnum,
-  IsInt,
-  IsNumber,
-  IsOptional,
-  IsString,
-  Length,
-  Matches,
-  Min,
-  ValidateNested,
-} from "class-validator";
+import { IsArray, IsBoolean, IsBooleanString, IsEnum, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Min, ValidateNested, ArrayUnique, IsIn } from "class-validator";
+import { PORTAL_PARTS } from "../../borrower-portal/portal-shared";
 import { ApplicantConstitution, ApplicationStatus, EmploymentType } from "@prisma/client";
 import { DateInput } from "../../common/date-input.decorator";
 
@@ -112,6 +100,9 @@ export class UpdateApplicationDto {
   @IsOptional() @IsString() @Length(0, 20) bankerMobile?: string;
   @IsOptional() @IsNumber() @Min(0) loginFees?: number;
   @IsOptional() @IsString() @Length(0, 120) dsaChannel?: string;
+  @IsOptional() @IsString() @Length(0, 1000) rejectionReason?: string;
+  /** What the customer may see in the portal. */
+  @IsOptional() @IsArray() @ArrayUnique() @IsIn(PORTAL_PARTS, { each: true }) portalShared?: string[];
 }
 
 export class ListApplicationsQuery {

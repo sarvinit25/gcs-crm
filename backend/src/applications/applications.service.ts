@@ -263,8 +263,22 @@ export class ApplicationsService {
 
   async update(id: string, dto: UpdateApplicationDto, user: AuthUser, ip?: string) {
     const before = await this.findOne(id, user);
+    // A rejected file always says why. Reopening it clears the reason from the file; the audit trail keeps it.
+    const { rejectionReason, ...changes } = dto;
+    const status = dto.status ?? before.status;
+    const reason = rejectionReason?.trim();
+    const rejection: { rejectionReason?: string | null; rejectedAt?: Date | null } = {};
+    if (status === ApplicationStatus.REJECTED) {
+      const newly = before.status !== ApplicationStatus.REJECTED;
+      if ((newly && !reason && !before.rejectionReason) || rejectionReason === "") throw new BadRequestException("Write why the file was rejected");
+      if (reason) rejection.rejectionReason = reason;
+      if (newly) rejection.rejectedAt = new Date();
+    } else if (before.status === ApplicationStatus.REJECTED) {
+      rejection.rejectionReason = null;
+      rejection.rejectedAt = null;
+    }
     const app = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.application.update({ where: { id }, data: { ...dto }, include: LIST_INCLUDE });
+      const updated = await tx.application.update({ where: { id }, data: { ...changes, ...rejection }, include: LIST_INCLUDE });
       // A file marked Sanctioned belongs in the Sanctions section. That section lists sanction records, and only saving
       // a sanction used to make one, so a file moved to Sanctioned by status alone never appeared there.
       if (dto.status === ApplicationStatus.SANCTIONED) await markSanctioned(tx, id);
@@ -276,7 +290,7 @@ export class ApplicationsService {
       entity: "Application",
       entityId: id,
       entityLabel: this.settings.applicationNo(app.seq, app.createdAt),
-      changes: diff(before as unknown as Record<string, unknown>, dto as Record<string, unknown>),
+      changes: diff(before as unknown as Record<string, unknown>, { ...changes, ...(rejection.rejectionReason !== undefined && { rejectionReason: rejection.rejectionReason }) } as Record<string, unknown>),
       ip,
     });
 

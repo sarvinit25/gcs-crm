@@ -12,6 +12,7 @@ export type ReportData = {
   generatedAt: Date;
   app: {
     status: string;
+    rejectionReason?: string | null;
     requestedAmount: Money;
     tenureMonths: number | null;
     purpose: string | null;
@@ -89,7 +90,7 @@ export function reportBlocks(data: ReportData): Block[] {
     {
       pairs: filled([
         ["Applicant", app.applicants.find((a) => a.isPrimary)?.name ?? app.applicants[0]?.name ?? ""],
-        ["Status", words(app.status)],
+        ["Status", words(app.status)], ...(app.status === "REJECTED" ? [["Why rejected", app.rejectionReason || "Not noted"] as [string, string]] : []),
         ["Loan type", app.loanProduct.name],
         ["Amount requested", rupees(app.requestedAmount)],
         ["Tenure", app.tenureMonths ? `${app.tenureMonths} months` : ""],

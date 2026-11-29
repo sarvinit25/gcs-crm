@@ -357,9 +357,9 @@ export function SanctionPanel({ applicationId }: { applicationId: string }) {
             )}
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <SectionFields legend="Technical" prefix="technical" defaults={s} placeholder="Valuation note" />
-              <SectionFields legend="Financial" prefix="financial" defaults={s} placeholder="Credit note" />
-              <SectionFields legend="Legal" prefix="legal" defaults={s} placeholder="Title / document remarks" />
+              <SectionFields legend="Technical" prefix="technical" defaults={s} placeholder="Valuation note (reason if rejected)" />
+              <SectionFields legend="Financial" prefix="financial" defaults={s} placeholder="Credit note (reason if rejected)" />
+              <SectionFields legend="Legal" prefix="legal" defaults={s} placeholder="Legal remarks (reason if rejected)" />
             </div>
 
             <TermsFields s={s} showCommission={user?.role !== "ADVISOR"} />

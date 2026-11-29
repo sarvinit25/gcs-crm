@@ -733,6 +733,11 @@ model Application {
   portalTokenVersion Int     @default(0)
 
   status     ApplicationStatus @default(DRAFT)
+  /// Why the file was rejected, written by staff. Cleared if the file is reopened (the audit trail keeps it).
+  rejectionReason String?
+  rejectedAt      DateTime?
+  /// The parts of this file staff have chosen to show the customer in the portal. Empty: only the stage and the basics.
+  portalShared String[] @default([])
   archivedAt DateTime?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt

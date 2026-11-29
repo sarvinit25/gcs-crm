@@ -5,9 +5,9 @@ import { borrowerApi } from "../lib/borrower-api";
 import { formatAmount, formatDate } from "../lib/format";
 
 type SanctionView = {
-  technicalStatus: string;
-  financialStatus: string;
-  legalStatus: string;
+  technicalStatus: string | null;
+  financialStatus: string | null;
+  legalStatus: string | null;
   sanctionedAmount: string | null;
   interestRate: string | null;
   tenureMonths: number | null;
@@ -23,7 +23,8 @@ type MyApplication = {
   tenureMonths: number | null;
   createdAt: string;
   advisor: string | null;
-  bankLogin: { done: boolean; at: string | null; bankReferenceNo: string | null };
+  bankLogin: { done: boolean; at: string | null; bankReferenceNo: string | null } | null;
+  rejectionReason: string | null;
   sanction: SanctionView;
   disbursements: { type: string; amount: string; disbursedAt: string }[];
   disbursedTotal: number;
@@ -123,22 +124,25 @@ export function TrackDashboardPage() {
       <section className="card p-5">
         <h2 className="mb-4 text-sm font-bold text-navy">Status</h2>
         <Stepper status={app.status} />
+        {app.rejectionReason && <p className="mt-3 text-[13px] whitespace-pre-line text-ink"><span className="font-semibold">Reason: </span>{app.rejectionReason}</p>}
       </section>
 
       <section className="card grid grid-cols-2 gap-4 p-5 sm:grid-cols-3">
         <Fact label="Requested amount" value={formatAmount(app.requestedAmount)} />
         <Fact label="Tenure" value={app.tenureMonths ? `${app.tenureMonths} months` : "—"} />
-        <Fact label="Lender" value={app.lender ?? "Not yet assigned"} />
-        <Fact
-          label="Bank login"
-          value={app.bankLogin.done ? formatDate(app.bankLogin.at) : "Pending"}
-        />
-        <Fact label="Bank reference" value={app.bankLogin.bankReferenceNo ?? "—"} />
+        {app.lender && <Fact label="Lender" value={app.lender} />}
+        {app.bankLogin && (
+          <>
+            <Fact label="Bank login" value={app.bankLogin.done ? formatDate(app.bankLogin.at) : "Pending"} />
+            <Fact label="Bank reference" value={app.bankLogin.bankReferenceNo ?? "—"} />
+          </>
+        )}
       </section>
 
       {app.sanction && (
         <section className="card p-5">
           <h2 className="mb-4 text-sm font-bold text-navy">Sanction</h2>
+          {app.sanction.financialStatus && (
           <div className="grid grid-cols-3 gap-3">
             {(["technicalStatus", "financialStatus", "legalStatus"] as const).map((k) => (
               <div
@@ -159,6 +163,8 @@ export function TrackDashboardPage() {
               </div>
             ))}
           </div>
+          )}
+          {app.sanction.sanctionedAmount && (
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Fact label="Sanctioned amount" value={formatAmount(app.sanction.sanctionedAmount)} />
             <Fact
@@ -167,6 +173,7 @@ export function TrackDashboardPage() {
             />
             <Fact label="Valid till" value={formatDate(app.sanction.validTill)} />
           </div>
+          )}
         </section>
       )}
 

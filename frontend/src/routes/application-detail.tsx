@@ -21,6 +21,8 @@ import { ApplicationStatusBadge } from "../components/status-badge";
 import { SanctionPanel } from "../components/sanction-panel";
 import { EducationLoanDetailPanel } from "../components/education-loan-detail-panel";
 import { LoginStatusPanel } from "../components/login-status-panel";
+import { CustomerViewPanel } from "../components/customer-view-panel";
+import { RejectionModal, RejectionNote } from "../components/rejection";
 import { BorrowerPortalPanel } from "../components/borrower-portal-panel";
 import { CustomerFormPanel } from "../components/customer-form-panel";
 import { DocumentsPanel } from "../components/documents-panel";
@@ -52,6 +54,8 @@ export function ApplicationDetailPage() {
   const [showApplicant, setShowApplicant] = useState(false);
   const [showReference, setShowReference] = useState(false);
   const [editingApplicantId, setEditingApplicantId] = useState<string | null>(null);
+
+  const [rejecting, setRejecting] = useState(false);
 
   const query = useQuery({
     queryKey: ["application", applicationId],
@@ -159,7 +163,11 @@ export function ApplicationDetailPage() {
             <select
               value={app.status}
               disabled={patch.isPending}
-              onChange={(e) => patch.mutate({ status: e.target.value as ApplicationStatus })}
+              onChange={(e) => {
+                const status = e.target.value as ApplicationStatus;
+                if (status === "REJECTED") setRejecting(true);
+                else patch.mutate({ status });
+              }}
               className="field w-44"
             >
               {APPLICATION_STATUSES.map((s) => (
@@ -184,10 +192,15 @@ export function ApplicationDetailPage() {
 
         <div className="mb-5 space-y-4">
           <FileSummary app={app} />
+          <RejectionNote app={app} onEdit={() => setRejecting(true)} />
+          {rejecting && (
+            <RejectionModal current={app.rejectionReason ?? ""} busy={patch.isPending} onClose={() => setRejecting(false)} onSave={(rejectionReason) => patch.mutate({ status: "REJECTED", rejectionReason }, { onSuccess: () => setRejecting(false) })} />
+          )}
           <NextStepBar app={app} busy={patch.isPending} onMove={async (status, question) => { if (await ask(question)) patch.mutate({ status }); }} />
           <FileAtAGlance app={app} />
           <FileDownload applicationId={applicationId} applicationNo={app.applicationNo} />
           <StageTracker status={app.status} />
+          <CustomerViewPanel app={app} busy={patch.isPending} onSave={(portalShared) => patch.mutate({ portalShared })} />
           <SectionNav />
         </div>
 

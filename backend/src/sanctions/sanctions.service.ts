@@ -104,6 +104,13 @@ export class SanctionsService {
       );
     }
 
+    // A rejection is never recorded without its reason.
+    for (const [leg, label] of [["technical", "technical"], ["financial", "financial"], ["legal", "legal"]] as const) {
+      if (dto[`${leg}Status`] === SanctionStatus.REJECTED && !(dto[`${leg}Note`] ?? before?.[`${leg}Note`])?.trim()) {
+        throw new BadRequestException(`Write why the ${label} sanction was rejected, in its note`);
+      }
+    }
+
     // Figures the lender didn't quote are worked out from the ones they did,
     // using whatever is already on file for anything this edit leaves out.
     const amount = dto.sanctionedAmount ?? (before ? Number(before.sanctionedAmount) || undefined : undefined);
@@ -148,12 +155,16 @@ export class SanctionsService {
       ) {
         await tx.application.update({
           where: { id: applicationId },
-          data: { status: ApplicationStatus.SANCTIONED },
+          data: { status: ApplicationStatus.SANCTIONED, rejectionReason: null, rejectedAt: null },
         });
       } else if (saved.financialStatus === SanctionStatus.REJECTED) {
         await tx.application.update({
           where: { id: applicationId },
-          data: { status: ApplicationStatus.REJECTED },
+          data: {
+            status: ApplicationStatus.REJECTED,
+            ...(saved.financialNote?.trim() && { rejectionReason: saved.financialNote.trim() }),
+            ...(application.status !== ApplicationStatus.REJECTED && { rejectedAt: new Date() }),
+          },
         });
       }
 
