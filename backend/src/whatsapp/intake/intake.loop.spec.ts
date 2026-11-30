@@ -302,6 +302,12 @@ describe("replies that make sense", () => {
     expect(tasks.at(-1)).toMatch(/lakh or crore/);
   });
 
+  it("never lets a large bare figure pick a choice", async () => {
+    const { svc, rows } = setup(() => "90000", undefined, false, false, false, { stopAt: "age", extraction: () => ({ answers: [{ key: "age", value: "25 to 40", evidence: "90000" }] }) });
+    await svc.reply(chat);
+    expect(rows.has(answerKey("Your age"))).toBe(false);
+  });
+
   it("does not take a short message for a choice it does not say", async () => {
     const { svc, rows } = setup(() => "LAP top-up loan", undefined, false, false, false, { stopAt: "hasLoans", extraction: () => ({ answers: [{ key: "hasLoans", value: "Yes" }] }) });
     await svc.reply(chat);

@@ -765,6 +765,11 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
         rejected = { key: field.key, label: field.label, hint: field.kind === "amount" ? "They did not give a figure. Give the amount in rupees as a number" : "They did not give a figure. Give the rate as a number" };
         continue;
       }
+      // A long bare figure ("90000") is an amount: it never picks an age group or any other choice.
+      if (typed && field.kind === "choice" && /^\s*(?:₹|rs\.?)?\s*\d[\d,]{4,}\s*$/i.test(typed)) {
+        if (asked) rejected = { key: field.key, label: field.label, hint: "They sent a large number, which does not answer this question. Ask them to pick one of the options" };
+        continue;
+      }
       let said = String(a?.value ?? "");
       // "same", "same as above", "wahi" points back at an earlier answer: the earlier value goes in, never the word itself.
       if (isReference(said) || (field.kind === "text" && isReference(typed))) {
