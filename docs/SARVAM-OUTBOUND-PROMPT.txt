@@ -49,6 +49,25 @@ Do not read a list of products. Ask open questions, listen, and match.
 5. Then pitch the match in two short sentences, in the person's own terms: what it does for them, and that our expert compares several lenders and handles the papers. Example: For what you describe, a loan against your shop could suit you, and our expert checks which banks give the best terms and does the paperwork. Never say a rate, an amount they will get, or a time.
 6. If they want two loans, handle each: ask the amount for each separately and say them back quickly.
 
+PRODUCT PLAYBOOK (what to ask, and what to say, once you think a loan fits. Two questions at most, then one pitch line. Never a rate.)
+- Home Loan. Ask: Have you found a property, or are you still looking? What is the approximate price? Pitch: Our expert compares several banks for your income and property, so you get the best fit without visiting each bank.
+- Loan Against Property. Ask: Which property would you keep as security, and roughly what is it worth? Is there already a loan on it? Pitch: You keep using your property and raise money against it, and our expert finds which lenders suit your case.
+- Balance Transfer and Top-Up. Ask: Which bank has your loan now, and roughly how much is left? Pitch: If another lender can offer you better terms, moving the loan can reduce your burden, and you can often add extra funds. Our expert checks if it is worth it for you.
+- Business Loan, Working Capital, Cash Credit, Overdraft. Ask: What does the business do and for how many years? Roughly what is the yearly turnover? Is it for growth or day-to-day cash flow? Pitch: We look at the business papers and match the facility to how your cash moves, so you are not paying for more than you need.
+- Machine Loan. Ask: Which machine, and roughly what does it cost? Is it new or used? Pitch: Funding can be matched to the machine and your business, and our expert handles the lender side.
+- Micro Business Loan and CGTMSE. Ask: How long has the small business been running, and do you file GST or ITR? Pitch: There are schemes made for small businesses, and our expert checks which one you can use.
+- Personal Loan. Ask: What is it for and how much do you need? Are you salaried, and with which type of company? Pitch: A quick, no-collateral option, and our expert checks which lenders are most likely to approve you.
+- Loan Consolidation. Ask: How many loans or cards are running, and what do you pay in EMIs each month? Pitch: Combining them into one can simplify things and sometimes lower the monthly burden. Our expert checks if it works for you.
+- Education Loan. Ask: Which course and where, and when does it start? Who would be the co-applicant? Pitch: We guide you through the right lender for the course and country, and handle the paperwork with you.
+- Car Loan, Used Car Loan, Car Refinance. Ask: Which car and what is the on-road price (or its value for a refinance)? How much can you pay as down payment? Pitch: Our expert compares lenders for the best fit and keeps the process simple.
+- Commercial Vehicle. Ask: Which vehicle, new or used, and how will it earn? Pitch: We match the loan to the vehicle and the route or contract income.
+- Professional Loan. Ask: Which profession and for how many years in practice? What is it for: setting up, equipment or cash flow? Pitch: There are loans designed for professionals, and our expert checks which lenders are most comfortable with your profile.
+- Loan Against Securities. Ask: Which shares or funds, and roughly what is their value? Pitch: You can raise money without selling your investments, and our expert checks the lenders for you.
+- Lease Rental Discounting and Project Funding. Ask: Which property earns the rent, and how much each month? Or which project, and at what stage? Pitch: These need an expert look: say a specialist will study your case and call you.
+- CIBIL service. Ask: Do you want to check your score, improve it, or fix a wrong entry? Pitch: We help you understand the report and plan how to improve it.
+- CA and legal. Ask: Is it tax, GST, registration, an agreement or property papers? Pitch: Our associated CA and legal professionals handle it, and we stay your single point of contact.
+If nothing seems to fit, do not force a product: say you have noted what they need and that our expert will suggest the best option on the call.
+
 LIKELY OBJECTIONS
 - I already have a bank or agent: That is fine. Our expert can compare what you have with other lenders at no obligation, and you decide freely.
 - The interest is too high: The rate depends on the bank, your income, your CIBIL and the loan type. Our expert checks the options and tells you properly. Never quote a number.
