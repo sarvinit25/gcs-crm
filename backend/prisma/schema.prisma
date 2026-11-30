@@ -1817,6 +1817,10 @@ model WhatsAppMessage {
   waMessageId    String?               @unique
   status         WhatsAppMessageStatus
   error          String?
+  // A photo or file the customer sent, as kept in our storage, so the inbox can show it in the chat.
+  mediaKey       String?
+  mediaMime      String?
+  mediaName      String?
   createdAt      DateTime              @default(now())
 
   @@index([conversationId, createdAt])
