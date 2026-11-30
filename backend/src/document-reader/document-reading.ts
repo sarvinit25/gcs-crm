@@ -13,7 +13,10 @@ export type DocType = (typeof DOC_TYPES)[number];
 
 export type ReadField = { label: string; value: string };
 export type CamPatch = Record<string, Record<string, unknown>>;
-export type Reading = { docType: DocType | "IDENTITY_DOCUMENT"; summary: string | null; fields: ReadField[]; cam: CamPatch | null; person?: string | null };
+/** What a lender's sanction letter states. Always a draft: staff check it before it is relied on. */
+export type SanctionRead = { letterNo?: string; loanApplicationNo?: string; amount?: number; interestRate?: number; tenureMonths?: number; sanctionDate?: string; validTill?: string; processingFee?: number; bankRm?: string };
+
+export type Reading = { docType: DocType | "IDENTITY_DOCUMENT"; summary: string | null; fields: ReadField[]; cam: CamPatch | null; person?: string | null; sanction?: SanctionRead | null };
 
 export const DOC_TYPE_LABEL: Record<string, string> = {
   SALARY_SLIP: "Salary slip",
@@ -44,6 +47,7 @@ export function readingPrompt(): string {
  "personal": { "totalIncome": number },
  "gstMonths": [ { "month": "Oct 2026", "sales": number, "purchases": number, "taxPaid": number } ],
  "property": { "agreementValue": number, "marketValue": number, "address": text, "builderName": text, "areaSqft": number, "ownerName": text },
+ "sanction": { "letterNo": text, "loanApplicationNo": the lender's own loan application or file number, "amount": sanctioned amount as a number, "interestRate": rate a year as a number, "tenureMonths": number, "sanctionDate": "YYYY-MM-DD", "validTill": "YYYY-MM-DD", "processingFee": number, "bankRm": the lender's contact person },
  "loans": [ { "lender": text, "type": "Home loan" | "Loan against property" | "Car loan" | "Personal loan" | "Business loan" | "Gold loan" | "Education loan" | "Two-wheeler / consumer" | "Other", "sanctioned": number, "outstanding": number, "emi": number, "monthsLeft": number } ]
 }
 
@@ -60,6 +64,7 @@ Rules:
 - Income tax return or Form 16: assessment year, name, gross total income, taxable income, tax paid, and business turnover and profit if shown.
 - GST return: period, turnover, tax paid.
 - Existing loan statement (LOAN_STATEMENT): a statement of account of a loan that is already running. Lender, loan type, sanctioned amount, outstanding, EMI, rate, remaining tenure, any overdue.
+- "sanction": only for a sanction letter, key fact statement or in-principle approval, and only the parts it states. "amount" is the amount sanctioned, never the amount applied for. Dates as YYYY-MM-DD.
 - A sanction letter, key fact statement, disbursal advice, demand letter for a loan or in-principle approval is SANCTION_LETTER, never an existing loan statement: do not give "loans" for it.
 - Never include full account numbers or card numbers: show only the last 4 digits.
 - Amounts in rupees as plain numbers without commas or symbols inside "value" unless a unit is needed.`;
@@ -119,7 +124,34 @@ export function normaliseReading(raw: unknown): Reading {
   }
   const parts = MAY_FILL[docType] ?? [];
   if (parts.length) cam = camFromExtraction(Object.fromEntries(parts.map((k) => [k, r[k]])));
-  return { docType, summary: clean(r.summary, 300), fields, cam, person: clean(r.person, 120) };
+  return { docType, summary: clean(r.summary, 300), fields, cam, person: clean(r.person, 120), ...(docType === "SANCTION_LETTER" && { sanction: readSanction(r.sanction) }) };
+}
+
+const isoDay = (v: unknown): string | undefined => {
+  const t = clean(v, 20);
+  return t && /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(new Date(t).getTime()) ? t : undefined;
+};
+/** The sanction letter's own figures, kept only where they are plausible; nothing is ever invented. */
+export function readSanction(raw: unknown): SanctionRead | null {
+  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const out: SanctionRead = {};
+  const letterNo = clean(o.letterNo, 80);
+  const loanApplicationNo = clean(o.loanApplicationNo, 80);
+  const amount = money(o.amount);
+  const rate = typeof o.interestRate === "number" ? o.interestRate : Number(String(o.interestRate ?? "").replace(/[%\s]/g, ""));
+  const tenure = Number(o.tenureMonths);
+  const fee = money(o.processingFee);
+  const rm = clean(o.bankRm, 80);
+  if (letterNo) out.letterNo = letterNo;
+  if (loanApplicationNo) out.loanApplicationNo = loanApplicationNo;
+  if (amount) out.amount = amount;
+  if (Number.isFinite(rate) && rate > 0 && rate < 40) out.interestRate = Math.round(rate * 100) / 100;
+  if (Number.isInteger(tenure) && tenure >= 1 && tenure <= 600) out.tenureMonths = tenure;
+  if (isoDay(o.sanctionDate)) out.sanctionDate = isoDay(o.sanctionDate);
+  if (isoDay(o.validTill)) out.validTill = isoDay(o.validTill);
+  if (fee) out.processingFee = fee;
+  if (rm) out.bankRm = rm;
+  return Object.keys(out).length ? out : null;
 }
 
 const inr = (n: number | null) => (n === null ? null : `₹${Math.round(n).toLocaleString("en-IN")}`);

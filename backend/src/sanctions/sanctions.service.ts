@@ -15,6 +15,9 @@ const APPLICATION_SUMMARY = {
     createdAt: true,
     status: true,
     requestedAmount: true,
+    // The lender's own loan application number, and the latest sanction letter that was uploaded.
+    bankReferenceNo: true,
+    documents: { where: { category: "Sanction letter" }, orderBy: { createdAt: "desc" as const }, take: 1, select: { id: true, fileName: true } },
     loanProduct: { select: { id: true, name: true } },
     lender: { select: { id: true, name: true } },
     owner: { select: { id: true, name: true } },

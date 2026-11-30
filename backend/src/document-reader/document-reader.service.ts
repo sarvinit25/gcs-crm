@@ -13,7 +13,7 @@ import { CamService } from "../cam/cam.service";
 import { readStatement } from "../cam/statement-read";
 import { StatementError } from "../cam/statement-parse";
 import type { AuthUser } from "../auth/auth.decorators";
-import { NEVER_READ_CATEGORIES, normaliseReading, readingPrompt, statementFields, type CamPatch, type Reading } from "./document-reading";
+import { NEVER_READ_CATEGORIES, normaliseReading, readingPrompt, statementFields, type CamPatch, type Reading, type SanctionRead } from "./document-reading";
 
 const MAX_AI_BYTES = 20 * 1024 * 1024;
 const MAX_AT_ONCE = 8;
@@ -52,6 +52,11 @@ export class DocumentReaderService implements OnModuleInit {
         this.prisma.user.findUnique({ where: { id: String(p.userId) }, select: { id: true, name: true, email: true, role: true } }),
         this.prisma.document.findUnique({ where: { id: String(p.documentId) }, include: { application: { select: { leadId: true } } } }),
       ]);
+      // A sanction letter is read for the sanction's own details (amount, rate, tenure, validity, the lender's loan application number).
+      if (doc?.category === "Sanction letter") {
+        await this.readDocument(doc).catch((e: Error) => this.log.warn(`Could not read the sanction letter ${doc.fileName}: ${e.message}`));
+        return;
+      }
       if (user && doc?.application.leadId) this.queueDocument(doc.application.leadId, doc, user as unknown as AuthUser);
     });
     this.events?.on("LEAD_FILE_ADDED", async (p) => {
@@ -298,7 +303,41 @@ export class DocumentReaderService implements OnModuleInit {
     return { read, appliedToCam };
   }
 
-  private async readDocument(doc: { id: string; category: string; fileName: string; objectKey: string; mimeType: string }) {
+  /**
+   * A sanction letter that has been read fills the sanction's blank boxes, and the lender's own loan application number on the
+   * file. Only blanks: a figure a person entered is never replaced. With no sanction on the file yet, one is started from the
+   * letter, still waiting for a person to confirm it. Never throws.
+   */
+  private async fillSanction(applicationId: string, s: SanctionRead) {
+    try {
+      const app = await this.prisma.application.findUnique({ where: { id: applicationId }, select: { bankReferenceNo: true, sanction: { select: { id: true, sanctionedAmount: true, interestRate: true, tenureMonths: true, sanctionLetterNo: true, sanctionDate: true, validTill: true, processingFee: true, bankRm: true } } } });
+      if (!app) return;
+      if (!app.bankReferenceNo && s.loanApplicationNo) await this.prisma.application.update({ where: { id: applicationId }, data: { bankReferenceNo: s.loanApplicationNo } });
+      const day = (d?: string) => (d ? new Date(`${d}T00:00:00.000Z`) : undefined);
+      const read: Prisma.SanctionUncheckedUpdateInput = {
+        ...(s.amount && { sanctionedAmount: s.amount }),
+        ...(s.interestRate && { interestRate: s.interestRate }),
+        ...(s.tenureMonths && { tenureMonths: s.tenureMonths }),
+        ...(s.letterNo && { sanctionLetterNo: s.letterNo }),
+        ...(s.sanctionDate && { sanctionDate: day(s.sanctionDate) }),
+        ...(s.validTill && { validTill: day(s.validTill) }),
+        ...(s.processingFee && { processingFee: s.processingFee }),
+        ...(s.bankRm && { bankRm: s.bankRm }),
+      };
+      if (!Object.keys(read).length) return;
+      if (!app.sanction) {
+        await this.prisma.sanction.create({ data: { ...(read as Prisma.SanctionUncheckedCreateInput), applicationId, notes: "Started from the uploaded sanction letter (read by the AI): check every figure." } });
+        return;
+      }
+      const have = app.sanction as unknown as Record<string, unknown>;
+      const blanks = Object.fromEntries(Object.entries(read).filter(([k]) => have[k] === null || have[k] === undefined));
+      if (Object.keys(blanks).length) await this.prisma.sanction.update({ where: { id: app.sanction.id }, data: blanks });
+    } catch (e) {
+      this.log.warn(`Could not fill the sanction from a letter: ${(e as Error).message}`);
+    }
+  }
+
+  private async readDocument(doc: { id: string; applicationId?: string; category: string; fileName: string; objectKey: string; mimeType: string }) {
     const documentId = doc.id;
     if (NEVER_READ_CATEGORIES.includes(doc.category)) throw new BadRequestException("Identity papers (KYC) are not read by the AI. The customer types those numbers themselves.");
     const buffer = await this.storage.get(doc.objectKey);
@@ -326,7 +365,9 @@ export class DocumentReaderService implements OnModuleInit {
     }
 
     const data = { docType: reading.docType, method, summary: reading.summary, fields: reading.fields as unknown as Prisma.InputJsonValue, cam: (cam ?? Prisma.JsonNull) as Prisma.InputJsonValue, model, appliedToCamAt: null };
-    return this.prisma.documentReading.upsert({ where: { documentId }, create: { documentId, ...data }, update: data });
+    const saved = await this.prisma.documentReading.upsert({ where: { documentId }, create: { documentId, ...data }, update: data });
+    if (reading.docType === "SANCTION_LETTER" && reading.sanction && doc.applicationId) await this.fillSanction(doc.applicationId, reading.sanction);
+    return saved;
   }
 
   /** Reads every document not yet read, a few at a time, skipping identity papers. One failing file does not stop the rest. */

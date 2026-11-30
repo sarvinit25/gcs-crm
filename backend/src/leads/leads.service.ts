@@ -6,7 +6,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
-import { AuditAction, AuditActorType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
+import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
 import { PrismaService } from "../prisma/prisma.service";
@@ -32,7 +32,7 @@ import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
 import { classifyDocument } from "../documents/document-kinds";
 import { randomUUID } from "crypto";
-import { answersByKey, checkAnswer, loanFor } from "../whatsapp/intake/intake.engine";
+import { answersByKey, checkAnswer, leadFacts, loanFor } from "../whatsapp/intake/intake.engine";
 
 /** The website's partner forms, by the source each posts under. */
 const PARTNER_FORMS: Record<string, string> = {
@@ -787,7 +787,9 @@ export class LeadsService implements OnApplicationBootstrap {
     });
     if (!lead) throw new NotFoundException("Lead not found");
 
-    const { application, files, whatsAppConversations, ...rest } = lead;
+    const { application, files, whatsAppConversations, ...filled } = lead;
+    // What the customer answered fills the lead's own blank boxes (work type, income, employer), whichever route the answers came by.
+    const rest = { ...filled, ...(await this.fillFromAnswers(lead)) };
     return {
       ...rest,
       // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
@@ -804,6 +806,35 @@ export class LeadsService implements OnApplicationBootstrap {
         applicationNo: this.settings.applicationNo(application.seq, application.createdAt),
       },
     };
+  }
+
+  /**
+   * Fills the lead's blank work type, monthly income and employer from the answers the customer gave (website, WhatsApp or phone).
+   * Only blanks: a value staff entered is never replaced. Returns what it filled, so the page shows it at once. Never throws.
+   */
+  private async fillFromAnswers(lead: {
+    id: string;
+    employmentType: unknown;
+    monthlyIncome: unknown;
+    employerName: string | null;
+    loanProduct?: { slug: string } | null;
+    answers: { key: string; label: string; value: string }[];
+  }): Promise<Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }>> {
+    try {
+      if (!lead.answers.length || (lead.employmentType && lead.monthlyIncome && lead.employerName)) return {};
+      const slugOfLoan = lead.loanProduct?.slug ?? null;
+      const byKey = answersByKey(slugOfLoan, lead.answers);
+      const applicant = lead.answers.find((a) => a.key === slug("You are"))?.value ?? null;
+      const facts = leadFacts(slugOfLoan, byKey, applicant);
+      const data: Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }> = {};
+      if (!lead.employmentType && facts.employmentType) data.employmentType = facts.employmentType as EmploymentType;
+      if (!lead.monthlyIncome && facts.monthlyIncome) data.monthlyIncome = facts.monthlyIncome;
+      if (!lead.employerName && facts.employerName) data.employerName = facts.employerName;
+      if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: lead.id }, data });
+      return data;
+    } catch {
+      return {};
+    }
   }
 
   async update(id: string, dto: UpdateLeadDto, user: AuthUser, ip?: string) {

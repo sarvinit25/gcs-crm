@@ -1,5 +1,5 @@
 import { INTAKE_GUIDE } from "./intake-guide";
-import { conflicts, isLater, nextQuestions, resolveField, reviewReasons } from "./intake.engine";
+import { conflicts, isLater, leadFacts, nextQuestions, resolveField, reviewReasons } from "./intake.engine";
 
 const FIVE = ["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan"];
 const keys = (slug: string, answers: Record<string, string>, firstChat: boolean) => nextQuestions(slug, answers, 300, firstChat).fields.map((f) => f.key);
@@ -53,5 +53,15 @@ describe("the first WhatsApp chat asks less on the five most-asked loans", () =>
   it("tells the team when another lender declined, now that the chat no longer asks about past rejections", () => {
     const declined = INTAKE_GUIDE["loan-against-property"]!.fields.find((f) => f.key === "appliedStatus")!.options!.find((o) => /declin|reject/i.test(o));
     expect(reviewReasons("loan-against-property", { appliedStatus: declined! })).toContain("An application with another lender was declined");
+  });
+});
+
+describe("what the answers say about the lead", () => {
+  it("gives the work type, the salary and the employer, and an NRI's income", () => {
+    expect(leadFacts("home-loan", { applicantCategory: "Salaried", netSalary: "85,000", employerName: "ABC Pvt Ltd" }, null)).toEqual({ employmentType: "SALARIED", monthlyIncome: 85000, employerName: "ABC Pvt Ltd" });
+    expect(leadFacts("home-loan", { applicantCategory: "NRI", nriIncome: "3 lakh" }, null).monthlyIncome).toBe(300000);
+  });
+  it("does not take a skipped employer as a name", () => {
+    expect(leadFacts("home-loan", { employerName: "Not sure (the expert will confirm)" }, "Salaried").employerName).toBeNull();
   });
 });

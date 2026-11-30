@@ -351,11 +351,13 @@ const SELF_EMPLOYED_WORDS = ["self-employed", "self employed", "proprietor", "pa
  * What the lead's own fields should say, worked out from the answers, the same way the website's second form does it:
  * salaried or self-employed, and the monthly take-home salary. Staff-entered values are never touched by the caller.
  */
-export function leadFacts(loanSlug: string | null | undefined, answers: Answers, applicant: string | null): { employmentType: "SALARIED" | "SELF_EMPLOYED" | null; monthlyIncome: number | null } {
+export function leadFacts(loanSlug: string | null | undefined, answers: Answers, applicant: string | null): { employmentType: "SALARIED" | "SELF_EMPLOYED" | null; monthlyIncome: number | null; employerName: string | null } {
   const who = (answers["applicantType"] ?? answers["applicantCategory"] ?? applicant ?? "").trim().toLowerCase();
   const employmentType = who === "salaried" ? "SALARIED" : SELF_EMPLOYED_WORDS.includes(who) ? "SELF_EMPLOYED" : null;
-  const salary = answers["netSalary"] ? parseMoney(answers["netSalary"]) : null;
-  return { employmentType, monthlyIncome: salary && salary > 0 ? salary : null };
+  // a salary, or an NRI's monthly income: the customer's own figure
+  const income = parseMoney(answers["netSalary"] ?? "") ?? parseMoney(answers["nriIncome"] ?? "");
+  const employer = (answers["employerName"] ?? "").trim();
+  return { employmentType, monthlyIncome: income && income > 0 ? income : null, employerName: employer && !/^(not sure|not given|other \(not specified\))/i.test(employer) ? employer.slice(0, 120) : null };
 }
 
 /**

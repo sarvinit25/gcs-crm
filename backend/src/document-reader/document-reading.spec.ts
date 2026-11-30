@@ -36,3 +36,22 @@ describe("normaliseReading", () => {
     expect(maskLongNumbers("EMI 12500 on 5th")).toBe("EMI 12500 on 5th");
   });
 });
+
+describe("reading a sanction letter", () => {
+  it("keeps only plausible figures from the letter's own details", () => {
+    const r = normaliseReading({
+      docType: "SANCTION_LETTER",
+      summary: "Sanction letter from a bank",
+      fields: [],
+      sanction: { letterNo: "SL/2026/118", loanApplicationNo: "LAP-884411", amount: "₹1,25,00,000", interestRate: "9.35%", tenureMonths: 180, sanctionDate: "2026-11-20", validTill: "2026-12-20", processingFee: 62500, bankRm: "Amit Rao" },
+    });
+    expect(r.sanction).toEqual({ letterNo: "SL/2026/118", loanApplicationNo: "LAP-884411", amount: 12_500_000, interestRate: 9.35, tenureMonths: 180, sanctionDate: "2026-11-20", validTill: "2026-12-20", processingFee: 62500, bankRm: "Amit Rao" });
+  });
+  it("drops an impossible rate, tenure or date, and gives nothing when the letter states nothing", () => {
+    const r = normaliseReading({ docType: "SANCTION_LETTER", sanction: { interestRate: 95, tenureMonths: 9000, sanctionDate: "yesterday" } });
+    expect(r.sanction).toBeNull();
+  });
+  it("does not read sanction details out of any other kind of paper", () => {
+    expect(normaliseReading({ docType: "SALARY_SLIP", sanction: { amount: 5000000 } }).sanction).toBeUndefined();
+  });
+});
