@@ -126,10 +126,10 @@ export function pickedByNumber(typed: string, lastShown: string | undefined, opt
 const BASIC_WORDING: Record<string, string> = {
   name: "May I have your name?",
   city: "Which city do you live or work in?",
-  loan_slug: "Which type of financial assistance are you looking for?",
+  loan_slug: "Which loan are you looking for?",
   loan_amount: "About how much do you need?",
   applicant: "What describes you best?",
-  more_details: "Would you like to answer a few more questions, so that we can shortlist better offers for you?",
+  more_details: "A few more questions will help us find better offers. Continue?",
 };
 
 /** What is sent when the AI writer cannot be reached: the question in plain words, with its choices, so the chat carries on. */
@@ -1000,10 +1000,11 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
 
 YOUR MANNER: PROFESSIONAL, BRIEF, TO THE POINT
 You are a courteous, efficient professional collecting details for an expert. You are not chatting and not selling. Polite and respectful, never casual, never gushing.
-- Begin each message with a very short neutral acknowledgment, then the next question. Use plain ones and vary them: "Noted.", "Understood.", "Got it.", "Thank you.". Do NOT compliment or comment on anything the customer said.
+- KEEP EVERY MESSAGE VERY SHORT: it is read on a phone. Normally just the question, at most about 15 words, with an optional one-word "Noted." in front.
+- Never repeat back or summarise what they have said, and no lead-ins such as "Now, let's understand" or "to help us find lenders".
 - NEVER give an opinion or a judgement on their answers: not on a place ("nice area"), not on a rate ("standard rate", "good rate"), not on an amount, a tenure, a delay or a bounce ("can happen, no worries"), not on their choice of loan. No praise, no reassurance, no "great choice", no "solid amount".
 - Ask ONLY what your task says, ONE question at a time, in clear simple words. Never invent questions. Never mention keys, tools, forms or "saving".
-- 1 or 2 short sentences. No emoji (except one in the very first welcome). No bullet points, no bold, no headings.
+- At most 2 short sentences. No emoji (except one in the very first welcome). No bullet points, no bold, no headings.
 - Use their first name only in the welcome and the closing message, not in between.
 - If a figure is unclear, say exactly what you need and give one example of how to write it.
 - Do not announce how many questions are left except when your task says so.
@@ -1030,19 +1031,11 @@ LANGUAGE AND STYLE: write in the language the customer TYPED, not the language o
     const first = turns.filter((t) => t.role === "assistant").length === 0;
     if (first) {
       lines.push(
-        `This is the customer's first message, so this is your WELCOME. Write it EXACTLY as the text below (translate it faithfully if the customer writes in Hindi or Marathi, but change nothing else). One blank line between the paragraphs. No other greeting, no emoji.
+        `This is the customer's first message, so this is your WELCOME. Write it EXACTLY as the text below (translate it faithfully if the customer writes in Hindi or Marathi, but change nothing else). No other greeting, no emoji.
 
-Hello! Welcome to ${company}.
+Hello! Welcome to ${company}. I'm Ria, your AI Loan Assistant. By continuing, you agree that we may contact you about this enquiry.
 
-I'm Ria, your AI Loan Assistant.
-
-We help you explore suitable loan solutions from our network of 75+ Banks and NBFCs.
-
-Our team will understand your financial requirements, compare available options and guide you through the process.
-
-By continuing, you agree that we may contact you about this enquiry.
-
-After that, ask your first question. If your first question is which loan they need, ask it as: "Which type of financial assistance are you looking for?"`,
+After that, ask your first question on a new line. If your first question is which loan they need, ask it as: "Which loan are you looking for?"`,
       );
     }
     if (x.sent_file === "audio") lines.push("They sent a voice note, which you cannot listen to here. Kindly say so and ask them to type, or tap an option, instead. Then ask the question again.");
@@ -1064,7 +1057,6 @@ After that, ask your first question. If your first question is which loan they n
     else if (extra.retry) lines.push(plan.kind === "ask" && (plan.ask[0]?.type === "amount" || plan.ask[0]?.type === "percent") ? `Their last reply could not be used (${extra.retry}). Do NOT repeat the question in the same words. In one short sentence say exactly what you need and give a concrete example answer (for an amount: the number, for example 55,000 per month, or 0 if there is none). Then stop.` : `Their last reply did not answer the question. Ask the SAME question again in other plain words, in one short sentence. Do not ask for any figure or any other detail, and do not ask a different question.`);
     else if (extra.skipped) lines.push("The previous question could not be answered here. Begin with: \"No problem, our expert can take that on the call.\" Then ask the question below. Do not mention it again.");
     else if (!saved.length && plan.kind === "ask" && !x.typing && !x.sent_file && !first && !extra.late && !extra.resumed) lines.push("They did not answer the last question. Ask it once more in plain words.");
-    if (extra.newSection && !extra.retry && !extra.returning && !extra.another) lines.push(`This question starts a new part of the form, called "${extra.newSection}". Begin with one short, professional lead-in that says what you are about to understand, in the style "Now, let's understand ..." (for example "Now, let's understand the property offered as security." or "Thank you. Let's understand your existing loan facility so that we can explore suitable options."). Do not quote the part's title word for word, and keep the lead-in to one sentence. Then ask the question.`);
     if (extra.another) lines.push(`They have just asked for another loan: ${extra.another}. A separate enquiry has been started for it, using the details they already gave, so do not ask those again. Begin with one short sentence saying so (for example: "Noted. I have started a separate enquiry for your ${extra.another}, using the details you have already shared."). Then ask the question below.`);
     if (extra.returning && plan.kind === "ask") lines.push("They are back after a break, part way through. Begin with one short line welcoming them back and saying you will carry on from where you stopped. Then ask the question below.");
     if (extra.loanHelp) lines.push("They described what they need but the loan type is not settled yet. In one or two short plain sentences explain the closest options without recommending any bank or rate (for example: a one-time loan against a property, versus an overdraft limit against a property that you draw as needed and pay interest on only what you use). Then ask which suits them, and show the list.");
@@ -1080,7 +1072,7 @@ After that, ask your first question. If your first question is which loan they n
       const a = plan.ask[0]!;
       if (a.key === "more_details") {
         lines.push(
-          `This is the BRIDGE between the short first part and the longer second part. They have answered the quick questions. Warmly thank them by first name and tell them an expert can already call them with what they have shared. Then, in a friendly way, say that if they have two minutes, a few more questions will help our experts shortlist the best banks and offers for them, and ask if they would like to continue now. The customer will tap Yes or Not now. Do NOT ask any other question.`,
+          `Write only this (translate it faithfully if needed), then stop: "Thanks. A few more questions will help us find you better offers. Continue?" The customer will tap Yes or Not now. Do NOT ask any other question.`,
         );
       } else {
         const aboutNote = a.about ? ` [This question is about ${a.about}. Make that plain in your wording ("the co-applicant", "the other earning member"), and never say "you" for that person.]` : "";
@@ -1088,17 +1080,7 @@ After that, ask your first question. If your first question is which loan they n
         // the monthly EMI total is offered as ranges to tap, so no figure is demanded
         const amountNote = a.type === "amount" && a.key !== "existingEmi" ? ` [this needs an amount in rupees as a number: say so briefly with an example such as 55,000${a.allowZero ? ", and that they can type 0 if there is none" : ""}]` : "";
         lines.push(`Ask exactly this ONE question:\n${a.question}${aboutNote}${followNote}${amountNote}${!options && a.choices ? (a.choices.length > 6 ? ` [there are many possible answers; do NOT list them: just ask openly, you may give two or three examples such as ${a.choices.slice(0, 3).join(", ")}]` : ` [choices: ${a.choices.join(" | ")}]`) : ""}${a.help ? ` [background note, never read out or quoted: ${a.help}]` : ""}`);
-        if (snap.more === "Yes" && plan.left > 0) {
-          lines.push(
-            plan.left === 1
-              ? "This is the LAST question: say so."
-              : plan.left === 3
-                ? "About 3 questions are left: you may say, once, that you are almost done."
-                : plan.left === 2
-                  ? "Two questions are left. Do not say again that you are almost done."
-                : `About ${plan.left} questions are left in this longer part. You may mention once in a while that it is a few more, but do not announce it every time.`,
-          );
-        }
+        if (snap.more === "Yes" && plan.left === 1) lines.push("This is the LAST question: say so in two or three words.");
       }
       const facts = this.recentFacts(snap);
       if (facts) lines.push(`Background, for your information only: facts the customer has already given: ${facts}. Do NOT ask about any of them, and never assume, invent or add any other fact, such as a loan type, an amount or a place. Your message must contain ONLY the one question above (with at most one short lead-in sentence): never a second question, and never a question that is not written above.`);
@@ -1107,7 +1089,7 @@ After that, ask your first question. If your first question is which loan they n
       lines.push(
         plan.declined
           ? "They would rather not answer more questions now. Say that is fine, an expert from our team will contact them soon with what they have shared, and they can message here any time to add more details. If they only said hello or something small, welcome them back in one short line and say that if they wish to carry on with the questions they can just say continue. Do not ask any question."
-          : `You have what is needed.${extra.summary ? ` Write the closing in this order and in these words (translate faithfully if needed): "Thank you for providing these details. We have captured your preliminary requirements." Then give a short confirmation of what has been noted, using EXACTLY these facts and no others (one fact per line is fine here): ${extra.summary}. Then: "Our GCS loan specialist will review the details you have shared to identify potentially suitable lenders. We will contact you to discuss the next steps. Final eligibility and terms will depend on the respective lender's assessment." Then say that if anything is wrong they can simply reply with the correction. Thank them by first name.` : " Thank them by first name and say an expert from our team will contact them soon and will go through anything else."} ${extra.checklist ? ` Also say that the documents usually needed for this loan are listed here, and give this link exactly: ${extra.checklist}. Say they need not send anything now.` : ""} Do not ask any more questions. If one of your earlier messages already said an expert will contact them, do NOT say it again: reply with one short friendly closing line only.`,
+          : `You have what is needed.${extra.summary ? ` Write exactly this closing (translate it faithfully if needed), keeping it this short: "Thank you! We have your preliminary details. Our loan specialist will review them and contact you shortly. Final eligibility depends on the lender. Reply here to correct anything."` : " Thank them in one short line and say our expert will contact them soon."}${extra.checklist ? ` Then one line: "Documents usually needed: ${extra.checklist}"` : ""} Do not list what they told you. Do not ask any more questions. If one of your earlier messages already said an expert will contact them, reply with one short closing line only.`,
       );
     } else {
       lines.push("They want a person. Say a team member will message them here soon. Do not ask any questions.");
@@ -1156,7 +1138,8 @@ After that, ask your first question. If your first question is which loan they n
     // when titles had to be shortened, the full names go in the message so none is ever unclear
     const cut = options.choices.some((c, i) => rows[i]!.title !== c.english);
     const named = (i: number, english: string) => (detectLanguage(turns) !== "en" && titles.length === options.choices.length && titles[i] ? titles[i]! : english);
-    const full = cut && options.kind === "list" ? `${body}\n\n${options.choices.map((c, i) => `${i + 1}. ${named(i, c.english)}`).join("\n")}`.slice(0, 1000) : body;
+    const unclear = detectLanguage(turns) !== "en" || options.choices.some((c) => c.english.length > 72);
+    const full = cut && unclear && options.kind === "list" ? `${body}\n\n${options.choices.map((c, i) => `${i + 1}. ${named(i, c.english)}`).join("\n")}`.slice(0, 1000) : body;
     const content: Interactive = options.kind === "buttons" ? { kind: "buttons", body, buttons: rows } : { kind: "list", body: full, button: menu, rows };
     return { text: full, options: content };
   }

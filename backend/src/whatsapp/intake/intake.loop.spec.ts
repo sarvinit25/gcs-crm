@@ -136,11 +136,12 @@ describe("what the chat tells the lead", () => {
 });
 
 describe("the end of the questions", () => {
-  it("answering the very last question shows the summary and the document checklist, not a 'late addition' note", async () => {
+  it("answering the very last question closes briefly with the document checklist, not a 'late addition' note", async () => {
     const { svc, tasks } = setup(() => "Any time", () => "Any time", true);
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
     const t = tasks.at(-1)!;
-    expect(t).toMatch(/short confirmation of what has been noted/);
+    expect(t).toMatch(/keeping it this short/);
+    expect(t).toMatch(/Do not list what they told you/);
     expect(t).toMatch(/\/checklists\/balance-transfer-checklist\.pdf/);
     expect(t).not.toMatch(/added a detail after the questions were over/);
   });
@@ -153,14 +154,13 @@ describe("the way Ria speaks", () => {
     const t = tasks.at(-1)!;
     expect(t).toMatch(/Hello! Welcome to Growth Capital Services\./);
     expect(t).toMatch(/I'm Ria, your AI Loan Assistant\./);
-    expect(t).toMatch(/network of 75\+ Banks and NBFCs/);
-    expect(t).toMatch(/Which type of financial assistance are you looking for\?/);
+    expect(t).toMatch(/you agree that we may contact you/);
+    expect(t).toMatch(/Which loan are you looking for\?/);
   });
-  it("introduces each new part of the form with a 'Now, let's understand' lead-in", async () => {
+  it("adds no lead-in before a new part of the form, to keep messages short", async () => {
     const { svc, tasks } = setup(() => "55000");
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
-    expect(tasks.at(-1)).toMatch(/starts a new part of the form/);
-    expect(tasks.at(-1)).toMatch(/Now, let's understand/);
+    expect(tasks.at(-1)).not.toMatch(/starts a new part of the form/);
   });
 });
 
