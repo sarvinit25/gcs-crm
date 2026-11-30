@@ -782,16 +782,18 @@ export class LeadsService implements OnApplicationBootstrap {
           include: { user: { select: { id: true, name: true } } },
           orderBy: { createdAt: "desc" },
         },
+        whatsAppConversations: { select: { id: true, insight: true, insightAt: true, insightUpTo: true, lastInboundAt: true }, orderBy: { lastMessageAt: "desc" }, take: 1 },
       },
     });
     if (!lead) throw new NotFoundException("Lead not found");
 
-    const { application, files, ...rest } = lead;
+    const { application, files, whatsAppConversations, ...rest } = lead;
     return {
       ...rest,
       // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
       files: files.map((f) => ({ ...f, category: classifyDocument(f.fileName, f.caption) })),
       missingForMeeting: missingForMeeting(lead),
+      whatsappChat: whatsAppConversations?.[0] ?? null,
       // shown only for leads the WhatsApp assistant collected answers on
       teamSummary: lead.answers.some((a) => a.stage === "whatsapp")
         ? teamSummary({ amount: lead.amount, city: lead.city, loanSlug: lead.loanProduct?.slug ?? null, loanName: lead.loanProduct?.name ?? null, answers: lead.answers })

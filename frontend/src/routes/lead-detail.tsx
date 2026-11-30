@@ -32,6 +32,8 @@ import { LoanProfilePanel } from "../components/loan-profile-panel";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
 import { todayIST } from "../lib/date";
+import { ChatInsightCard } from "../components/chat-insight-card";
+import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
@@ -722,6 +724,18 @@ export function LeadDetailPage() {
               </p>
             )}
           </section>
+
+          {lead.whatsappChat && (
+            <section className="card p-5">
+              <ChatInsightCard
+                conversationId={lead.whatsappChat.id}
+                insight={lead.whatsappChat.insight}
+                at={lead.whatsappChat.insightAt}
+                stale={noteIsStale(lead.whatsappChat)}
+                onDone={() => void queryClient.invalidateQueries({ queryKey: ["lead", leadId] })}
+              />
+            </section>
+          )}
 
           {lead.teamSummary && (
             <section className="card p-5">

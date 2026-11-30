@@ -143,6 +143,7 @@ export type LeadDetail = Lead & {
   /** What is still needed before this lead is ready for a meeting. */
   missingForMeeting: string[];
   /** The WhatsApp enquiry at a glance, with what to confirm on the call; null for other leads. */
+  whatsappChat?: ({ id: string } & import("./whatsapp").ChatNote) | null;
   teamSummary?: { rows: [string, string][]; confirm: string[] } | null;
   followUps: FollowUp[];
   application: { id: string; applicationNo: string; status: string } | null;

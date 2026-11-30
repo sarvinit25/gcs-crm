@@ -1789,6 +1789,10 @@ model WhatsAppConversation {
   lastMessageAt DateTime            @default(now())
   lastPreview   String?
   createdAt     DateTime            @default(now())
+  // The short AI note on the chat for the team, when it was written, and the customer message it was written up to.
+  insight       Json?
+  insightAt     DateTime?
+  insightUpTo   DateTime?
 
   messages WhatsAppMessage[]
 

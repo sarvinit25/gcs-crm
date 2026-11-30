@@ -56,6 +56,14 @@ export const SETTINGS: SettingDef[] = [
     default: false,
   },
   {
+    key: "whatsapp.chatInsights",
+    group: "WhatsApp",
+    label: "Summarise customer chats for the team",
+    help: "On: a few minutes after a customer stops typing, a short note is written on the chat and the lead: what they want, how they seem, and anything they raised outside the form's questions, with their own words. ID, card and account numbers are hidden before the chat is sent to OpenAI. Needs the OpenAI key on the server. The customer does not see it.",
+    type: "boolean",
+    default: true,
+  },
+  {
     key: "voice.readTranscript",
     group: "WhatsApp",
     label: "Read phone-call transcripts for form answers",

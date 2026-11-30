@@ -8,6 +8,7 @@ import { NotificationRecipient, NotificationStatus, NotificationTrigger, Role } 
 import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
+import { ChatInsightService } from "./chat-insight.service";
 import { ConversationsService } from "./conversations.service";
 import { InboundService } from "./inbound.service";
 import { TemplatesService } from "./templates.service";
@@ -81,7 +82,10 @@ class NeedsHumanDto {
 
 @Controller("whatsapp/conversations")
 export class ConversationsController {
-  constructor(private conversations: ConversationsService) {}
+  constructor(
+    private conversations: ConversationsService,
+    private insights: ChatInsightService,
+  ) {}
 
   @Get()
   list(@Query() q: ListQuery, @CurrentUser() user: AuthUser) {
@@ -106,6 +110,11 @@ export class ConversationsController {
   @Get(":id")
   open(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.conversations.open(id, user);
+  }
+
+  @Post(":id/insight")
+  insight(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.insights.refresh(id, user);
   }
 
   @Post(":id/messages")

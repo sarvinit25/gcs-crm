@@ -6,6 +6,7 @@ import { DocumentsModule } from "../documents/documents.module";
 import { AssistantModule } from "../assistant/assistant.module";
 import { LoanProfileModule } from "../loan-profile/loan-profile.module";
 import { BriefsService } from "./briefs.service";
+import { ChatInsightService } from "./chat-insight.service";
 import { ConversationsService } from "./conversations.service";
 import { InboundService } from "./inbound.service";
 import { IntakeNudgeService } from "./intake/intake-nudge.service";
@@ -38,6 +39,7 @@ import { WHATSAPP_PROVIDER, createWhatsAppProvider } from "./whatsapp.provider";
     InboundService,
     IntakeService,
     IntakeNudgeService,
+    ChatInsightService,
     MediaService,
     CaLegalDesk,
     DocumentAskService,

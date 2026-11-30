@@ -9,6 +9,7 @@ import { formatTimeIST } from "../lib/date";
 import {
   SENDER_LABEL,
   formatPhone,
+  noteIsStale,
   windowLeft,
   type Conversation,
   type ConversationList,
@@ -16,6 +17,7 @@ import {
 } from "../lib/whatsapp";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
+import { ChatInsightCard, MOOD } from "../components/chat-insight-card";
 
 type Thread = { conversation: Conversation; messages: WhatsAppMessage[] };
 
@@ -82,6 +84,7 @@ export function WhatsAppInboxPage() {
   const [needsOnly, setNeedsOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [showNote, setShowNote] = useState(true);
   const bottom = useRef<HTMLDivElement>(null);
 
   const list = useQuery({
@@ -183,6 +186,16 @@ export function WhatsAppInboxPage() {
                           )}
                         </span>
                       </span>
+                      {conv.insight && (conv.insight.points.length > 0 || conv.insight.mood === "upset") && (
+                        <span className="mt-1 flex flex-wrap items-center gap-1">
+                          {conv.insight.mood === "upset" && <span className={clsx("rounded-full px-1.5 py-px text-[10px] font-bold", MOOD.upset.tone)}>{MOOD.upset.label}</span>}
+                          {conv.insight.points.length > 0 && (
+                            <span title={conv.insight.points.map((p) => p.text).join("\n")} className="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-bold text-amber-800">
+                              {conv.insight.points.length} to note
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </span>
                   </button>
                 ))
@@ -242,6 +255,19 @@ export function WhatsAppInboxPage() {
                     <Hand className="h-4 w-4" /> {c.needsHuman ? "You have it · hand back to Ria" : "Take over"}
                   </button>
                 </div>
+
+                {(c.lead || c.application) && (
+                  <div className="border-b border-line bg-white px-4 py-2">
+                    {showNote && (
+                      <div className="max-h-[28vh] overflow-y-auto">
+                        <ChatInsightCard key={c.id} conversationId={c.id} insight={c.insight} at={c.insightAt} stale={noteIsStale(c)} onDone={refresh} />
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setShowNote(!showNote)} className="mt-1 text-[11px] font-semibold text-muted hover:text-navy">
+                      {showNote ? "Hide summary" : `Show chat summary${c.insight?.points.length ? ` (${c.insight.points.length} to note)` : ""}`}
+                    </button>
+                  </div>
+                )}
 
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4">
                   {(thread.data?.messages ?? []).map((m) => (
