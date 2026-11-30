@@ -19,6 +19,8 @@ export type CallDetails = {
   extra: CallExtra;
   /** Every loan the caller asked for, each with its own amount (a caller may want several on one call). */
   needs: Need[];
+  /** Other people the call was for (a father, a partner), each with the loans they asked for: each becomes a lead of their own. */
+  others: { name: string; needs: Need[] }[];
   summary: string | null;
   transcript: string | null;
   durationSec: number | null;
@@ -275,6 +277,27 @@ export function readNeeds(payload: unknown, loanType: string | null, summary: st
   return out.slice(0, 6);
 }
 
+/** The other people a call was about ("my father needs a home loan"), each with their own loans. */
+export function readOthers(payload: unknown): { name: string; needs: Need[] }[] {
+  let raw = find(payload, ["other_clients", "other_people", "additional_clients"]);
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      raw = null;
+    }
+  }
+  const out: { name: string; needs: Need[] }[] = [];
+  for (const item of Array.isArray(raw) ? raw.slice(0, 4) : []) {
+    const o = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+    const name = text(o.full_name ?? o.name ?? o.client_name, 120);
+    if (!name || out.some((x) => x.name.toLowerCase() === name.toLowerCase())) continue;
+    const loanType = text(o.loan_type ?? o.loan, 120);
+    out.push({ name, needs: readNeeds(o, loanType, null, num(o.loan_amount_inr ?? o.amount_inr ?? o.amount ?? o.loan_amount)) });
+  }
+  return out;
+}
+
 export function readCall(payload: unknown): CallDetails {
   const callId = text(find(payload, ["interaction_id", "interactionId", "call_id", "callId", "call_uuid", "attempt_id", "id"]), 120);
   // Who rang us: prefer fields that name the caller; the number we own is never the answer.
@@ -299,6 +322,7 @@ export function readCall(payload: unknown): CallDetails {
     amount,
     extra: readExtra(payload),
     needs: readNeeds(payload, loanType, summary, amount),
+    others: readOthers(payload),
     loanType,
     summary,
     transcript,

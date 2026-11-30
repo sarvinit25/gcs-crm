@@ -1,5 +1,5 @@
 import { LeadsService } from "./leads.service";
-import { readCall } from "../voice/voice-payload";
+import { readCall, readOthers } from "../voice/voice-payload";
 import { acceptRequirements, checkNeeds } from "../voice/call-analysis";
 
 function build(lead = { loanProductId: null as string | null, amount: null as unknown }) {
@@ -34,12 +34,12 @@ describe("a lead that asked for several loans", () => {
     await svc.addRequirements("L1", [{ slug: "home-loan", name: "home", amount: 19_000_000 }, { slug: "education-loan", name: "edu", amount: null }], "ai-telecaller");
     expect([...answers.values()].map((a) => `${a.label} = ${a.value}`)).toEqual(["Loan wanted: Home Loan = ₹1,90,00,000", "Loan wanted: Education Loan = Amount not given"]);
   });
-  it("never replaces an amount already there, and fills a blank one; the lead's own amount is left alone when set", async () => {
+  it("never replaces an amount already there, fills a blank one, and moves the lead's amount along when it was the total", async () => {
     const { svc, reqs, lead } = build({ loanProductId: "P1", amount: 5_000_000 });
     await svc.addRequirements("L1", [{ slug: "home-loan", name: "home", amount: 5_000_000 }, { slug: "education-loan", name: "edu", amount: null }], "staff");
     await svc.addRequirements("L1", [{ slug: "home-loan", name: "home", amount: 9_900_000 }, { slug: "education-loan", name: "edu", amount: 1_500_000 }], "ai-telecaller");
     expect(reqs.map((r) => r.amount)).toEqual([5_000_000, 1_500_000]);
-    expect(lead.amount).toBe(5_000_000);
+    expect(lead.amount).toBe(6_500_000);
   });
 });
 
@@ -73,5 +73,52 @@ describe("reading several loans off a call", () => {
     const caller = "I need a home loan of 1.9 crore and also an education loan of 20 lakh for my son.";
     const got = acceptRequirements({ requirements: [{ loan: "home loan", amount: 19000000, evidence: "a home loan of 1.9 crore" }, { loan: "education loan", amount: 9000000, evidence: "an education loan of 20 lakh" }, { loan: "gold loan", amount: 100000, evidence: "gold loan please" }] }, caller);
     expect(got).toEqual([{ slug: "home-loan", name: "home loan", amount: 19_000_000 }, { slug: "education-loan", name: "education loan", amount: null }]);
+  });
+});
+
+
+describe("every source records its loan the same way", () => {
+  function withLead(lead: { amount: unknown; loanProduct: { slug: string; name: string } | null; requirements: { id: string; productName: string; amount: unknown }[] }) {
+    const calls: string[] = [];
+    const prisma = {
+      lead: { findUnique: jest.fn(async () => lead), update: jest.fn() },
+      leadRequirement: {
+        findMany: jest.fn(async () => lead.requirements),
+        findUnique: jest.fn(async () => null),
+        create: jest.fn(async ({ data }: { data: { productName: string } }) => { calls.push(`create ${data.productName}`); lead.requirements.push({ id: "n", productName: data.productName, amount: null }); }),
+        update: jest.fn(async ({ data }: { data: { productName?: string; amount?: number | null } }) => { calls.push(`update ${data.productName ?? ""} ${data.amount ?? ""}`.trim()); }),
+      },
+      loanProduct: { findUnique: jest.fn(async ({ where }: { where: { slug: string } }) => ({ id: "P" + where.slug, name: ({ "home-loan": "Home Loan", "personal-loan": "Personal Loan", "business-loan": "Business Loan" } as Record<string, string>)[where.slug] ?? where.slug })) },
+      leadAnswer: { upsert: jest.fn() },
+    };
+    const svc = new LeadsService(prisma as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never);
+    return { svc, calls, prisma };
+  }
+  it("gives a lead made by hand its loan as a requirement", async () => {
+    const { svc, calls } = withLead({ amount: 5_000_000, loanProduct: { slug: "home-loan", name: "Home Loan" }, requirements: [] });
+    await svc.mirrorPrimaryRequirement("L1");
+    expect(calls).toEqual(["create Home Loan"]);
+  });
+  it("moves the only requirement when staff change the lead's loan, instead of adding a second", async () => {
+    const { svc, calls } = withLead({ amount: 5_000_000, loanProduct: { slug: "personal-loan", name: "Personal Loan" }, requirements: [{ id: "R1", productName: "Home Loan", amount: 5_000_000 }] });
+    await svc.mirrorPrimaryRequirement("L1");
+    expect(calls).toEqual(["update Personal Loan 5000000"]);
+  });
+  it("adds a loan staff chose when the lead already has several, without touching the others", async () => {
+    const { svc, calls } = withLead({ amount: 7_000_000, loanProduct: { slug: "business-loan", name: "Business Loan" }, requirements: [{ id: "R1", productName: "Home Loan", amount: 5_000_000 }, { id: "R2", productName: "Education Loan", amount: 2_000_000 }] });
+    await svc.mirrorPrimaryRequirement("L1");
+    expect(calls).toEqual(["create Business Loan"]);
+  });
+  it("does nothing for a lead with no loan chosen", async () => {
+    const { svc, calls } = withLead({ amount: null, loanProduct: null, requirements: [] });
+    await svc.mirrorPrimaryRequirement("L1");
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("a call about more than one person", () => {
+  it("reads each other person with their own loans", () => {
+    const others = readOthers({ final_agent_variables: { other_clients: [{ full_name: "Suresh Patil", loan_requirements: [{ loan_type: "Home loan", amount_inr: 8000000 }] }, { name: "Suresh Patil" }, { name: "" }] } });
+    expect(others).toEqual([{ name: "Suresh Patil", needs: [{ slug: "home-loan", name: "Home loan", amount: 8_000_000 }] }]);
   });
 });

@@ -278,8 +278,9 @@ export class LeadsService implements OnApplicationBootstrap {
         name: nameTokens(incoming.name).length >= nameTokens(same.name).length ? incoming.name : undefined,
         email: incoming.email ?? undefined,
         city: incoming.city ?? undefined,
-        loanProductId: product?.id,
-        amount: dto.amount,
+        // A different loan from the same person is a second requirement, never a replacement of the first.
+        loanProductId: same.loanProductId ?? product?.id,
+        amount: !same.loanProductId || same.loanProductId === product?.id ? dto.amount : undefined,
         notes:
           incoming.detail && !same.notes?.includes(incoming.detail)
             ? [same.notes, incoming.detail].filter(Boolean).join("\n— Sent again from the website: ")
@@ -305,6 +306,9 @@ export class LeadsService implements OnApplicationBootstrap {
       });
       return { id: same.id, leadNo: same.leadNo };
     });
+    // Every loan this person asked for, each with its own amount (the same loan sent twice is still one). Same for every source.
+    const asked = dto.needs?.length ? dto.needs : product ? [{ productSlug: dto.productSlug, name: product.name, amount: dto.amount }] : [];
+    if (asked.length) await this.addRequirements(result.id, asked.map((n) => ({ slug: n.productSlug ?? null, name: n.name ?? n.productSlug ?? "Loan", amount: n.amount ?? null })), dto.source, { refresh: true });
     // Only a genuinely new lead is announced; a form sent twice is not a second enquiry.
     if ('isNew' in result && result.isNew) this.events.emit("LEAD_CREATED", { leadId: result.id });
     return result;
@@ -421,6 +425,7 @@ export class LeadsService implements OnApplicationBootstrap {
       select: { id: true, leadNo: true },
     });
     await this.saveAnswers(this.prisma, created.id, "whatsapp", carry);
+    await this.mirrorPrimaryRequirement(created.id);
     await this.prisma.lead.update({ where: { id: from.id }, data: { notes: [from.notes, `They also asked for a ${product.name} (lead #${created.leadNo}).`].filter(Boolean).join("\n") } });
     await this.refreshSegment(created.id);
     this.events.emit("LEAD_CREATED", { leadId: created.id });
@@ -460,6 +465,7 @@ export class LeadsService implements OnApplicationBootstrap {
       },
       include: LIST_INCLUDE,
     });
+    await this.mirrorPrimaryRequirement(created.id);
     await this.refreshSegment(created.id);
     this.events.emit("LEAD_CREATED", { leadId: created.id });
     return this.prisma.lead.findUniqueOrThrow({ where: { id: created.id }, include: LIST_INCLUDE });
@@ -875,23 +881,46 @@ export class LeadsService implements OnApplicationBootstrap {
    * arrives with an amount fills a blank. The lead's own loan and amount fill only if still empty (the amount is then the total of
    * all of them), and each loan is also written as its own line in the customer's answers. Never lowers or replaces a staff entry.
    */
-  async addRequirements(leadId: string, needs: { slug?: string | null; name: string; amount?: number | null }[], source: string) {
+  async addRequirements(leadId: string, needs: { slug?: string | null; name: string; amount?: number | null }[], source: string, opts: { refresh?: boolean } = {}) {
     if (!needs.length) return;
+    const before = await this.prisma.leadRequirement.findMany({ where: { leadId }, select: { amount: true } });
+    const previousTotal = before.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
     for (const n of needs) {
       const product = n.slug ? await this.prisma.loanProduct.findUnique({ where: { slug: n.slug }, select: { id: true, name: true } }) : null;
       const productName = (product?.name ?? n.name).slice(0, 80);
-      const existing = await this.prisma.leadRequirement.findUnique({ where: { leadId_productName: { leadId, productName } }, select: { id: true, amount: true } });
+      const existing = await this.prisma.leadRequirement.findUnique({ where: { leadId_productName: { leadId, productName } }, select: { id: true, amount: true, source: true } });
       if (!existing) {
         await this.prisma.leadRequirement.create({ data: { leadId, productName, loanProductId: product?.id ?? null, amount: n.amount ?? null, source } });
-      } else if (!existing.amount && n.amount) {
+      } else if (n.amount && (!existing.amount || (opts.refresh && existing.source !== "staff" && Number(existing.amount) !== n.amount))) {
+        // a blank is filled; a figure sent again by the customer replaces an earlier one from a form or call, never one staff keyed in
         await this.prisma.leadRequirement.update({ where: { id: existing.id }, data: { amount: n.amount } });
       }
+    }
+    await this.syncRequirements(leadId, previousTotal);
+  }
+
+  /** A lead made or changed by hand (staff, an import, a second WhatsApp enquiry) gets its own loan as a requirement too. */
+  async mirrorPrimaryRequirement(leadId: string) {
+    const lead = await this.prisma.lead.findUnique({ where: { id: leadId }, select: { amount: true, loanProduct: { select: { slug: true, name: true } }, requirements: { select: { id: true, productName: true, amount: true } } } });
+    if (!lead?.loanProduct) return;
+    const { slug: productSlug, name } = lead.loanProduct;
+    const amount = lead.amount ? Number(lead.amount) : null;
+    const reqs = lead.requirements;
+    if (!reqs.length) {
+      await this.addRequirements(leadId, [{ slug: productSlug, name, amount }], "staff");
+    } else if (reqs.length === 1 && reqs[0]!.productName !== name) {
+      // the only loan was changed: the requirement follows it
+      await this.prisma.leadRequirement.update({ where: { id: reqs[0]!.id }, data: { productName: name, loanProductId: (await this.prisma.loanProduct.findUnique({ where: { slug: productSlug }, select: { id: true } }))?.id ?? null, amount, source: "staff" } });
+    } else if (reqs.length === 1) {
+      if (amount !== (reqs[0]!.amount ? Number(reqs[0]!.amount) : null)) await this.prisma.leadRequirement.update({ where: { id: reqs[0]!.id }, data: { amount, source: "staff" } });
+    } else if (!reqs.some((r) => r.productName === name)) {
+      await this.addRequirements(leadId, [{ slug: productSlug, name, amount }], "staff");
     }
     await this.syncRequirements(leadId);
   }
 
   /** Keeps the lead's own loan, amount and the per-loan answer lines in step with its requirements. Blanks only. */
-  private async syncRequirements(leadId: string) {
+  private async syncRequirements(leadId: string, previousTotal?: number) {
     const [lead, reqs] = await Promise.all([
       this.prisma.lead.findUnique({ where: { id: leadId }, select: { loanProductId: true, amount: true } }),
       this.prisma.leadRequirement.findMany({ where: { leadId }, orderBy: { createdAt: "asc" } }),
@@ -903,7 +932,8 @@ export class LeadsService implements OnApplicationBootstrap {
       if (first) data.loanProductId = first.loanProductId;
     }
     const total = reqs.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
-    if (!lead.amount && total > 0) data.amount = total;
+    // the lead's amount is the total of its loans: filled when blank, and moved along when it was only ever the total (never a staff figure)
+    if (total > 0 && (!lead.amount || (previousTotal !== undefined && Number(lead.amount) === previousTotal && previousTotal !== total))) data.amount = total;
     if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
     // each loan as its own line in "what the customer answered", so it shows, and can be filtered, like any other answer
     for (const r of reqs) {
@@ -1048,6 +1078,7 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     await this.prisma.lead.update({ where: { id }, data });
+    if (data.loanProductId !== undefined || data.amount !== undefined) await this.mirrorPrimaryRequirement(id);
     await this.refreshSegment(id);
     const lead = await this.prisma.lead.findUniqueOrThrow({ where: { id }, include: LIST_INCLUDE });
 
@@ -1213,6 +1244,7 @@ export class LeadsService implements OnApplicationBootstrap {
         },
         select: { id: true },
       });
+      await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });
     }

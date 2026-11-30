@@ -103,6 +103,34 @@ export class VoiceService {
    * caller's own words quoted, the value valid for that question, nothing already answered replaced. What was kept and what was
    * not is written on the lead. Never throws, and an AI problem never costs the lead.
    */
+  /**
+   * A call about more than one person ("my father needs a home loan, and I need a personal loan") makes a lead for each, never one
+   * lead with mixed details. The second person's name must really be in the call; they share the phone, so the CRM flags that.
+   */
+  private async otherClients(firstLeadId: string, call: CallDetails) {
+    const whole = call.transcript ?? "";
+    for (const o of call.others) {
+      try {
+        if (!/^[\p{L} .'-]{2,}$/u.test(o.name) || /^(jiya|ria|gia|riya|assistant)$/i.test(o.name.trim())) continue;
+        if (whole && !mentions(whole, o.name)) continue; // a name nobody said is not a second person
+        const withAmounts = o.needs.filter((n) => n.amount);
+        const total = o.needs.length > 1 && withAmounts.length ? withAmounts.reduce((sum, n) => sum + (n.amount ?? 0), 0) : (o.needs[0]?.amount ?? undefined);
+        const lead = await this.leads.intake({
+          name: o.name,
+          phone: call.phone,
+          amount: total ?? undefined,
+          productSlug: o.needs.find((n) => n.slug)?.slug ?? undefined,
+          needs: o.needs.map((n) => ({ productSlug: n.slug ?? undefined, name: n.name, amount: n.amount ?? undefined })),
+          source: VOICE_SOURCE,
+          detail: `Name given on the call: ${o.name}\nSecond person on the same phone call as lead ${firstLeadId}: the call was about them too.`,
+        } as never);
+        if (o.needs.length && lead.id !== firstLeadId) await this.leads.addRequirements(lead.id, o.needs, VOICE_SOURCE);
+      } catch (err) {
+        this.log.warn(`Could not make a lead for a second person on a call: ${(err as Error).message.slice(0, 160)}`);
+      }
+    }
+  }
+
   async understand(leadId: string, call: CallDetails): Promise<void> {
     try {
       if (!this.reader?.enabled() || !call.transcript) return;
@@ -234,6 +262,8 @@ export class VoiceService {
         } as never);
         leadId = lead.id;
         if (needs.length) await this.leads.addRequirements(lead.id, needs, VOICE_SOURCE);
+        // Another person the call was for gets a lead of their own, with their own loans (the same phone, a different name).
+        await this.otherClients(lead.id, call);
         await this.fillBlanks(lead.id, call);
         await this.saveCaLegal(lead.id, call);
         this.later(this.understand(lead.id, call));

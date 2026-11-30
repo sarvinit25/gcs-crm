@@ -32,6 +32,13 @@ export class AnswerDto {
 }
 
 /** Payload the public website forms post — deliberately minimal. */
+/** One loan a person asked for, with its own amount. */
+export class NeedDto {
+  @IsOptional() @IsString() @Length(2, 80) productSlug?: string;
+  @IsOptional() @IsString() @Length(2, 80) name?: string;
+  @IsOptional() @IsNumber() @Min(0) amount?: number;
+}
+
 export class PublicLeadDto {
   @IsString()
   @Length(2, 120)
@@ -62,6 +69,9 @@ export class PublicLeadDto {
   @IsString()
   @Length(2, 80)
   productSlug?: string;
+
+  /** More than one loan for the same person, each with its own amount (the first is the lead's main loan). */
+  @IsOptional() @IsArray() @ArrayMaxSize(6) @ValidateNested({ each: true }) @Type(() => NeedDto) needs?: NeedDto[];
 
   @IsOptional()
   @IsNumber()
