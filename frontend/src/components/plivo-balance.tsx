@@ -7,13 +7,10 @@ import { api } from "../lib/api";
 // A failed reading says why, so a wrong login or a sub-account is not mistaken for a zero balance.
 
 type Balance =
-  | { ok: true; usd: number; checkedAt: string }
+  | { ok: true; amount: number; currency: string; symbol: string; lowBelow: number; checkedAt: string }
   | { ok: false; reason: string; message: string; checkedAt: string };
 
-/** Below this many dollars the card turns amber: a few hundred calls' worth. */
-export const PLIVO_LOW_USD = 3;
-
-export const dollars = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (symbol: string, n: number) => `${symbol}${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function PlivoBalanceCard() {
   const q = useQuery({
@@ -23,7 +20,7 @@ export function PlivoBalanceCard() {
     refetchInterval: 5 * 60_000,
   });
   const b = q.data;
-  const low = b?.ok && b.usd < PLIVO_LOW_USD;
+  const low = b?.ok && b.amount < b.lowBelow;
   const failed = q.isError || (b && !b.ok);
   const at = b ? new Date(b.checkedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : null;
 
@@ -39,7 +36,7 @@ export function PlivoBalanceCard() {
             <p className="text-[13px] text-muted">Reading it from Plivo…</p>
           ) : b?.ok ? (
             <>
-              <p className="text-xl font-bold text-navy">{dollars(b.usd)}</p>
+              <p className="text-xl font-bold text-navy">{money(b.symbol, b.amount)}</p>
               <p className="text-[12px] text-muted">
                 {low ? "Running low: top up on the Plivo console so calls don't stop. " : ""}
                 Live from Plivo, checked {at}.

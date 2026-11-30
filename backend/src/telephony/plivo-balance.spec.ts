@@ -18,10 +18,16 @@ describe("Plivo balance", () => {
   it("reads the dollars left, ignoring stray spaces in the saved login", async () => {
     fetchMock.mockReturnValue(reply(200, { cash_credits: "25.51000", account_type: "standard" }));
     const b = await new PlivoClient().balance();
-    expect(b).toMatchObject({ ok: true, usd: 25.51 });
+    expect(b).toMatchObject({ ok: true, amount: 25.51, currency: "INR", symbol: "₹", lowBelow: 300 });
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe("https://api.plivo.com/v1/Account/MAXXXXXXXXXXXXXXXXXX/");
     expect(init.headers.authorization).toBe(`Basic ${Buffer.from("MAXXXXXXXXXXXXXXXXXX:secret-token").toString("base64")}`);
+  });
+
+  it("uses dollars and a dollar low-balance line for a dollar account", async () => {
+    process.env.PLIVO_CURRENCY = "usd";
+    fetchMock.mockReturnValue(reply(200, { cash_credits: "7.5" }));
+    expect(await new PlivoClient().balance()).toMatchObject({ ok: true, amount: 7.5, currency: "USD", symbol: "$", lowBelow: 3 });
   });
 
   it("says it is not connected when the login is missing", async () => {
@@ -51,10 +57,10 @@ describe("Plivo balance", () => {
     fetchMock.mockReturnValueOnce(reply(500, {}));
     expect((await c.balance()).ok).toBe(false);
     fetchMock.mockReturnValueOnce(reply(200, { cash_credits: "10" }));
-    expect(await c.balance()).toMatchObject({ ok: true, usd: 10 });
-    expect(await c.balance()).toMatchObject({ ok: true, usd: 10 });
+    expect(await c.balance()).toMatchObject({ ok: true, amount: 10 });
+    expect(await c.balance()).toMatchObject({ ok: true, amount: 10 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     fetchMock.mockReturnValueOnce(reply(200, { cash_credits: "9" }));
-    expect(await c.balance(true)).toMatchObject({ usd: 9 });
+    expect(await c.balance(true)).toMatchObject({ amount: 9 });
   });
 });
