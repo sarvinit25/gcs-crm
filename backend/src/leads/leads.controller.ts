@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Put, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Throttle } from "@nestjs/throttler";
 import { Role } from "@prisma/client";
@@ -15,6 +15,7 @@ import {
   ListArchivedLeadsQuery,
   ListLeadsQuery,
   PublicLeadDto,
+  SaveAnswerDto,
   LeadFollowUpDto,
   UpdateLeadDto,
 } from "./dto/lead.dto";
@@ -115,6 +116,16 @@ export class LeadsController {
   @Get("duplicates")
   duplicates(@Query("phone") phone: string | undefined, @CurrentUser() user: AuthUser) {
     return this.leads.findDuplicates(phone ?? "", user);
+  }
+
+  @Get(":id/questions")
+  questions(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leads.openQuestions(id, user);
+  }
+
+  @Put(":id/answers")
+  saveAnswer(@Param("id") id: string, @Body() dto: SaveAnswerDto, @CurrentUser() user: AuthUser) {
+    return this.leads.saveStaffAnswer(id, dto, user);
   }
 
   @Get(":id")

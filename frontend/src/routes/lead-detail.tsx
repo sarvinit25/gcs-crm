@@ -37,6 +37,7 @@ import { ChatInsightCard } from "../components/chat-insight-card";
 import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
+import { LeadQuestions } from "../components/lead-questions";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
 
 type AssignablePartner = { id: string; name: string; firm: string | null; commissionRate: string };
@@ -831,20 +832,27 @@ export function LeadDetailPage() {
         </div>
 
         <div className="space-y-5">
-        {lead.answers && lead.answers.length > 0 && (
-          <section id="answers" className="card p-5">
-            <h2 className="text-sm font-bold text-navy">What the customer answered <span className="font-normal text-muted">({lead.answers.length})</span></h2>
-            <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
-            <dl className="mt-3 max-h-[28rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
-              {lead.answers.map((a) => (
-                <div key={a.key} className="min-w-0">
-                  <dt className="text-[11px] text-muted">{a.label}</dt>
-                  <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
+        <section id="answers" className="card p-5">
+          <h2 className="text-sm font-bold text-navy">
+            What the customer answered <span className="font-normal text-muted">({lead.answers?.length ?? 0})</span>
+          </h2>
+          {lead.answers && lead.answers.length > 0 ? (
+            <>
+              <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
+              <dl className="mt-3 max-h-[24rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
+                {lead.answers.map((a) => (
+                  <div key={a.key} className="min-w-0">
+                    <dt className="text-[11px] text-muted">{a.label}</dt>
+                    <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="mt-1 text-[12px] text-muted">Nothing answered yet.</p>
+          )}
+          <LeadQuestions leadId={leadId} onSaved={invalidate} />
+        </section>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>
 

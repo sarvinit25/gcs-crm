@@ -32,7 +32,7 @@ import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
 import { classifyDocument } from "../documents/document-kinds";
 import { randomUUID } from "crypto";
-import { answersByKey, checkAnswer, leadFacts, loanFor } from "../whatsapp/intake/intake.engine";
+import { answersByKey, checkAnswer, leadFacts, loanFor, nextQuestions } from "../whatsapp/intake/intake.engine";
 
 /** The website's partner forms, by the source each posts under. */
 const PARTNER_FORMS: Record<string, string> = {
@@ -806,6 +806,41 @@ export class LeadsService implements OnApplicationBootstrap {
         applicationNo: this.settings.applicationNo(application.seq, application.createdAt),
       },
     };
+  }
+
+  /** The questions still open for this lead's loan (the website's detailed form, in its order), for staff to answer on a call. */
+  async openQuestions(id: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, ...this.scopeFor(user) },
+      select: { loanProduct: { select: { slug: true, name: true } }, answers: { select: { key: true, label: true, value: true } } },
+    });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const slugOfLoan = lead.loanProduct?.slug ?? null;
+    if (!slugOfLoan || !loanFor(slugOfLoan)) return { loan: lead.loanProduct?.name ?? null, remaining: 0, questions: [] };
+    const { fields, remaining } = nextQuestions(slugOfLoan, answersByKey(slugOfLoan, lead.answers), 12);
+    return {
+      loan: lead.loanProduct?.name ?? null,
+      remaining,
+      questions: fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, section: f.section ?? null, options: f.options ?? null, help: f.help ?? null })),
+    };
+  }
+
+  /** Staff key in an answer to one of the form's questions. It is checked the same way as the customer's own, and kept as an answer row. */
+  async saveStaffAnswer(id: string, dto: { key: string; value: string }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { loanProduct: { select: { slug: true } } } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const loan = loanFor(lead.loanProduct?.slug ?? null);
+    const field = loan?.fields.find((f) => f.key === dto.key);
+    if (!loan || !field) throw new BadRequestException("That question is not on this loan's form");
+    const checked = checkAnswer(field, dto.value);
+    if (!checked.ok) throw new BadRequestException(checked.hint);
+    const row = await this.prisma.leadAnswer.upsert({
+      where: { leadId_key: { leadId: id, key: slug(field.label) } },
+      create: { leadId: id, stage: "staff", key: slug(field.label), label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      update: { stage: "staff", label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      select: { key: true, label: true, value: true },
+    });
+    return row;
   }
 
   /**
