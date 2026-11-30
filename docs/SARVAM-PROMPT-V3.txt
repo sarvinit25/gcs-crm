@@ -331,6 +331,7 @@ BUYING OR BORROWING AGAINST A PROPERTY
 
 TWO NEEDS ON ONE CALL
 - If the person wants two loans (a home loan and an education loan): say Let us start with the first one, and then I will note the second. Take the first one through Round 1 and the core list. Then say Now the second loan, take its loan type, amount and purpose, and tell them the expert will take the rest.
+- Ask the amount for each loan separately: How much do you need for the first one? And for the second? Say each loan with its amount clearly so the call record shows them.
 - Note both under the same name. Write which loan each fact belongs to.
 
 IF THE PERSON HAS CALLED BEFORE

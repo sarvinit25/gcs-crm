@@ -727,8 +727,23 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                       )}
                     </td>
                     <td className="px-4 py-4">
-                      <p className="font-semibold text-navy">{formatAmount(lead.amount)}</p>
-                      <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "—"}</p>
+                      {(lead.requirements?.length ?? 0) > 1 ? (
+                        <>
+                          <p className="font-semibold text-navy" title="Total of all the loans asked for">{formatAmount(lead.amount)} <span className="text-[11px] font-normal text-muted">total</span></p>
+                          <ul className="mt-0.5 space-y-0.5">
+                            {lead.requirements!.map((r) => (
+                              <li key={r.id} className="text-[12px] text-muted">
+                                {r.productName} <span className="font-semibold text-navy">{r.amount ? formatAmount(r.amount) : "—"}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-semibold text-navy">{formatAmount(lead.amount)}</p>
+                          <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "—"}</p>
+                        </>
+                      )}
                     </td>
                     <td className="px-4 py-4">
                       <p className="font-medium text-navy">{entryLabel(lead.source)}</p>

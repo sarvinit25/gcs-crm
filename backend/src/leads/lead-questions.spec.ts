@@ -10,7 +10,7 @@ function build(lead: unknown) {
   const svc = new LeadsService(prisma as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never);
   return { svc, upsert };
 }
-const lap = { loanProduct: { slug: "loan-against-property", name: "Loan Against Property" }, answers: [] };
+const lap = { loanProduct: { slug: "loan-against-property", name: "Loan Against Property" }, requirements: [], answers: [] };
 
 describe("questions staff can answer on a lead", () => {
   it("lists the next open questions of the lead's loan, with their choices", async () => {
@@ -30,8 +30,8 @@ describe("questions staff can answer on a lead", () => {
     expect(r.questions.find((q) => q.key === done.key)).toBeUndefined();
   });
   it("has nothing to list when the lead has no loan chosen", async () => {
-    const { svc } = build({ loanProduct: null, answers: [] });
-    expect(await svc.openQuestions("L1", admin)).toEqual({ loan: null, remaining: 0, questions: [] });
+    const { svc } = build({ loanProduct: null, requirements: [], answers: [] });
+    expect(await svc.openQuestions("L1", admin)).toEqual({ loan: null, remaining: 0, questions: [], groups: [] });
   });
   it("saves a valid answer, as the form would, marked as keyed in by staff", async () => {
     const { svc, upsert } = build(lap);
@@ -48,5 +48,16 @@ describe("questions staff can answer on a lead", () => {
   });
   it("is not found for a lead the person cannot see", async () => {
     await expect(build(null).svc.openQuestions("L9", admin)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("lists the open questions of every loan the lead asked for, each under its own loan", async () => {
+    const { svc } = build({
+      loanProduct: { slug: "home-loan", name: "Home Loan" },
+      requirements: [{ loanProduct: { slug: "home-loan", name: "Home Loan" } }, { loanProduct: { slug: "education-loan", name: "Education Loan" } }],
+      answers: [],
+    });
+    const r = await svc.openQuestions("L1", admin);
+    expect(r.groups.map((g) => g.loan)).toEqual(["Home Loan", "Education Loan"]);
+    expect(r.groups[1]!.questions.length).toBeGreaterThan(0);
   });
 });

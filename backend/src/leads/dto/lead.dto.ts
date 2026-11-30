@@ -252,4 +252,13 @@ export class BulkLeadsDto {
 export class SaveAnswerDto {
   @IsString() @Length(1, 80) key: string;
   @IsString() @Length(1, 400) value: string;
+  /** The loan (its slug) the question belongs to, when the lead asked for more than one. */
+  @IsOptional() @IsString() @Length(1, 80) loan?: string;
+}
+
+/** A loan the lead asked for, with its own amount. Choose one of ours, or give the words used. */
+export class AddRequirementDto {
+  @IsOptional() @IsString() loanProductId?: string;
+  @IsOptional() @IsString() @Length(1, 80) productName?: string;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) amount?: number;
 }

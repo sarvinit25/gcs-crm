@@ -8,6 +8,7 @@ The prompt no longer tells the agent to "mark" anything. These fields are filled
   "full_name": "the applicant's name exactly as the caller said it, else null. Never the agent's own name (Ria, Riya, Jiya)",
   "city": "the city the caller lives in, else null",
   "loan_type": "the loan or service they asked for, in their words, else null",
+  "loan_requirements": "a list, one item for EACH different loan the caller asked for, each as {loan_type, amount_inr}: for example [{loan_type: Home loan, amount_inr: 19000000}, {loan_type: Education loan, amount_inr: 2000000}]. amount_inr is the amount the caller said for THAT loan, as a rupee number, else null. One item if they wanted one loan",
   "loan_amount_inr": "the loan amount the caller said, as a rupee number (40 lakh = 4000000), else null. Never a salary, an EMI or a property price",
   "employment_type": "salaried, self_employed or nri, else null",
   "monthly_income_inr": "monthly take-home or income the caller said, as a rupee number, else null",

@@ -67,7 +67,7 @@ describe("VoiceService", () => {
         create: jest.fn().mockResolvedValue({}),
       },
     };
-    const leads = { intake: jest.fn().mockResolvedValue(over.intake ?? { id: "L1", leadNo: 1, isNew: true }) };
+    const leads = { addRequirements: jest.fn(), intake: jest.fn().mockResolvedValue(over.intake ?? { id: "L1", leadNo: 1, isNew: true }) };
     return { prisma, leads, service: new VoiceService(prisma as never, leads as never) };
   }
 
@@ -264,7 +264,7 @@ describe("a separate work number, and a number to call back on", () => {
       lead: { findUnique: jest.fn(async () => ({ ...lead, email: null, employmentType: null, monthlyIncome: null, employerName: null, experienceYears: null, currentExperienceYears: null })), update },
       leadAnswer: { upsert: jest.fn(async () => ({})) },
     };
-    const leads = { intake: jest.fn().mockResolvedValue({ id: "L1", leadNo: 1, isNew: true }) };
+    const leads = { addRequirements: jest.fn(), intake: jest.fn().mockResolvedValue({ id: "L1", leadNo: 1, isNew: true }) };
     return { service: new VoiceService(prisma as never, leads as never, { emit } as never), update, emit };
   }
 

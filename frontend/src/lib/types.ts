@@ -90,6 +90,8 @@ export type Lead = {
   status: LeadStatus;
   segment: LeadSegment | null;
   segmentNote: string | null;
+  /** Every loan the lead asked for, each with its own amount. */
+  requirements?: { id: string; productName: string; amount: string | null; loanProductId: string | null }[];
   secondaryPhone?: string | null;
   dateOfBirth?: string | null;
   pan?: string | null;

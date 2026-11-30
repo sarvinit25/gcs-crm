@@ -5,14 +5,15 @@ import clsx from "clsx";
 import { api } from "../lib/api";
 
 type Question = { key: string; label: string; kind: string; section: string | null; options: string[] | null; help: string | null };
-type Open = { loan: string | null; remaining: number; questions: Question[] };
+type Group = { loan: string; slug: string; remaining: number; questions: Question[] };
+type Open = { loan: string | null; remaining: number; questions: Question[]; groups?: Group[] };
 
 /** One open question, answered with a tap (choices) or a short entry (amounts and text). Saved as soon as it is given. */
-function Row({ leadId, q, onSaved }: { leadId: string; q: Question; onSaved: () => void }) {
+function Row({ leadId, q, loan, onSaved }: { leadId: string; q: Question; loan?: string; onSaved: () => void }) {
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const save = useMutation({
-    mutationFn: (value: string) => api(`/leads/${leadId}/answers`, { method: "PUT", body: JSON.stringify({ key: q.key, value }) }),
+    mutationFn: (value: string) => api(`/leads/${leadId}/answers`, { method: "PUT", body: JSON.stringify({ key: q.key, value, ...(loan && { loan }) }) }),
     onSuccess: onSaved,
   });
   const error = save.error as Error | null;
@@ -69,25 +70,29 @@ export function LeadQuestions({ leadId, onSaved }: { leadId: string; onSaved: ()
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["lead-questions", leadId], queryFn: () => api<Open>(`/leads/${leadId}/questions`) });
   if (!query.data) return null;
-  const { questions, remaining, loan } = query.data;
-  if (!questions.length) {
-    return loan ? null : <p className="mt-3 text-[12px] text-muted">Choose the loan type on this lead to see the questions to ask.</p>;
+  const groups = (query.data.groups ?? []).filter((g) => g.questions.length);
+  if (!groups.length) {
+    return query.data.loan ? null : <p className="mt-3 text-[12px] text-muted">Choose the loan type on this lead to see the questions to ask.</p>;
   }
   const saved = () => {
     void queryClient.invalidateQueries({ queryKey: ["lead-questions", leadId] });
     onSaved();
   };
   return (
-    <div className="mt-4 border-t border-line pt-4">
-      <h3 className="text-[12px] font-bold text-navy">
-        Still to ask ({remaining} left) <span className="font-normal text-muted">· {loan}</span>
-      </h3>
-      <p className="mt-0.5 text-[11px] text-muted">Tap an option or type the answer: it is saved on the lead at once.</p>
-      <ul className="mt-2.5 space-y-2.5">
-        {questions.map((q) => (
-          <Row key={q.key} leadId={leadId} q={q} onSaved={saved} />
-        ))}
-      </ul>
+    <div className="mt-4 space-y-4 border-t border-line pt-4">
+      {groups.map((g) => (
+        <div key={g.slug}>
+          <h3 className="text-[12px] font-bold text-navy">
+            Still to ask ({g.remaining} left) <span className="font-normal text-muted">· {g.loan}</span>
+          </h3>
+          <p className="mt-0.5 text-[11px] text-muted">Tap an option or type the answer: it is saved on the lead at once. Answers the client already gave for another loan are not asked again.</p>
+          <ul className="mt-2.5 space-y-2.5">
+            {g.questions.map((q) => (
+              <Row key={`${g.slug}-${q.key}`} leadId={leadId} q={q} loan={g.slug} onSaved={saved} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

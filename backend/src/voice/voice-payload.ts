@@ -5,6 +5,9 @@ import { normalisePhone } from "../common/phone.util";
  * Sarvam's inbound payload is not documented the way its campaign payload is, so the reader looks for each
  * detail under several likely names, at any depth, and the whole raw message is kept next to the result.
  */
+/** One loan the caller asked for. `slug` is our loan product when the words match one; `name` is how the caller put it. */
+export type Need = { slug: string | null; name: string; amount: number | null };
+
 export type CallDetails = {
   callId: string | null;
   phone: string | null;
@@ -14,6 +17,8 @@ export type CallDetails = {
   loanType: string | null;
   /** The rest of what the agent collects after the first form: kept on the lead's notes, and some fill the lead's own fields. */
   extra: CallExtra;
+  /** Every loan the caller asked for, each with its own amount (a caller may want several on one call). */
+  needs: Need[];
   summary: string | null;
   transcript: string | null;
   durationSec: number | null;
@@ -221,6 +226,55 @@ export function nameFromTranscript(transcript: string | null): string | null {
   return null;
 }
 
+const SPLIT_NEEDS = /\s*(?:,|&|\+|;|\/|\band\b|\baur\b|\bplus\b|\bas well as\b|\balong with\b)\s*/i;
+
+/** Every "40 lakh", "1.5 crore" said in running text, in the order said. */
+function allAmountsIn(text: string | null | undefined): number[] {
+  const out: number[] = [];
+  for (const m of (text ?? "").matchAll(/(\d+(?:\.\d+)?)\s*(crore|cr|lakhs?|lacs?)\b/gi)) {
+    const n = num(m[0]);
+    if (n) out.push(n);
+  }
+  return out;
+}
+
+/**
+ * The loans the caller asked for. Best source first: the list the agent returns (loan_requirements, one item per loan with its own
+ * amount); else the loan type split where it names more than one ("home loan and education loan"), with the amounts said in the
+ * summary given in order when there are as many as loans. Never more than six, never the same product twice.
+ */
+export function readNeeds(payload: unknown, loanType: string | null, summary: string | null, amount: number | null): Need[] {
+  const out: Need[] = [];
+  const add = (type: unknown, amt: unknown) => {
+    const name = text(type, 80);
+    if (!name) return;
+    const slug = loanSlug(name);
+    const key = slug ?? name.toLowerCase();
+    if (out.some((n) => (n.slug ?? n.name.toLowerCase()) === key)) return;
+    out.push({ slug, name, amount: num(amt) });
+  };
+  let raw = find(payload, ["loan_requirements", "loan_needs", "loan_requirement_list", "requirements"]);
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      raw = null;
+    }
+  }
+  if (Array.isArray(raw)) {
+    for (const item of raw.slice(0, 8)) {
+      const o = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+      add(o.loan_type ?? o.loan ?? o.product ?? o.type ?? o.name, o.amount_inr ?? o.loan_amount_inr ?? o.amount ?? o.loan_amount);
+    }
+  }
+  if (!out.length && loanType) {
+    const parts = loanType.split(SPLIT_NEEDS).filter((p) => loanSlug(p));
+    const amounts = allAmountsIn(summary);
+    parts.forEach((p, i) => add(p, parts.length === 1 ? amount : amounts.length === parts.length ? amounts[i] : null));
+  }
+  return out.slice(0, 6);
+}
+
 export function readCall(payload: unknown): CallDetails {
   const callId = text(find(payload, ["interaction_id", "interactionId", "call_id", "callId", "call_uuid", "attempt_id", "id"]), 120);
   // Who rang us: prefer fields that name the caller; the number we own is never the answer.
@@ -233,15 +287,20 @@ export function readCall(payload: unknown): CallDetails {
   const failed = status ? /fail|error|busy|no[-_ ]?answer|not[-_ ]?connected|cancel/i.test(status) : false;
   const connectedFlag = find(payload, ["connected", "is_connected"]);
 
+  const loanType = text(find(payload, ["loan_type", "loan_product", "product", "loan_purpose", "purpose"]), 120);
+  const summary = text(find(payload, ["summary", "call_summary", "conversation_summary", "notes"]), 1500);
+  const amount = num(find(payload, ["loan_amount_inr", "loan_amount", "amount", "required_amount", "loan_requirement"])) ?? amountIn(text(find(payload, ["call_summary", "summary", "conversation_summary"]), 1500));
+
   return {
     callId,
     phone,
     name: text(find(payload, ["full_name"]), 120) ?? nameFromTranscript(transcript) ?? text(find(payload, ["name", "customer_name", "caller_name", "lead_name", "user_name"]), 120),
     city: text(find(payload, ["city", "location", "customer_city"]), 80),
-    amount: num(find(payload, ["loan_amount_inr", "loan_amount", "amount", "required_amount", "loan_requirement"])) ?? amountIn(text(find(payload, ["call_summary", "summary", "conversation_summary"]), 1500)),
+    amount,
     extra: readExtra(payload),
-    loanType: text(find(payload, ["loan_type", "loan_product", "product", "loan_purpose", "purpose"]), 120),
-    summary: text(find(payload, ["summary", "call_summary", "conversation_summary", "notes"]), 1500),
+    needs: readNeeds(payload, loanType, summary, amount),
+    loanType,
+    summary,
     transcript,
     durationSec: durationRaw === null ? null : Math.max(0, Math.round(durationRaw)),
     status,

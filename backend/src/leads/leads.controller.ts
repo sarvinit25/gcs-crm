@@ -9,6 +9,7 @@ import { LeadsService } from "./leads.service";
 import { TurnstileService } from "./turnstile.service";
 import { AlertsService } from "../alerts/alerts.service";
 import {
+  AddRequirementDto,
   BulkLeadsDto,
   CreateFollowUpDto,
   CreateLeadDto,
@@ -127,6 +128,16 @@ export class LeadsController {
   @Get(":id/questions")
   questions(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.leads.openQuestions(id, user);
+  }
+
+  @Post(":id/requirements")
+  addRequirement(@Param("id") id: string, @Body() dto: AddRequirementDto, @CurrentUser() user: AuthUser) {
+    return this.leads.addRequirement(id, dto, user);
+  }
+
+  @Delete(":id/requirements/:requirementId")
+  removeRequirement(@Param("id") id: string, @Param("requirementId") requirementId: string, @CurrentUser() user: AuthUser) {
+    return this.leads.removeRequirement(id, requirementId, user);
   }
 
   @Put(":id/answers")

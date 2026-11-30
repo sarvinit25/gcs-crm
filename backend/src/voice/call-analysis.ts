@@ -9,6 +9,7 @@
 //     the caller's own words, the quote must be in the transcript, and the value must pass the same check a website form answer does.
 // Nothing here decides a loan, and nothing replaces what staff have entered.
 
+import { loanSlug } from "./voice-payload";
 import { answerKey, checkAnswer, hasFigure, nextQuestions, parseMoney, resolveField, supportedBy, type Answers } from "../whatsapp/intake/intake.engine";
 import { isReference } from "../whatsapp/intake/intake.refs";
 import type { CallDetails } from "./voice-payload";
@@ -78,6 +79,43 @@ const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
  * The call's basics, checked against the transcript. Without a transcript nothing can be checked, so the agent's own
  * report is taken as it is.
  */
+/**
+ * The loans the model found in the transcript, kept only when the caller's own words name the loan (a quote) and any amount is a
+ * figure the caller really said. Never invents a loan or an amount.
+ */
+export function acceptRequirements(reading: Reading | null, caller: string): { slug: string | null; name: string; amount: number | null }[] {
+  const out: { slug: string | null; name: string; amount: number | null }[] = [];
+  const said = new Set(amountsSaid(caller));
+  for (const r of Array.isArray(reading?.requirements) ? reading!.requirements! : []) {
+    const name = String(r?.loan ?? "").trim().slice(0, 80);
+    if (!name || !supportedBy(caller, r?.evidence)) continue;
+    const slug = loanSlug(name, String(r?.evidence ?? ""));
+    const amount = r?.amount !== null && r?.amount !== undefined ? parseMoney(String(r.amount)) : null;
+    const key = slug ?? name.toLowerCase();
+    if (out.some((o) => (o.slug ?? o.name.toLowerCase()) === key)) continue;
+    out.push({ slug, name, amount: amount && said.has(amount) ? amount : null });
+  }
+  return out.slice(0, 6);
+}
+
+/**
+ * The loans the caller asked for, checked against what the caller said: an amount that is not among the figures the caller said is
+ * left out (and flagged) rather than put against the wrong loan.
+ */
+export function checkNeeds(call: CallDetails): { needs: CallDetails["needs"]; flags: string[] } {
+  const caller = callerText(call.transcript);
+  const said = caller.trim().length >= 10 ? new Set(amountsSaid(caller)) : null;
+  const flags: string[] = [];
+  const needs = call.needs.map((n) => {
+    if (n.amount && said && said.size && !said.has(n.amount)) {
+      flags.push(`${n.name}: the amount ${n.amount.toLocaleString("en-IN")} was not said in the call, so it was left out`);
+      return { ...n, amount: null };
+    }
+    return n;
+  });
+  return { needs, flags };
+}
+
 export function analyseBasics(call: CallDetails): Basics {
   const flags: string[] = [];
   const gaps: string[] = [];
@@ -125,6 +163,7 @@ export type Reading = {
   name?: string | null;
   city?: string | null;
   loan_amount?: string | number | null;
+  requirements?: { loan?: string; amount?: string | number | null; evidence?: string }[] | null;
   answers?: { key?: string; value?: string; evidence?: string }[] | null;
 };
 

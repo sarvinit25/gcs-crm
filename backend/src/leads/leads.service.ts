@@ -46,6 +46,8 @@ const LIST_INCLUDE = {
   assignedOfficer: { select: { id: true, name: true } },
   assignedManager: { select: { id: true, name: true } },
   sourcingPartner: { select: { id: true, name: true } },
+  // Every loan the lead asked for, with its own amount (shown in the Loan column).
+  requirements: { select: { id: true, productName: true, amount: true, loanProductId: true }, orderBy: { createdAt: "asc" as const }, take: 8 },
 } satisfies Prisma.LeadInclude;
 
 /** The newest logged call or note, shown on the list as "Last contact". */
@@ -520,6 +522,8 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
       // Each of these is its own condition (AND), so a search box and these never cancel one another.
       AND: [
+        // a lead that wants several loans shows under each of them
+        ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
         ...(query.question
           ? [
               {
@@ -558,7 +562,6 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.chatbot === "true" && { chatVerifiedAt: { not: null } }),
       ...(query.assignedOfficerId && { assignedOfficerId: query.assignedOfficerId === "none" ? null : query.assignedOfficerId }),
       ...(query.sourcingPartnerId && { sourcingPartnerId: query.sourcingPartnerId === "none" ? null : query.sourcingPartnerId }),
-      ...(query.loanProductId && { loanProductId: query.loanProductId }),
       ...(query.channel && { channel: query.channel === "none" ? null : query.channel }),
       ...(rangeFilter(resolveRange(query)) && { createdAt: rangeFilter(resolveRange(query)) }),
       ...(query.dueOnly === "true" && { nextFollowUpAt: { lte: new Date() } }),
@@ -867,28 +870,109 @@ export class LeadsService implements OnApplicationBootstrap {
     };
   }
 
+  /**
+   * Records the loans a lead asked for, each with its own amount. A loan already there keeps the amount staff gave it; one that
+   * arrives with an amount fills a blank. The lead's own loan and amount fill only if still empty (the amount is then the total of
+   * all of them), and each loan is also written as its own line in the customer's answers. Never lowers or replaces a staff entry.
+   */
+  async addRequirements(leadId: string, needs: { slug?: string | null; name: string; amount?: number | null }[], source: string) {
+    if (!needs.length) return;
+    for (const n of needs) {
+      const product = n.slug ? await this.prisma.loanProduct.findUnique({ where: { slug: n.slug }, select: { id: true, name: true } }) : null;
+      const productName = (product?.name ?? n.name).slice(0, 80);
+      const existing = await this.prisma.leadRequirement.findUnique({ where: { leadId_productName: { leadId, productName } }, select: { id: true, amount: true } });
+      if (!existing) {
+        await this.prisma.leadRequirement.create({ data: { leadId, productName, loanProductId: product?.id ?? null, amount: n.amount ?? null, source } });
+      } else if (!existing.amount && n.amount) {
+        await this.prisma.leadRequirement.update({ where: { id: existing.id }, data: { amount: n.amount } });
+      }
+    }
+    await this.syncRequirements(leadId);
+  }
+
+  /** Keeps the lead's own loan, amount and the per-loan answer lines in step with its requirements. Blanks only. */
+  private async syncRequirements(leadId: string) {
+    const [lead, reqs] = await Promise.all([
+      this.prisma.lead.findUnique({ where: { id: leadId }, select: { loanProductId: true, amount: true } }),
+      this.prisma.leadRequirement.findMany({ where: { leadId }, orderBy: { createdAt: "asc" } }),
+    ]);
+    if (!lead || !reqs.length) return;
+    const data: Prisma.LeadUncheckedUpdateInput = {};
+    if (!lead.loanProductId) {
+      const first = reqs.find((r) => r.loanProductId);
+      if (first) data.loanProductId = first.loanProductId;
+    }
+    const total = reqs.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
+    if (!lead.amount && total > 0) data.amount = total;
+    if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
+    // each loan as its own line in "what the customer answered", so it shows, and can be filtered, like any other answer
+    for (const r of reqs) {
+      const label = `Loan wanted: ${r.productName}`.slice(0, 80);
+      const value = r.amount ? `₹${Number(r.amount).toLocaleString("en-IN")}` : "Amount not given";
+      await this.prisma.leadAnswer.upsert({
+        where: { leadId_key: { leadId, key: slug(label) } },
+        create: { leadId, stage: "requirements", key: slug(label), label, value },
+        update: { value },
+      });
+    }
+  }
+
+  /** Staff add a loan the lead asked for. */
+  async addRequirement(id: string, dto: { loanProductId?: string; productName?: string; amount?: number }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const product = dto.loanProductId ? await this.prisma.loanProduct.findUnique({ where: { id: dto.loanProductId }, select: { slug: true, name: true } }) : null;
+    const name = (product?.name ?? dto.productName ?? "").trim();
+    if (!name) throw new BadRequestException("Choose the loan");
+    await this.addRequirements(id, [{ slug: product?.slug ?? null, name, amount: dto.amount ?? null }], "staff");
+    // a figure typed by staff is what they want, even where one was read from a call
+    if (dto.amount) await this.prisma.leadRequirement.updateMany({ where: { leadId: id, productName: name }, data: { amount: dto.amount, source: "staff" } });
+    await this.syncRequirements(id);
+    return this.prisma.leadRequirement.findMany({ where: { leadId: id }, orderBy: { createdAt: "asc" } });
+  }
+
+  async removeRequirement(id: string, requirementId: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const row = await this.prisma.leadRequirement.findFirst({ where: { id: requirementId, leadId: id } });
+    if (!row) throw new NotFoundException("Not found");
+    await this.prisma.leadRequirement.delete({ where: { id: requirementId } });
+    await this.prisma.leadAnswer.deleteMany({ where: { leadId: id, key: slug(`Loan wanted: ${row.productName}`.slice(0, 80)) } });
+    return this.prisma.leadRequirement.findMany({ where: { leadId: id }, orderBy: { createdAt: "asc" } });
+  }
+
   /** The questions still open for this lead's loan (the website's detailed form, in its order), for staff to answer on a call. */
   async openQuestions(id: string, user: AuthUser) {
     const lead = await this.prisma.lead.findFirst({
       where: { id, ...this.scopeFor(user) },
-      select: { loanProduct: { select: { slug: true, name: true } }, answers: { select: { key: true, label: true, value: true } } },
+      select: {
+        loanProduct: { select: { slug: true, name: true } },
+        requirements: { select: { loanProduct: { select: { slug: true, name: true } } }, orderBy: { createdAt: "asc" } },
+        answers: { select: { key: true, label: true, value: true } },
+      },
     });
     if (!lead) throw new NotFoundException("Lead not found");
-    const slugOfLoan = lead.loanProduct?.slug ?? null;
-    if (!slugOfLoan || !loanFor(slugOfLoan)) return { loan: lead.loanProduct?.name ?? null, remaining: 0, questions: [] };
-    const { fields, remaining } = nextQuestions(slugOfLoan, answersByKey(slugOfLoan, lead.answers), 12);
-    return {
-      loan: lead.loanProduct?.name ?? null,
-      remaining,
-      questions: fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, section: f.section ?? null, options: f.options ?? null, help: f.help ?? null })),
-    };
+    // the lead's own loan and every other loan it asked for: each has its own open questions, and shared answers count for all
+    const loans = [lead.loanProduct, ...lead.requirements.map((r) => r.loanProduct)].filter((p): p is { slug: string; name: string } => Boolean(p));
+    const seen = new Set<string>();
+    const groups = loans
+      .filter((p) => (seen.has(p.slug) ? false : Boolean(seen.add(p.slug))) && loanFor(p.slug))
+      .map((p) => {
+        const { fields, remaining } = nextQuestions(p.slug, answersByKey(p.slug, lead.answers), 12);
+        return { loan: p.name, slug: p.slug, remaining, questions: fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, section: f.section ?? null, options: f.options ?? null, help: f.help ?? null })) };
+      });
+    const first = groups[0];
+    return { loan: lead.loanProduct?.name ?? first?.loan ?? null, remaining: first?.remaining ?? 0, questions: first?.questions ?? [], groups };
   }
 
   /** Staff key in an answer to one of the form's questions. It is checked the same way as the customer's own, and kept as an answer row. */
-  async saveStaffAnswer(id: string, dto: { key: string; value: string }, user: AuthUser) {
-    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { loanProduct: { select: { slug: true } } } });
+  async saveStaffAnswer(id: string, dto: { key: string; value: string; loan?: string }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { loanProduct: { select: { slug: true } }, requirements: { select: { loanProduct: { select: { slug: true } } } } } });
     if (!lead) throw new NotFoundException("Lead not found");
-    const loan = loanFor(lead.loanProduct?.slug ?? null);
+    // the loan the question belongs to: one of the loans this lead asked for (the lead's own by default)
+    const mine = [lead.loanProduct?.slug, ...lead.requirements.map((r) => r.loanProduct?.slug)].filter((x): x is string => Boolean(x));
+    const slugOfLoan = dto.loan && mine.includes(dto.loan) ? dto.loan : (lead.loanProduct?.slug ?? null);
+    const loan = loanFor(slugOfLoan);
     const field = loan?.fields.find((f) => f.key === dto.key);
     if (!loan || !field) throw new BadRequestException("That question is not on this loan's form");
     const checked = checkAnswer(field, dto.value);

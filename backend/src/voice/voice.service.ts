@@ -7,7 +7,7 @@ import { caLegalIntent } from "../whatsapp/ca-legal";
 import { EventsService } from "../events/events.service";
 import { answerKey, answersByKey, loanFor, parseMoney } from "../whatsapp/intake/intake.engine";
 import { bestNeed } from "../whatsapp/intake/intake.need";
-import { acceptReading, amountsSaid, analyseBasics, mentions, turnsOf, type Basics } from "./call-analysis";
+import { acceptReading, acceptRequirements, amountsSaid, analyseBasics, checkNeeds, mentions, turnsOf, type Basics } from "./call-analysis";
 import { CallReader } from "./call-reader";
 
 /** The CA or legal services a call was about: what the agent reported, or else what its own words say. */
@@ -38,13 +38,16 @@ export const VOICE_SOURCE = "ai-telecaller";
 export type VoiceOutcome = "LEAD_CREATED" | "LEAD_UPDATED" | "NO_LEAD" | "ERROR" | "DUPLICATE";
 
 /** What the lead's notes say about the call: the agent's own summary first, then what it picked up. */
+const rupeesOf = (n: number | null) => (n ? `₹${n.toLocaleString("en-IN")}` : "amount not given");
+
 export function callNote(c: CallDetails, when = new Date(), basics?: Basics): string {
   // The person's own name comes first: everything below is about them.
   const name = basics ? basics.name : c.name;
   const lines = name ? [`Name given on the call: ${name}`] : [];
   lines.push(`AI phone call, ${when.toISOString().slice(0, 16).replace("T", " ")} UTC${c.durationSec ? `, ${c.durationSec}s` : ""}.`);
   if (c.summary) lines.push(c.summary);
-  if (c.loanType) lines.push(`Loan type: ${c.loanType}`);
+  if (c.needs.length > 1) lines.push(`Loans asked for: ${c.needs.map((n) => `${n.name} ${rupeesOf(n.amount)}`).join("; ")}`);
+  else if (c.loanType) lines.push(`Loan type: ${c.loanType}`);
   const amount = basics ? basics.amount : c.amount;
   if (amount) lines.push(`Amount: ${amount}`);
   if (basics?.flags.length) lines.push(`NEEDS A CHECK: ${basics.flags.join("; ")}.`);
@@ -125,6 +128,10 @@ export class VoiceService {
       const amount = reading.loan_amount !== null && reading.loan_amount !== undefined ? parseMoney(String(reading.loan_amount)) : null;
       if (!lead.amount && amount && amountsSaid(caller).includes(amount)) data.amount = amount;
       if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
+
+      // every loan the caller asked for, each with its own amount, as the caller's own words show it
+      const found = acceptRequirements(reading, caller);
+      if (found.length) await this.leads.addRequirements(leadId, found, "ai-telecaller-reading");
 
       if (!slug) return;
       const { accepted, rejected } = acceptReading(slug, have, reading, caller);
@@ -210,16 +217,23 @@ export class VoiceService {
       try {
         // The details the agent reported are checked against what was really said before they go on the lead.
         const basics = analyseBasics(call);
+        // Every loan asked for, each with its own amount: the lead's own amount is then the total of them.
+        const checked = checkNeeds(call);
+        const needs = checked.needs;
+        if (checked.flags.length) basics.flags.push(...checked.flags);
+        const withAmounts = needs.filter((n) => n.amount);
+        const total = needs.length > 1 && withAmounts.length ? withAmounts.reduce((sum, n) => sum + (n.amount ?? 0), 0) : null;
         const lead = await this.leads.intake({
           name: basics.name ?? "Phone enquiry",
           phone: call.phone,
           city: basics.city ?? undefined,
-          amount: basics.amount ?? undefined,
-          productSlug: loanSlug(call.loanType, call.summary) ?? undefined,
+          amount: (total ?? basics.amount) ?? undefined,
+          productSlug: (needs.find((n) => n.slug)?.slug ?? loanSlug(call.loanType, call.summary)) ?? undefined,
           source: VOICE_SOURCE,
           detail: callNote(call, new Date(), basics),
         } as never);
         leadId = lead.id;
+        if (needs.length) await this.leads.addRequirements(lead.id, needs, VOICE_SOURCE);
         await this.fillBlanks(lead.id, call);
         await this.saveCaLegal(lead.id, call);
         this.later(this.understand(lead.id, call));
