@@ -51,9 +51,57 @@ export function toCallRecord(row: PlivoCdr): CallRecord | null {
   };
 }
 
+export type PlivoBalance =
+  | { ok: true; usd: number; checkedAt: string }
+  | { ok: false; reason: "not_configured" | "rejected" | "sub_account" | "unreachable" | "error" | "no_credit"; message: string; checkedAt: string };
+
+const BALANCE_CACHE_MS = 2 * 60_000;
+
 @Injectable()
 export class PlivoClient {
   private readonly log = new Logger(PlivoClient.name);
+  private cached: { at: number; value: PlivoBalance } | null = null;
+
+  /**
+   * What is left on the Plivo account, in US dollars, straight from Plivo (the same figure as "Credits" on its console).
+   * Only a successful reading is kept, for two minutes: a failure is looked up again next time, and always says why.
+   */
+  async balance(fresh = false): Promise<PlivoBalance> {
+    const checkedAt = new Date().toISOString();
+    if (!this.configured) return { ok: false, reason: "not_configured", message: "Plivo isn't connected yet. Add PLIVO_AUTH_ID and PLIVO_AUTH_TOKEN on the server, then restart the backend.", checkedAt };
+    if (!fresh && this.cached && Date.now() - this.cached.at < BALANCE_CACHE_MS) return this.cached.value;
+    const id = process.env.PLIVO_AUTH_ID!.trim();
+    const auth = Buffer.from(`${id}:${process.env.PLIVO_AUTH_TOKEN!.trim()}`).toString("base64");
+    const fail = (reason: Extract<PlivoBalance, { ok: false }>["reason"], message: string): PlivoBalance => ({ ok: false, reason, message, checkedAt });
+    let res: Response;
+    try {
+      res = await fetch(`https://api.plivo.com/v1/Account/${encodeURIComponent(id)}/`, { headers: { authorization: `Basic ${auth}` }, signal: AbortSignal.timeout(10_000) });
+    } catch (e) {
+      this.log.warn(`Plivo balance: unreachable (${(e as Error).message})`);
+      return fail("unreachable", "Couldn't reach Plivo. Try again in a moment.");
+    }
+    if (res.status === 401 || res.status === 403) return fail("rejected", "Plivo refused the Auth ID / Auth Token. Copy them again from the Plivo console home page.");
+    if (!res.ok) {
+      this.log.warn(`Plivo balance: answered ${res.status}`);
+      return fail("error", `Plivo answered with an error (${res.status}).`);
+    }
+    let body: { cash_credits?: unknown; account_type?: unknown };
+    try {
+      body = (await res.json()) as typeof body;
+    } catch {
+      return fail("error", "Plivo's answer could not be read.");
+    }
+    const usd = body.cash_credits === undefined || body.cash_credits === null || body.cash_credits === "" ? NaN : Number(body.cash_credits);
+    if (!Number.isFinite(usd)) {
+      // A sub-account has no credit of its own: the balance belongs to the main account whose Auth ID starts with MA.
+      return /^SA/i.test(id)
+        ? fail("sub_account", "This Auth ID belongs to a sub-account, which has no balance of its own. Use the main account's Auth ID (it starts with MA).")
+        : fail("no_credit", "Plivo didn't return a balance for this account.");
+    }
+    const value: PlivoBalance = { ok: true, usd, checkedAt };
+    this.cached = { at: Date.now(), value };
+    return value;
+  }
 
   get configured() {
     return Boolean(process.env.PLIVO_AUTH_ID?.trim() && process.env.PLIVO_AUTH_TOKEN?.trim());

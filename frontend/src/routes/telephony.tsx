@@ -21,6 +21,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { usePeriods } from "../components/period-select";
 import { ChartCard, ColumnChart, DonutChart, HBarChart } from "../components/charts";
+import { PlivoBalanceCard } from "../components/plivo-balance";
 import { SERIES } from "../lib/charts";
 
 function Tile({ icon: Icon, label, value, hint }: { icon: typeof Phone; label: string; value: string; hint?: string }) {
@@ -126,6 +127,7 @@ export function TelephonyPage() {
         }
       />
       <div className="space-y-4 px-4 py-4 lg:px-6">
+        <PlivoBalanceCard />
         {custom && (
           <div className="card flex flex-wrap items-end gap-3 p-4">
             <Setting label="From">
