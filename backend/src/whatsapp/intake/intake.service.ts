@@ -680,6 +680,15 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
   }
 
   /** Saves what was read. Returns the plain names of what was saved. */
+  /** The loan and amount the chat sets are also the lead's requirement, so every source lists loans the same way. Never breaks the chat. */
+  private async mirrorLoan(leadId: string) {
+    try {
+      await this.leads?.mirrorPrimaryRequirement?.(leadId);
+    } catch (error) {
+      this.log.warn(`Could not note the loan as a requirement: ${(error as Error).message.slice(0, 160)}`);
+    }
+  }
+
   private async apply(leadId: string, x: Extracted, allowed: Set<string>, typed = "", volunteer: Set<string> = new Set()) {
     const saved: string[] = [];
     /** Earlier answers the customer corrected, written as "question: new value". */
@@ -721,6 +730,8 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
       }
     }
     if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
+    // the loan and amount the chat sets are also the lead's requirement, so every source lists loans the same way
+    if (data.loanProduct || data.amount !== undefined) await this.mirrorLoan(leadId);
 
     const who = allowed.has("applicant") && typeof x.applicant === "string" ? asApplicant(x.applicant) : undefined;
     if (who) {
@@ -750,6 +761,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
         const n = parseMoney(value);
         if (n && n >= 1000 && n !== Number(current?.amount ?? 0)) {
           await this.prisma.lead.update({ where: { id: leadId }, data: { amount: n } });
+          await this.mirrorLoan(leadId);
           saved.push("loan amount");
           figures.push(`loan amount ${rupees(n)}`);
           corrected.push(`loan amount: ${rupees(n)}`);

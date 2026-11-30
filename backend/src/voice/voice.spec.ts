@@ -67,7 +67,7 @@ describe("VoiceService", () => {
         create: jest.fn().mockResolvedValue({}),
       },
     };
-    const leads = { intake: jest.fn().mockResolvedValue(over.intake ?? { id: "L1", leadNo: 1, isNew: true }) };
+    const leads = { addRequirements: jest.fn(), intake: jest.fn().mockResolvedValue(over.intake ?? { id: "L1", leadNo: 1, isNew: true }) };
     return { prisma, leads, service: new VoiceService(prisma as never, leads as never) };
   }
 
@@ -264,7 +264,7 @@ describe("a separate work number, and a number to call back on", () => {
       lead: { findUnique: jest.fn(async () => ({ ...lead, email: null, employmentType: null, monthlyIncome: null, employerName: null, experienceYears: null, currentExperienceYears: null })), update },
       leadAnswer: { upsert: jest.fn(async () => ({})) },
     };
-    const leads = { intake: jest.fn().mockResolvedValue({ id: "L1", leadNo: 1, isNew: true }) };
+    const leads = { addRequirements: jest.fn(), intake: jest.fn().mockResolvedValue({ id: "L1", leadNo: 1, isNew: true }) };
     return { service: new VoiceService(prisma as never, leads as never, { emit } as never), update, emit };
   }
 
@@ -354,5 +354,31 @@ describe("VoiceService.understand", () => {
     const { service, reader } = setup(null);
     reader.read.mockRejectedValueOnce(new Error("boom"));
     await expect(service.understand("L1", call)).resolves.toBeUndefined();
+  });
+});
+
+describe("VoiceService: a call about two people", () => {
+  const two = {
+    user_phone_number: "+919820592765",
+    duration: 150,
+    output_agent_variables: {
+      full_name: "Ravi Kumar",
+      loan_requirements: [{ loan_type: "Personal loan", amount_inr: 500000 }],
+      other_clients: [{ full_name: "Suresh Kumar", loan_requirements: [{ loan_type: "Home loan", amount_inr: 8000000 }] }, { full_name: "Nobody Said", loan_requirements: [{ loan_type: "Car loan", amount_inr: 900000 }] }],
+    },
+    interaction_transcript: [
+      { role: "agent", en_text: "How can I help?" },
+      { role: "user", en_text: "My name is Ravi Kumar, I need a personal loan of 5 lakh, and my father Suresh Kumar needs a home loan of 80 lakh." },
+    ],
+  };
+  it("makes a lead for each person who was really spoken of, each with their own loans", async () => {
+    const intake = jest.fn().mockResolvedValueOnce({ id: "L1", leadNo: 1, isNew: true }).mockResolvedValueOnce({ id: "L2", leadNo: 2, isNew: true });
+    const leads = { addRequirements: jest.fn(), intake };
+    const prisma = { voiceCall: { findUnique: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue({}) }, lead: { findUnique: jest.fn().mockResolvedValue(null), update: jest.fn() }, leadAnswer: { upsert: jest.fn() } };
+    const svc = new VoiceService(prisma as never, leads as never);
+    await svc.accept(two);
+    expect(intake).toHaveBeenCalledTimes(2); // Ravi, and Suresh: the name nobody said makes no lead
+    expect(intake.mock.calls[1]![0]).toMatchObject({ name: "Suresh Kumar", phone: "9820592765", productSlug: "home-loan", amount: 8_000_000 });
+    expect(leads.addRequirements).toHaveBeenCalledWith("L2", [{ slug: "home-loan", name: "Home loan", amount: 8_000_000 }], "ai-telecaller");
   });
 });

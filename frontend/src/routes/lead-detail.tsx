@@ -38,6 +38,7 @@ import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
 import { LeadQuestions } from "../components/lead-questions";
+import { LeadRequirements } from "../components/lead-requirements";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
 
 type AssignablePartner = { id: string; name: string; firm: string | null; commissionRate: string };
@@ -504,7 +505,17 @@ export function LeadDetailPage() {
           <div>
             <p className="text-[11px] font-semibold text-muted">Loan wanted</p>
             <p className="text-xl leading-tight font-bold text-navy">{lead.amount ? formatAmount(lead.amount) : "Amount not given"}</p>
-            <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "Loan type not chosen"}</p>
+            {(lead.requirements?.length ?? 0) > 1 ? (
+              <ul className="mt-0.5">
+                {lead.requirements!.map((r) => (
+                  <li key={r.id} className="text-[12px] text-muted">
+                    {r.productName} · <span className="font-semibold text-navy">{r.amount ? formatAmount(r.amount) : "amount not given"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "Loan type not chosen"}</p>
+            )}
           </div>
         </div>
         <div>
@@ -608,6 +619,9 @@ export function LeadDetailPage() {
               <Group title="The loan">
                 <Field label="Product" value={lead.loanProduct?.name} />
                 <Field label="Amount" value={formatAmount(lead.amount)} />
+                <div className="sm:col-span-2">
+                  <LeadRequirements leadId={leadId} requirements={lead.requirements ?? []} onChanged={invalidate} />
+                </div>
                 <Field label="Source" value={humanize(lead.source)} />
                 <Field label="Meeting" value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null} />
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}

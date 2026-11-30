@@ -9,6 +9,7 @@ import { LeadsService } from "./leads.service";
 import { TurnstileService } from "./turnstile.service";
 import { AlertsService } from "../alerts/alerts.service";
 import {
+  AddRequirementDto,
   BulkLeadsDto,
   CreateFollowUpDto,
   CreateLeadDto,
@@ -103,6 +104,12 @@ export class LeadsController {
     return this.leads.archiveView(query, user);
   }
 
+  /** The answers people actually gave to one form question, with how many, for the leads filter. */
+  @Get("answer-values")
+  answerValues(@Query("question") question: string, @CurrentUser() user: AuthUser) {
+    return this.leads.answerValues(question ?? "", user);
+  }
+
   @Get("answer-questions")
   answerQuestions(@CurrentUser() user: AuthUser) {
     return this.leads.answerQuestions(user);
@@ -121,6 +128,16 @@ export class LeadsController {
   @Get(":id/questions")
   questions(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.leads.openQuestions(id, user);
+  }
+
+  @Post(":id/requirements")
+  addRequirement(@Param("id") id: string, @Body() dto: AddRequirementDto, @CurrentUser() user: AuthUser) {
+    return this.leads.addRequirement(id, dto, user);
+  }
+
+  @Delete(":id/requirements/:requirementId")
+  removeRequirement(@Param("id") id: string, @Param("requirementId") requirementId: string, @CurrentUser() user: AuthUser) {
+    return this.leads.removeRequirement(id, requirementId, user);
   }
 
   @Put(":id/answers")

@@ -305,6 +305,7 @@ model LoanProduct {
   documentTypes  DocumentType[]
   lenderPolicies LenderPolicy[]
   lenderCodes    LenderCode[]
+  leadRequirements LeadRequirement[]
 }
 
 model SourcingPartner {
@@ -476,6 +477,7 @@ model Lead {
   followUps           FollowUp[]
   submissions         WebsiteSubmission[]
   answers             LeadAnswer[]
+  requirements        LeadRequirement[]
   files               LeadFile[]
   partnerApplications PartnerApplication[]
   // Set when the lead came from the old calling workbook (docs/DATA-MIGRATION.md). importBatch groups one import so it can
@@ -830,6 +832,25 @@ model Reference {
  * A file a customer sent while still only a lead (for example a PDF on WhatsApp). It is kept in the private storage bucket;
  * only the key is here. When the customer already has a loan file, the same file also goes into that file's Documents.
  */
+/// One loan a lead asked for, with its own amount. A caller who wants a home loan and an education loan has two of these.
+model LeadRequirement {
+  id            String       @id @default(cuid())
+  leadId        String
+  lead          Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  loanProductId String?
+  loanProduct   LoanProduct? @relation(fields: [loanProductId], references: [id], onDelete: SetNull)
+  // The product's name, or the words used when it matches none of ours.
+  productName   String
+  amount        Decimal?     @db.Decimal(14, 2)
+  source        String       @default("staff")
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  @@unique([leadId, productName])
+  @@index([leadId])
+  @@index([loanProductId])
+}
+
 model LeadFile {
   id        String   @id @default(cuid())
   leadId    String
