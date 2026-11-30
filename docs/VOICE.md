@@ -18,3 +18,5 @@ To get name, city, loan type and amount reliably, add them as **output variables
 ## Not done
 No screen in the CRM lists calls yet (read the table for now), no call recording link, and outbound calling from a CRM button.
 Customers should be told at the start of the call that it is recorded and handled by an AI assistant.
+
+See [VOICE-ANALYSIS.md](VOICE-ANALYSIS.md) for how a call transcript is checked and read before it is accepted.

@@ -4,11 +4,19 @@
 
 import { slug as answerKey } from "../../leads/lead-answers";
 import { INTAKE_GUIDE, type IntakeField, type IntakeLoan } from "./intake-guide";
+import { chatFields, withChatForm } from "./chat-form";
 
 /** Answers so far, by the form's own question key. */
 export type Answers = Record<string, string>;
 
-export const loanFor = (loanSlug: string | null | undefined): IntakeLoan | null => (loanSlug ? (INTAKE_GUIDE[loanSlug] ?? null) : null);
+const forms = new Map<string, IntakeLoan>();
+export function loanFor(loanSlug: string | null | undefined): IntakeLoan | null {
+  const guide = loanSlug ? INTAKE_GUIDE[loanSlug] : undefined;
+  if (!guide) return null;
+  let form = forms.get(loanSlug!);
+  if (!form) forms.set(loanSlug!, (form = withChatForm(loanSlug!, guide)));
+  return form;
+}
 
 /** The loans grouped as the website groups them (Property Finance, Business Growth ...), so every one of the 28 can be picked by tap. */
 export function loanGroups(): { name: string; loans: { slug: string; title: string }[] }[] {
@@ -27,10 +35,63 @@ export const loanChoices = () => Object.entries(INTAKE_GUIDE).map(([loanSlug, l]
 /** "Other (my reason)" counts as "Other" when deciding which later questions to show. */
 const asChoice = (v: string | undefined) => (v && v.startsWith("Other (") ? "Other" : v);
 
-/** What a chosen kind of loan already answers, as part of the answers so far. */
+const answered = (answers: Answers, key: string) => (answers[key] ?? "").trim() !== "";
+
+/**
+ * Questions that ask the very same thing under two keys ("Do you already own the plot?" on a construction loan and on a
+ * self-construction purchase). Numbered or per-person series (loan 1 and loan 2, the co-applicant and the other earner) are
+ * different questions that merely read alike, so they never count.
+ */
+const inSeries = (key: string) => /\d/.test(key) || /^(coApplicant|extraEarner)/.test(key);
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9\u0900-\u097f ]+/g, " ").replace(/\s+/g, " ").trim();
+export function equivalentKeys(loan: IntakeLoan, key: string): string[] {
+  const field = loan.fields.find((f) => f.key === key);
+  if (!field || inSeries(key)) return [];
+  const same = (f: IntakeField) => norm(f.label) === norm(field.label) && f.kind === field.kind && JSON.stringify(f.options ?? []) === JSON.stringify(field.options ?? []);
+  return loan.fields.filter((f) => f.key !== key && !inSeries(f.key) && same(f)).map((f) => f.key);
+}
+
+/**
+ * What the opening question "what describes you best" already answers about the loan's own "type of income" question, so it
+ * is not asked a second time. Only where the loan's choices have a clear match.
+ */
+export function incomeTypeSeed(loan: IntakeLoan, applicant: string | null | undefined): { key: string; value: string } | null {
+  const field = loan.fields.find((f) => f.key === "applicantType" || f.key === "applicantCategory");
+  if (!field || !applicant) return null;
+  const options = field.options ?? [];
+  const has = (o: string) => options.find((x) => x.toLowerCase() === o.toLowerCase());
+  const who = applicant.trim().toLowerCase();
+  const value =
+    who === "salaried" ? has("Salaried")
+    : who === "nri" ? has("NRI")
+    : who === "partner" ? (has("Partnership") ?? has("Self-Employed"))
+    : who === "director" ? (has("Pvt Ltd Co") ?? has("Self-Employed"))
+    : who === "proprietor" || who === "professional" || who === "business owner" ? has("Self-Employed")
+    : undefined;
+  return value ? { key: field.key, value } : null;
+}
+
+/** What "what describes you best" already answers about how the business is set up, where only one choice can be meant. */
+export function constitutionSeed(loan: IntakeLoan, applicant: string | null | undefined): { key: string; value: string } | null {
+  const field = loan.fields.find((f) => f.key === "constitution");
+  const who = applicant?.trim().toLowerCase();
+  const want = who === "proprietor" ? /proprietor/i : who === "partner" ? /^partnership/i : who === "professional" ? /professional/i : null;
+  if (!field || !want) return null;
+  const hits = (field.options ?? []).filter((o) => want.test(o));
+  // "Partner" could mean a partnership or an LLP where they are listed apart.
+  if (hits.length !== 1 || (who === "partner" && (field.options ?? []).includes("LLP"))) return null;
+  return { key: field.key, value: hits[0]! };
+}
+
+/** What a chosen kind of loan already answers, and what a question already answered under another key answers, as part of the answers so far. */
 export function withSeeds(loan: IntakeLoan, answers: Answers): Answers {
   const seeds = answers["loanKind"] ? (loan.kindSeeds[answers["loanKind"]] ?? {}) : {};
-  return { ...seeds, ...answers };
+  const all: Answers = { ...seeds, ...answers };
+  for (const f of loan.fields) {
+    if (!answered(all, f.key)) continue;
+    for (const other of equivalentKeys(loan, f.key)) if (!answered(all, other)) all[other] = all[f.key]!;
+  }
+  return all;
 }
 
 /** Is this question showing, given the answers so far? A question shown only after another is itself only shown if that one is. */
@@ -41,8 +102,6 @@ function showing(loan: IntakeLoan, field: IntakeField, answers: Answers, depth =
   if (controller && !showing(loan, controller, answers, depth + 1)) return false;
   return field.showWhen.values.includes(asChoice(answers[field.showWhen.key]) ?? "");
 }
-
-const answered = (answers: Answers, key: string) => (answers[key] ?? "").trim() !== "";
 
 /** A follow-up text question to an "Other" choice ("Please say what it is for") is answered by "Other (what it is)". */
 function coveredByOther(loan: IntakeLoan, field: IntakeField, answers: Answers) {
@@ -58,15 +117,20 @@ export function otherToSpecify(loanSlug: string, answers: Answers): IntakeField 
   const loan = loanFor(loanSlug);
   if (!loan) return null;
   const all = withSeeds(loan, answers);
-  return loan.fields.find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
+  return chatFields(loanSlug).find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
 }
 
-/** The questions still to ask, in the form's order, and how many are left in all. */
-export function nextQuestions(loanSlug: string, answers: Answers, limit = 2) {
-  const loan = loanFor(loanSlug);
+/**
+ * The questions still to ask, in order, and how many are left in all. With firstChat, only the WhatsApp chat's short list (see
+ * chat-form.ts); what the customer volunteers beyond it is still saved (see resolveField).
+ */
+export function nextQuestions(loanSlug: string, answers: Answers, limit = 2, firstChat = false) {
+  // outside the chat (a phone call) the website form's own questions and rules apply
+  const loan = firstChat ? loanFor(loanSlug) : (INTAKE_GUIDE[loanSlug] ?? null);
   if (!loan) return { fields: [] as IntakeField[], remaining: 0 };
   const all = withSeeds(loan, answers);
-  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all));
+  const asked = firstChat ? chatFields(loanSlug) : loan.fields;
+  const open = asked.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all));
   return { fields: open.slice(0, limit), remaining: open.length };
 }
 
@@ -75,23 +139,72 @@ const STOP = new Set(["the", "of", "or", "and", "a", "an", "to", "in", "is", "it
 const lakh = 100_000;
 const crore = 10_000_000;
 
-/** "40 lakh", "1.5 cr", "4000000", "40,00,000" -> a number, or null. */
+/** What each unit word is worth: crore / cr / crs, lakh / lac / lks / l, thousand / k / hazaar (Latin and Devanagari). */
+const UNIT_VALUE: [RegExp, number][] = [
+  [/^(crore|crores|crs|cr|karod|karodh|करोड़|करोड)$/, crore],
+  [/^(lakh|lakhs|lac|lacs|lks|lk|l|लाख)$/, lakh],
+  [/^(thousand|thousands|hazaar|hazar|hajar|k|हजार|हज़ार)$/, 1000],
+];
+const unitValue = (u: string | undefined): number => (u ? (UNIT_VALUE.find(([re]) => re.test(u))?.[1] ?? 0) : 1);
+const UNIT_WORDS = "crores?|crs?|karodh?|करोड़|करोड|lakhs?|lacs?|lks?|lk|l|लाख|thousands?|hazaa?r|hajar|k|हजार|हज़ार";
+
+/** Takes currency words and marks off: "Rs. 25 L", "₹1,20,000/-", "5 lakh rupees". */
+const stripCurrency = (raw: string) =>
+  raw
+    .toLowerCase()
+    .replace(/(?<=\d),(?=\d)/g, "") // "40,00,000" is one number
+    .replace(/\b(half|aadha|adha)\s+(a\s+)?(?=(crores?|crs?|lakhs?|lacs?|lks?|l)\b)/g, "0.5 ") // "half a crore"
+    .replace(/₹|\brs\.?(?=\s|\d|$)|\binr\b|\brupees?\b|\bonly\b|\/-|,/g, " ")
+    .replace(/[.;!]+\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * "40 lakh", "1.5 Cr", "25L", "2 cr 50 L", "1 crore 20 lakh", "40,00,000", "4000000" -> rupees, or null. A sum of parts must
+ * go from the larger unit to the smaller ("1 crore 20 lakh", never "20 lakh 1 crore").
+ */
 export function parseMoney(raw: string): number | null {
-  const text = raw.toLowerCase().replace(/[₹,\s]|rs\.?|inr/g, "");
-  const m = text.match(/^(\d+(?:\.\d+)?)(crore|crores|cr|lakh|lakhs|lac|lacs|l|k|thousand)?$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  const unit = m[2];
-  const times = !unit ? 1 : /^(crore|crores|cr)$/.test(unit) ? crore : /^(lakh|lakhs|lac|lacs|l)$/.test(unit) ? lakh : 1000;
-  const value = Math.round(n * times);
-  return Number.isFinite(value) ? value : null;
+  const text = stripCurrency(String(raw ?? ""));
+  if (!text) return null;
+  const part = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})?(?![\\p{L}\\d])\\s*(?:and\\s+)?`, "uy");
+  let total = 0;
+  let last = Infinity;
+  let parts = 0;
+  let pos = 0;
+  while (pos < text.length) {
+    part.lastIndex = pos;
+    const m = part.exec(text);
+    if (!m) return null;
+    const times = unitValue(m[2]);
+    // a bare number is only an amount on its own; after a unit it is not a smaller unit we can trust
+    if (!m[2] && parts > 0) return null;
+    if (times >= last) return null;
+    total += Number(m[1]) * times;
+    last = times;
+    parts += 1;
+    pos = part.lastIndex;
+  }
+  const value = Math.round(total);
+  return parts > 0 && Number.isFinite(value) ? value : null;
 }
 
-/** An amount inside a sentence ("about 1.5 lakh a month"): used only when the sentence holds exactly one figure. */
+/** An amount inside a sentence ("about 1.5 lakh a month", "around 1 cr 20 L"): used only when the sentence holds exactly one amount. */
 function looseMoney(raw: string): number | null {
-  const found = [...raw.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(crore|crores|cr|lakh|lakhs|lac|lacs|l|k|thousand)?(?![a-z])/gi)];
-  if (found.length !== 1) return null;
-  return parseMoney(`${found[0]![1]}${found[0]![2] ?? ""}`);
+  const text = stripCurrency(raw);
+  const piece = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(${UNIT_WORDS})?(?![\\p{L}\\d])`, "giu");
+  const found = [...text.matchAll(piece)];
+  const groups: string[] = [];
+  let prevEnd = -1;
+  let prevHadUnit = false;
+  for (const m of found) {
+    const gap = prevEnd >= 0 ? text.slice(prevEnd, m.index) : "";
+    // a part with a unit followed straight by another part ("1 cr 20 L", "1 crore and 20 lakh") belongs to the same amount
+    if (groups.length && prevHadUnit && /^\s*(and\s+)?$/.test(gap) && m[2]) groups[groups.length - 1] += ` ${m[0]}`;
+    else groups.push(m[0]);
+    prevEnd = m.index! + m[0].length;
+    prevHadUnit = Boolean(m[2]);
+  }
+  return groups.length === 1 ? parseMoney(groups[0]!) : null;
 }
 
 /** Does the customer's own message carry a figure (digits, or a number word in English, Hindi or Marathi)? The AI must never turn "Rent" into 0. */
@@ -112,6 +225,8 @@ export function checkAnswer(field: IntakeField, raw: string): Checked {
     const n = parseMoney(text) ?? looseMoney(text);
     if (n === null) return { ok: false, hint: "Give the amount in rupees as a number, for example 4000000." };
     if (n === 0 && !field.allowZero) return { ok: false, hint: "The amount cannot be zero." };
+    // a bare "1" or "50" is almost never a rupee amount: it is usually lakh or crore without the unit
+    if (n > 0 && n < 1000) return { ok: false, hint: "That looks too small to be an amount in rupees. Ask whether they meant lakh or crore, and ask them to write it with the unit, for example 1 crore or 25 lakh." };
     if (n > 100 * crore * 10) return { ok: false, hint: "That amount looks too large. Ask the customer to confirm it." };
     return { ok: true, value: rupees(n) };
   }
@@ -169,7 +284,7 @@ export function resolveField(loanSlug: string, answers: Answers, key: string, va
   const direct = loan.fields.find((f) => f.key === key) ?? loan.fields.find((f) => answerKey(f.label) === answerKey(key));
   if (direct) return direct;
   const low = value.trim().toLowerCase();
-  const open = nextQuestions(loanSlug, answers, 6).fields;
+  const open = nextQuestions(loanSlug, answers, 6, true).fields;
   const byChoice = open.filter((f) => f.options?.some((o) => o.toLowerCase() === low));
   if (byChoice.length === 1) return byChoice[0]!;
   return null;
@@ -181,7 +296,8 @@ export function answersByKey(loanSlug: string | null | undefined, rows: { key: s
   if (!loan) return {};
   const byRow = new Map(rows.map((r) => [r.key, r.value]));
   const out: Answers = {};
-  for (const f of loan.fields) {
+  // the chat's wording first, then the website form's wording for the same question
+  for (const f of [...loan.fields, ...(INTAKE_GUIDE[loanSlug!]?.fields ?? [])]) {
     const v = byRow.get(answerKey(f.label));
     if (v !== undefined && !(f.key in out)) out[f.key] = v;
   }
@@ -190,17 +306,19 @@ export function answersByKey(loanSlug: string | null | undefined, rows: { key: s
 
 export { answerKey };
 
-const SELF_EMPLOYED_WORDS = ["self-employed", "self employed", "proprietor", "partner", "director", "professional", "partnership", "pvt ltd co"];
+const SELF_EMPLOYED_WORDS = ["business owner", "self-employed", "self employed", "proprietor", "partner", "director", "professional", "partnership", "pvt ltd co"];
 
 /**
  * What the lead's own fields should say, worked out from the answers, the same way the website's second form does it:
  * salaried or self-employed, and the monthly take-home salary. Staff-entered values are never touched by the caller.
  */
-export function leadFacts(loanSlug: string | null | undefined, answers: Answers, applicant: string | null): { employmentType: "SALARIED" | "SELF_EMPLOYED" | null; monthlyIncome: number | null } {
+export function leadFacts(loanSlug: string | null | undefined, answers: Answers, applicant: string | null): { employmentType: "SALARIED" | "SELF_EMPLOYED" | null; monthlyIncome: number | null; employerName: string | null } {
   const who = (answers["applicantType"] ?? answers["applicantCategory"] ?? applicant ?? "").trim().toLowerCase();
   const employmentType = who === "salaried" ? "SALARIED" : SELF_EMPLOYED_WORDS.includes(who) ? "SELF_EMPLOYED" : null;
-  const salary = answers["netSalary"] ? parseMoney(answers["netSalary"]) : null;
-  return { employmentType, monthlyIncome: salary && salary > 0 ? salary : null };
+  // a salary, or an NRI's monthly income: the customer's own figure
+  const income = parseMoney(answers["netSalary"] ?? "") ?? parseMoney(answers["nriIncome"] ?? "");
+  const employer = (answers["employerName"] ?? "").trim();
+  return { employmentType, monthlyIncome: income && income > 0 ? income : null, employerName: employer && !/^(not sure|not given|other \(not specified\))/i.test(employer) ? employer.slice(0, 120) : null };
 }
 
 /**
@@ -222,9 +340,10 @@ export function reviewReasons(loanSlug: string | null | undefined, answers: Answ
     } else if (/is any amount overdue/i.test(f.label) && v === "Yes") say("An amount is overdue on the present facility");
     else if (/cheque returns or missed instalments/i.test(f.label) && /more often/i.test(v)) say("Cheque returns or missed instalments, more than once or twice");
     else if (/late or missed emi or card payments/i.test(f.label) && /more often/i.test(v)) say("Late or missed payments in the last year, more than once or twice");
-    else if (/anything on your credit report/i.test(f.label) && /write-off|settlement|overdue|cheque bounce/i.test(v)) say(`Credit report concern: ${v}`);
+    else if (/anything on your credit report|overdue or settlement on your credit/i.test(f.label) && /write-off|settlement|overdue|cheque bounce/i.test(v)) say(`Credit report concern: ${v}`);
     else if (/declined before/i.test(f.label) && v === "Yes") say("A similar application was declined before");
-    else if (/whose name is the property in/i.test(f.label) && v !== "My own name") say("The property is not in the applicant's own name");
+    else if (/where does that application stand/i.test(f.label) && /declin|reject/i.test(v)) say("An application with another lender was declined");
+    else if (/whose name is the property in|owner of the property|ownership and loan on it/i.test(f.label) && !/^(My own name|Owned by me|Being purchased|No loan on it|Loan running on it)$/.test(v)) say("The property is not in the applicant's own name");
     else if (/is the title clear/i.test(f.label) && !/^Yes/.test(v)) say("Property title is not confirmed clear");
   }
   return out;
@@ -259,4 +378,49 @@ export function sharedAnswers(fromSlug: string | null | undefined, toSlug: strin
     if (to.fields.some((t) => t.key === f.key && t.label === f.label && t.section === f.section)) out.push({ label: f.label, value: v });
   }
   return out;
+}
+
+/** Lower case, with punctuation and spacing flattened, so words quoted from a message can be found in it. */
+const flat = (t: string) => t.toLowerCase().replace(/[\s"'\u201c\u201d\u2018\u2019.,!?;:()\-\u2013\u2014]+/g, " ").trim();
+
+/**
+ * Did the customer really say this? The AI must quote the words that give an answer; if the quote is not in the customer's
+ * message the answer is dropped. This stops a message that is a question, a complaint or a correction from being taken as
+ * the answer to whatever happens to be open ("not ₹2 crore" must never become "Not sure").
+ */
+export function supportedBy(message: string, evidence: unknown): boolean {
+  if (typeof evidence !== "string") return false;
+  const e = flat(evidence);
+  return e.length >= 2 && flat(message).includes(e);
+}
+
+const LABEL_STOP = new Set(["your", "what", "have", "does", "with", "that", "this", "there", "from", "every", "month", "monthly", "amount", "approximate", "exact", "currently", "still", "roughly", "about", "give", "tell", "please", "many", "much", "long", "been", "into", "they", "them", "their", "where", "which", "when", "anything", "know", "like"]);
+
+/** Does the message use a key word of the question? A fact volunteered out of turn is only taken when it clearly belongs to that question. */
+export function sharesWordWith(label: string, message: string): boolean {
+  const m = flat(message);
+  return flat(label)
+    .split(" ")
+    .filter((w) => w.length >= 4 && !LABEL_STOP.has(w))
+    .some((w) => m.includes(w.slice(0, Math.max(4, w.length - 2))));
+}
+
+/**
+ * Something the customer said that disagrees with an answer already saved (an age of 60, then of 30). The saved answer is not
+ * replaced: a person confirms it. Returns "Label: saved X, now says Y" lines.
+ */
+export function conflicts(loanSlug: string, saved: Answers, said: { key: string; value: string }[]): string[] {
+  const loan = loanFor(loanSlug);
+  if (!loan) return [];
+  const out: string[] = [];
+  for (const a of said) {
+    const field = loan.fields.find((f) => f.key === a.key);
+    const before = (saved[a.key] ?? "").trim();
+    if (!field || !before || /^Not (sure|given)/i.test(before) || field.kind === "text") continue;
+    const checked = checkAnswer(field, a.value);
+    if (!checked.ok || checked.value === before) continue;
+    const line = `${field.label}: saved "${before}", now says "${checked.value}"`;
+    if (!out.includes(line)) out.push(line);
+  }
+  return out.slice(0, 5);
 }

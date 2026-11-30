@@ -1,3 +1,4 @@
+import { SettingsService } from "../settings/settings.service";
 import {
   BadRequestException,
   HttpException,
@@ -48,6 +49,7 @@ export class IdRecoveryService {
     private sender: OtpSenderService,
     private alerts: AlertsService,
     config: ConfigService,
+    private settings: SettingsService,
   ) {
     this.secret = config.get<string>("JWT_SECRET") ?? "";
     const code = (config.get<string>("CHAT_OTP_TEST_CODE") ?? "").trim();
@@ -96,6 +98,15 @@ export class IdRecoveryService {
       select: { portalAccessCode: true },
     });
     return files.flatMap((f) => (f.portalAccessCode ? [f.portalAccessCode] : []));
+  }
+
+  /** In an email a client's access code goes with its GCS ID, as both are asked for on the tracking page. */
+  private async withNumbers(codes: string[]) {
+    const files = await this.prisma.application.findMany({ where: { portalAccessCode: { in: codes } }, select: { seq: true, createdAt: true, portalAccessCode: true } });
+    return codes.map((code) => {
+      const f = files.find((x) => x.portalAccessCode === code);
+      return f ? `${this.settings.applicationNo(f.seq, f.createdAt)} | ${code}` : code;
+    });
   }
 
   async sendCode(dto: SendIdCodeDto, ip?: string) {
@@ -204,7 +215,7 @@ export class IdRecoveryService {
     // The ID goes to the email on file; with none on file, to WhatsApp if that is set up.
     const email = await this.emailFor(dto.kind, dto.phone);
     if (email) {
-      if (!(await this.alerts.gcsIdEmail(email, dto.kind, ids))) throw trouble;
+      if (!(await this.alerts.gcsIdEmail(email, dto.kind, dto.kind === "client" ? await this.withNumbers(ids) : ids))) throw trouble;
       return { sent: true, via: "email" };
     }
     if (this.sender.whatsappIdReady) {

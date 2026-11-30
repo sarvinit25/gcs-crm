@@ -6,9 +6,11 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatAmount, formatDate, humanize } from "../lib/format";
 import { ConditionsEditor, ProgramsEditor, programLine, type Conditions, type Program } from "./policy-extras-editor";
+import { CriteriaEditor, MatchFieldsManager, type Criteria } from "./match-fields-ui";
 import { Modal } from "./modal";
 import { PageHeader } from "./app-shell";
 import { TableSkeleton } from "./skeleton";
+import { ask } from "./confirm";
 
 type Freshness = "OK" | "DUE" | "STALE" | "NEVER";
 type Band = { upTo: number | null; value: number };
@@ -51,6 +53,7 @@ export type PolicyRow = {
   notes: string | null;
   programs?: Program[] | null;
   conditions?: Conditions | null;
+  criteria?: Criteria | null;
   freshness: Freshness;
   _count?: { exceptions: number };
 };
@@ -160,6 +163,7 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   const [allIndia, setAllIndia] = useState(policy?.allIndia ?? false);
   const [programs, setPrograms] = useState<Program[]>(policy?.programs ?? []);
   const [conditions, setConditions] = useState<Conditions>(policy?.conditions ?? {});
+  const [criteria, setCriteria] = useState<Criteria>(policy?.criteria ?? {});
 
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
@@ -210,6 +214,7 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       notes: text("notes") || null,
       programs: programs.filter((p) => p.name.trim()).length ? programs.filter((p) => p.name.trim()) : null,
       conditions: Object.keys(conditions).length ? conditions : null,
+      criteria: Object.keys(criteria).length ? criteria : null,
       ...(policy ? { reason: text("reason") || undefined } : {}),
     };
     save.mutate(body);
@@ -317,6 +322,9 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
 
         <p className={section}>Programs</p>
         <ProgramsEditor value={programs} onChange={setPrograms} />
+
+        <p className={section}>Rules on your own match fields</p>
+        <CriteriaEditor value={criteria} onChange={setCriteria} />
 
         <p className={section}>Other conditions</p>
         <ConditionsEditor value={conditions} onChange={setConditions} />
@@ -590,8 +598,10 @@ export function LenderPoliciesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const canEdit = user?.role === "ADMIN" || user?.role === "MANAGER";
-  const [tab, setTab] = useState<"policies" | "outcomes">("policies");
+  const [tab, setTab] = useState<"policies" | "outcomes" | "fields">("policies");
+  const products = useProducts();
   const [lenderId, setLenderId] = useState("");
+  const [productId, setProductId] = useState("");
   const [editing, setEditing] = useState<PolicyRow | "new" | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const lenders = useLenders();
@@ -614,16 +624,20 @@ export function LenderPoliciesPage() {
     },
   });
 
-  const all = list.data ?? [];
+  const every = list.data ?? [];
+  // One loan product at a time shows every lender that has rules for it.
+  const perProduct = new Map<string, { name: string; count: number }>();
+  for (const r of every) perProduct.set(r.loanProductId, { name: r.loanProduct.name, count: (perProduct.get(r.loanProductId)?.count ?? 0) + 1 });
+  const all = productId ? every.filter((r) => r.loanProductId === productId) : every;
   const needsCheck = (r: PolicyRow) => r.freshness === "STALE" || r.freshness === "NEVER";
   const needAttention = all.filter(needsCheck).length;
   const fromOcr = (r: PolicyRow) => Boolean(r.source?.startsWith("Flyer reading"));
   const rows = show === "attention" ? all.filter(needsCheck) : show === "ocr" ? all.filter(fromOcr) : all;
   const allShownPicked = rows.length > 0 && rows.every((r) => picked.has(r.id));
   const togglePick = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const confirmPicked = () => {
+  const confirmPicked = async () => {
     const ids = [...picked];
-    if (window.confirm(`You are confirming that you have checked these ${ids.length} polic${ids.length === 1 ? "y" : "ies"} against each lender's current rules today. It is recorded under your name, and the matcher will start trusting ${ids.length === 1 ? "it" : "them"}.\n\nContinue?`)) verifyMany.mutate(ids);
+    if ((await ask(`You are confirming that you have checked these ${ids.length} polic${ids.length === 1 ? "y" : "ies"} against each lender's current rules today. It is recorded under your name, and the matcher will start trusting ${ids.length === 1 ? "it" : "them"}.\n\nContinue?`))) verifyMany.mutate(ids);
   };
 
   return (
@@ -635,20 +649,28 @@ export function LenderPoliciesPage() {
       />
       <div className="space-y-5 px-6 py-5">
         <div className="flex flex-wrap items-center gap-2">
-          {(["policies", "outcomes"] as const).map((t) => (
+          {(canEdit ? (["policies", "outcomes", "fields"] as const) : (["policies", "outcomes"] as const)).map((t) => (
             <button key={t} onClick={() => setTab(t)} className={clsx("rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition", tab === t ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40")}>
-              {t === "policies" ? "Policies" : "Case outcomes"}
+              {t === "policies" ? "Policies" : t === "outcomes" ? "Case outcomes" : "Match fields"}
             </button>
           ))}
           {tab === "policies" && (
-            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="field ml-auto w-56" aria-label="Filter by bank">
+            <select value={productId} onChange={(e) => { setProductId(e.target.value); setPicked(new Set()); }} className="field ml-auto w-64" aria-label="Filter by loan product">
+              <option value="">All loan products</option>
+              {[...perProduct].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, p]) => <option key={id} value={id}>{p.name} ({p.count})</option>)}
+            </select>
+          )}
+          {tab === "policies" && (
+            <select value={lenderId} onChange={(e) => setLenderId(e.target.value)} className="field w-56" aria-label="Filter by bank">
               <option value="">All banks &amp; NBFCs</option>
               {(lenders.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           )}
         </div>
 
-        {tab === "outcomes" ? (
+        {tab === "fields" ? (
+          <MatchFieldsManager products={(products.data ?? []).map((p) => ({ slug: p.slug, name: p.name }))} />
+        ) : tab === "outcomes" ? (
           <OutcomesTab canEdit={canEdit} />
         ) : (
           <>
@@ -671,6 +693,12 @@ export function LenderPoliciesPage() {
               )}
             </div>
             {verifyMany.isError && <p className="text-[13px] font-medium text-red-700">{(verifyMany.error as Error).message}</p>}
+            {productId && (
+              <p className="text-[13px] font-semibold text-navy">
+                {new Set(all.map((r) => r.lender.name)).size} lender{new Set(all.map((r) => r.lender.name)).size === 1 ? "" : "s"} for {perProduct.get(productId)?.name ?? "this loan product"}
+                <button type="button" className="ml-2 text-[12px] font-semibold text-muted underline" onClick={() => setProductId("")}>Show all products</button>
+              </p>
+            )}
             <section className="card overflow-x-auto">
               {list.isLoading ? (
                 <TableSkeleton rows={5} cols={6} />
@@ -687,7 +715,7 @@ export function LenderPoliciesPage() {
                       <tr key={p.id} className={clsx("border-t border-line", !p.active && "opacity-50", picked.has(p.id) && "bg-emerald-50/50")}>
                         {canEdit && <td className="py-2.5 pl-4"><input type="checkbox" aria-label={`Select ${p.lender.name} ${p.loanProduct.name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} /></td>}
                         <td className="px-4 py-2.5 font-semibold text-navy">{p.lender.name}</td>
-                        <td className="px-4 py-2.5">{p.loanProduct.name} <span className="text-[11px] text-muted">v{p.version}</span>
+                        <td className="px-4 py-2.5"><button type="button" className="font-medium hover:underline" title={`Show every lender for ${p.loanProduct.name}`} onClick={() => { setProductId(p.loanProductId); setPicked(new Set()); }}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
                           {p.source?.startsWith("Flyer reading") && (
                             <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-700" title={p.source}>OCR</span>
                           )}

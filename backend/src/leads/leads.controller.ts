@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Put, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Throttle } from "@nestjs/throttler";
 import { Role } from "@prisma/client";
@@ -9,12 +9,14 @@ import { LeadsService } from "./leads.service";
 import { TurnstileService } from "./turnstile.service";
 import { AlertsService } from "../alerts/alerts.service";
 import {
+  AddRequirementDto,
   BulkLeadsDto,
   CreateFollowUpDto,
   CreateLeadDto,
   ListArchivedLeadsQuery,
   ListLeadsQuery,
   PublicLeadDto,
+  SaveAnswerDto,
   LeadFollowUpDto,
   UpdateLeadDto,
 } from "./dto/lead.dto";
@@ -102,6 +104,12 @@ export class LeadsController {
     return this.leads.archiveView(query, user);
   }
 
+  /** The answers people actually gave to one form question, with how many, for the leads filter. */
+  @Get("answer-values")
+  answerValues(@Query("question") question: string, @CurrentUser() user: AuthUser) {
+    return this.leads.answerValues(question ?? "", user);
+  }
+
   @Get("answer-questions")
   answerQuestions(@CurrentUser() user: AuthUser) {
     return this.leads.answerQuestions(user);
@@ -115,6 +123,26 @@ export class LeadsController {
   @Get("duplicates")
   duplicates(@Query("phone") phone: string | undefined, @CurrentUser() user: AuthUser) {
     return this.leads.findDuplicates(phone ?? "", user);
+  }
+
+  @Get(":id/questions")
+  questions(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leads.openQuestions(id, user);
+  }
+
+  @Post(":id/requirements")
+  addRequirement(@Param("id") id: string, @Body() dto: AddRequirementDto, @CurrentUser() user: AuthUser) {
+    return this.leads.addRequirement(id, dto, user);
+  }
+
+  @Delete(":id/requirements/:requirementId")
+  removeRequirement(@Param("id") id: string, @Param("requirementId") requirementId: string, @CurrentUser() user: AuthUser) {
+    return this.leads.removeRequirement(id, requirementId, user);
+  }
+
+  @Put(":id/answers")
+  saveAnswer(@Param("id") id: string, @Body() dto: SaveAnswerDto, @CurrentUser() user: AuthUser) {
+    return this.leads.saveStaffAnswer(id, dto, user);
   }
 
   @Get(":id")
@@ -168,10 +196,18 @@ export class LeadsController {
     return this.leads.update(id, dto, user, ip);
   }
 
+  /** What deleting this lead would take with it. */
+  @Get(":id/delete-preview")
+  @Roles(Role.ADMIN)
+  deletePreview(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leads.deletePreview(id, user);
+  }
+
+  /** `?withFile=true` confirms that a loan file on the lead is deleted with it. */
   @Delete(":id")
   @Roles(Role.ADMIN)
-  remove(@Param("id") id: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.leads.remove(id, user, ip);
+  remove(@Param("id") id: string, @Query("withFile") withFile: string | undefined, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leads.remove(id, user, ip, withFile === "true");
   }
 
   @Post(":id/archive")

@@ -1,3 +1,4 @@
+import { CustomerSheetModule } from "./customer-sheet/customer-sheet.module";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
@@ -77,6 +78,7 @@ import { LoanProfileModule } from "./loan-profile/loan-profile.module";
     HealthModule,
     DashboardModule,
     ApplicationsModule,
+    CustomerSheetModule,
     LendersModule,
     LenderPoliciesModule,
     LenderOffersModule,

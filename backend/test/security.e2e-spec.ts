@@ -112,8 +112,8 @@ describe("security hardening", () => {
       for (let i = 0; i < 5; i++) expect((await post("/partner/auth/login", undefined, { phone: "9000012001", password: "WrongPass#12345" })).status).toBe(401);
       expect((await post("/partner/auth/login", undefined, { phone: "9000012001", password: "PartnerPass#1234" })).status).toBe(429);
 
-      for (let i = 0; i < 5; i++) expect((await post("/borrower/auth/login", undefined, { phone: "9000012002", accessCode: "WRONGCODE" })).status).toBe(401);
-      expect((await post("/borrower/auth/login", undefined, { phone: "9000012002", accessCode: "WRONGCODE" })).status).toBe(429);
+      for (let i = 0; i < 5; i++) expect((await post("/borrower/auth/login", undefined, { gcsId: "GCS-2026-99999", accessCode: "WRONGCODE" })).status).toBe(401);
+      expect((await post("/borrower/auth/login", undefined, { gcsId: "GCS-2026-99999", accessCode: "WRONGCODE" })).status).toBe(429);
     });
   });
 
@@ -172,12 +172,12 @@ describe("security hardening", () => {
         applicants: [{ name: "Revoke Borrower", phone: "9000013002", isPrimary: true }],
       })).body;
       const code = (await get(`/applications/${application.id}`, admin)).body.portalAccessCode;
-      const bToken = (await post("/borrower/auth/login", undefined, { phone: "9000013002", accessCode: code })).body.accessToken;
+      const bToken = (await post("/borrower/auth/login", undefined, { gcsId: application.applicationNo, accessCode: code })).body.accessToken;
       expect((await get("/borrower/me", bToken)).status).toBe(200);
       const fresh = (await post(`/applications/${application.id}/portal-access-code`, admin)).body.portalAccessCode;
       expect((await get("/borrower/me", bToken)).status).toBe(401);
-      expect((await post("/borrower/auth/login", undefined, { phone: "9000013002", accessCode: code })).status).toBe(401);
-      expect((await post("/borrower/auth/login", undefined, { phone: "9000013002", accessCode: fresh })).status).toBe(201);
+      expect((await post("/borrower/auth/login", undefined, { gcsId: application.applicationNo, accessCode: code })).status).toBe(401);
+      expect((await post("/borrower/auth/login", undefined, { gcsId: application.applicationNo, accessCode: fresh })).status).toBe(201);
     });
   });
 

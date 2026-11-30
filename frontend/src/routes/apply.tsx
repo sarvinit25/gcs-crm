@@ -12,6 +12,8 @@ import {
   STEPS, STEP_OF, fieldErrors, firstStepWithProblem, formatBytes, fromServer, isBusiness, tenureInWords, toPayload, yearsBefore,
   type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
+import type { SheetDefinitions } from "../lib/customer-sheet";
+import { SheetInputs, SheetLoans, SheetPeople } from "../components/sheet-inputs";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -24,9 +26,10 @@ type Open = {
   product: string;
   phone: string | null;
   form: ServerForm;
+  sheetFields: SheetDefinitions;
   checklist: { label: string; description?: string | null; category: string; received: boolean }[];
   categories: string[];
-  documents: { id: string; category: string; fileName: string; sizeBytes: number }[];
+  documents: { id: string; category: string; item?: string | null; fileName: string; sizeBytes: number }[];
   limits: { maxFileMb: number; maxFiles: number; referencesRequired: number };
 };
 type CodeGate = { state: "code"; company: Company; applicationNo: string; emailHint: string; validMinutes: number };
@@ -342,6 +345,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               <input type="checkbox" className="h-4 w-4 accent-navy" checked={values.isNRI} onChange={(e) => set("isNRI", e.target.checked)} />
               I am a Non-Resident Indian (NRI)
             </label>
+            <Extra title="Personal details the bank will ask for (optional)">
+              <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+            </Extra>
+            <Extra title="Is someone applying with you? Add a co-applicant (optional)">
+              <SheetPeople fields={[...view.sheetFields.coApplicant, ...view.sheetFields.personal, ...view.sheetFields.business]} people={values.sheet.coApplicants} onChange={(coApplicants) => set("sheet", { ...values.sheet, coApplicants })} />
+            </Extra>
           </>
         )}
 
@@ -377,6 +386,11 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 </select>
               </Field>
             )}
+            {values.employmentType && values.employmentType !== "OTHER" && (
+              <Extra title="Company or business details (optional)">
+                <SheetInputs fields={view.sheetFields.business} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+              </Extra>
+            )}
             <Field label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
               <input className="field" inputMode="numeric" value={values.monthlyIncome} onChange={(e) => set("monthlyIncome", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("monthlyIncome")} />
             </Field>
@@ -397,6 +411,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <Field label="What is the loan for? (optional)">
               <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} />
             </Field>
+            <Extra title="Property being mortgaged or bought, if any (optional)">
+              <SheetInputs fields={view.sheetFields.property} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            </Extra>
+            <Extra title="Loans you are already repaying (optional)">
+              <SheetLoans fields={view.sheetFields.loan} loans={values.sheet.loans} onChange={(loans) => set("sheet", { ...values.sheet, loans })} />
+            </Extra>
           </>
         )}
 
@@ -416,6 +436,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
+                <Field label="Kind of reference">
+                  <select className="field" value={r.kind ?? "PERSONAL"} onChange={(e) => set("references", values.references.map((x, j) => (j === i ? { ...x, kind: e.target.value } : x)))}>
+                    <option value="PERSONAL">Personal (friend or relative)</option>
+                    <option value="TRADE">Trade (a client or supplier of your business)</option>
+                  </select>
+                </Field>
                 {(["name", "phone", "relation", "address"] as const).map((k) => (
                   <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How do they know you? (optional)", address: "Address (optional)" }[k]}>
                     <input
@@ -430,7 +456,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 ))}
               </div>
             ))}
-            {values.references.length < 4 && (
+            {values.references.length < 6 && (
               <button type="button" className="btn-ghost w-full" onClick={() => { set("references", [...values.references, { name: "", phone: "", relation: "", address: "" }]); touch("references"); }}>
                 <Plus className="h-4 w-4" /> Add {values.references.length ? "another" : "a"} reference
               </button>
@@ -481,6 +507,16 @@ function Wizard({ token, view }: { token: string; view: Open }) {
   );
 }
 
+/** Optional boxes, kept folded so the form stays short for those who skip them. */
+function Extra({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="rounded-lg border border-line p-3">
+      <summary className="cursor-pointer text-[13px] font-semibold text-navy">{title}</summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
+
 function Summary({ values, view, errors, onEdit }: { values: FormValues; view: Open; errors: Record<string, string>; onEdit: (s: StepIndex) => void }) {
   const rows: { label: string; value: string; field: string }[] = [
     { label: "Name", value: values.name, field: "name" },
@@ -490,6 +526,7 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
     { label: "Work", value: values.employmentType ? `${EMPLOYMENT_TYPE_LABEL[values.employmentType]}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
     { label: "Monthly income", value: values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))}` : "", field: "monthlyIncome" },
     { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}${values.tenureMonths ? ` · ${tenureInWords(Number(values.tenureMonths))}` : ""}` : "", field: "requestedAmount" },
+    ...(values.sheet.coApplicants.some((c) => c.name?.trim()) ? [{ label: "Co-applicants", value: values.sheet.coApplicants.map((c) => c.name?.trim()).filter(Boolean).join(", "), field: "name" }] : []),
     { label: "References", value: values.references.filter((r) => r.name && r.phone).map((r) => r.name).join(", "), field: "references" },
     { label: "Documents", value: `${view.documents.length} uploaded`, field: "" },
   ];
@@ -606,16 +643,17 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
   const [other, setOther] = useState(view.categories[0] ?? "Other");
   const full = view.documents.length >= view.limits.maxFiles;
 
-  const upload = async (file: File, category: string) => {
+  const upload = async (file: File, category: string, item?: string) => {
     setError(null);
     if (file.size > view.limits.maxFileMb * 1024 * 1024) {
       setError(`"${file.name}" is larger than ${view.limits.maxFileMb} MB. Please upload a smaller file or a photo of it.`);
       return;
     }
-    setBusy(category);
+    setBusy(item ?? category);
     try {
       const body = new FormData();
       body.append("category", category);
+      if (item) body.append("item", item);
       body.append("file", file);
       await formApi(token, "/documents", { method: "POST", body });
       onChanged();
@@ -635,9 +673,9 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
     }
   };
 
-  const picker = (category: string, label: string) => (
+  const picker = (category: string, label: string, item?: string) => (
     <label className={clsx("btn-ghost cursor-pointer", (full || busy !== null) && "pointer-events-none opacity-60")}>
-      {busy === category ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {label}
+      {busy === (item ?? category) ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {label}
       <input
         type="file"
         className="sr-only"
@@ -646,7 +684,7 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
-          if (f) void upload(f, category);
+          if (f) void upload(f, category, item);
         }}
       />
     </label>
@@ -670,7 +708,8 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
   const [tab, setTab] = useState<string>(() => view.checklist.find((i) => !i.received)?.category ?? kinds[0] ?? "Anything else");
   const active = tabs.includes(tab) ? tab : tabs[0]!;
   const complete = (category: string) => view.checklist.filter((i) => i.category === category).every((i) => i.received);
-  const seen = new Set<string>();
+  // Files of the open kind that belong to no particular line are listed under the lines.
+  const loose = view.documents.filter((d) => d.category === active && !view.checklist.some((i) => i.category === active && i.label === d.item));
 
   return (
     <>
@@ -689,8 +728,7 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
       {active !== "Anything else" && view.checklist.some((i) => i.category === active) && (
         <ul className="space-y-3">
           {view.checklist.filter((i) => i.category === active).map((item, i) => {
-            const mine = seen.has(item.category) ? [] : view.documents.filter((d) => d.category === item.category);
-            seen.add(item.category);
+            const mine = view.documents.filter((d) => d.category === item.category && d.item === item.label);
             return (
               <li key={`${item.category}-${i}`} className="rounded-lg border border-line p-3">
                 <div className="flex items-start justify-between gap-3">
@@ -699,13 +737,19 @@ function DocumentsStep({ token, view, onChanged }: { token: string; view: Open; 
                     {item.description && <p className="mt-0.5 text-[12px] text-muted">{item.description}</p>}
                     {item.received && <p className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold text-emerald-700"><Check className="h-3 w-3" /> Received</p>}
                   </div>
-                  {picker(item.category, mine.length || item.received ? "Add more" : "Upload")}
+                  {picker(item.category, mine.length || item.received ? "Add more" : "Upload", item.label)}
                 </div>
                 {mine.length > 0 && <ul className="mt-2 space-y-1.5">{mine.map(fileRow)}</ul>}
               </li>
             );
           })}
         </ul>
+      )}
+      {active !== "Anything else" && loose.length > 0 && (
+        <div className="rounded-lg border border-line p-3">
+          <p className="text-[13px] font-semibold text-navy">Other files here</p>
+          <ul className="mt-2 space-y-1.5">{loose.map(fileRow)}</ul>
+        </div>
       )}
       {active === "Anything else" && (
       <div className="rounded-lg border border-dashed border-line p-3">

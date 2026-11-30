@@ -29,3 +29,38 @@ describe("stopping and resuming the questions", () => {
     for (const t of ["hi", "hello", "what is the rate", "ok thanks"]) expect(RESUME_ASKING.test(t)).toBe(false);
   });
 });
+
+describe("a change typed in the middle of the questions", () => {
+  const { IntakeService } = jest.requireActual("./intake.service");
+  const chat = (said: string, shown = "Other regular monthly income?") => {
+    const updates: { data: Record<string, unknown> }[] = [];
+    const answers: unknown[] = [];
+    const prisma = {
+      lead: { findUnique: async () => ({ name: "Test", city: "Pune", amount: 5000000, loanProduct: { slug: "balance-transfer", name: "Balance Transfer" }, answers: [] }), update: async (a: { data: Record<string, unknown> }) => { updates.push(a); return {}; } },
+      loanProduct: { findUnique: async () => ({ id: "p" }) },
+      leadAnswer: { upsert: async (a: unknown) => { answers.push(a); return {}; }, findUnique: async () => ({ value: "x" }) },
+      whatsAppConversation: { update: async () => ({}) },
+      whatsAppMessage: { findMany: async () => [{ direction: "IN", type: "text", body: said }, { direction: "OUT", type: "text", body: shown }], findFirst: async () => ({ body: said }) },
+    };
+    (global as { fetch: unknown }).fetch = jest.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ body: "Noted.", option_titles: [], menu_label: "Choose" }) } }] }) }));
+    const svc = new IntakeService(prisma as never, { get: () => "x" } as never, { get: () => "key" } as never);
+    return { svc, updates, answers, send: (id?: string) => svc.reply({ id: "c", leadId: "l", name: "Test" }, id) };
+  };
+
+  it("changes the amount when told to", async () => {
+    const c = chat("make the amount 70 lakh");
+    await c.send();
+    expect(c.updates.map((u) => u.data.amount)).toContain(7000000);
+  });
+  it("asks before changing the city on a passing mention, and changes it on yes", async () => {
+    const ask = chat("i am in Nashik");
+    const reply = await ask.send();
+    expect(reply.text).toBe("Shall I change your city from Pune to Nashik?");
+    expect(ask.updates.some((u) => u.data.city)).toBe(false);
+    for (const [said, id] of [["i am in Nashik", "city:set:Nashik"], ["yes", undefined]] as const) {
+      const yes = chat(said, "Shall I change your city from Pune to Nashik?");
+      await yes.send(id);
+      expect(yes.updates.map((u) => u.data.city)).toContain("Nashik");
+    }
+  });
+});

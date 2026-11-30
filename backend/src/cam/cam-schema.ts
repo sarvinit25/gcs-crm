@@ -11,6 +11,8 @@ export const FAMILY_LABEL: Record<Family, string> = {
   OTHER: "Other loan",
 };
 
+import { MASTER_SECTIONS } from "./cam-master-schema";
+
 export type FieldType = "text" | "longtext" | "number" | "money" | "percent" | "date" | "select" | "yesno" | "phone" | "email";
 
 /** Show this only while another answer is one of these values. `path` is "sectionId.fieldKey". */
@@ -41,6 +43,8 @@ export type Section = {
   show?: Cond;
   fields: Field[];
   tables: Table[];
+  /** Optional boxes that do not count towards how much of the CAM is filled. */
+  extra?: boolean;
 };
 
 const YES_NO = ["Yes", "No"];
@@ -133,6 +137,7 @@ export const SECTIONS: Section[] = [
       { key: "otherIncome", label: "Other monthly income: rent, interest, bonus averaged (₹)", type: "money", show: { path: "income.profile", in: ["Salaried"] } },
       { key: "salaryMode", label: "How is the salary paid?", type: "select", options: ["Bank transfer", "Part bank, part cash", "Cash", "Cheque"], show: { path: "income.profile", in: ["Salaried"] } },
       // self-employed
+      { key: "declaredMonthly", label: "Your own income a month, as in your income tax return (₹)", type: "money", hint: "Your personal income, not the firm's profit.", show: { path: "income.profile", in: SELF } },
       { key: "businessName", label: "Business / practice name", type: "text", core: true, show: { path: "income.profile", in: SELF } },
       { key: "constitution", label: "Type of firm", type: "select", options: ["Proprietorship", "Partnership", "Private Limited", "LLP", "Other"], core: true, show: { path: "income.profile", in: SELF } },
       { key: "nature", label: "What the business does", type: "text", core: true, show: { path: "income.profile", in: SELF } },
@@ -239,6 +244,8 @@ export const SECTIONS: Section[] = [
     families: "all",
     fields: [
       { key: "mainBank", label: "Main bank", type: "text", core: true },
+      { key: "accountRef", label: "Account the first table is from", type: "text", hint: "Bank and last 4 digits" },
+      { key: "accountRef2", label: "Second account (for example the firm's)", type: "text", hint: "Bank and last 4 digits" },
       { key: "accountType", label: "Account type", type: "select", options: ["Savings", "Current", "Overdraft / cash credit"] },
       { key: "accountSince", label: "Account open since (year)", type: "number" },
       { key: "otherAccounts", label: "Other bank accounts you use (bank and type)", type: "longtext" },
@@ -250,6 +257,20 @@ export const SECTIONS: Section[] = [
         label: "Month-wise banking",
         maxRows: 12,
         startRows: 6,
+        columns: [
+          { key: "month", label: "Month (e.g. Oct 2026)", type: "text" },
+          { key: "credits", label: "Total credits (₹)", type: "money" },
+          { key: "debits", label: "Total debits (₹)", type: "money" },
+          { key: "avgBalance", label: "Average balance (₹)", type: "money" },
+          { key: "minBalance", label: "Lowest balance (₹)", type: "money" },
+          { key: "returns", label: "Cheque / EMI returns", type: "number" },
+        ],
+      },
+      {
+        key: "months2",
+        label: "Month-wise banking, second account",
+        maxRows: 12,
+        startRows: 0,
         columns: [
           { key: "month", label: "Month (e.g. Oct 2026)", type: "text" },
           { key: "credits", label: "Total credits (₹)", type: "money" },
@@ -395,6 +416,9 @@ export const SECTIONS: Section[] = [
       { key: "valuer2Value", label: "Valuer 2, market value (₹)", type: "money" },
       { key: "technicalNote", label: "Technical report remarks", type: "longtext" },
       { key: "legalNote", label: "Legal / title search remarks", type: "longtext" },
+      { key: "ecYears", label: "Encumbrance / search report: years covered", type: "number", hint: "How far back the search goes, for example 13 or 30 years." },
+      { key: "ecCharges", label: "Does it show any mortgage, charge, court case or dispute?", type: "yesno" },
+      { key: "ecDetails", label: "What the search report shows", type: "longtext", show: { path: "valuation.ecCharges", in: ["Yes"] } },
       { key: "approvedPlan", label: "Approved plan available?", type: "yesno" },
       { key: "marketability", label: "Marketability of the property", type: "select", options: ["Good", "Average", "Poor"] },
     ],
@@ -463,6 +487,7 @@ export const SECTIONS: Section[] = [
       { key: "tvr", label: "Telephone verification", type: "select", options: ["Pending", "Positive", "Negative", "Refer", "Not required"] },
       { key: "rcu", label: "Document / income check (RCU)", type: "select", options: ["Pending", "Clear", "Fraud suspected", "Not required"] },
       { key: "cibilCheck", label: "Credit bureau check", type: "select", options: ["Pending", "Positive", "Negative", "Refer", "Not required"] },
+      { key: "enquiries6m", label: "Credit enquiries in the last 6 months (from the bureau report)", type: "number", hint: "Recorded for the lender; no limit is applied here, because each lender sets its own." },
       { key: "dedupe", label: "Duplicate / earlier application check", type: "select", options: ["Pending", "Clear", "Found earlier case", "Not required"] },
       { key: "negativeArea", label: "Negative area check (residence and office)", type: "select", options: ["Pending", "Clear", "Negative area", "Not required"] },
       { key: "emailConfirmed", label: "Email confirmed", type: "yesno" },
@@ -518,10 +543,13 @@ export const SECTIONS: Section[] = [
       { key: "recommendedLenders", label: "Lenders to approach", type: "text" },
       { key: "recommendedAmount", label: "Recommended loan amount (₹)", type: "money" },
       { key: "recommendedTenure", label: "Recommended tenure (years)", type: "number" },
+      { key: "repaymentStructure", label: "Repayment structure to ask the lender for", type: "select", options: ["Regular EMI", "Step-up EMI (smaller EMIs first)", "Step-down EMI", "Moratorium, then EMI", "Balloon / bullet payment at the end", "Other"], hint: "Recorded for the lender proposal. The eligibility figures still assume a regular EMI." },
+      { key: "moratoriumMonths", label: "Moratorium (months before the first EMI)", type: "number", show: { path: "remarks.repaymentStructure", in: ["Moratorium, then EMI"] } },
+      { key: "structureNote", label: "Structure details and why it suits this customer", type: "longtext", show: { path: "remarks.repaymentStructure", in: ["Step-up EMI (smaller EMIs first)", "Step-down EMI", "Moratorium, then EMI", "Balloon / bullet payment at the end", "Other"] } },
       { key: "assumedRate", label: "Rate to assume for the calculations (% a year)", type: "percent", hint: "Leave blank to use the default for this loan type" },
       { key: "foirCeiling", label: "Repayment ceiling to assume (% of income)", type: "percent", hint: "Leave blank to use the default for this loan type" },
       { key: "conditions", label: "Conditions / notes for the lender", type: "longtext" },
-      { key: "incomeProgram", label: "Which income to use for the repayment capacity", type: "select", options: ["Cash profit (default)", "Net profit program", "Gross margin program", "Highest of the programs"], hint: "Lenders use different programs. The Income programs sheet shows all of them side by side." },
+      { key: "incomeProgram", label: "Which income to use for the repayment capacity", type: "select", options: ["Cash profit (default)", "Applicant's own income tax return", "Net profit program", "Gross margin program", "Highest of the programs"], hint: "Lenders use different programs. The Income programs sheet shows all of them side by side." },
     ],
     tables: [
       {
@@ -538,6 +566,8 @@ export const SECTIONS: Section[] = [
     ],
   },
 ];
+
+SECTIONS.push(...MASTER_SECTIONS);
 
 export const SECTION_BY_ID = new Map(SECTIONS.map((s) => [s.id, s]));
 
@@ -654,7 +684,7 @@ export function progress(family: Family, data: CamData, forCustomer = false): nu
   let total = 0;
   let done = 0;
   for (const s of sectionsFor(family, forCustomer)) {
-    if (!visible(s.show, data)) continue;
+    if (s.extra || !visible(s.show, data)) continue;
     for (const f of s.fields) {
       if (!visible(f.show, data)) continue;
       total += 1;

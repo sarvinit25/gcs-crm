@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { AttendanceService } from "./attendance.service";
 import {
+  BulkMarkDto,
   BulkPresentDto,
   MarkAttendanceDto,
   MonthQuery,
@@ -49,6 +50,11 @@ export class AttendanceController {
   @Post("bulk-present")
   bulkPresent(@Body() dto: BulkPresentDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.attendance.bulkPresent(dto.date, user, ip);
+  }
+
+  @Post("bulk")
+  bulk(@Body() dto: BulkMarkDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.attendance.bulkMark(dto.date, dto.status, user, ip);
   }
 }
 

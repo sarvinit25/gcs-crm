@@ -188,8 +188,186 @@ const LEAD_DATE = /^\s*(\d{1,2}[\s/.-]+(?:\d{1,2}|[A-Za-z]{3})[A-Za-z]*[\s/.-]+\
 const TAIL_MONEY = /((?:\s*-?\d[\d,]*\.\d{2}(?:\s?(?:Cr|Dr)\b\.?)?){1,4})\s*$/i;
 const MONEY_TOKEN = /-?\d[\d,]*\.\d{2}(?:\s?(?:Cr|Dr)\b\.?)?/gi;
 
+/** A money figure with Indian or western commas, exactly two decimals. */
+const FIGURE = String.raw`\d{1,3}(?:,\d{2,3})*\.\d{2}`;
+const BARE_DATE = /^\d{2}[-/.]\d{2}[-/.]\d{4}$/;
+/** The amount and the running balance alone on a line, with or without a space between them: "334.65 1,06,865.60". */
+const GLUED = new RegExp(`^(${FIGURE}) ?(${FIGURE})$`);
+/** The same layout's one-line entries: date, a short narration, amount and balance. */
+const ONE_LINE = new RegExp(String.raw`^(\d{2}[-/.]\d{2}[-/.]\d{4}) (.*?) ?(${FIGURE}) (${FIGURE})$`);
+
+/**
+ * The layout where most transactions are blocks: the date on its own line, the narration over several lines, then the amount and
+ * balance on the last line; some entries sit on one line (ICICI savings statements print like this).
+ */
+function fromBlocks(lines: string[]): Raw[] {
+  const out: Raw[] = [];
+  let date: Date | null = null;
+  let words: string[] = [];
+  for (const line of lines) {
+    const whole = ONE_LINE.exec(line);
+    if (whole) {
+      const on = parseDate(whole[1]);
+      if (on) out.push({ date: on, text: whole[2]!.slice(0, 300), amounts: [parseMoney(whole[3])!], balance: parseMoney(whole[4])! });
+      date = null;
+      continue;
+    }
+    if (BARE_DATE.test(line)) {
+      date = parseDate(line);
+      words = [];
+      continue;
+    }
+    if (!date) continue;
+    const g = GLUED.exec(line);
+    if (g) {
+      out.push({ date, text: words.join(" ").slice(0, 300), amounts: [parseMoney(g[1])!], balance: parseMoney(g[2])! });
+      date = null;
+      continue;
+    }
+    if (words.join(" ").length < 300) words.push(line);
+  }
+  return out;
+}
+
+/** Yes Bank: "03 Apr 202603 Apr 2026..." (date and value date run together). Axis: serial number, then both dates. */
+const RUNNING_START = [/^(\d{2} [A-Za-z]{3} \d{4})\d{2} [A-Za-z]{3} ?(?:20\d{2})?/, /^\d{1,4}?(\d{2}\/\d{2}\/\d{4})\s?\d{2}\/\d{2}\/\d{4}/];
+const PAIR_FIRST = new RegExp(`^(${FIGURE}) ?(${FIGURE})`);
+/** Any bank that prints an entry's date first (after a serial number, perhaps) and ends it with the amount and the balance as
+ * two separate figures, each maybe marked Cr or Dr: HDFC, SBI, Kotak, Bank of Baroda and most others. */
+const ANY_START = /^(?:\d{1,4}[ .)]+)?(\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ,]+\d{2,4})(?![\d,.])/;
+const SIGN = String.raw`(?:\s?\(?(?:CR|Cr|DR|Dr|cr|dr)\b\.?\)?)?`;
+/** A figure with or without commas: several banks print "10000.00". */
+const LOOSE = String.raw`(?:\d{1,3}(?:,\d{2,3})+|\d+)\.\d{2}`;
+const PAIR_SPACED = new RegExp(String.raw`^(.*?)(?<![\d,.])(-?${LOOSE}${SIGN})\s+(-?${LOOSE}${SIGN})$`);
+const BEFORE_ZERO = new RegExp(String.raw`^(.*?)(?<![\d,.])(${LOOSE})$`);
+
+/** The amount and the balance at the end of a line. A dash or "0.00" standing in the unused debit or credit column is passed over. */
+function pairAtEnd(rest: string): { text: string; amount: number; balance: number } | null {
+  const m = PAIR_SPACED.exec(rest.replace(/(^|\s)(?:-|0)(?=\s)/g, "$1").replace(/\s+/g, " ").trim());
+  if (!m) return null;
+  let text = m[1]!.trim();
+  let amount = Math.abs(parseMoney(m[2])!);
+  if (amount === 0) {
+    const other = BEFORE_ZERO.exec(text);
+    if (!other) return null;
+    text = other[1]!.trim();
+    amount = Math.abs(parseMoney(other[2])!);
+  }
+  return { text, amount, balance: parseMoney(m[3])! };
+}
+
+/**
+ * Statements where an entry starts with its dates and ends, some lines later, with the amount and the running balance run
+ * together. The change in the balance says which way the money went, and proves the amount even when a reference number is
+ * stuck to the front of it.
+ */
+function fromRunning(lines: string[], text: string, starts: RegExp[] = RUNNING_START): Raw[] {
+  // Banks word the carried-in balance differently, and some print it in a row with dashes in the other columns.
+  const opening = new RegExp(String.raw`(?:Opening\s*Balance|Balance\s*Brought\s*Forward|Brought\s*Forward|\bB\/F\b|Balance\s+as\s+on\s+\d{1,2}[-/ ](?:\d{1,2}|[A-Za-z]{3,9})[-/ ,]+\d{2,4})[\s:\-]*(?:INR|Rs\.?)?\s*(${LOOSE})`, "i").exec(text);
+  let prev: number | null = opening ? parseMoney(opening[1])! : null;
+  const out: Raw[] = [];
+  let date: Date | null = null;
+  let words: string[] = [];
+  for (const line of lines) {
+    const start = starts.map((r) => r.exec(line)).find(Boolean);
+    let rest = line;
+    if (start && parseDate(start[1])) {
+      date = parseDate(start[1]);
+      words = [];
+      rest = line.slice(start[0].length).trim();
+    }
+    if (!date) continue;
+    const spaced = pairAtEnd(rest);
+    if (spaced) {
+      const { amount, balance: after } = spaced;
+      const change = prev === null ? null : Math.round((after - prev) * 100) / 100;
+      if (change === null || Math.abs(Math.abs(change) - amount) < 0.011) {
+        const body = [...words, spaced.text].join(" ").trim().slice(0, 300);
+        if (change === null) out.push({ date, text: body, amounts: [amount], balance: after });
+        else out.push({ date, text: body, debit: change < 0 ? amount : 0, credit: change > 0 ? amount : 0, amounts: [], balance: after });
+        prev = after;
+        date = null;
+        continue;
+      }
+    }
+    const first = PAIR_FIRST.exec(rest);
+    // At the end of a line the two figures are split at the first one's decimals, once the commas are out of the way: a balance
+    // is never confused with the paise before it.
+    const end = first || !/\.\d{2}$/.test(rest) ? null : /^(.*\.\d{2}) ?(\d+\.\d{2})$/.exec(rest.replace(/(\d),(?=\d)/g, "$1"));
+    const balance = first ? parseMoney(first[2])! : end ? Number(end[2]) : null;
+    if (balance !== null) {
+      const before = first ? first[1]! : end![1]!;
+      const delta = prev === null ? null : Math.round((balance - prev) * 100) / 100;
+      const proven = delta !== null && delta !== 0 && before.replace(/,/g, "").endsWith(Math.abs(delta).toFixed(2));
+      if (proven || (first && prev === null)) {
+        const note = first ? "" : before.slice(0, before.length - Math.abs(delta!).toFixed(2).length);
+        // A reference number stuck to the first word would hide it ("000123ACH DR").
+        const body = [...words, note].join(" ").replace(/(\d)(?=(?:ACH|NACH|ECS|NEFT|IMPS|RTGS|UPI|CHQ|EMI)\b)/g, "$1 ").trim().slice(0, 300);
+        if (delta === null) out.push({ date, text: body, amounts: [parseMoney(first![1])!], balance });
+        else out.push({ date, text: body, debit: delta < 0 ? -delta : 0, credit: delta > 0 ? delta : 0, amounts: [], balance });
+        prev = balance;
+        date = null;
+        continue;
+      }
+    }
+    if (rest && words.join(" ").length < 300) words.push(rest);
+  }
+  return out;
+}
+
+const splitLines = (text: string) => text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+
+/** For statements printed newest first: every dated entry is gathered, turned round, and then held to the same proof. */
+function fromNewestFirst(lines: string[]): Raw[] {
+  const found: { date: Date; text: string; amount: number; balance: number }[] = [];
+  let date: Date | null = null;
+  let words: string[] = [];
+  for (const line of lines) {
+    const start = ANY_START.exec(line);
+    let rest = line;
+    if (start && parseDate(start[1])) {
+      date = parseDate(start[1]);
+      words = [];
+      rest = line.slice(start[0].length).trim();
+    }
+    if (!date) continue;
+    const pair = pairAtEnd(rest);
+    if (pair) {
+      found.push({ date, text: [...words, pair.text].join(" ").trim().slice(0, 300), amount: pair.amount, balance: pair.balance });
+      date = null;
+    } else if (rest && words.join(" ").length < 300) words.push(rest);
+  }
+  found.reverse();
+  const out: Raw[] = [];
+  for (let i = 1; i < found.length; i++) {
+    const f = found[i]!;
+    const change = Math.round((f.balance - found[i - 1]!.balance) * 100) / 100;
+    if (Math.abs(Math.abs(change) - f.amount) < 0.011) out.push({ date: f.date, text: f.text, debit: change < 0 ? f.amount : 0, credit: change > 0 ? f.amount : 0, amounts: [], balance: f.balance });
+  }
+  // The oldest entry has nothing before it to prove it, so it joins only when the rest have proved the layout.
+  const oldest = found[0];
+  if (oldest && out.length) out.unshift({ date: oldest.date, text: oldest.text, amounts: [oldest.amount], balance: oldest.balance });
+  return out;
+}
+
+/** The general reading, for any bank: only entries the running balance proves are taken. */
+export function fromAnyBank(text: string): Raw[] {
+  const lines = splitLines(text);
+  const oldestFirst = fromRunning(lines, text, [ANY_START]);
+  const newestFirst = fromNewestFirst(lines);
+  return newestFirst.length > oldestFirst.length ? newestFirst : oldestFirst;
+}
+
+/** The same reading for the library's own rendering of a page, which keeps this layout's pieces together. */
+export function fromRunningText(text: string): Raw[] {
+  return fromRunning(text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean), text);
+}
+
 /** The text of a statement PDF, one transaction per line, with each transaction's wrapped narration joined on. */
 export function fromPdfText(text: string): Raw[] {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const blocks = fromBlocks(lines);
+  const running = fromRunning(lines, text);
   const out: Raw[] = [];
   let last: Raw | null = null;
   for (const lineRaw of text.split(/\r?\n/)) {
@@ -214,5 +392,6 @@ export function fromPdfText(text: string): Raw[] {
       last.text = `${last.text} ${line}`.slice(0, 300);
     }
   }
-  return out;
+  // Whichever layout explains more of the statement.
+  return [out, blocks, running].reduce((best, next) => (next.length > best.length ? next : best));
 }

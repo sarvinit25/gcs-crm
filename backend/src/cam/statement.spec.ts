@@ -1,3 +1,5 @@
+import { settle as settleAny } from "./statement-parse";
+import { fromAnyBank } from "./statement-parse";
 import ExcelJS from "exceljs";
 import { analyseTxns } from "./statement-analyse";
 import { csvRows, fromPdfText, fromRows, parseDate, parseMoney, settle } from "./statement-parse";
@@ -204,5 +206,102 @@ describe("the headings banks use", () => {
     const u = settle(fromPdfText(sbi.join("\n")));
     expect(u).toHaveLength(8);
     expect(u[0]).toMatchObject({ credit: 60_000 });
+  });
+});
+
+describe("what counts as an instalment", () => {
+  const t = (day: number, month: number, text: string, debit: number) => ({ date: new Date(Date.UTC(2026, month - 1, day)), text, debit, credit: 0, balance: 1_000_000 });
+  const run = (rows: ReturnType<typeof t>[]) => analyseTxns(rows);
+  it("does not treat a one-off cheque to a finance company as a monthly EMI", () => {
+    const a = run([t(3, 6, "CHEQUE 58 CLG/IIFL HOME FINANCE LTD", 821_852), t(9, 7, "UPI shopping", 500)]);
+    expect(a.emis).toHaveLength(0);
+    expect(a.months.every((m) => m.emisSeen === 0)).toBe(true);
+  });
+  it("counts a lender paid every month, and any line that says EMI or NACH even once", () => {
+    const a = run([t(3, 5, "IIFL HOME FINANCE", 20_000), t(3, 6, "IIFL HOME FINANCE", 20_000), t(5, 6, "NACH HERO FINCORP", 9_000)]);
+    expect(a.emis.map((e) => e.amount).sort()).toEqual([20_000, 9_000].sort());
+  });
+});
+
+describe("block layout statements (date, narration lines, then amount and balance)", () => {
+  const text = [
+    "01-05-2026", "UPI/FIRST SHOP/abc", "FIRST BANK/123", "500.00 10,000.00",
+    "02-05-2026", "UPI/SECOND SHOP", "1,000.00 9,000.00",
+    "04-05-2026 CMS TRANSACTION CMS/ 556/ACME LTD 44,957.00 53,957.00",
+    "05-05-2026", "UPI/THIRD", "957.0053,000.00",
+  ].join("\n");
+  it("reads every block and one-line entry, working out credit or debit from the balance", () => {
+    const tx = settle(fromPdfText(text));
+    expect(tx.map((t) => [t.debit, t.credit, t.balance]).slice(-3)).toEqual([[1000, 0, 9000], [0, 44957, 53957], [957, 0, 53000]]);
+    expect(tx).toHaveLength(4);
+  });
+});
+
+describe("statements with the amount and balance run together", () => {
+  it("reads a Yes Bank layout, proving each amount by the balance", () => {
+    const text = [
+      "03 Apr 202603 Apr 2026000001ACH DR SOME LENDER", "SOME NAME 10", "69,595.00586,849.37",
+      "13 Jul 202613 Jul 2026000000000001CHQ DEP BRANCH50,000.00636,849.37",
+      "29 Jul 202629 Jul 202610001ACH CR INSURER 41084023", "1,560.00638,409.37",
+      "30 Jul 202630 Jul 202610002ACH DR LENDER 99598,000.0040,409.37",
+      "Opening Balance: 656,444.37Total Withdrawals: 69,595.00",
+    ].join("\n");
+    const t = fromPdfText(text);
+    expect(t.map((x) => [x.debit, x.credit])).toEqual([[69595, 0], [0, 50000], [0, 1560], [598000, 0]]);
+    expect(settle(t)).toHaveLength(4);
+  });
+  it("reads an Axis layout from its opening balance", () => {
+    const text = [
+      "Opening Balance: INR 2,21,910.13",
+      "203/08/202603/08/2026", "NEFT/SOMEONE", "1,00,000.003,21,910.13BRANCH", "MH (248)",
+      "707/08/202607/08/2026CLG/000526/PAYEE", "3,00,000.0021,910.13000526BRANCH",
+      "86TRANSACTION TOTAL DR/CR", "3,00,000.001,00,000.00BRANCH",
+    ].join("\n");
+    expect(fromPdfText(text).map((x) => [x.debit, x.credit, x.balance])).toEqual([[0, 100000, 321910.13], [300000, 0, 21910.13]]);
+  });
+});
+
+describe("other banks' column layouts", () => {
+  const read = (lines: string[]) => fromAnyBank(lines.join("\n")).map((x) => [x.debit, x.credit, x.balance]);
+  const want = [[500, 0, 9500], [0, 2000, 11500]];
+  it("reads amount-then-balance rows, wrapped or not (HDFC and SBI style)", () => {
+    expect(read(["Opening Balance 10,000.00", "01/04/26 UPI-SHOP 000123 01/04/26 500.00 9,500.00", "2 Apr 2026 2 Apr 2026 BY TRANSFER", "NEFT SOMEONE 2,000.00 11,500.00"])).toEqual(want);
+  });
+  it("reads rows with a serial number and Dr or Cr marks (Kotak and Bank of Baroda style)", () => {
+    expect(read(["B/F 10,000.00 Cr", "1 01-04-2026 ATM CASH 500.00(Dr) 9,500.00(Cr)", "2 02-Apr-2026 SALARY 2,000.00 Cr 11,500.00 Cr"])).toEqual(want);
+  });
+  it("leaves out a line the balance does not prove", () => {
+    expect(read(["Opening Balance 10,000.00", "01/04/2026 TOTAL 7.00 8.00", "01/04/2026 CHQ 500.00 9,500.00"])).toEqual([[500, 0, 9500]]);
+  });
+});
+
+describe("more column layouts", () => {
+  const read = (lines: string[]) => settleAny(fromAnyBank(lines.join("\n"))).map((x) => [x.debit, x.credit, x.balance]);
+  it("reads figures without commas, and a zero or dash in the unused column", () => {
+    expect(read(["Opening Balance 10000.00", "01/04/2026 CHQ 500.00 0.00 9500.00", "02/04/2026 NEFT 0.00 2000.00 11500.00", "03/04/2026 ATM 100.00 - 11400.00", "04/04/2026 CASH - 100.00 11500.00"])).toEqual([[500, 0, 9500], [0, 2000, 11500], [100, 0, 11400], [0, 100, 11500]]);
+  });
+  it("reads a statement printed newest first", () => {
+    expect(read(["03-04-2026 ATM 100.00 11,400.00", "02-04-2026 NEFT 2,000.00 11,500.00", "01-04-2026 UPI 500.00 9,500.00"])).toEqual([[500, 0, 9500], [0, 2000, 11500], [100, 0, 11400]]);
+  });
+});
+
+// Rows made up to the shape each bank's statement takes once turned into text, as documented by open-source statement readers.
+describe("bank by bank shapes", () => {
+  const read = (lines: string[]) => settleAny(fromAnyBank(lines.join("\n"))).map((x) => [x.debit, x.credit, x.balance]);
+  const want = [[500, 0, 9500], [0, 2000, 11500]];
+  it("HDFC net banking: reference and value date before the figures, narration running on", () => {
+    expect(read(["OpeningBalance : 10,000.00", "01/04/26 UPI-SHOP-PAY 0000123456789 01/04/26 500.00 9,500.00", "MENT FOR GOODS", "02/04/26 NEFT CR 0000987654321 02/04/26 2,000.00 11,500.00"])).toEqual(want);
+  });
+  it("SBI: a lone 0 or a dash in the unused column", () => {
+    expect(read(["Balance as on 1 Apr 2026 : 10,000.00", "01-04-26 WDL TFR - 0 500.00 9,500.00", "02/04/2026 02/04/2026 DEP TFR 2,000.00 - 11,500.00"])).toEqual(want);
+  });
+  it("Kotak: serial numbers and an opening row full of dashes", () => {
+    expect(read(["- - Opening Balance - - - 10,000.00", "1 01 Apr 2026 UPI/SHOP UPI-1 500.00 9,500.00", "2 02 Apr 2026 NEFT ONBF-2 2,000.00 11,500.00"])).toEqual(want);
+  });
+  it("IDFC First: two-digit year, the time on the next line, CR on the balance", () => {
+    expect(read(["Opening Balance 10,000.00 CR", "01 Apr 26", "22:38 01 Apr 26 UPI SHOP 500.00 9,500.00 CR", "02 Apr 26", "10:05 02 Apr 26 NEFT 2,000.00 11,500.00 CR"])).toEqual(want);
+  });
+  it("IndusInd and Union Bank: brought forward, dashed months", () => {
+    expect(read(["Brought Forward 10,000.00", "01-Apr-2026 CHQ 000012 500.00 9,500.00", "2 02-04-2026 NEFT 2,000.00 11,500.00 Cr"])).toEqual(want);
   });
 });

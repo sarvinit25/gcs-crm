@@ -33,6 +33,13 @@ export const STATUS_STYLE: Record<PayoutStatus, string> = {
   PAID: "bg-emerald-50 text-emerald-700",
 };
 
+export const SPLIT_STATUS_LABEL: Record<PayoutStatus, string> = {
+  PENDING: "To pay",
+  CLAIMED: "To pay",
+  PARTIAL: "Part paid",
+  PAID: "Paid",
+};
+
 const STAKEHOLDER_ROLES = ["Lead Creator", "RO", "Sales Manager", "Manager"];
 const EXTRA_SOURCES = Object.keys(EXTRA_SOURCE_LABEL) as ExtraCommissionSource[];
 
@@ -52,11 +59,14 @@ export function CommissionBlock({
   disbursementId,
   amount,
   commission,
+  expected,
 }: {
   applicationId: string;
   disbursementId: string;
   amount: string | number;
   commission: Commission | null | undefined;
+  /** A rate to offer when the sanction carries none, e.g. the lender's usual one. */
+  expected?: { rate: number; from: string } | null;
 }) {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
@@ -89,6 +99,7 @@ export function CommissionBlock({
     void queryClient.invalidateQueries({ queryKey: ["disbursements", applicationId] });
     void queryClient.invalidateQueries({ queryKey: ["money-trail", applicationId] });
     void queryClient.invalidateQueries({ queryKey: ["commissions"] });
+    void queryClient.invalidateQueries({ queryKey: ["commission-overview"] });
   };
 
   const create = useMutation({
@@ -118,6 +129,10 @@ export function CommissionBlock({
   const outstanding = Math.max(gross - received, 0);
 
   const payout = Number(amount);
+  const offered =
+    sanction.data?.commissionPercent != null
+      ? { rate: Number(sanction.data.commissionPercent), from: "sanction" }
+      : expected;
   const grossPreview =
     grossMode === "rate" ? (payout * (Number(grossValue) || 0)) / 100 : Number(grossValue) || 0;
   const splitAmount = (r: SplitRow) =>
@@ -264,7 +279,7 @@ export function CommissionBlock({
                     }
                     className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold", STATUS_STYLE[s.status])}
                   >
-                    {s.status}
+                    {SPLIT_STATUS_LABEL[s.status]}
                   </button>
                 </li>
               ))}
@@ -437,13 +452,13 @@ export function CommissionBlock({
               />
               <span className="whitespace-nowrap text-[13px] text-muted">≈ {formatAmount(grossPreview)}</span>
             </div>
-            {grossMode === "rate" && !grossValue && sanction.data?.commissionPercent != null && (
+            {grossMode === "rate" && !grossValue && offered && (
               <button
                 type="button"
-                onClick={() => setGrossValue(String(Number(sanction.data!.commissionPercent)))}
+                onClick={() => setGrossValue(String(offered.rate))}
                 className="text-[12px] font-semibold text-gold-dark hover:text-navy"
               >
-                Use the {sanction.data.commissionPercent}% expected on the sanction
+                Use {offered.rate}% from the {offered.from}
               </button>
             )}
 

@@ -1,4 +1,4 @@
-import { HttpException, Inject, Injectable, Logger } from "@nestjs/common";
+import { HttpException, Inject, Injectable, Logger, Optional } from "@nestjs/common";
 import { createHmac, timingSafeEqual } from "crypto";
 import { Role, WhatsAppContactKind, WhatsAppMessageStatus, WhatsAppSender } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -7,6 +7,9 @@ import { LeadsService } from "../leads/leads.service";
 import { AssistantService, type ChatMessage as ChatTurn } from "../assistant/assistant.service";
 import { ConversationsService } from "./conversations.service";
 import { IntakeService } from "./intake/intake.service";
+import { FILE_ACK_QUIET_MS, OPT_OUT } from "./intake/chat-signals";
+import { DocumentAskService } from "./document-ask.service";
+import { ASKS_FOR_LIST } from "./doc-identify";
 import { MediaService, type SavedFile } from "./media.service";
 import { CaLegalDesk } from "./ca-legal.service";
 import { asksForService } from "./ca-legal";
@@ -14,6 +17,7 @@ import { WHATSAPP_PROVIDER, type Interactive, type WhatsAppProvider } from "./wh
 import { contactKey, toWaId } from "./phone";
 import { STAGE_LABEL } from "./templates.util";
 import { LoanProfileService } from "../loan-profile/loan-profile.service";
+import { EventsService } from "../events/events.service";
 
 type Incoming = {
   id: string;
@@ -71,6 +75,8 @@ export class InboundService {
   private pending = new Set<Promise<void>>();
   /** A team member's running chat with the assistant, forgotten after the idle timeout. */
   private memory = new Map<string, { turns: ChatTurn[]; at: number }>();
+  /** When each chat was last told its file had arrived. */
+  private fileAcks = new Map<string, number>();
 
   constructor(
     private prisma: PrismaService,
@@ -83,7 +89,21 @@ export class InboundService {
     private caLegal: CaLegalDesk,
     private profile: LoanProfileService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
+    @Optional() private events?: EventsService,
+    @Optional() private documentsAsk?: DocumentAskService,
   ) {}
+
+  /**
+   * The chat needs a person: it shows as "Needs me" in the inbox, and the first time it does the team is emailed (the people set
+   * in Settings -> Alerts, and the officer handling the lead if there is one), so a customer who asks for help is not left waiting
+   * unseen. Said once per time the chat is handed over, not on every message.
+   */
+  private async flagForPerson(conversation: { id: string; leadId: string | null; needsHuman: boolean }, note: string) {
+    await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { needsHuman: true } });
+    if (!conversation.needsHuman && conversation.leadId) {
+      this.events?.emit("FOLLOW_UP_NEEDED", { leadId: conversation.leadId, why: "whatsapp-human", note: `On WhatsApp: ${note.replace(/\s+/g, " ").trim().slice(0, 300)}` });
+    }
+  }
 
   idle() {
     return Promise.all([...this.pending]).then(() => undefined);
@@ -107,10 +127,31 @@ export class InboundService {
     return given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
   }
 
+  /**
+   * Messages from one customer are handled one after another. Two typed in quick succession (or a tap and a typed answer) used
+   * to be worked on at the same time, each from the same saved answers, so each asked the next question: it came twice.
+   */
+  private lanes = new Map<string, Promise<void>>();
+
+  private laneOf(payload: unknown): string {
+    const from = ((payload as { entry?: { changes?: { value?: { messages?: { from?: string }[] } }[] }[] } | null)?.entry ?? [])
+      .flatMap((e) => e.changes ?? [])
+      .flatMap((c) => c.value?.messages ?? [])
+      .find((m) => m.from)?.from;
+    return from ?? "other";
+  }
+
   accept(payload: unknown) {
-    const work = this.process(payload)
+    const lane = this.laneOf(payload);
+    const behind = this.lanes.get(lane) ?? Promise.resolve();
+    const work: Promise<void> = behind
+      .then(() => this.process(payload))
       .catch((err: Error) => this.log.error(`Could not handle a WhatsApp call: ${err.message}`))
-      .finally(() => this.pending.delete(work));
+      .finally(() => {
+        this.pending.delete(work);
+        if (this.lanes.get(lane) === work) this.lanes.delete(lane);
+      });
+    this.lanes.set(lane, work);
     this.pending.add(work);
   }
 
@@ -255,7 +296,20 @@ export class InboundService {
 
   // ── Customers ───────────────────────────────────────────────
 
+  /**
+   * Has the bot already answered in this chat since `since`? One customer message must get one reply: if another run got there
+   * first (whatever made two runs happen), this one stays quiet rather than ask the same question a second time.
+   */
+  private async repliedSince(conversationId: string, since: Date): Promise<boolean> {
+    const row = await this.prisma.whatsAppMessage.findFirst({
+      where: { conversationId, sender: WhatsAppSender.BOT, createdAt: { gt: since } },
+      select: { id: true },
+    });
+    return Boolean(row);
+  }
+
   private async handleCustomer(phone: string, m: Incoming) {
+    const startedAt = new Date();
     const recorded = await this.conversations.recordInbound({
       phone,
       name: m.name,
@@ -279,8 +333,16 @@ export class InboundService {
     // Every photo, video, voice note and file is kept on the lead the moment it arrives, whoever is answering: a chat that
     // is waiting for a person, or a bot that is switched off, must not lose what the customer sent.
     let kept: SavedFile | null = null;
-    if (m.mediaId && conversation.leadId) {
-      kept = await this.media.save({ leadId: conversation.leadId, mediaId: m.mediaId, fileName: m.fileName, caption: m.caption });
+    if (m.mediaId) {
+      kept = await this.media.save({
+        leadId: conversation.leadId,
+        applicationId: conversation.applicationId,
+        conversationId: conversation.id,
+        messageId: recorded.message.id,
+        mediaId: m.mediaId,
+        fileName: m.fileName,
+        caption: m.caption,
+      });
     }
 
     if (!this.settings.get<boolean>("whatsapp.chatbotEnabled") || conversation.needsHuman) return;
@@ -290,12 +352,30 @@ export class InboundService {
     let reply: string | null = null;
     let flag = false;
     const firstName = conversation.name ? conversation.name.split(" ")[0]! : null;
-    const wantsProfile = /^(apply|start|continue|resume|loan details|my details|loan profile|apply for (a )?loan)$/.test(text);
-    const inProfile = conversation.profileState === "active" && m.type === "text";
+    // The older fixed questionnaire answers these words only when Ria is off: with her on, "continue" belongs to her chat.
+    const wantsProfile = !this.intake.enabled() && /^(apply|start|continue|resume|loan details|my details|loan profile|apply for (a )?loan)$/.test(text);
+    const inProfile = !this.intake.enabled() && conversation.profileState === "active" && m.type === "text";
 
     // Ria, when switched on, takes the conversation: she asks the website's questions and saves the answers on the lead.
     // "status" and a request for a person still work as before. If she cannot answer, the lines below take over.
     const wantsPerson = /^(agent|human|person|callback|call me|talk to)\b/.test(text);
+    // "Stop messaging me" is obeyed at once: one short goodbye, and nothing more is sent by the assistant.
+    if (m.type === "text" && !inProfile && OPT_OUT.test(m.body ?? "")) {
+      await this.flagForPerson(conversation, `Asked us to stop messaging: ${m.body ?? ""}`);
+      const bye = "Understood. We will not send you any more questions here. If you need help later, just send us a message.";
+      const sent = await this.say(phone, bye);
+      if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: bye, waMessageId: sent.waMessageId });
+      return;
+    }
+    // "Which documents do you need?" is answered with the list for their loan, less what has already arrived.
+    if (m.type === "text" && !inProfile && conversation.leadId && this.documentsAsk && ASKS_FOR_LIST.test(m.body ?? "")) {
+      const list = await this.documentsAsk.message(conversation.leadId);
+      if (list) {
+        const sent = await this.say(phone, list);
+        if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: list, waMessageId: sent.waMessageId });
+        return;
+      }
+    }
     const typedOrTapped = m.type === "text" || (m.type === "interactive" && Boolean(m.replyId));
     // Someone asking about GST, ITR, an agreement or a title check is not asking about a loan. The CA & Legal desk answers,
     // takes down what they need, and hands the chat to the team.
@@ -305,7 +385,7 @@ export class InboundService {
       const desk = await this.caLegal.handle(conversation.leadId, m.body ?? "");
       if (desk) {
         void this.provider.showTyping(m.id);
-        if (desk.handoff) await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { needsHuman: true } });
+        if (desk.handoff) await this.flagForPerson(conversation, m.body ?? "");
         const sent = await this.say(phone, desk.reply);
         if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: desk.reply, waMessageId: sent.waMessageId });
         return;
@@ -316,7 +396,21 @@ export class InboundService {
       void this.provider.showTyping(m.id);
       // Everything they send is kept on the lead (above). Nothing is read out of it here.
       let kind = m.type;
-      if (kept) kind = kept.saved ? `saved_${m.type}` : `not_saved_${kept.reason}`;
+      if (kept) kind = kept.saved ? (kept.locked ? "saved_locked" : `saved_${m.type}`) : `not_saved_${kept.reason}`;
+      // A saved file is answered once the files stop coming: what arrived, and what the loan still needs.
+      if (kept?.saved && !kept.locked && this.documentsAsk && conversation.leadId) {
+        this.documentsAsk.arrived(conversation.id, conversation.leadId, kept.kind ?? null, async (text) => {
+          const sent = await this.say(phone, text);
+          if (sent) await this.conversations.recordOutbound({ conversationId: conversation.id, sender: WhatsAppSender.BOT, type: "text", body: text, waMessageId: sent.waMessageId });
+        });
+        return;
+      }
+      // Many files sent together get one "received", not one each; a file that failed or is locked is always spoken about.
+      if (kept?.saved && !kept.locked) {
+        const last = this.fileAcks.get(conversation.id) ?? 0;
+        this.fileAcks.set(conversation.id, Date.now());
+        if (Date.now() - last < FILE_ACK_QUIET_MS) return;
+      }
       const ai = await this.intake.reply({ id: conversation.id, leadId: conversation.leadId, name: conversation.name }, undefined, kind);
       if (ai.text) {
         const sent = ai.options ? await this.sayOptions(phone, ai.options) : await this.say(phone, ai.text);
@@ -333,8 +427,12 @@ export class InboundService {
       void this.provider.showTyping(m.id);
       const ai = await this.intake.reply({ id: conversation.id, leadId: conversation.leadId, name: conversation.name }, m.replyId);
       if (ai.silent) return;
+      if (ai.text && (await this.repliedSince(conversation.id, startedAt))) {
+        this.log.warn(`A reply to ${phone.slice(-4)} was already sent while this one was being written: not sending it twice`);
+        return;
+      }
       if (ai.text) {
-        if (ai.handoff) await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { needsHuman: true } });
+        if (ai.handoff) await this.flagForPerson(conversation, m.body ?? "");
         const sent = ai.options ? await this.sayOptions(phone, ai.options) : await this.say(phone, ai.text);
         if (sent) {
           // staff see the choices that were offered under the message
@@ -381,7 +479,7 @@ export class InboundService {
       flag = true;
     }
 
-    if (flag) await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { needsHuman: true } });
+    if (flag) await this.flagForPerson(conversation, m.body ?? (m.type ? `(a ${m.type})` : ""));
     if (reply) {
       const sent = await this.say(phone, reply);
       if (sent) {

@@ -1,6 +1,10 @@
 import ExcelJS from "exceljs";
+import { fillFormulaResults } from "./formula-results";
 import { loanForEmi } from "../credit-evaluation/credit-calcs";
 import { type Analysis } from "./cam-analysis";
+import { addExtraSheets } from "./cam-extra-sheets";
+import { addServiceSheet, serviceOf } from "./cam-service-sheets";
+import { addGuide } from "./cam-guide";
 import { FAMILY_LABEL, missingCore, sectionsFor, visible, type CamData, type Family, type Field, type Section } from "./cam-schema";
 
 // The Excel CAM: one sheet per part of the appraisal, so an analyst can read it top to bottom or jump to one sheet. The
@@ -20,7 +24,17 @@ const RUPEE = '[>=10000000]"₹"##\\,##\\,##\\,##0;[>=100000]"₹"##\\,##\\,##0;
 const PCT = '0.0"%"';
 
 export type CamBookInput = {
-  lead: { leadNo: number; name: string; phone: string; email: string | null; city: string | null; productName: string | null; source: string | null };
+  /** The application raised from this lead: where it stands, and what the lender has sanctioned and paid. */
+  application?: {
+    applicationNo: string;
+    status: string;
+    lender: string | null;
+    bankReferenceNo: string | null;
+    bankLoginAt: Date | null;
+    sanction: { sanctionedAmount?: unknown; interestRate?: unknown; tenureMonths?: number | null; emiAmount?: unknown; sanctionLetterNo?: string | null; sanctionDate?: Date | null; firstEmiDate?: Date | null; processingFee?: unknown } | null;
+    disbursements: { disbursedAt: Date; amount: unknown; netAmount?: unknown; loanAccountNo?: string | null }[];
+  } | null;
+  lead: { leadNo: number; name: string; phone: string; email: string | null; city: string | null; productName: string | null; productSlug?: string | null; source: string | null };
   family: Family;
   data: CamData;
   analysis: Analysis;
@@ -66,13 +80,14 @@ function heading(ws: WS, row: number, text: string, cols = 2) {
   return row + 1;
 }
 
-type Fmt = "money" | "percent" | "text" | "number";
+type Fmt = "money" | "percent" | "text" | "number" | "date";
 function put(cell: ExcelJS.Cell, value: unknown, fmt: Fmt = "text") {
   if (value === null || value === undefined || value === "") { cell.value = null; return; }
   cell.value = value as ExcelJS.CellValue;
   if (fmt === "money") cell.numFmt = RUPEE;
   else if (fmt === "percent") cell.numFmt = PCT;
   else if (fmt === "number") cell.numFmt = "#,##0.##";
+  else if (fmt === "date") cell.numFmt = "d mmm yyyy";
 }
 
 /** Label / value rows. Returns the next free row. */
@@ -178,6 +193,7 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
   wb.created = new Date();
   const sub = `${lead.name} · ${FAMILY_LABEL[family]} · generated ${b.generatedAt} by ${b.generatedBy}`;
   const secs = sectionsFor(family);
+  const service = serviceOf(lead.productSlug);
   const sec = (id: string) => secs.find((s) => s.id === id);
 
   // ── 1. Summary ──
@@ -237,6 +253,33 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
       ["Lenders to approach", data.remarks?.recommendedLenders],
       ["Recommended amount", data.remarks?.recommendedAmount, "money"],
     ]);
+  }
+
+  // ── Application, sanction and disbursal ──
+  if (b.application) {
+    const x = b.application;
+    const ws = sheet(wb, "Application status", "APPLICATION, SANCTION AND DISBURSAL", sub, [34, 24, 24, 30]);
+    const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+    const words = x.status.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+    heading(ws, 4, "The file", 4);
+    let r = pairs(ws, 5, [["Application number", x.applicationNo], ["Stage", words], ["Lender", x.lender], ["Bank application ID", x.bankReferenceNo], ["Login date", x.bankLoginAt, "date"]]);
+    const s = x.sanction;
+    if (s) {
+      heading(ws, r + 1, "Sanction", 4);
+      r = pairs(ws, r + 2, [["Sanctioned amount", n(s.sanctionedAmount), "money"], ["Interest rate a year, %", n(s.interestRate), "number"], ["Tenure (months)", s.tenureMonths ?? null, "number"], ["EMI", n(s.emiAmount), "money"], ["Sanction letter number", s.sanctionLetterNo ?? null], ["Sanction date", s.sanctionDate ?? null, "date"], ["First EMI date", s.firstEmiDate ?? null, "date"], ["Processing fee", n(s.processingFee), "money"]]);
+    }
+    if (x.disbursements.length) {
+      heading(ws, r + 1, "Disbursals", 4);
+      tableHeader(ws, r + 2, ["Date", "Amount", "Net paid", "Loan account number"]);
+      r += 3;
+      for (const d of x.disbursements) {
+        put2(ws, r, 1, d.disbursedAt, "date");
+        put2(ws, r, 2, n(d.amount), "money");
+        put2(ws, r, 3, n(d.netAmount ?? d.amount), "money");
+        put2(ws, r, 4, d.loanAccountNo ?? null);
+        r += 1;
+      }
+    }
   }
 
   // ── 2. Applicant ──
@@ -521,6 +564,31 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
       put2(ws, r, 6, { formula: `SUM(F${first}:F${last})`, result: sum(months.map((m) => (typeof m.returns === "number" ? m.returns : 0))) } as never, "number", true);
       r += 2;
     }
+    const months2 = tableRows(data, "banking", "months2");
+    if (months2.length) {
+      r = heading(ws, r, `Second account${data.banking?.accountRef2 ? `: ${data.banking.accountRef2}` : ""}`, 6);
+      tableHeader(ws, r, ["Month", "Credits", "Debits", "Average balance", "Lowest balance", "Returns"]);
+      r += 1;
+      const from = r;
+      for (const m of months2) {
+        put2(ws, r, 1, m.month ?? null); put2(ws, r, 2, m.credits ?? null, "money"); put2(ws, r, 3, m.debits ?? null, "money");
+        put2(ws, r, 4, m.avgBalance ?? null, "money"); put2(ws, r, 5, m.minBalance ?? null, "money"); put2(ws, r, 6, m.returns ?? null, "number");
+        r += 1;
+      }
+      const to = r - 1;
+      put2(ws, r, 1, "Average a month", "text", true).fill = solid(PALE);
+      const means = [a.banking.second?.avgCredits ?? 0, 0, a.banking.second?.avgBalance ?? 0];
+      const debitsOf = months2.map((m) => (typeof m.debits === "number" ? m.debits : 0));
+      means[1] = debitsOf.reduce((p, c) => p + c, 0) / debitsOf.length;
+      ["B", "C", "D"].forEach((c, i) => put2(ws, r, i + 2, { formula: `IFERROR(AVERAGE(${c}${from}:${c}${to}),0)`, result: means[i] } as never, "money", true));
+      r += 2;
+      r = heading(ws, r, "Both accounts together, average a month", 6);
+      r = pairs(ws, r, [
+        ["Credits (money moved between the two accounts is counted in both)", (a.banking.avgCredits12 ?? 0) + (a.banking.second?.avgCredits ?? 0), "money"],
+        ["Average balance", (a.banking.avgBalance ?? 0) + (a.banking.second?.avgBalance ?? 0), "money"],
+      ]);
+      r += 1;
+    }
     const detail = tableRows(data, "bankingDetail", "detail");
     if (detail.length) {
       r = heading(ws, r, `From the statement, in detail${data.bankingDetail?.bankName ? `: ${data.bankingDetail.bankName}` : ""}`, 12);
@@ -703,6 +771,9 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
     schemaTable(ws, r, sec("remarks"), "deviationList", data, "No deviations noted.");
   }
 
+  // ── 10d. Ratios, income methods, repayment track, working capital, fund flow and the repayment schedule ──
+  addExtraSheets(wb, { sheet, heading, tableHeader }, family, data, a, sub, service);
+
   // ── 11. Lender match ──
   {
     const ws = sheet(wb, "Lender match", "LENDERS THAT MAY FIT", `${sub}. From the lender rules recorded in the CRM; a person must confirm each one.`, [26, 16, 10, 70, 60]);
@@ -758,6 +829,10 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
     }
   }
 
+  if (service) addServiceSheet(wb, service, data, a, sub);
+
+  fillFormulaResults(wb);
+  addGuide(wb);
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 

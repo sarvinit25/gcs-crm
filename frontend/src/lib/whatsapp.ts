@@ -1,6 +1,19 @@
 export type MessageStatus = "RECEIVED" | "SENT" | "DELIVERED" | "READ" | "FAILED";
 export type Sender = "CUSTOMER" | "STAFF" | "BOT" | "SYSTEM";
 
+export type ChatInsight = {
+  summary: string;
+  mood: "interested" | "hesitant" | "upset" | "unclear";
+  moodWhy: string;
+  points: { kind: "question" | "concern" | "request" | "other"; text: string; quote: string }[];
+  nextStep: string;
+};
+
+export type ChatNote = { insight: ChatInsight | null; insightAt: string | null; insightUpTo: string | null; lastInboundAt: string | null };
+
+/** The customer has written since the note was made. */
+export const noteIsStale = (c: ChatNote) => Boolean(c.lastInboundAt && (!c.insightUpTo || c.insightUpTo < c.lastInboundAt));
+
 export type Conversation = {
   id: string;
   phone: string;
@@ -12,6 +25,9 @@ export type Conversation = {
   lastInboundAt: string | null;
   lastMessageAt: string;
   lastPreview: string | null;
+  insight: ChatInsight | null;
+  insightAt: string | null;
+  insightUpTo: string | null;
   lead: { id: string; leadNo: number; name: string } | null;
   application: { id: string; applicationNo: string } | null;
 };
@@ -34,6 +50,10 @@ export type WhatsAppMessage = {
   status: MessageStatus;
   error: string | null;
   createdAt: string;
+  /** A photo or file the customer sent, with a short-lived link to it, when we kept it. */
+  mediaName?: string | null;
+  mediaMime?: string | null;
+  mediaUrl?: string | null;
 };
 
 export type MetaStatus = "NOT_SUBMITTED" | "PENDING" | "APPROVED" | "REJECTED" | "PAUSED";

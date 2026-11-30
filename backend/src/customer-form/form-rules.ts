@@ -1,6 +1,7 @@
 import { ApplicantConstitution, EmploymentType } from "@prisma/client";
+import type { FormSheet } from "../customer-sheet/sheet-fields";
 
-export type FormReference = { name: string; phone: string; relation?: string | null; address?: string | null };
+export type FormReference = { name: string; phone: string; relation?: string | null; address?: string | null; kind?: string | null };
 
 /** Everything the customer can fill in. Dates are plain YYYY-MM-DD; the phone is fixed and not part of the form. */
 export type FormData = {
@@ -21,11 +22,13 @@ export type FormData = {
   tenureMonths?: number | null;
   purpose?: string | null;
   references?: FormReference[] | null;
+  /** The further details bankers ask for: personal, business, property and running loans. All optional. */
+  sheet?: FormSheet | null;
 };
 
 export const FORM_FIELDS = [
   "name", "email", "dateOfBirth", "pan", "aadhaarLast4", "address", "city", "pincode", "employmentType",
-  "constitution", "isNRI", "employerName", "monthlyIncome", "requestedAmount", "tenureMonths", "purpose", "references",
+  "constitution", "isNRI", "employerName", "monthlyIncome", "requestedAmount", "tenureMonths", "purpose", "references", "sheet",
 ] as const;
 
 /** Later values win; an explicit null clears a field; fields the patch doesn't mention are kept. */

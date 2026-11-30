@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { formLink, whatsappLink } from "../lib/customer-form";
 import { formatDate, formatDateTime } from "../lib/format";
 import type { ApplicationDetail } from "../lib/types";
+import { ask } from "./confirm";
 
 type FormStatus =
   | { sent: false; canSend: boolean }
@@ -56,12 +57,17 @@ export function CustomerFormPanel({ applicationId }: { applicationId: string }) 
   const org = useQuery({ queryKey: ["org-name"], queryFn: () => api<Record<string, unknown>>("/public/settings"), staleTime: 60 * 60 * 1000 });
 
   const done = () => queryClient.invalidateQueries({ queryKey: key });
-  const create = useMutation({
-    mutationFn: () => api<FormStatus>(`/applications/${applicationId}/customer-form`, { method: "POST" }),
-    onSuccess: () => void done(),
-  });
   const emailIt = useMutation({
     mutationFn: (link: string) => api<{ sent: boolean; to: string }>(`/applications/${applicationId}/customer-form/email`, { method: "POST", body: JSON.stringify({ url: link }) }),
+  });
+  const create = useMutation({
+    mutationFn: () => api<FormStatus>(`/applications/${applicationId}/customer-form`, { method: "POST" }),
+    onSuccess: (made) => {
+      void done();
+      // A new link goes to the customer's email straight away, once. The button below sends it again if needed.
+      emailIt.reset();
+      if (made.sent && made.token && application.data?.applicants.find((a) => a.isPrimary)?.email) emailIt.mutate(formLink(window.location.origin, made.token));
+    },
   });
   const revoke = useMutation({
     mutationFn: () => api<FormStatus>(`/applications/${applicationId}/customer-form`, { method: "DELETE" }),
@@ -144,7 +150,7 @@ export function CustomerFormPanel({ applicationId }: { applicationId: string }) 
                   </a>
                   {primary?.email ? (
                     <button className="btn-primary" disabled={emailIt.isPending} onClick={() => emailIt.mutate(url)}>
-                      {emailIt.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Email the link
+                      {emailIt.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} {emailIt.isSuccess ? "Email it again" : "Email the link"}
                     </button>
                   ) : (
                     <span className="text-[12px] text-amber-700">Add the applicant's email to send it by email.</span>
@@ -166,8 +172,8 @@ export function CustomerFormPanel({ applicationId }: { applicationId: string }) 
               <button
                 className="btn-ghost"
                 disabled={create.isPending}
-                onClick={() => {
-                  if (!live || window.confirm("Sending a new link stops the current one from working. Continue?")) create.mutate();
+                onClick={async () => {
+                  if (!live || (await ask("Sending a new link stops the current one from working. Continue?"))) create.mutate();
                 }}
               >
                 {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -175,7 +181,7 @@ export function CustomerFormPanel({ applicationId }: { applicationId: string }) 
               </button>
             )}
             {s.state === "open" && (
-              <button className="btn-ghost" disabled={revoke.isPending} onClick={() => window.confirm("Withdraw this link? The customer won't be able to open it any more.") && revoke.mutate()}>
+              <button className="btn-ghost" disabled={revoke.isPending} onClick={async () => (await ask("Withdraw this link? The customer won't be able to open it any more.")) && revoke.mutate()}>
                 {revoke.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />} Withdraw link
               </button>
             )}

@@ -1,3 +1,4 @@
+import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
 import { archivedByMap, averageDays, daysInPipeline, lostReasons } from "./archive-view";
 import { channelFromUtm, cleanLandingPage, cleanTag } from "../marketing/channel.util";
@@ -5,7 +6,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
-import { AuditAction, AuditActorType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
+import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
 import { PrismaService } from "../prisma/prisma.service";
@@ -29,8 +30,9 @@ import {
 import { EventsService } from "../events/events.service";
 import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
+import { classifyDocument } from "../documents/document-kinds";
 import { randomUUID } from "crypto";
-import { answersByKey, checkAnswer, loanFor } from "../whatsapp/intake/intake.engine";
+import { answersByKey, checkAnswer, leadFacts, loanFor, nextQuestions } from "../whatsapp/intake/intake.engine";
 
 /** The website's partner forms, by the source each posts under. */
 const PARTNER_FORMS: Record<string, string> = {
@@ -44,6 +46,8 @@ const LIST_INCLUDE = {
   assignedOfficer: { select: { id: true, name: true } },
   assignedManager: { select: { id: true, name: true } },
   sourcingPartner: { select: { id: true, name: true } },
+  // Every loan the lead asked for, with its own amount (shown in the Loan column).
+  requirements: { select: { id: true, productName: true, amount: true, loanProductId: true }, orderBy: { createdAt: "asc" as const }, take: 8 },
 } satisfies Prisma.LeadInclude;
 
 /** The newest logged call or note, shown on the list as "Last contact". */
@@ -80,6 +84,9 @@ function maskPan(changes: ReturnType<typeof diff>) {
   const last4 = (v: unknown) => (typeof v === "string" && v ? `••••${v.slice(-4)}` : null);
   return { ...changes, pan: { from: last4(pan.from), to: last4(pan.to) } };
 }
+
+/** Form questions that ask which kind of loan it is, whatever each loan's form words them as. */
+const LOAN_TYPE_QUESTION = /(type|kind) of (home |business |personal |education |car |used car |new car )?loan|which loan|loan type|loan product/i;
 
 @Injectable()
 export class LeadsService implements OnApplicationBootstrap {
@@ -271,8 +278,9 @@ export class LeadsService implements OnApplicationBootstrap {
         name: nameTokens(incoming.name).length >= nameTokens(same.name).length ? incoming.name : undefined,
         email: incoming.email ?? undefined,
         city: incoming.city ?? undefined,
-        loanProductId: product?.id,
-        amount: dto.amount,
+        // A different loan from the same person is a second requirement, never a replacement of the first.
+        loanProductId: same.loanProductId ?? product?.id,
+        amount: !same.loanProductId || same.loanProductId === product?.id ? dto.amount : undefined,
         notes:
           incoming.detail && !same.notes?.includes(incoming.detail)
             ? [same.notes, incoming.detail].filter(Boolean).join("\n— Sent again from the website: ")
@@ -298,6 +306,9 @@ export class LeadsService implements OnApplicationBootstrap {
       });
       return { id: same.id, leadNo: same.leadNo };
     });
+    // Every loan this person asked for, each with its own amount (the same loan sent twice is still one). Same for every source.
+    const asked = dto.needs?.length ? dto.needs : product ? [{ productSlug: dto.productSlug, name: product.name, amount: dto.amount }] : [];
+    if (asked.length) await this.addRequirements(result.id, asked.map((n) => ({ slug: n.productSlug ?? null, name: n.name ?? n.productSlug ?? "Loan", amount: n.amount ?? null })), dto.source, { refresh: true });
     // Only a genuinely new lead is announced; a form sent twice is not a second enquiry.
     if ('isNew' in result && result.isNew) this.events.emit("LEAD_CREATED", { leadId: result.id });
     return result;
@@ -414,6 +425,7 @@ export class LeadsService implements OnApplicationBootstrap {
       select: { id: true, leadNo: true },
     });
     await this.saveAnswers(this.prisma, created.id, "whatsapp", carry);
+    await this.mirrorPrimaryRequirement(created.id);
     await this.prisma.lead.update({ where: { id: from.id }, data: { notes: [from.notes, `They also asked for a ${product.name} (lead #${created.leadNo}).`].filter(Boolean).join("\n") } });
     await this.refreshSegment(created.id);
     this.events.emit("LEAD_CREATED", { leadId: created.id });
@@ -453,6 +465,7 @@ export class LeadsService implements OnApplicationBootstrap {
       },
       include: LIST_INCLUDE,
     });
+    await this.mirrorPrimaryRequirement(created.id);
     await this.refreshSegment(created.id);
     this.events.emit("LEAD_CREATED", { leadId: created.id });
     return this.prisma.lead.findUniqueOrThrow({ where: { id: created.id }, include: LIST_INCLUDE });
@@ -468,6 +481,33 @@ export class LeadsService implements OnApplicationBootstrap {
       take: 80,
     });
     return rows.map((r) => ({ question: r.label, count: r._count.label }));
+  }
+
+  /**
+   * The answers actually given to one form question (any loan, any route: website, WhatsApp, phone or staff), most common first.
+   * A question about the type of loan also counts the loan the lead itself is for, so "Home Loan" is found whichever way it was said.
+   */
+  async answerValues(question: string, user: AuthUser) {
+    const q = question.trim();
+    if (!q) return [];
+    const scope = { ...this.scopeFor(user), archivedAt: null };
+    const rows = await this.prisma.leadAnswer.groupBy({
+      by: ["value"],
+      where: { label: { equals: q, mode: "insensitive" }, lead: scope },
+      _count: { value: true },
+      orderBy: { _count: { value: "desc" } },
+      take: 60,
+    });
+    const out = new Map<string, number>(rows.map((r) => [r.value, r._count.value]));
+    if (LOAN_TYPE_QUESTION.test(q)) {
+      const loans = await this.prisma.lead.groupBy({ by: ["loanProductId"], where: { ...scope, loanProductId: { not: null } }, _count: { _all: true } });
+      const names = await this.prisma.loanProduct.findMany({ where: { id: { in: loans.map((l) => l.loanProductId!).filter(Boolean) } }, select: { id: true, name: true } });
+      for (const l of loans) {
+        const name = names.find((n) => n.id === l.loanProductId)?.name;
+        if (name) out.set(name, (out.get(name) ?? 0) + l._count._all);
+      }
+    }
+    return [...out.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([value, count]) => ({ value, count }));
   }
 
   async findAll(query: ListLeadsQuery, user: AuthUser) {
@@ -486,18 +526,48 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.segment && { segment: query.segment }),
       // Capitalisation is ignored: the Dashboard groups "Website" and "website" as one source.
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
-      ...(query.question && {
-        answers: {
-          some: {
-            label: { equals: query.question, mode: "insensitive" },
-            ...(query.answer && { value: { contains: query.answer, mode: "insensitive" } }),
-          },
-        },
-      }),
+      // Each of these is its own condition (AND), so a search box and these never cancel one another.
+      AND: [
+        // a lead that wants several loans shows under each of them
+        ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
+        ...(query.question
+          ? [
+              {
+                OR: [
+                  {
+                    answers: {
+                      some: {
+                        label: { equals: query.question, mode: "insensitive" as const },
+                        ...(query.answer && { value: { contains: query.answer, mode: "insensitive" as const } }),
+                      },
+                    },
+                  },
+                  // asked about the type of loan: the loan the lead itself is for counts as an answer too
+                  ...(query.answer && LOAN_TYPE_QUESTION.test(query.question) ? [{ loanProduct: { name: { contains: query.answer, mode: "insensitive" as const } } }] : []),
+                ],
+              },
+            ]
+          : []),
+        // words looked for in everything on the lead
+        ...(query.anything
+          ? [
+              {
+                OR: [
+                  { answers: { some: { value: { contains: query.anything, mode: "insensitive" as const } } } },
+                  { answers: { some: { label: { contains: query.anything, mode: "insensitive" as const } } } },
+                  { notes: { contains: query.anything, mode: "insensitive" as const } },
+                  { city: { contains: query.anything, mode: "insensitive" as const } },
+                  { employerName: { contains: query.anything, mode: "insensitive" as const } },
+                  { loanProduct: { name: { contains: query.anything, mode: "insensitive" as const } } },
+                  { name: { contains: query.anything, mode: "insensitive" as const } },
+                ],
+              },
+            ]
+          : []),
+      ],
       ...(query.chatbot === "true" && { chatVerifiedAt: { not: null } }),
       ...(query.assignedOfficerId && { assignedOfficerId: query.assignedOfficerId === "none" ? null : query.assignedOfficerId }),
       ...(query.sourcingPartnerId && { sourcingPartnerId: query.sourcingPartnerId === "none" ? null : query.sourcingPartnerId }),
-      ...(query.loanProductId && { loanProductId: query.loanProductId }),
       ...(query.channel && { channel: query.channel === "none" ? null : query.channel }),
       ...(rangeFilter(resolveRange(query)) && { createdAt: rangeFilter(resolveRange(query)) }),
       ...(query.dueOnly === "true" && { nextFollowUpAt: { lte: new Date() } }),
@@ -681,32 +751,72 @@ export class LeadsService implements OnApplicationBootstrap {
 
     const fileName = safeFileName(file.originalname, detected.extension);
     const objectKey = `leads/${id}/${randomUUID()}${detected.extension}`;
-    await this.storage.put(objectKey, file.buffer, detected.mime);
+    const stored = await this.storage.put(objectKey, file.buffer, detected.mime);
     const created = await this.prisma.leadFile.create({
-      data: { leadId: id, fileName, objectKey, mimeType: detected.mime, sizeBytes: file.size, source: "staff", caption: caption?.trim().slice(0, 500) || null },
+      data: { leadId: id, fileName, objectKey, mimeType: detected.mime, sizeBytes: stored?.size ?? file.size, source: "staff", caption: caption?.trim().slice(0, 500) || null },
       select: { id: true, fileName: true, mimeType: true, sizeBytes: true, source: true, caption: true, createdAt: true },
     });
     await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "LeadFile", entityId: created.id, entityLabel: `${lead.name}: ${fileName}` });
-    return created;
+    // The first document in moves "Not received" to "Some received" by itself; staff still decide when it is complete.
+    const moved = await this.prisma.lead.updateMany({ where: { id, documentsStatus: "NONE" }, data: { documentsStatus: "PARTIAL" } });
+    if (moved.count) await this.refreshSegment(id);
+    // The document reader picks this up and fills the blank CAM boxes from it, in the background.
+    this.events?.emit("LEAD_FILE_ADDED", { leadId: id, fileId: created.id, userId: user.id });
+    return { ...created, category: classifyDocument(created.fileName, created.caption) };
   }
 
   /**
    * Deletes a lead for good, for junk and test leads. A lead that already became a loan file is refused: that file's
    * history must stay, so such a lead is archived instead. The phone-agent call that made it is kept, just unlinked.
    */
-  async remove(id: string, user: AuthUser, ip?: string) {
+  /**
+   * What deleting a lead would take with it, so the person is told before they confirm. A lead with a loan file takes the
+   * file with it: its applicants, documents, sanction, disbursements and commissions.
+   */
+  async deletePreview(id: string, user: AuthUser) {
     const lead = await this.findOne(id, user);
-    if (lead.application) {
-      throw new BadRequestException("This lead has a loan file, so it cannot be deleted. Archive it instead.");
+    const app = lead.application;
+    const [files, appDocs, disbursements, commissions, applicants, sanction] = await Promise.all([
+      this.prisma.leadFile.count({ where: { leadId: id } }),
+      app ? this.prisma.document.count({ where: { applicationId: app.id } }) : 0,
+      app ? this.prisma.disbursement.count({ where: { applicationId: app.id } }) : 0,
+      app ? this.prisma.commission.count({ where: { disbursement: { applicationId: app.id } } }) : 0,
+      app ? this.prisma.applicant.count({ where: { applicationId: app.id } }) : 0,
+      app ? this.prisma.sanction.count({ where: { applicationId: app.id } }) : 0,
+    ]);
+    return {
+      leadNo: lead.leadNo,
+      name: lead.name,
+      answers: lead.answers.length,
+      followUps: lead.followUps.length,
+      files,
+      application: app ? { id: app.id, status: app.status, applicationNo: app.applicationNo, applicants, documents: appDocs, sanction: sanction > 0, disbursements, commissions } : null,
+    };
+  }
+
+  /**
+   * Deletes a lead for good. A lead with a loan file is only deleted when `withFile` is confirmed: the file and everything on it
+   * (documents, sanction, disbursements, commissions) goes too, and the audit trail says exactly what went.
+   */
+  async remove(id: string, user: AuthUser, ip?: string, withFile = false) {
+    const lead = await this.findOne(id, user);
+    const app = lead.application;
+    if (app && !withFile) {
+      throw new BadRequestException(`This lead has a loan file (${app.applicationNo}). Confirm that the file should be deleted with it, or archive the lead instead.`);
     }
     const files = await this.prisma.leadFile.findMany({ where: { leadId: id }, select: { objectKey: true } });
+    const docs = app ? await this.prisma.document.findMany({ where: { applicationId: app.id }, select: { objectKey: true } }) : [];
+    const note = app ? await this.deletePreview(id, user) : null;
     await this.prisma.$transaction([
       this.prisma.voiceCall.updateMany({ where: { leadId: id }, data: { leadId: null } }),
+      ...(app ? [this.prisma.application.delete({ where: { id: app.id } })] : []),
       this.prisma.lead.delete({ where: { id } }),
     ]);
     // Rows first, then the stored files: a leftover file costs pennies, a row pointing at a missing file breaks downloads.
-    for (const f of files) await this.storage.remove(f.objectKey).catch(() => undefined);
-    await this.audit.record({ actor: user, action: AuditAction.DELETE, entity: "Lead", entityId: id, entityLabel: `#${lead.leadNo} ${lead.name}`, ip });
+    for (const f of [...files, ...docs]) await this.storage.remove(f.objectKey).catch(() => undefined);
+    const label = `#${lead.leadNo} ${lead.name}`;
+    const withNote = note?.application ? `${label} with loan file ${note.application.applicationNo} (${note.application.documents} documents, ${note.application.disbursements} disbursements, ${note.application.commissions} commissions)` : label;
+    await this.audit.record({ actor: user, action: AuditAction.DELETE, entity: "Lead", entityId: id, entityLabel: withNote, ip });
     return { ok: true };
   }
 
@@ -740,20 +850,199 @@ export class LeadsService implements OnApplicationBootstrap {
           include: { user: { select: { id: true, name: true } } },
           orderBy: { createdAt: "desc" },
         },
+        whatsAppConversations: { select: { id: true, insight: true, insightAt: true, insightUpTo: true, lastInboundAt: true }, orderBy: { lastMessageAt: "desc" }, take: 1 },
       },
     });
     if (!lead) throw new NotFoundException("Lead not found");
 
-    const { application, ...rest } = lead;
+    const { application, files, whatsAppConversations, ...filled } = lead;
+    // What the customer answered fills the lead's own blank boxes (work type, income, employer), whichever route the answers came by.
+    const rest = { ...filled, ...(await this.fillFromAnswers(lead)) };
     return {
       ...rest,
+      // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
+      files: files.map((f) => ({ ...f, category: classifyDocument(f.fileName, f.caption) })),
       missingForMeeting: missingForMeeting(lead),
+      whatsappChat: whatsAppConversations?.[0] ?? null,
+      // shown only for leads the WhatsApp assistant collected answers on
+      teamSummary: lead.answers.some((a) => a.stage === "whatsapp")
+        ? teamSummary({ amount: lead.amount, city: lead.city, loanSlug: lead.loanProduct?.slug ?? null, loanName: lead.loanProduct?.name ?? null, answers: lead.answers })
+        : null,
       application: application && {
         id: application.id,
         status: application.status,
         applicationNo: this.settings.applicationNo(application.seq, application.createdAt),
       },
     };
+  }
+
+  /**
+   * Records the loans a lead asked for, each with its own amount. A loan already there keeps the amount staff gave it; one that
+   * arrives with an amount fills a blank. The lead's own loan and amount fill only if still empty (the amount is then the total of
+   * all of them), and each loan is also written as its own line in the customer's answers. Never lowers or replaces a staff entry.
+   */
+  async addRequirements(leadId: string, needs: { slug?: string | null; name: string; amount?: number | null }[], source: string, opts: { refresh?: boolean } = {}) {
+    if (!needs.length) return;
+    const before = await this.prisma.leadRequirement.findMany({ where: { leadId }, select: { amount: true } });
+    const previousTotal = before.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
+    for (const n of needs) {
+      const product = n.slug ? await this.prisma.loanProduct.findUnique({ where: { slug: n.slug }, select: { id: true, name: true } }) : null;
+      const productName = (product?.name ?? n.name).slice(0, 80);
+      const existing = await this.prisma.leadRequirement.findUnique({ where: { leadId_productName: { leadId, productName } }, select: { id: true, amount: true, source: true } });
+      if (!existing) {
+        await this.prisma.leadRequirement.create({ data: { leadId, productName, loanProductId: product?.id ?? null, amount: n.amount ?? null, source } });
+      } else if (n.amount && (!existing.amount || (opts.refresh && existing.source !== "staff" && Number(existing.amount) !== n.amount))) {
+        // a blank is filled; a figure sent again by the customer replaces an earlier one from a form or call, never one staff keyed in
+        await this.prisma.leadRequirement.update({ where: { id: existing.id }, data: { amount: n.amount } });
+      }
+    }
+    await this.syncRequirements(leadId, previousTotal);
+  }
+
+  /** A lead made or changed by hand (staff, an import, a second WhatsApp enquiry) gets its own loan as a requirement too. */
+  async mirrorPrimaryRequirement(leadId: string) {
+    const lead = await this.prisma.lead.findUnique({ where: { id: leadId }, select: { amount: true, loanProduct: { select: { slug: true, name: true } }, requirements: { select: { id: true, productName: true, amount: true } } } });
+    if (!lead?.loanProduct) return;
+    const { slug: productSlug, name } = lead.loanProduct;
+    const amount = lead.amount ? Number(lead.amount) : null;
+    const reqs = lead.requirements;
+    if (!reqs.length) {
+      await this.addRequirements(leadId, [{ slug: productSlug, name, amount }], "staff");
+    } else if (reqs.length === 1 && reqs[0]!.productName !== name) {
+      // the only loan was changed: the requirement follows it
+      await this.prisma.leadRequirement.update({ where: { id: reqs[0]!.id }, data: { productName: name, loanProductId: (await this.prisma.loanProduct.findUnique({ where: { slug: productSlug }, select: { id: true } }))?.id ?? null, amount, source: "staff" } });
+    } else if (reqs.length === 1) {
+      if (amount !== (reqs[0]!.amount ? Number(reqs[0]!.amount) : null)) await this.prisma.leadRequirement.update({ where: { id: reqs[0]!.id }, data: { amount, source: "staff" } });
+    } else if (!reqs.some((r) => r.productName === name)) {
+      await this.addRequirements(leadId, [{ slug: productSlug, name, amount }], "staff");
+    }
+    await this.syncRequirements(leadId);
+  }
+
+  /** Keeps the lead's own loan, amount and the per-loan answer lines in step with its requirements. Blanks only. */
+  private async syncRequirements(leadId: string, previousTotal?: number) {
+    const [lead, reqs] = await Promise.all([
+      this.prisma.lead.findUnique({ where: { id: leadId }, select: { loanProductId: true, amount: true } }),
+      this.prisma.leadRequirement.findMany({ where: { leadId }, orderBy: { createdAt: "asc" } }),
+    ]);
+    if (!lead || !reqs.length) return;
+    const data: Prisma.LeadUncheckedUpdateInput = {};
+    if (!lead.loanProductId) {
+      const first = reqs.find((r) => r.loanProductId);
+      if (first) data.loanProductId = first.loanProductId;
+    }
+    const total = reqs.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
+    // the lead's amount is the total of its loans: filled when blank, and moved along when it was only ever the total (never a staff figure)
+    if (total > 0 && (!lead.amount || (previousTotal !== undefined && Number(lead.amount) === previousTotal && previousTotal !== total))) data.amount = total;
+    if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
+    // each loan as its own line in "what the customer answered", so it shows, and can be filtered, like any other answer
+    for (const r of reqs) {
+      const label = `Loan wanted: ${r.productName}`.slice(0, 80);
+      const value = r.amount ? `₹${Number(r.amount).toLocaleString("en-IN")}` : "Amount not given";
+      await this.prisma.leadAnswer.upsert({
+        where: { leadId_key: { leadId, key: slug(label) } },
+        create: { leadId, stage: "requirements", key: slug(label), label, value },
+        update: { value },
+      });
+    }
+  }
+
+  /** Staff add a loan the lead asked for. */
+  async addRequirement(id: string, dto: { loanProductId?: string; productName?: string; amount?: number }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const product = dto.loanProductId ? await this.prisma.loanProduct.findUnique({ where: { id: dto.loanProductId }, select: { slug: true, name: true } }) : null;
+    const name = (product?.name ?? dto.productName ?? "").trim();
+    if (!name) throw new BadRequestException("Choose the loan");
+    await this.addRequirements(id, [{ slug: product?.slug ?? null, name, amount: dto.amount ?? null }], "staff");
+    // a figure typed by staff is what they want, even where one was read from a call
+    if (dto.amount) await this.prisma.leadRequirement.updateMany({ where: { leadId: id, productName: name }, data: { amount: dto.amount, source: "staff" } });
+    await this.syncRequirements(id);
+    return this.prisma.leadRequirement.findMany({ where: { leadId: id }, orderBy: { createdAt: "asc" } });
+  }
+
+  async removeRequirement(id: string, requirementId: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const row = await this.prisma.leadRequirement.findFirst({ where: { id: requirementId, leadId: id } });
+    if (!row) throw new NotFoundException("Not found");
+    await this.prisma.leadRequirement.delete({ where: { id: requirementId } });
+    await this.prisma.leadAnswer.deleteMany({ where: { leadId: id, key: slug(`Loan wanted: ${row.productName}`.slice(0, 80)) } });
+    return this.prisma.leadRequirement.findMany({ where: { leadId: id }, orderBy: { createdAt: "asc" } });
+  }
+
+  /** The questions still open for this lead's loan (the website's detailed form, in its order), for staff to answer on a call. */
+  async openQuestions(id: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, ...this.scopeFor(user) },
+      select: {
+        loanProduct: { select: { slug: true, name: true } },
+        requirements: { select: { loanProduct: { select: { slug: true, name: true } } }, orderBy: { createdAt: "asc" } },
+        answers: { select: { key: true, label: true, value: true } },
+      },
+    });
+    if (!lead) throw new NotFoundException("Lead not found");
+    // the lead's own loan and every other loan it asked for: each has its own open questions, and shared answers count for all
+    const loans = [lead.loanProduct, ...lead.requirements.map((r) => r.loanProduct)].filter((p): p is { slug: string; name: string } => Boolean(p));
+    const seen = new Set<string>();
+    const groups = loans
+      .filter((p) => (seen.has(p.slug) ? false : Boolean(seen.add(p.slug))) && loanFor(p.slug))
+      .map((p) => {
+        const { fields, remaining } = nextQuestions(p.slug, answersByKey(p.slug, lead.answers), 12);
+        return { loan: p.name, slug: p.slug, remaining, questions: fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, section: f.section ?? null, options: f.options ?? null, help: f.help ?? null })) };
+      });
+    const first = groups[0];
+    return { loan: lead.loanProduct?.name ?? first?.loan ?? null, remaining: first?.remaining ?? 0, questions: first?.questions ?? [], groups };
+  }
+
+  /** Staff key in an answer to one of the form's questions. It is checked the same way as the customer's own, and kept as an answer row. */
+  async saveStaffAnswer(id: string, dto: { key: string; value: string; loan?: string }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { loanProduct: { select: { slug: true } }, requirements: { select: { loanProduct: { select: { slug: true } } } } } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    // the loan the question belongs to: one of the loans this lead asked for (the lead's own by default)
+    const mine = [lead.loanProduct?.slug, ...lead.requirements.map((r) => r.loanProduct?.slug)].filter((x): x is string => Boolean(x));
+    const slugOfLoan = dto.loan && mine.includes(dto.loan) ? dto.loan : (lead.loanProduct?.slug ?? null);
+    const loan = loanFor(slugOfLoan);
+    const field = loan?.fields.find((f) => f.key === dto.key);
+    if (!loan || !field) throw new BadRequestException("That question is not on this loan's form");
+    const checked = checkAnswer(field, dto.value);
+    if (!checked.ok) throw new BadRequestException(checked.hint);
+    const row = await this.prisma.leadAnswer.upsert({
+      where: { leadId_key: { leadId: id, key: slug(field.label) } },
+      create: { leadId: id, stage: "staff", key: slug(field.label), label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      update: { stage: "staff", label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      select: { key: true, label: true, value: true },
+    });
+    return row;
+  }
+
+  /**
+   * Fills the lead's blank work type, monthly income and employer from the answers the customer gave (website, WhatsApp or phone).
+   * Only blanks: a value staff entered is never replaced. Returns what it filled, so the page shows it at once. Never throws.
+   */
+  private async fillFromAnswers(lead: {
+    id: string;
+    employmentType: unknown;
+    monthlyIncome: unknown;
+    employerName: string | null;
+    loanProduct?: { slug: string } | null;
+    answers: { key: string; label: string; value: string }[];
+  }): Promise<Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }>> {
+    try {
+      if (!lead.answers.length || (lead.employmentType && lead.monthlyIncome && lead.employerName)) return {};
+      const slugOfLoan = lead.loanProduct?.slug ?? null;
+      const byKey = answersByKey(slugOfLoan, lead.answers);
+      const applicant = lead.answers.find((a) => a.key === slug("You are"))?.value ?? null;
+      const facts = leadFacts(slugOfLoan, byKey, applicant);
+      const data: Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }> = {};
+      if (!lead.employmentType && facts.employmentType) data.employmentType = facts.employmentType as EmploymentType;
+      if (!lead.monthlyIncome && facts.monthlyIncome) data.monthlyIncome = facts.monthlyIncome;
+      if (!lead.employerName && facts.employerName) data.employerName = facts.employerName;
+      if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: lead.id }, data });
+      return data;
+    } catch {
+      return {};
+    }
   }
 
   async update(id: string, dto: UpdateLeadDto, user: AuthUser, ip?: string) {
@@ -789,6 +1078,7 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     await this.prisma.lead.update({ where: { id }, data });
+    if (data.loanProductId !== undefined || data.amount !== undefined) await this.mirrorPrimaryRequirement(id);
     await this.refreshSegment(id);
     const lead = await this.prisma.lead.findUniqueOrThrow({ where: { id }, include: LIST_INCLUDE });
 
@@ -954,6 +1244,7 @@ export class LeadsService implements OnApplicationBootstrap {
         },
         select: { id: true },
       });
+      await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });
     }

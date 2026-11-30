@@ -1,9 +1,12 @@
+import { DocumentAskService } from "./document-ask.service";
+import { ChecklistModule } from "../checklist/checklist.module";
 import { Module } from "@nestjs/common";
 import { LeadsModule } from "../leads/leads.module";
 import { DocumentsModule } from "../documents/documents.module";
 import { AssistantModule } from "../assistant/assistant.module";
 import { LoanProfileModule } from "../loan-profile/loan-profile.module";
 import { BriefsService } from "./briefs.service";
+import { ChatInsightService } from "./chat-insight.service";
 import { ConversationsService } from "./conversations.service";
 import { InboundService } from "./inbound.service";
 import { IntakeNudgeService } from "./intake/intake-nudge.service";
@@ -22,7 +25,7 @@ import {
 import { WHATSAPP_PROVIDER, createWhatsAppProvider } from "./whatsapp.provider";
 
 @Module({
-  imports: [LeadsModule, AssistantModule, DocumentsModule, LoanProfileModule],
+  imports: [ChecklistModule, LeadsModule, AssistantModule, DocumentsModule, LoanProfileModule],
   controllers: [
     WhatsAppWebhookController,
     ConversationsController,
@@ -36,8 +39,10 @@ import { WHATSAPP_PROVIDER, createWhatsAppProvider } from "./whatsapp.provider";
     InboundService,
     IntakeService,
     IntakeNudgeService,
+    ChatInsightService,
     MediaService,
     CaLegalDesk,
+    DocumentAskService,
     NotificationEngine,
     TemplatesService,
     BriefsService,

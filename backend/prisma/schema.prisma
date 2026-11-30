@@ -305,6 +305,7 @@ model LoanProduct {
   documentTypes  DocumentType[]
   lenderPolicies LenderPolicy[]
   lenderCodes    LenderCode[]
+  leadRequirements LeadRequirement[]
 }
 
 model SourcingPartner {
@@ -476,6 +477,7 @@ model Lead {
   followUps           FollowUp[]
   submissions         WebsiteSubmission[]
   answers             LeadAnswer[]
+  requirements        LeadRequirement[]
   files               LeadFile[]
   partnerApplications PartnerApplication[]
   // Set when the lead came from the old calling workbook (docs/DATA-MIGRATION.md). importBatch groups one import so it can
@@ -731,8 +733,20 @@ model Application {
   portalAccessCode   String? @unique
   // Bumped when the access code is regenerated, which ends any borrower session already open.
   portalTokenVersion Int     @default(0)
+  // The one-time code emailed to the customer to open the tracking page (only its hash is kept).
+  portalOtpHash      String?
+  portalOtpExpiresAt DateTime?
+  portalOtpAttempts  Int       @default(0)
+  portalOtpSentAt    DateTime?
 
   status     ApplicationStatus @default(DRAFT)
+  /// Why the file was rejected, written by staff. Cleared if the file is reopened (the audit trail keeps it).
+  rejectionReason String?
+  rejectedAt      DateTime?
+  /// The parts of this file staff have chosen to show the customer in the portal. Empty: only the stage and the basics.
+  portalShared String[] @default([])
+  /// The mortgage property: address and values, for the customer details sheet.
+  sheetProperty Json?
   archivedAt DateTime?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -740,6 +754,7 @@ model Application {
   applicants          Applicant[]
   references          Reference[]
   documents           Document[]
+  checklistMarks      ApplicationChecklistMark[]
   sanction            Sanction?
   disbursements       Disbursement[]
   statementScans      BankStatementAnalysis[]
@@ -758,6 +773,14 @@ model Application {
   @@index([lenderId])
   @@index([bankLoginAt])
   @@index([archivedAt])
+}
+
+/// A saved choice of details for one bank's or relationship manager's customer sheet.
+model SheetTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  fields    String[]
+  createdAt DateTime @default(now())
 }
 
 model Applicant {
@@ -786,6 +809,8 @@ model Applicant {
   // The date of the report that score came from, when known.
   cibilScoreDate DateTime?              @db.Date
   creditChecks   CreditCheck[]
+  /// Further details bankers ask for at login (customer-sheet/sheet-fields.ts).
+  details        Json?
 
   @@index([applicationId])
 }
@@ -798,6 +823,10 @@ model Reference {
   phone         String
   relation      String?
   address       String?
+  /// PERSONAL or TRADE.
+  kind          String      @default("PERSONAL")
+  /// Whose reference it is; blank means the main applicant.
+  applicantId   String?
 
   @@index([applicationId])
 }
@@ -808,6 +837,25 @@ model Reference {
  * A file a customer sent while still only a lead (for example a PDF on WhatsApp). It is kept in the private storage bucket;
  * only the key is here. When the customer already has a loan file, the same file also goes into that file's Documents.
  */
+/// One loan a lead asked for, with its own amount. A caller who wants a home loan and an education loan has two of these.
+model LeadRequirement {
+  id            String       @id @default(cuid())
+  leadId        String
+  lead          Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  loanProductId String?
+  loanProduct   LoanProduct? @relation(fields: [loanProductId], references: [id], onDelete: SetNull)
+  // The product's name, or the words used when it matches none of ours.
+  productName   String
+  amount        Decimal?     @db.Decimal(14, 2)
+  source        String       @default("staff")
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  @@unique([leadId, productName])
+  @@index([leadId])
+  @@index([loanProductId])
+}
+
 model LeadFile {
   id        String   @id @default(cuid())
   leadId    String
@@ -829,6 +877,8 @@ model Document {
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   category     String
+  // The checklist line it was uploaded under on the customer form; blank for other uploads.
+  checklistItem String?
   fileName     String
   objectKey    String             @unique
   mimeType     String
@@ -840,6 +890,7 @@ model Document {
   invite       ApplicationInvite? @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   createdAt    DateTime           @default(now())
   reading      DocumentReading?
+  creditChecks CreditCheck[]
 
   @@index([applicationId])
   @@index([inviteId])
@@ -1163,12 +1214,29 @@ model DocumentType {
   description    String?
   loanProducts   LoanProduct[]
   applicantTypes ChecklistApplicantType[]
+  checklistMarks ApplicationChecklistMark[]
   sortOrder      Int                      @default(0)
   active         Boolean                  @default(true)
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
 
   @@unique([name, category])
+}
+
+/// Staff ticking a line of an application's required-documents list as received (or not). A tick or an un-tick here
+/// wins over the old guess ("some uploaded file sits in the same category"); a line nobody has touched keeps the guess.
+model ApplicationChecklistMark {
+  id             String       @id @default(cuid())
+  applicationId  String
+  application    Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  documentTypeId String
+  documentType   DocumentType @relation(fields: [documentTypeId], references: [id], onDelete: Cascade)
+  given          Boolean
+  markedById     String?
+  markedAt       DateTime     @default(now()) @updatedAt
+
+  @@unique([applicationId, documentTypeId])
+  @@index([applicationId])
 }
 
 // ─── Credit evaluation ──────────────────────────────────────
@@ -1195,6 +1263,8 @@ model ExistingLoan {
   // Off when the loan will be closed before the new one is logged in, so its EMI is not counted.
   counted       Boolean     @default(true)
   note          String?
+  /// Original amount, tenor, EMI start, repayment account and the asset, for the customer details sheet.
+  details       Json?
   createdAt     DateTime    @default(now())
 
   @@index([applicationId])
@@ -1351,6 +1421,9 @@ model CreditCheck {
   reference   String?
   note        String?
   error       String?
+  // The report itself, filed with the application's documents.
+  documentId  String?
+  document    Document?         @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
   // Credit reports may only be pulled with the person's consent; how it was given is kept with the pull.
   consentAt     DateTime?
@@ -1583,6 +1656,8 @@ model LenderPolicy {
   programs   Json?
   // Rules that are not amounts or rates (rating, DSCR, guarantee, security, moratorium, end use ...): { key: value }.
   conditions Json?
+  // Tests on admin-defined match fields: { fieldKey: { op: "gte"|"lte"|"eq"|"in"|"yes"|"no", value? } }. See MatchField.
+  criteria   Json?
 
   // Money rules. Each band is { upTo: number | null, value: number } in rupees / percent.
   foirBands             Json?
@@ -1740,6 +1815,10 @@ model WhatsAppConversation {
   lastMessageAt DateTime            @default(now())
   lastPreview   String?
   createdAt     DateTime            @default(now())
+  // The short AI note on the chat for the team, when it was written, and the customer message it was written up to.
+  insight       Json?
+  insightAt     DateTime?
+  insightUpTo   DateTime?
 
   messages WhatsAppMessage[]
 
@@ -1764,6 +1843,10 @@ model WhatsAppMessage {
   waMessageId    String?               @unique
   status         WhatsAppMessageStatus
   error          String?
+  // A photo or file the customer sent, as kept in our storage, so the inbox can show it in the chat.
+  mediaKey       String?
+  mediaMime      String?
+  mediaName      String?
   createdAt      DateTime              @default(now())
 
   @@index([conversationId, createdAt])
@@ -1925,6 +2008,11 @@ model CamCase {
   customerOpenedAt    DateTime?
   customerSavedAt     DateTime?
   customerSubmittedAt DateTime?
+  // The emailed one-time code that opens the link (only its hash is kept), and how it is being used.
+  otpHash             String?
+  otpExpiresAt        DateTime?
+  otpAttempts         Int       @default(0)
+  otpSentAt           DateTime?
 
   updatedByName String?
   createdAt     DateTime @default(now())
@@ -1986,4 +2074,33 @@ model ApiUsage {
 
   @@index([at])
   @@index([service, at])
+}
+
+
+/// A question the lender match can ask about a customer, defined by staff instead of in code. A lender policy can then carry a
+/// test on it (LenderPolicy.criteria). The customer's answer is read from the lead's answer whose label equals answerLabel,
+/// or typed in the match panel.
+model MatchField {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  label       String
+  // NUMBER, YESNO, CHOICE or TEXT.
+  type        String
+  options     String[]
+  unit        String?
+  hint        String?
+  // The label of the lead answer this is read from (blank = typed in the match panel only).
+  answerLabel String?
+  // Loan product slugs and applicant types it applies to; empty means all.
+  products    String[]
+  applicants  String[]
+  // A mandatory field with no answer keeps a lender at Conditional, never Eligible.
+  mandatory   Boolean  @default(false)
+  // Validation for NUMBER fields.
+  minValue    Float?
+  maxValue    Float?
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

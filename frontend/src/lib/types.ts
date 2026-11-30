@@ -90,6 +90,8 @@ export type Lead = {
   status: LeadStatus;
   segment: LeadSegment | null;
   segmentNote: string | null;
+  /** Every loan the lead asked for, each with its own amount. */
+  requirements?: { id: string; productName: string; amount: string | null; loanProductId: string | null }[];
   secondaryPhone?: string | null;
   dateOfBirth?: string | null;
   pan?: string | null;
@@ -142,6 +144,9 @@ export type FollowUp = {
 export type LeadDetail = Lead & {
   /** What is still needed before this lead is ready for a meeting. */
   missingForMeeting: string[];
+  /** The WhatsApp enquiry at a glance, with what to confirm on the call; null for other leads. */
+  whatsappChat?: ({ id: string } & import("./whatsapp").ChatNote) | null;
+  teamSummary?: { rows: [string, string][]; confirm: string[] } | null;
   followUps: FollowUp[];
   application: { id: string; applicationNo: string; status: string } | null;
   /** What the visitor answered on the website forms, one row per question. */
@@ -284,6 +289,10 @@ export type Application = {
 };
 
 export type ApplicationDetail = Application & {
+  rejectionReason: string | null;
+  rejectedAt: string | null;
+  /** The parts of the file the customer may see in the portal. */
+  portalShared: string[];
   references: Reference[];
   lead: { id: string; leadNo: number; name: string; source: string } | null;
   sanction: unknown | null;
@@ -347,6 +356,10 @@ export type Sanction = {
     applicationNo: string;
     status: ApplicationStatus;
     requestedAmount: string;
+    /** The lender's own loan application number. */
+    bankReferenceNo?: string | null;
+    /** The latest sanction letter uploaded on the file. */
+    documents?: { id: string; fileName: string }[];
     loanProduct: { id: string; name: string } | null;
     lender: { id: string; name: string } | null;
     owner: { id: string; name: string } | null;
@@ -554,3 +567,60 @@ export type MoneyTrail = {
 };
 
 export type CommissionSummary = Record<PayoutStatus, { count: number; amount: number; received: number }>;
+
+export type CommissionPayee = {
+  key: string;
+  name: string;
+  kind: "staff" | "partner";
+  partnerId: string | null;
+  bank: string | null;
+  due: number;
+  ready: number;
+  paid: number;
+  lines: {
+    splitId: string;
+    commissionId: string;
+    applicationId: string;
+    applicationNo: string;
+    applicant: string | null;
+    role: string | null;
+    sharePercent: number;
+    amount: number;
+    status: PayoutStatus;
+    funded: boolean;
+  }[];
+};
+
+export type CommissionOverview = {
+  totals: Record<
+    | "disbursed" | "cases" | "commission" | "received" | "outstanding" | "unrecordedCount" | "unrecordedExpected"
+    | "extras" | "extrasDue" | "payouts" | "payoutsPaid" | "payoutsDue" | "net",
+    number
+  >;
+  unrecorded: {
+    disbursementId: string;
+    id: string;
+    applicationNo: string;
+    applicant: string | null;
+    loan: string | null;
+    lender: Named | null;
+    amount: number;
+    disbursedAt: string;
+    days: number;
+    rate: number | null;
+    rateFrom: "sanction" | "lender terms" | "lender default" | null;
+    expected: number | null;
+  }[];
+  lenders: {
+    id: string | null;
+    name: string;
+    cases: number;
+    disbursed: number;
+    commission: number;
+    received: number;
+    outstanding: number;
+    unrecorded: number;
+    oldestClaimDays: number | null;
+  }[];
+  payees: CommissionPayee[];
+};

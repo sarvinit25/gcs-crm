@@ -1,17 +1,23 @@
+import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
 import { EventsService } from "../events/events.service";
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { AuditAction, AuditActorType, Prisma, Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { LenderPoliciesService } from "../lender-policies/lender-policies.service";
 import { decryptSecret, encryptSecret } from "../security/secret-box";
-import { generateFormToken, hashFormToken, looksLikeFormToken } from "../customer-form/form-token";
+import { checkFormSession, generateFormCode, generateFormToken, hashFormCode, hashFormToken, looksLikeFormToken, maskEmail, signFormSession } from "../customer-form/form-token";
+import { AlertsService } from "../alerts/alerts.service";
+import { ConfigService } from "@nestjs/config";
+import { timingSafeEqual } from "node:crypto";
 import { formatDateTimeIST } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { analyse } from "./cam-analysis";
 import { buildCamWorkbook } from "./cam-workbook";
+import { camFromApplication } from "./cam-from-application";
+import { camFromProfile } from "./cam-from-profile";
 import { readStatement } from "./statement-read";
 import { StatementError } from "./statement-parse";
 import {
@@ -27,6 +33,10 @@ import {
 } from "./cam-schema";
 
 const DAY_MS = 86_400_000;
+const CODE_VALID_MINUTES = 10;
+const CODE_MAX_TRIES = 5;
+const CODE_RESEND_SECONDS = 60;
+const SESSION_HOURS = 3;
 /** Best fit first in the lender sheet. */
 const RANK: Record<string, number> = { STRONG: 0, POSSIBLE: 1, EXPERT_REVIEW: 2, EXCLUDED: 3 };
 
@@ -54,14 +64,14 @@ const LEAD_SELECT = {
   loanProductId: true,
   loanProduct: { select: { id: true, slug: true, name: true } },
   // what the customer said on WhatsApp or in the website's second form: lays out the CAM so nobody is asked twice
-  answers: { select: { label: true, value: true }, take: 120 },
+  answers: { select: { key: true, label: true, value: true }, take: 200 },
 } satisfies Prisma.LeadSelect;
 type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
 
 const blank = (v: unknown) => v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
 
 /** What the lead already knows, laid out as CAM answers, so nobody is asked twice. */
-export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { label: string; value: string }[] }): CamData {
+export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?: string; label: string; value: string }[] }): CamData {
   const profile = l.employmentType === "SALARIED" ? "Salaried" : l.employmentType === "PROFESSIONAL" ? "Self-employed professional" : l.employmentType === "BUSINESS" || l.employmentType === "SELF_EMPLOYED" ? "Self-employed business" : null;
   const dob = l.dateOfBirth ? l.dateOfBirth.toISOString().slice(0, 10) : null;
   const own: CamData = {
@@ -69,6 +79,7 @@ export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { labe
     loanRequest: { amount: l.amount ? Number(l.amount) : null },
     income: {
       profile,
+      declaredMonthly: profile && profile !== "Salaried" && l.monthlyIncome ? Number(l.monthlyIncome) : null,
       employer: profile === "Salaried" ? l.employerName : null,
       designation: profile === "Salaried" ? l.designation : null,
       netMonthly: profile === "Salaried" && l.monthlyIncome ? Number(l.monthlyIncome) : null,
@@ -103,7 +114,54 @@ export class CamService {
     private settings: SettingsService,
     private policies: LenderPoliciesService,
     private events?: EventsService,
+    private alerts?: AlertsService,
+    private config?: ConfigService,
   ) {}
+
+  private get secret() {
+    return this.config!.getOrThrow<string>("JWT_SECRET");
+  }
+
+  /** The email the code goes to: the customer's, on file. None on file means the link opens without a code. */
+  private emailOn(lead: { email: string | null }): string | null {
+    return lead.email?.trim().toLowerCase() || null;
+  }
+
+  private requireSession(c: { id: string; lead: { email: string | null } }, session: string | undefined) {
+    if (this.emailOn(c.lead) && !checkFormSession(this.secret, c.id, session)) throw new ForbiddenException({ message: "Please confirm your email to continue.", code: "SESSION" });
+  }
+
+  /** Emails a one-time code to the address on file. The answer is the same whether or not the address matched. */
+  async sendCode(token: string, email: string) {
+    const c = await this.openCase(token);
+    const on = this.emailOn(c.lead);
+    if (!on) return { sent: false as const, codeRequired: false as const };
+    if (c.otpSentAt && Date.now() - c.otpSentAt.getTime() < CODE_RESEND_SECONDS * 1000) throw new BadRequestException("A code was sent a moment ago. Please check your email, or wait a minute for another.");
+    if (String(email ?? "").trim().toLowerCase() === on) {
+      const code = generateFormCode();
+      await this.prisma.camCase.update({ where: { id: c.id }, data: { otpHash: hashFormCode(this.secret, c.id, code), otpExpiresAt: new Date(Date.now() + CODE_VALID_MINUTES * 60_000), otpAttempts: 0, otpSentAt: new Date() } });
+      if (!(await this.alerts!.formCodeEmail(on, code, CODE_VALID_MINUTES))) throw new ServiceUnavailableException("We could not send the email just now. Please try again in a few minutes.");
+    }
+    return { sent: true as const, validMinutes: CODE_VALID_MINUTES };
+  }
+
+  /** Checks the emailed code and, if right, hands back a pass that opens this link for a few hours. */
+  async verifyCode(token: string, email: string, code: string) {
+    const c = await this.openCase(token);
+    const on = this.emailOn(c.lead);
+    const pass = () => ({ session: signFormSession(this.secret, c.id, Date.now() + SESSION_HOURS * 3_600_000) });
+    if (!on) return pass();
+    const bad = new BadRequestException("That code is not right, or it has expired. Please ask for a new one.");
+    if (!c.otpHash || !c.otpExpiresAt || c.otpExpiresAt <= new Date() || c.otpAttempts >= CODE_MAX_TRIES || String(email ?? "").trim().toLowerCase() !== on) throw bad;
+    const given = Buffer.from(hashFormCode(this.secret, c.id, String(code ?? "")));
+    const stored = Buffer.from(c.otpHash);
+    if (given.length !== stored.length || !timingSafeEqual(given, stored)) {
+      await this.prisma.camCase.update({ where: { id: c.id }, data: { otpAttempts: { increment: 1 } } });
+      throw bad;
+    }
+    await this.prisma.camCase.update({ where: { id: c.id }, data: { otpHash: null, otpExpiresAt: null, otpAttempts: 0 } });
+    return pass();
+  }
 
   private company() {
     return { name: this.settings.get<string>("org.name"), phone: this.settings.get<string>("org.phone"), email: this.settings.get<string>("org.email") };
@@ -123,6 +181,35 @@ export class CamService {
   private async peek(leadId: string) {
     const found = await this.prisma.camCase.findUnique({ where: { leadId } });
     return found ?? { data: {} as Prisma.JsonValue, tokenHash: null, tokenEnc: null, tokenExpiresAt: null, tokenRevokedAt: null, linkCreatedAt: null, customerOpenedAt: null, customerSavedAt: null, customerSubmittedAt: null, updatedAt: new Date(0), updatedByName: null };
+  }
+
+  /** The application raised from this lead, if any, whose newer details fill the CAM's blank boxes. */
+  private applicationOf(leadId: string) {
+    return this.prisma.application?.findUnique({
+      where: { leadId },
+      include: {
+        applicants: { orderBy: { isPrimary: "desc" } },
+        existingLoans: { orderBy: { createdAt: "asc" } },
+        references: true,
+        documents: { select: { category: true, fileName: true }, orderBy: [{ category: "asc" }, { createdAt: "asc" }] },
+        sanction: true,
+        disbursements: { orderBy: { disbursedAt: "asc" } },
+        lender: { select: { name: true } },
+      },
+    });
+  }
+
+  /** The CAM as it reads: what was saved, over what the lead knows, with blanks filled from the application. */
+  private async dataFor(lead: LeadRow, stored: CamData) {
+    const base = withPrefill(prefillFromLead(lead), stored);
+    const application = (await this.applicationOf(lead.id)) ?? null;
+    const fromFile = application ? camFromApplication(base, application) : base;
+    // The lead's loan-profile answers, with anything newer the customer typed on the application form over them.
+    const answers = Object.fromEntries((lead.answers ?? []).flatMap((x) => (x.key?.startsWith("lp-") ? [[x.key.slice(3), x.value]] : [])));
+    const invite = application ? await this.prisma.applicationInvite?.findFirst({ where: { applicationId: application.id, submittedAt: { not: null } }, orderBy: { submittedAt: "desc" }, select: { profileDraft: true } }) : null;
+    for (const [k, v] of Object.entries((invite?.profileDraft ?? {}) as Record<string, unknown>)) if (k.startsWith("lp-") && typeof v === "string") answers[k.slice(3)] = v;
+    const place = (lead.answers ?? []).find((x) => x.key === "location")?.value;
+    return { data: camFromProfile(fromFile, answers, place), application };
   }
 
   private familyOf(lead: LeadRow, stored: CamData): Family {
@@ -179,7 +266,7 @@ export class CamService {
     const c = await this.peek(leadId);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(lead, stored);
-    const data = withPrefill(prefillFromLead(lead), stored);
+    const { data } = await this.dataFor(lead, stored);
     const state = this.linkState(c);
     return {
       lead: { id: lead.id, leadNo: lead.leadNo, name: lead.name, phone: lead.phone, productName: lead.loanProduct?.name ?? null },
@@ -193,6 +280,8 @@ export class CamService {
       missing: missingCore(family, data),
       link: {
         state,
+        // Who the code goes to; blank means the link opens without one.
+        codeTo: this.emailOn(lead) ? maskEmail(this.emailOn(lead)!) : null,
         token: state === "open" || state === "submitted" ? (c.tokenEnc ? decryptSecret(c.tokenEnc) : null) : null,
         expiresAt: c.tokenExpiresAt,
         createdAt: c.linkCreatedAt,
@@ -231,10 +320,33 @@ export class CamService {
     const now = new Date();
     await this.prisma.camCase.update({
       where: { id: c.id },
-      data: { tokenHash: hashFormToken(token), tokenEnc: encryptSecret(token), tokenExpiresAt: new Date(now.getTime() + days * DAY_MS), tokenRevokedAt: null, linkSentById: user.id, linkCreatedAt: now, customerSubmittedAt: null },
+      data: { tokenHash: hashFormToken(token), tokenEnc: encryptSecret(token), tokenExpiresAt: new Date(now.getTime() + days * DAY_MS), tokenRevokedAt: null, linkSentById: user.id, linkCreatedAt: now, customerSubmittedAt: null, otpHash: null, otpExpiresAt: null, otpAttempts: 0, otpSentAt: null },
     });
     await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM link`, ip });
     return this.get(leadId, user);
+  }
+
+  /** Emails the live CAM link to the customer's address on file. Only this lead's current link can be sent. */
+  async emailLink(leadId: string, url: string, user: AuthUser, ip?: string) {
+    const lead = await this.leadFor(leadId, user);
+    const c = await this.prisma.camCase.findUnique({ where: { leadId } });
+    if (!c?.tokenEnc || this.linkState(c) !== "open") throw new BadRequestException("There is no live link to send. Create one first.");
+    const to = this.emailOn(lead);
+    if (!to) throw new BadRequestException("Add the customer's email on the lead first.");
+    const token = decryptSecret(c.tokenEnc);
+    let ok = false;
+    try {
+      const u = new URL(url);
+      ok = (u.protocol === "https:" || u.protocol === "http:") && u.pathname.endsWith(`/cam/${token}`) && !u.search && !u.hash;
+    } catch {
+      ok = false;
+    }
+    if (!ok) throw new BadRequestException("That is not this customer's link.");
+    const until = (c.tokenExpiresAt ?? new Date()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+    const sent = await this.alerts!.applicationFormLinkEmail(to, lead.name.split(/\s+/)[0] ?? "there", url, lead.loanProduct?.name ?? "loan", until, true);
+    if (!sent) throw new ServiceUnavailableException("The email could not be sent. Check the mail settings.");
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM link emailed`, ip });
+    return { sent: true as const, to: maskEmail(to) };
   }
 
   async revokeLink(leadId: string, user: AuthUser, ip?: string) {
@@ -296,7 +408,7 @@ export class CamService {
     const c = await this.peek(leadId);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(lead, stored);
-    const data = withPrefill(prefillFromLead(lead), stored);
+    const { data } = await this.dataFor(lead, stored);
     const analysis = analyse(family, data);
     const { match, matchNote } = await this.matchLenders(lead, data, analysis);
     return {
@@ -312,13 +424,22 @@ export class CamService {
     const c = await this.peek(leadId);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(lead, stored);
-    const data = withPrefill(prefillFromLead(lead), stored);
+    const { data, application } = await this.dataFor(lead, stored);
     const analysis = analyse(family, data);
 
     const { match, matchNote } = await this.matchLenders(lead, data, analysis);
 
     const buffer = await buildCamWorkbook({
-      lead: { leadNo: lead.leadNo, name: lead.name, phone: lead.phone, email: lead.email, city: lead.city, productName: lead.loanProduct?.name ?? null, source: lead.source },
+      application: application && {
+        applicationNo: this.settings.applicationNo(application.seq, application.createdAt),
+        status: application.status,
+        lender: application.lender?.name ?? null,
+        bankReferenceNo: application.bankReferenceNo,
+        bankLoginAt: application.bankLoginAt,
+        sanction: application.sanction,
+        disbursements: application.disbursements,
+      },
+      lead: { leadNo: lead.leadNo, name: lead.name, phone: lead.phone, email: lead.email, city: lead.city, productName: lead.loanProduct?.name ?? null, productSlug: lead.loanProduct?.slug ?? null, source: lead.source },
       family,
       data,
       analysis,
@@ -332,6 +453,40 @@ export class CamService {
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM downloaded` }).catch(() => undefined);
     const safe = lead.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "customer";
     return { buffer, fileName: `CAM-${lead.leadNo}-${safe}.xlsx` };
+  }
+
+  /** The team's Master CAM layout, filled from the same figures as the CRM's own CAM. */
+  async exportMasterXlsx(leadId: string, user: AuthUser) {
+    const lead = await this.leadFor(leadId, user);
+    const c = await this.peek(leadId);
+    const stored = (c.data ?? {}) as CamData;
+    const family = this.familyOf(lead, stored);
+    const { data, application } = await this.dataFor(lead, stored);
+    const analysis = analyse(family, data);
+    const file = application ? await this.prisma.application.findUnique({ where: { leadId }, include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } } } }) : null;
+    const documents = ((data.documents?.list ?? []) as { document?: string; status?: string }[]).filter((d) => d.document && !/received|not needed|waived/i.test(d.status ?? ""));
+    const sanction = application?.sanction;
+    // the CRM's own sheets, with the one for this loan service, follow the Master CAM's
+    const own = await this.exportXlsx(leadId, user);
+    const buffer = await buildMasterCam({
+      crmSheets: Buffer.from(own.buffer),
+      data,
+      leadName: lead.name,
+      productName: lead.loanProduct?.name ?? "",
+      lenderName: application?.lender?.name ?? "",
+      amount: sanction?.sanctionedAmount ? Number(sanction.sanctionedAmount) : file ? Number(file.requestedAmount) : analysis.requested,
+      rate: sanction?.interestRate ? Number(sanction.interestRate) : analysis.rate,
+      tenureMonths: sanction?.tenureMonths ?? analysis.tenureMonths,
+      people: file?.applicants ?? [],
+      references: file?.references ?? [],
+      loans: file?.existingLoans ?? [],
+      firstEmi: sanction?.firstEmiDate ?? null,
+      pending: [...documents.map((d) => d.document!), ...missingCore(family, data).map((m) => `${m.section}: ${m.label}`)],
+      today: new Date(),
+    });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · Master CAM downloaded` }).catch(() => undefined);
+    const safe = lead.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "customer";
+    return { buffer, fileName: `Master-CAM-${lead.leadNo}-${safe}.xlsx` };
   }
 
   // ── customer side (no login; the link is the credential) ────
@@ -351,12 +506,15 @@ export class CamService {
     return c;
   }
 
-  async viewPublic(token: string) {
+  async viewPublic(token: string, session?: string) {
     const c = await this.loadByToken(token);
     const state = this.linkState(c)!;
     const company = this.company();
     const firstName = c.lead.name.split(/\s+/)[0] ?? c.lead.name;
     if (state !== "open") return { state, company, firstName };
+    // With an email on file the form stays shut until the emailed code has been entered.
+    const on = this.emailOn(c.lead);
+    if (on && !checkFormSession(this.secret, c.id, session)) return { state: "code" as const, company, emailHint: maskEmail(on), validMinutes: CODE_VALID_MINUTES };
     if (!c.customerOpenedAt) await this.prisma.camCase.update({ where: { id: c.id }, data: { customerOpenedAt: new Date() } });
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
@@ -378,8 +536,9 @@ export class CamService {
     };
   }
 
-  async savePublic(token: string, body: unknown) {
+  async savePublic(token: string, body: unknown, session?: string) {
     const c = await this.openCase(token);
+    this.requireSession(c, session);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };
@@ -389,8 +548,9 @@ export class CamService {
     return { ok: true, progress: progress(family, data, true), missing: missingCore(family, data, true) };
   }
 
-  async submitPublic(token: string, body: unknown) {
+  async submitPublic(token: string, body: unknown, session?: string) {
     const c = await this.openCase(token);
+    this.requireSession(c, session);
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };

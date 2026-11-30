@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Loader2, Mail, MessageCircle, MoreHorizontal, Pencil, Phone, Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { SmartMatchPanel } from "../components/smart-match-panel";
-import { formatAmount, formatCompact, formatDate, formatDateTime, humanize } from "../lib/format";
+import { formatAmount, formatCompact, formatDate, formatDateTime, humanize, initials } from "../lib/format";
 import {
   DOCUMENTS_STATUS_LABEL,
   EMPLOYMENT_TYPE_LABEL,
@@ -26,14 +26,19 @@ import { LeadStatusBadge, SegmentBadge } from "../components/status-badge";
 import { NewApplicationWizard } from "../components/new-application-wizard";
 import { ChannelInput } from "../components/channel-field";
 import { Modal } from "../components/modal";
-import { DeleteConfirm } from "../components/delete-confirm";
+import { LeadDeleteDialog } from "../components/lead-delete";
 import { LeadSecondForm } from "../components/lead-second-form";
 import { LoanProfilePanel } from "../components/loan-profile-panel";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
-import { todayIST } from "../lib/date";
+import clsx from "clsx";
+import { formatTimeIST, istFields, todayIST } from "../lib/date";
+import { ChatInsightCard } from "../components/chat-insight-card";
+import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
+import { LeadQuestions } from "../components/lead-questions";
+import { LeadRequirements } from "../components/lead-requirements";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
 
 type AssignablePartner = { id: string; name: string; firm: string | null; commissionRate: string };
@@ -44,6 +49,16 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
     <div>
       <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{label}</p>
       <p className="mt-0.5 text-[13px] break-words text-ink">{value ?? "—"}</p>
+    </div>
+  );
+}
+
+/** A titled group of facts inside the Enquiry card; renders nothing when none of its facts are known. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="mb-2.5 text-[12px] font-bold text-navy">{title}</h3>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">{children}</div>
     </div>
   );
 }
@@ -257,6 +272,12 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
   );
 }
 
+/** True when a follow-up was given a time of day (India time); midnight means it is just a day. */
+function hasTime(iso: string) {
+  const f = istFields(new Date(iso));
+  return f.hour !== 0 || f.minute !== 0;
+}
+
 export function LeadDetailPage() {
   // Non-strict: the route sits under an id-based layout route, so its full id isn't "/leads/$leadId".
   const { leadId } = useParams({ strict: false }) as { leadId: string };
@@ -265,6 +286,7 @@ export function LeadDetailPage() {
   const { user } = useAuth();
   const [note, setNote] = useState("");
   const [dueAt, setDueAt] = useState("");
+  const [dueTime, setDueTime] = useState("");
   const [showWizard, setShowWizard] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -344,12 +366,14 @@ export function LeadDetailPage() {
         method: "POST",
         body: JSON.stringify({
           note,
-          ...(dueAt && { dueAt: new Date(`${dueAt}T00:00:00+05:30`).toISOString() }),
+          // a day, and the time of day if one was chosen (India time); without a time it is the whole day
+          ...(dueAt && { dueAt: new Date(`${dueAt}T${dueTime || "00:00"}:00+05:30`).toISOString() }),
         }),
       }),
     onSuccess: () => {
       setNote("");
       setDueAt("");
+      setDueTime("");
       invalidate();
     },
   });
@@ -375,27 +399,14 @@ export function LeadDetailPage() {
         title={lead.name}
         subtitle={`Lead #${lead.leadNo} · added ${formatDate(lead.createdAt)}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/leads" className="btn-ghost">
+              <ArrowLeft className="h-4 w-4" /> All leads
+            </Link>
             {lead.phone && (
               <a className="btn-ghost" href={`/crm/whatsapp?search=${encodeURIComponent(lead.phone)}`} title="Open this customer's WhatsApp chat">
                 <MessageCircle className="h-4 w-4" /> WhatsApp chat
               </a>
-            )}
-            <ArchiveButton
-              kind="leads"
-              id={lead.id}
-              archived={lead.archivedAt !== null}
-              closed={lead.status === "CONVERTED" || lead.status === "LOST"}
-              refresh={[["lead", leadId], ["leads"]]}
-            />
-            {user?.role === "ADMIN" && !lead.application && (
-              <button
-                className="btn-ghost text-red-700"
-                title="Delete this lead for good (only for junk or test leads)"
-                onClick={() => setConfirmingDelete(true)}
-              >
-                <Trash2 className="h-4 w-4" /> Delete
-              </button>
             )}
             <select
               value={lead.status}
@@ -406,17 +417,34 @@ export function LeadDetailPage() {
                 if (next === "LOST") setAskingReason(true);
                 else setStatus.mutate({ status: next });
               }}
-              className="field w-44"
+              className="field w-44 font-semibold"
+              aria-label="Lead status"
             >
-              {LEAD_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {LEAD_STATUS_LABEL[s]}
+              {LEAD_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {LEAD_STATUS_LABEL[st]}
                 </option>
               ))}
             </select>
-            <Link to="/leads" className="btn-ghost">
-              <ArrowLeft className="h-4 w-4" /> All leads
-            </Link>
+            <details className="relative">
+              <summary className="btn-ghost cursor-pointer list-none" aria-label="More actions" title="More actions">
+                <MoreHorizontal className="h-4 w-4" />
+              </summary>
+              <div className="absolute right-0 z-30 mt-2 w-56 space-y-1 rounded-xl border border-line bg-white p-2 shadow-lg">
+                <ArchiveButton
+                  kind="leads"
+                  id={lead.id}
+                  archived={lead.archivedAt !== null}
+                  closed={lead.status === "CONVERTED" || lead.status === "LOST"}
+                  refresh={[["lead", leadId], ["leads"]]}
+                />
+                {user?.role === "ADMIN" && (
+                  <button className="btn-ghost w-full justify-start text-red-700" title="Delete this lead for good" onClick={() => setConfirmingDelete(true)}>
+                    <Trash2 className="h-4 w-4" /> Delete lead
+                  </button>
+                )}
+              </div>
+            </details>
           </div>
         }
       />
@@ -468,6 +496,49 @@ export function LeadDetailPage() {
           </form>
         </Modal>
       )}
+
+      <div className="mx-6 mt-5 card flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
+        <div className="flex items-center gap-3">
+          <span aria-hidden className="grid h-12 w-12 place-items-center rounded-full bg-navy text-[15px] font-bold text-white">
+            {initials(lead.name)}
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold text-muted">Loan wanted</p>
+            <p className="text-xl leading-tight font-bold text-navy">{lead.amount ? formatAmount(lead.amount) : "Amount not given"}</p>
+            {(lead.requirements?.length ?? 0) > 1 ? (
+              <ul className="mt-0.5">
+                {lead.requirements!.map((r) => (
+                  <li key={r.id} className="text-[12px] text-muted">
+                    {r.productName} · <span className="font-semibold text-navy">{r.amount ? formatAmount(r.amount) : "amount not given"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "Loan type not chosen"}</p>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold text-muted">Contact</p>
+          <p className="text-[13px] font-semibold text-navy">{lead.phone}</p>
+          <p className="text-[12px] text-muted">{[lead.city, lead.email].filter(Boolean).join(" · ") || "No city or email yet"}</p>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold text-muted">Owner</p>
+          <p className="text-[13px] font-semibold text-navy">{lead.assignedOfficer?.name ?? <span className="text-amber-600">Unassigned</span>}</p>
+          <p className="text-[12px] text-muted">{lead.sourcingPartner ? `via ${lead.sourcingPartner.name}` : "Direct"}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          {lead.segment !== null && <SegmentBadge segment={lead.segment} note={lead.segmentNote} />}
+          <LeadStatusBadge status={lead.status} />
+          {lead.archivedAt && <ArchivedBadge />}
+          {lead.phone && (
+            <a href={`tel:${lead.phone}`} className="btn-primary" title="Call this customer">
+              <Phone className="h-4 w-4" /> Call
+            </a>
+          )}
+        </div>
+      </div>
 
       <div className="grid gap-5 px-6 py-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="space-y-5">
@@ -537,41 +608,41 @@ export function LeadDetailPage() {
                 {lead.archivedAt && <ArchivedBadge />}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-              <Field label="Phone" value={lead.phone} />
-              <Field label="Email" value={lead.email} />
-              <Field label="City" value={lead.city} />
-              <Field label="Product" value={lead.loanProduct?.name} />
-              <Field label="Amount" value={formatAmount(lead.amount)} />
-              <Field label="Source" value={humanize(lead.source)} />
-              <Field label="Channel" value={lead.channel ?? "Not tracked"} />
-              <Field label="Campaign" value={lead.campaign} />
-              {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
-              <Field
-                label="Employment"
-                value={lead.employmentType ? EMPLOYMENT_TYPE_LABEL[lead.employmentType] : null}
-              />
-              <Field label="Monthly income" value={lead.monthlyIncome ? formatAmount(lead.monthlyIncome) : null} />
-              <Field
-                label="Meeting"
-                value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null}
-              />
-              {/* The details a lender asks for show once they are known, so the card stays short until then. */}
-              {lead.secondaryPhone && <Field label="Secondary phone" value={lead.secondaryPhone} />}
-              {lead.dateOfBirth && <Field label="Date of birth" value={formatDate(lead.dateOfBirth)} />}
-              {lead.pan && <Field label="PAN" value={<span className="font-mono">{lead.pan}</span>} />}
-              {lead.employerName && <Field label="Company" value={lead.employerName} />}
-              {lead.designation && <Field label="Designation" value={lead.designation} />}
-              {lead.currentExperienceYears && <Field label="Current experience" value={`${Number(lead.currentExperienceYears)} years`} />}
-              {lead.experienceYears && <Field label="Total experience" value={`${Number(lead.experienceYears)} years`} />}
-              {lead.workLocation && <Field label="Work location" value={lead.workLocation} />}
-              {lead.officialEmail && <Field label="Official email" value={lead.officialEmail} />}
-              {(lead.address || lead.pincode) && (
-                <Field label="Address" value={[lead.address, lead.pincode].filter(Boolean).join(" · ")} />
-              )}
+            <div className="space-y-5">
+              <Group title="Contact">
+                <Field label="Phone" value={lead.phone} />
+                <Field label="Email" value={lead.email} />
+                <Field label="City" value={lead.city} />
+                {lead.secondaryPhone && <Field label="Secondary phone" value={lead.secondaryPhone} />}
+                {(lead.address || lead.pincode) && <Field label="Address" value={[lead.address, lead.pincode].filter(Boolean).join(" · ")} />}
+              </Group>
+              <Group title="The loan">
+                <Field label="Product" value={lead.loanProduct?.name} />
+                <Field label="Amount" value={formatAmount(lead.amount)} />
+                <div className="sm:col-span-2">
+                  <LeadRequirements leadId={leadId} requirements={lead.requirements ?? []} onChanged={invalidate} />
+                </div>
+                <Field label="Source" value={humanize(lead.source)} />
+                <Field label="Meeting" value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null} />
+                {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
+              </Group>
+              <Group title="Work and income">
+                <Field label="Employment" value={lead.employmentType ? EMPLOYMENT_TYPE_LABEL[lead.employmentType] : null} />
+                <Field label="Monthly income" value={lead.monthlyIncome ? formatAmount(lead.monthlyIncome) : null} />
+                {/* The details a lender asks for show once they are known, so the card stays short until then. */}
+                {lead.dateOfBirth && <Field label="Date of birth" value={formatDate(lead.dateOfBirth)} />}
+                {lead.pan && <Field label="PAN" value={<span className="font-mono">{lead.pan}</span>} />}
+                {lead.employerName && <Field label="Company" value={lead.employerName} />}
+                {lead.designation && <Field label="Designation" value={lead.designation} />}
+                {lead.currentExperienceYears && <Field label="Current experience" value={`${Number(lead.currentExperienceYears)} years`} />}
+                {lead.experienceYears && <Field label="Total experience" value={`${Number(lead.experienceYears)} years`} />}
+                {lead.workLocation && <Field label="Work location" value={lead.workLocation} />}
+                {lead.officialEmail && <Field label="Official email" value={lead.officialEmail} />}
+              </Group>
             </div>
 
-            <div className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+            <h3 className="mt-6 border-t border-line pt-4 text-[12px] font-bold text-navy">Who is handling it</h3>
+            <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
               <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
                 Relationship Officer
                 <select
@@ -624,7 +695,8 @@ export function LeadDetailPage() {
                 </select>
               </label>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <h3 className="mt-6 text-[12px] font-bold text-navy">Where it came from</h3>
+            <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
               <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
                 Channel
                 <ChannelInput
@@ -658,25 +730,47 @@ export function LeadDetailPage() {
                   .join(" · ")}
               </p>
             )}
-            {lead.answers && lead.answers.length > 0 && (
-              <div className="mt-5">
-                <h3 className="text-[12px] font-bold tracking-wide text-muted uppercase">Form answers</h3>
-                <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                  {lead.answers.map((a) => (
-                    <div key={a.key} className="min-w-0">
-                      <dt className="text-[11px] text-muted">{a.label}</dt>
-                      <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
             {lead.notes && (
               <p className="mt-5 rounded-md bg-bg-light px-3 py-2.5 text-[13px] break-words whitespace-pre-wrap text-muted">
                 {lead.notes}
               </p>
             )}
           </section>
+
+          {lead.whatsappChat && (
+            <section className="card p-5">
+              <ChatInsightCard
+                conversationId={lead.whatsappChat.id}
+                insight={lead.whatsappChat.insight}
+                at={lead.whatsappChat.insightAt}
+                stale={noteIsStale(lead.whatsappChat)}
+                onDone={() => void queryClient.invalidateQueries({ queryKey: ["lead", leadId] })}
+              />
+            </section>
+          )}
+
+          {lead.teamSummary && (
+            <section className="card p-5">
+              <h2 className="text-sm font-bold text-navy">Initial loan assessment</h2>
+              <p className="mt-1 text-[12px] text-muted">From the WhatsApp enquiry, as the customer said it. Check it before using it.</p>
+              <dl className="mt-3 divide-y divide-line/70">
+                {lead.teamSummary.rows.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] gap-3 py-1.5">
+                    <dt className="text-[12px] text-muted">{label}</dt>
+                    <dd className="text-[13px] font-semibold break-words text-navy">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {lead.teamSummary.confirm.length > 0 && (
+                <div className="mt-3 rounded-md bg-amber-50 px-3 py-2.5 text-amber-900">
+                  <p className="text-[12px] font-bold">To confirm on the call</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12px]">
+                    {lead.teamSummary.confirm.map((c) => <li key={c}>{c}</li>)}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
 
           <LeadDocuments leadId={lead.id} files={lead.files ?? []} />
 
@@ -752,7 +846,27 @@ export function LeadDetailPage() {
         </div>
 
         <div className="space-y-5">
-        <SmartMatchPanel lead={lead} />
+        <section id="answers" className="card p-5">
+          <h2 className="text-sm font-bold text-navy">
+            What the customer answered <span className="font-normal text-muted">({lead.answers?.length ?? 0})</span>
+          </h2>
+          {lead.answers && lead.answers.length > 0 ? (
+            <>
+              <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
+              <dl className="mt-3 max-h-[24rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
+                {lead.answers.map((a) => (
+                  <div key={a.key} className="min-w-0">
+                    <dt className="text-[11px] text-muted">{a.label}</dt>
+                    <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="mt-1 text-[12px] text-muted">Nothing answered yet.</p>
+          )}
+          <LeadQuestions leadId={leadId} onSaved={invalidate} />
+        </section>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>
 
@@ -780,6 +894,16 @@ export function LeadDetailPage() {
                 title="Next follow-up"
                 placeholder="Next follow-up date"
               />
+              <label className="sr-only" htmlFor="follow-up-time">Time of the next follow-up</label>
+              <input
+                id="follow-up-time"
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                disabled={!dueAt}
+                title="Time of the next follow-up (optional)"
+                className="field w-[7.5rem] disabled:opacity-50"
+              />
               <button type="submit" disabled={addFollowUp.isPending} className="btn-primary">
                 {addFollowUp.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -789,6 +913,19 @@ export function LeadDetailPage() {
                 Log
               </button>
             </div>
+            {dueAt && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                <span>Time:</span>
+                {[["10:00", "10 am"], ["12:00", "12 pm"], ["15:00", "3 pm"], ["17:00", "5 pm"], ["19:00", "7 pm"]].map(([v, l]) => (
+                  <button key={v} type="button" onClick={() => setDueTime(v!)} className={clsx("rounded-full border px-2 py-0.5 font-semibold", dueTime === v ? "border-navy bg-navy text-white" : "border-line text-navy hover:bg-bg-light")}>
+                    {l}
+                  </button>
+                ))}
+                {dueTime && (
+                  <button type="button" onClick={() => setDueTime("")} className="underline">no set time</button>
+                )}
+              </div>
+            )}
           </form>
 
           <ul className="mt-5 space-y-3">
@@ -800,31 +937,24 @@ export function LeadDetailPage() {
                 <p className="text-[13px] whitespace-pre-wrap text-ink">{f.note}</p>
                 <p className="mt-0.5 text-[11px] text-muted">
                   {f.user.name} · {formatDateTime(f.createdAt)}
-                  {f.dueAt && ` · next ${formatDate(f.dueAt)}`}
+                  {f.dueAt && ` · next ${formatDate(f.dueAt)}${hasTime(f.dueAt) ? `, ${formatTimeIST(new Date(f.dueAt))}` : ""}`}
                 </p>
               </li>
             ))}
           </ul>
         </section>
+        <SmartMatchPanel lead={lead} />
         </div>
       </div>
       {confirmingDelete && (
-        <DeleteConfirm
-          title={`Delete lead #${lead.leadNo}?`}
-          onDelete={() => api(`/leads/${leadId}`, { method: "DELETE" })}
+        <LeadDeleteDialog
+          lead={lead}
           onDone={() => {
             void queryClient.invalidateQueries({ queryKey: ["leads"] });
             void navigate({ to: "/leads" });
           }}
           onClose={() => setConfirmingDelete(false)}
-        >
-          <p>
-            <span className="font-semibold text-navy">
-              #{lead.leadNo} {lead.name}
-            </span>{" "}
-            will be deleted for good, together with its follow-ups, answers and uploaded files.
-          </p>
-        </DeleteConfirm>
+        />
       )}
     </>
   );

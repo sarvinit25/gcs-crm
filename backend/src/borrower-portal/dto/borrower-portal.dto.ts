@@ -1,10 +1,24 @@
-import { IsString, Length, Matches } from "class-validator";
+import { IsOptional, IsString, Length, Matches } from "class-validator";
 
-export class BorrowerLoginDto {
-  @Matches(/^[6-9]\d{9}$/, { message: "phone must be a 10-digit Indian mobile number" })
-  phone: string;
-
+export class BorrowerIdDto {
   @IsString()
-  @Length(4, 20)
-  accessCode: string;
+  @Length(1, 40, { message: "Enter your GCS ID" })
+  gcsId: string;
+}
+
+export class BorrowerLoginDto extends BorrowerIdDto {
+  @IsOptional()
+  @IsString()
+  @Length(4, 24)
+  accessCode?: string;
+
+  @IsOptional()
+  @Matches(/^\d{6}$/, { message: "The emailed code is 6 digits" })
+  otp?: string;
+}
+
+export class BorrowerMessageDto {
+  @IsString()
+  @Length(3, 500)
+  message: string;
 }

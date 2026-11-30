@@ -147,10 +147,39 @@ export function formCode(org: Org, code: string, validMinutes: number): string {
   );
 }
 
+export type TrackingAccess = { name: string; product: string; gcsId: string; leadNo: number | null; accessCode: string; url: string };
+
+/** What a customer needs to follow their file: the GCS ID, the access code, and the link. */
+export function trackingAccess(org: Org, f: TrackingAccess): string {
+  const box = (label: string, value: string, spacing: number) =>
+    `<p style="margin:0 0 4px 0;font-size:12px;font-weight:700;letter-spacing:1px;color:${MUTED};">${label}</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:10px;padding:12px 22px;font-size:24px;font-weight:700;letter-spacing:${spacing}px;color:${NAVY};">${esc(value)}</td></tr></table>`;
+  return frame(
+    org,
+    `Your GCS ID is ${f.gcsId}`,
+    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">Track your application</h1>
+<p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;">Hello ${esc(f.name)}, your ${esc(f.product)} file is open with us. Use these details to see where it stands and to send us your documents.</p>
+${box("YOUR GCS ID", f.gcsId, 2)}${box("YOUR ACCESS CODE", f.accessCode, 6)}${f.leadNo ? `<p style="margin:0 0 16px 0;font-size:14px;color:${MUTED};">Your enquiry (lead) number is <strong style="color:${NAVY};">${f.leadNo}</strong>. It works in place of the GCS ID.</p>` : ""}
+<p style="margin:0 0 18px 0;">${button(f.url, "Track my application", true)}</p>
+<p style="margin:0 0 8px 0;font-size:13px;line-height:1.6;color:${MUTED};">Please do not share your access code. We will never ask you for a password, PIN or bank OTP.</p>`,
+  );
+}
+
+/** The one-time code that opens the tracking page. */
+export function trackingCode(org: Org, code: string, validMinutes: number): string {
+  return frame(
+    org,
+    `Your ${org.name} code is ${code}`,
+    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">Your code to track your application</h1>
+<p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;">Type this code on the tracking page.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px 0;"><tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:12px;padding:16px 28px;font-size:34px;font-weight:700;letter-spacing:10px;color:${NAVY};">${esc(code)}</td></tr></table>
+<p style="margin:0 0 8px 0;font-size:13px;line-height:1.6;color:${MUTED};">It works for ${validMinutes} minutes. Please do not share it with anyone. If you did not ask for it, you can ignore this email.</p>`,
+  );
+}
+
 /** The GCS ID(s) a client or partner asked for, sent only to the email address held on their file. */
 export function gcsIdMessage(org: Org, idName: string, ids: string[]): string {
   const rows = ids
-    .map((id) => `<tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:10px;padding:12px 22px;font-size:24px;font-weight:700;letter-spacing:4px;color:${NAVY};">${esc(id)}</td></tr><tr><td style="height:8px;"></td></tr>`)
+    .map((id) => `<tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:10px;padding:12px 22px;font-size:24px;font-weight:700;letter-spacing:2px;color:${NAVY};">${esc(id)}</td></tr><tr><td style="height:8px;"></td></tr>`)
     .join("");
   return frame(
     org,

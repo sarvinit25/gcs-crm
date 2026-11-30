@@ -22,7 +22,15 @@ export const MAIN_LOANS: { slug: string; title: string }[] = [
 ];
 
 /** The website's "You Are" list, so a lead from WhatsApp says the same thing as one from the form. */
-export const YOU_ARE = ["Salaried", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other"];
+export const YOU_ARE = ["Salaried", "Business Owner", "Professional", "Other"];
+/** What they call themselves, in the chat's four groups: a proprietor is a business owner, a doctor a professional. */
+export function asApplicant(said: string): string | undefined {
+  const t = said.trim().toLowerCase();
+  return YOU_ARE.find((v) => v.toLowerCase() === t) ?? (/^(proprietor|partner|director|business|self[- ]?employed)$/.test(t) ? "Business Owner" : /^(doctor|ca|chartered accountant|consultant|architect|lawyer|advocate)$/.test(t) ? "Professional" : undefined);
+}
+
+/** What the customer reads on each of those. */
+const YOU_ARE_SHOWN: Record<string, string> = { Professional: "Doctor, CA, Consultant" };
 
 /** The two buttons that ask whether the customer will answer more questions. */
 export const MORE_CHOICES = [
@@ -41,8 +49,20 @@ export const AMOUNT_RANGES: { value: number; label: string }[] = [
   { value: 50_000_000, label: "Above ₹5 crore" },
 ];
 
+/** The range an amount falls in, by its label ("₹50 lakh – 1 crore" for 86 lakh). */
+export function rangeOf(amount: number): string | null {
+  const edges = [500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 50_000_000];
+  const i = edges.findIndex((e) => amount <= e);
+  return AMOUNT_RANGES[i === -1 ? AMOUNT_RANGES.length - 1 : i]?.label ?? null;
+}
+
+/** Ranges of total monthly EMI to pick from; the range chosen is kept as it is, never turned into an exact figure. */
+export const EMI_RANGES = ["Below ₹10,000", "₹10,000 – 25,000", "₹25,000 – 50,000", "₹50,000 – 1 lakh", "₹1 – 2 lakh", "Above ₹2 lakh"];
+
 /** What the customer tapped, decoded from the id we put on the choice. */
 export type Tap =
+  | { kind: "emi"; label: string }
+  | { kind: "emi-type" }
   | { kind: "loan"; slug: string }
   | { kind: "loan-other" }
   | { kind: "loan-more" }
@@ -61,6 +81,8 @@ export function parseTap(id: string | undefined): Tap | null {
   if (kind === "loan" && a === "g" && b !== undefined && Number.isInteger(Number(b)) && Number(b) >= 0 && Number(b) < loanGroups().length) return { kind: "loan-group", index: Number(b) };
   if (kind === "loan" && a) return { kind: "loan", slug: a };
   if (kind === "amt" && a === "type") return { kind: "amount-type" };
+  if (kind === "emi" && a === "type") return { kind: "emi-type" };
+  if (kind === "emi" && a !== undefined && EMI_RANGES[Number(a)]) return { kind: "emi", label: EMI_RANGES[Number(a)]! };
   if (kind === "amt" && a) {
     const value = Number(a);
     const range = AMOUNT_RANGES.find((r) => r.value === value);
@@ -88,7 +110,7 @@ export function groupOptions(): OptionSet {
     titleLimit: 24,
     choices: [
       ...loanGroups().map((g, i) => ({ id: `loan|g|${i}`, value: g.name, english: g.name })),
-      { id: "loan|other", value: "other", english: "Type it myself" },
+      { id: "loan|other", value: "other", english: "Other (type it)" },
     ],
   };
 }
@@ -100,7 +122,7 @@ export function groupLoanOptions(index: number): OptionSet | null {
   return {
     kind: "list",
     titleLimit: 24,
-    choices: [...g.loans.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })), { id: "loan|other", value: "other", english: "Type it myself" }].slice(0, 10),
+    choices: [...g.loans.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })), { id: "loan|other", value: "other", english: "Other (type it)" }].slice(0, 10),
   };
 }
 
@@ -112,24 +134,16 @@ export function optionsFor(key: string, field?: Pick<IntakeField, "kind" | "opti
       titleLimit: 24,
       choices: [
         ...MAIN_LOANS.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })),
-        { id: "loan|more", value: "more", english: "More loan types" },
+        { id: "loan|more", value: "more", english: "Other loans" },
       ],
     };
   }
   if (key === "applicant") {
-    return { kind: "list", titleLimit: 24, choices: YOU_ARE.map((v, i) => ({ id: `you|${i}`, value: v, english: v })) };
+    return { kind: "list", titleLimit: 24, choices: YOU_ARE.map((v, i) => ({ id: `you|${i}`, value: v, english: YOU_ARE_SHOWN[v] ?? v })) };
   }
   if (key === "more_details") return { kind: "buttons", titleLimit: 20, choices: MORE_CHOICES };
-  if (key === "loan_amount") {
-    return {
-      kind: "list",
-      titleLimit: 24,
-      choices: [
-        ...AMOUNT_RANGES.map((r) => ({ id: `amt|${r.value}`, value: String(r.value), english: r.label })),
-        { id: "amt|type", value: "type", english: "Type the exact amount" },
-      ],
-    };
-  }
+  // amounts (the loan wanted, the monthly EMI) are typed, never picked from ranges
+  if (key === "loan_amount" || key === "existingEmi") return null;
   const options = field?.options;
   if (field && (field.kind === "choice") && options && options.length >= 2 && options.length <= 10) {
     // buttons cannot carry a longer line, so they are used only when every choice fits in 20 characters
@@ -144,3 +158,12 @@ export function optionsFor(key: string, field?: Pick<IntakeField, "kind" | "opti
 }
 
 export { rupees };
+
+/** Choices that all begin with the same words ("Drop-Line Overdraft ...") would look alike once cut short: those words go. */
+export function withoutSharedStart(titles: string[]): string[] {
+  if (titles.length < 2) return titles;
+  const words = titles.map((t) => t.split(" "));
+  let n = 0;
+  while (words.every((w) => w.length > n + 1 && w[n] === words[0]![n])) n++;
+  return n >= 2 ? words.map((w) => w.slice(n).join(" ").replace(/^\((.*)\)$/, "$1")) : titles;
+}

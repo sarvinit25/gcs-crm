@@ -1,10 +1,11 @@
 import type { EmploymentType, ApplicantConstitution } from "./types";
+import { emptySheet, type FormSheet } from "./customer-sheet";
 
 const PAN = /^[A-Z]{5}\d{4}[A-Z]$/;
 const PHONE = /^[6-9]\d{9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export type FormReference = { name: string; phone: string; relation: string; address: string };
+export type FormReference = { name: string; phone: string; relation: string; address: string; kind?: string };
 
 /** Everything as the customer types it — numbers stay text until they are sent. */
 export type FormValues = {
@@ -25,6 +26,7 @@ export type FormValues = {
   tenureMonths: string;
   purpose: string;
   references: FormReference[];
+  sheet: FormSheet;
 };
 
 /** The shape the API holds: nulls for empty, real numbers. */
@@ -45,7 +47,8 @@ export type ServerForm = {
   requestedAmount?: number | null;
   tenureMonths?: number | null;
   purpose?: string | null;
-  references?: { name: string; phone: string; relation?: string | null; address?: string | null }[] | null;
+  references?: { name: string; phone: string; relation?: string | null; address?: string | null; kind?: string | null }[] | null;
+  sheet?: Partial<FormSheet> | null;
 };
 
 export const STEPS = ["About you", "Work & income", "Your loan", "References", "More details", "Documents", "Review"] as const;
@@ -72,7 +75,8 @@ export function fromServer(f: ServerForm): FormValues {
     requestedAmount: num(f.requestedAmount),
     tenureMonths: num(f.tenureMonths),
     purpose: text(f.purpose),
-    references: (f.references ?? []).map((r) => ({ name: r.name, phone: r.phone, relation: text(r.relation), address: text(r.address) })),
+    references: (f.references ?? []).map((r) => ({ name: r.name, phone: r.phone, relation: text(r.relation), address: text(r.address), ...(r.kind === "TRADE" && { kind: "TRADE" }) })),
+    sheet: emptySheet(f.sheet),
   };
 }
 
@@ -176,7 +180,9 @@ export function toPayload(v: FormValues): Record<string, unknown> {
     phone: r.phone,
     ...(r.relation.trim() && { relation: r.relation.trim() }),
     ...(r.address.trim() && { address: r.address.trim() }),
+    ...(r.kind === "TRADE" && { kind: "TRADE" }),
   }));
+  out.sheet = v.sheet;
   return out;
 }
 

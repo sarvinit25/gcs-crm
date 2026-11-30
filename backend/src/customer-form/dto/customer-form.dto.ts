@@ -6,8 +6,10 @@ import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Length,
@@ -26,6 +28,7 @@ class FormReferenceDto {
   @Matches(PHONE, { message: "phone must be a 10-digit Indian mobile number" }) phone: string;
   @IsOptional() @IsString() @Length(1, 60) relation?: string;
   @IsOptional() @IsString() @Length(0, 300) address?: string;
+  @IsOptional() @IsIn(["PERSONAL", "TRADE"]) kind?: string;
 }
 
 /** What a customer may save as they go. Every field is optional; null clears one. */
@@ -49,10 +52,13 @@ export class SaveFormDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(4)
+  @ArrayMaxSize(6)
   @ValidateNested({ each: true })
   @Type(() => FormReferenceDto)
   references?: FormReferenceDto[] | null;
+
+  /** Cleaned key by key before it is kept (customer-sheet/sheet-fields.ts). */
+  @IsOptional() @IsObject() sheet?: Record<string, unknown> | null;
 }
 
 export class SubmitFormDto {

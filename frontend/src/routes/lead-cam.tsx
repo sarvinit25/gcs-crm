@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, Download, FileSpreadsheet, Link2, Loader2, MessageCircle, Save, Trash2 } from "lucide-react";
+import { Mail, ArrowLeft, Check, Copy, Download, FileSpreadsheet, Link2, Loader2, MessageCircle, Save, Trash2 } from "lucide-react";
 import { api, tokenStore } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { CamForm } from "../components/cam-form";
@@ -10,7 +10,7 @@ import { CamLenderMatch } from "../components/cam-lender-match";
 import { StatementReader } from "../components/statement-reader";
 import type { CamData, CamSection } from "../lib/cam";
 
-type LinkInfo = { state: "open" | "submitted" | "expired" | "revoked" | null; token: string | null; expiresAt: string | null; createdAt: string | null; openedAt: string | null; lastSavedAt: string | null; submittedAt: string | null };
+type LinkInfo = { codeTo?: string | null; state: "open" | "submitted" | "expired" | "revoked" | null; token: string | null; expiresAt: string | null; createdAt: string | null; openedAt: string | null; lastSavedAt: string | null; submittedAt: string | null };
 type Cam = {
   lead: { id: string; leadNo: number; name: string; phone: string; productName: string | null };
   family: string;
@@ -62,18 +62,26 @@ export function LeadCamPage() {
     mutationFn: (chosen?: string) => api<Cam>(`/leads/${leadId}/cam`, { method: "PUT", body: JSON.stringify({ family: chosen ?? family, data: draft }) }),
     onSuccess: take,
   });
+  const emailIt = useMutation({
+    mutationFn: (link: string) => api<{ sent: boolean; to: string }>(`/leads/${leadId}/cam/link/email`, { method: "POST", body: JSON.stringify({ url: link }) }),
+  });
   const makeLink = useMutation({
     mutationFn: async () => { if (dirty) await save.mutateAsync(undefined); return api<Cam>(`/leads/${leadId}/cam/link`, { method: "POST" }); },
-    onSuccess: (c) => queryClient.setQueryData(key, { ...c, data: draft ?? c.data }),
+    onSuccess: (c) => {
+      queryClient.setQueryData(key, { ...c, data: draft ?? c.data });
+      // A new link goes to the customer's email straight away, once.
+      emailIt.reset();
+      if (c.link.token && c.link.codeTo) emailIt.mutate(`${window.location.origin}/crm/cam/${c.link.token}`);
+    },
   });
   const revoke = useMutation({
     mutationFn: () => api<Cam>(`/leads/${leadId}/cam/link`, { method: "DELETE" }),
     onSuccess: (c) => queryClient.setQueryData(key, { ...c, data: draft ?? c.data }),
   });
   const download = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (master?: boolean) => {
       if (dirty) await save.mutateAsync(undefined);
-      const res = await fetch(`/crm/api/leads/${leadId}/cam/export`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
+      const res = await fetch(`/crm/api/leads/${leadId}/cam/export${master ? "-master" : ""}`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });
       if (!res.ok) { const b = await res.json().catch(() => null); throw new Error(b?.message ?? "Could not build the CAM"); }
       const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "CAM.xlsx";
       const url = URL.createObjectURL(await res.blob());
@@ -107,7 +115,8 @@ export function LeadCamPage() {
           <div className="flex flex-wrap items-center gap-2">
             {dirty && <span className="text-[12px] font-semibold text-amber-700">Unsaved changes</span>}
             <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save</button>
-            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate()}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
+            <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><FileSpreadsheet className="h-4 w-4" /> Master CAM</button>
+            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
           </div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-light"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${cam.progress}%` }} /></div>
@@ -131,6 +140,7 @@ export function LeadCamPage() {
           <div className="flex flex-wrap items-center gap-2">
             <input readOnly className="field min-w-0 flex-1 text-[12px]" value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Customer link" />
             <button className="btn-ghost" onClick={async () => { await navigator.clipboard.writeText(url).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy"}</button>
+            {link.state === "open" && link.codeTo && <button className="btn-ghost" disabled={emailIt.isPending} onClick={() => emailIt.mutate(url)}>{emailIt.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} {emailIt.isSuccess ? "Email it again" : "Email the link"}</button>}
             {wa && <a className="btn-ghost" href={wa} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> WhatsApp</a>}
             <button className="btn-ghost" disabled={makeLink.isPending} onClick={() => makeLink.mutate()}><Link2 className="h-4 w-4" /> New link</button>
             <button className="btn-ghost text-red-700" disabled={revoke.isPending} onClick={() => revoke.mutate()}><Trash2 className="h-4 w-4" /> Withdraw</button>
@@ -138,7 +148,12 @@ export function LeadCamPage() {
         ) : (
           <button className="btn-primary" disabled={makeLink.isPending} onClick={() => makeLink.mutate()}>{makeLink.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} Create a link for the customer</button>
         )}
+        {emailIt.isSuccess && <p className="text-[13px] font-medium text-emerald-700">Emailed to {emailIt.data.to}.</p>}
+        {emailIt.isError && <p className="text-[13px] font-medium text-red-700">The link was made but not emailed: {(emailIt.error as Error).message}</p>}
         {(makeLink.isError || revoke.isError) && <p className="text-[13px] font-medium text-red-700">{((makeLink.error ?? revoke.error) as Error).message}</p>}
+        <p className={`mb-1 text-[12px] font-semibold ${link.codeTo ? "text-emerald-700" : "text-amber-700"}`}>
+          {link.codeTo ? `The link asks for a code, emailed to ${link.codeTo}.` : "This lead has no email, so the link opens without a code. Add the email on the lead to protect it."}
+        </p>
         <p className="text-[12px] text-muted">The customer fills in their own details from the link and you fill in the rest here. Nothing from "Staff assessment" is ever shown to them.</p>
       </section>
 
@@ -169,7 +184,8 @@ export function LeadCamPage() {
 
       <div className="flex justify-end gap-2 pb-6">
         <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}><Save className="h-4 w-4" /> Save</button>
-        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate()}><Download className="h-4 w-4" /> Download Excel CAM</button>
+        <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><Download className="h-4 w-4" /> Master CAM</button>
+        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}><Download className="h-4 w-4" /> Download Excel CAM</button>
       </div>
     </div>
   );

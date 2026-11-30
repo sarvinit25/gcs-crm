@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import clsx from "clsx";
 import { todayIST } from "../lib/date";
+import { parseTypedDate } from "../lib/typed-date";
 
 /* Dates are plain "YYYY-MM-DD" strings throughout — no Date objects, so no timezone can shift a day. */
 
@@ -346,6 +347,45 @@ export function DatePicker({
   const set = (v: string) => {
     setInner(v);
     onChange?.(v);
+    setTyped(null);
+    setProblem("");
+    box.current?.setCustomValidity("");
+  };
+  // What is being typed, until it has been turned into a date.
+  const [typed, setTyped] = useState<string | null>(null);
+  const [problem, setProblem] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  const check = (text: string): { value: string | null; why: string } => {
+    const v = parseTypedDate(text);
+    if (!v) return { value: null, why: "Type the date as day/month/year, for example 25/11/1969." };
+    const year = Number(v.slice(0, 4));
+    if ((min && v < min) || year < minYear) return { value: null, why: "That date is earlier than allowed here." };
+    if ((max && v > max) || year > top) return { value: null, why: "That date is later than allowed here." };
+    return { value: v, why: "" };
+  };
+  const type = (text: string) => {
+    setTyped(text);
+    setProblem("");
+    if (!text.trim()) {
+      setInner("");
+      onChange?.("");
+      box.current?.setCustomValidity(required ? "Please enter a date." : "");
+      return;
+    }
+    const r = check(text);
+    // A whole date counts at once, so pressing Save straight after typing keeps it.
+    if (r.value && /\d{4}\s*$/.test(text)) {
+      setInner(r.value);
+      onChange?.(r.value);
+    }
+    // A half-typed or impossible date stops the form from being sent with the old one.
+    box.current?.setCustomValidity(r.why);
+  };
+  const settle = () => {
+    if (typed === null || !typed.trim()) return setTyped(null);
+    const r = check(typed);
+    if (r.value) set(r.value);
+    else setProblem(r.why);
   };
   const p = parse(current);
   const today = todayIST();
@@ -355,18 +395,34 @@ export function DatePicker({
 
   return (
     <div ref={anchor} className={clsx("relative", className)} title={title}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        className="field flex w-full items-center gap-2 text-left"
-      >
-        <Calendar strokeWidth={1.75} className="h-4 w-4 shrink-0 text-navy/70" />
-        <span className={clsx("min-w-0 flex-1 truncate", !current && "text-muted/70")}>
-          {current ? formatPickerDate(current) : placeholder}
-        </span>
-      </button>
+      {/* Typed or picked: the calendar icon and a click in the box both open the calendar. */}
+      <div className="field flex w-full items-center gap-2 focus-within:border-navy/40 focus-within:ring-2 focus-within:ring-navy/10">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="dialog" aria-expanded={open} aria-label="Open the calendar" className="shrink-0">
+          <Calendar strokeWidth={1.75} className="h-4 w-4 text-navy/70" />
+        </button>
+        <input
+          ref={box}
+          type="text"
+          inputMode="text"
+          autoComplete="off"
+          className="min-w-0 flex-1 bg-transparent pr-5 outline-none placeholder:text-muted/70"
+          placeholder={`${placeholder} (dd/mm/yyyy)`}
+          aria-label={placeholder}
+          value={typed ?? formatPickerDate(current)}
+          onClick={() => setOpen(true)}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => type(e.target.value)}
+          onBlur={() => settle()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              settle();
+              setOpen(false);
+            }
+            if (e.key === "Tab") setOpen(false);
+          }}
+        />
+      </div>
+      {problem && <p className="mt-1 text-[11px] font-medium text-red-600">{problem}</p>}
 
       {clearable && current && !required && (
         <button
@@ -395,6 +451,7 @@ export function DatePicker({
       {open && (
         <Floating anchor={anchor} width={288} onClose={() => setOpen(false)}>
           <CalendarBody
+            key={current}
             value={current || null}
             start={start}
             min={min}

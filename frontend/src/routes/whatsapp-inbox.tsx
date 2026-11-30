@@ -9,6 +9,7 @@ import { formatTimeIST } from "../lib/date";
 import {
   SENDER_LABEL,
   formatPhone,
+  noteIsStale,
   windowLeft,
   type Conversation,
   type ConversationList,
@@ -16,6 +17,7 @@ import {
 } from "../lib/whatsapp";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
+import { ChatInsightCard, MOOD } from "../components/chat-insight-card";
 
 type Thread = { conversation: Conversation; messages: WhatsAppMessage[] };
 
@@ -36,10 +38,40 @@ function Tick({ status }: { status: WhatsAppMessage["status"] }) {
   return null;
 }
 
+// A link to a picture is signed for a short time and a new one is made on every refresh: keep the first, so the picture does not reload.
+const seenUrls = new Map<string, { url: string; at: number }>();
+function stableUrl(id: string, url: string) {
+  const known = seenUrls.get(id);
+  if (known && Date.now() - known.at < 10 * 60_000) return known.url;
+  seenUrls.set(id, { url, at: Date.now() });
+  return url;
+}
+
+function Media({ m }: { m: WhatsAppMessage }) {
+  const [broken, setBroken] = useState(false);
+  if (!m.mediaUrl) return null;
+  const url = stableUrl(m.id, m.mediaUrl);
+  const isImage = (m.mediaMime ?? "").startsWith("image/") && !broken;
+  if (isImage) {
+    return (
+      <a href={url} target="_blank" rel="noreferrer" className="mb-1 block">
+        <img src={url} alt={m.mediaName ?? "Photo sent on WhatsApp"} loading="lazy" onError={() => setBroken(true)} className="max-h-72 w-full rounded-lg object-contain" />
+      </a>
+    );
+  }
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className="mb-1 flex items-center gap-2 rounded-lg bg-bg-light px-2.5 py-2 text-[12px] font-semibold text-navy underline-offset-2 hover:underline">
+      <FileText className="h-4 w-4 shrink-0" />
+      <span className="truncate">{m.mediaName ?? "Open the file"}</span>
+    </a>
+  );
+}
+
 function Bubble({ m }: { m: WhatsAppMessage }) {
   const mine = m.direction === "OUT";
   const automatic = m.sender === "BOT" || m.sender === "SYSTEM";
-  const text = m.body ?? (m.type === "text" ? "" : `Sent a ${m.type}. Open WhatsApp on the phone to view it.`);
+  const hasMedia = Boolean(m.mediaUrl);
+  const text = m.body ?? (m.type === "text" ? "" : hasMedia ? "" : `Sent a ${m.type}. Open WhatsApp on the phone to view it.`);
   return (
     <div className={clsx("flex", mine ? "justify-end" : "justify-start")}>
       <div
@@ -56,10 +88,13 @@ function Bubble({ m }: { m: WhatsAppMessage }) {
             {m.type === "template" && " · template"}
           </p>
         )}
-        <p className={clsx("whitespace-pre-wrap", !m.body && "italic opacity-80")}>
-          {!m.body && !mine && m.type !== "text" && <FileText className="mr-1 inline h-3.5 w-3.5" />}
-          {text}
-        </p>
+        <Media m={m} />
+        {(text || !hasMedia) && (
+          <p className={clsx("whitespace-pre-wrap", !m.body && "italic opacity-80")}>
+            {!m.body && !mine && m.type !== "text" && !hasMedia && <FileText className="mr-1 inline h-3.5 w-3.5" />}
+            {text}
+          </p>
+        )}
         <p className={clsx("mt-1 flex items-center justify-end gap-1 text-[10px]", mine && !automatic ? "text-white/55" : "text-muted")}>
           {timeOf(m.createdAt)} {mine && <Tick status={m.status} />}
         </p>
@@ -82,6 +117,7 @@ export function WhatsAppInboxPage() {
   const [needsOnly, setNeedsOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [showNote, setShowNote] = useState(true);
   const bottom = useRef<HTMLDivElement>(null);
 
   const list = useQuery({
@@ -183,6 +219,16 @@ export function WhatsAppInboxPage() {
                           )}
                         </span>
                       </span>
+                      {conv.insight && (conv.insight.points.length > 0 || conv.insight.mood === "upset") && (
+                        <span className="mt-1 flex flex-wrap items-center gap-1">
+                          {conv.insight.mood === "upset" && <span className={clsx("rounded-full px-1.5 py-px text-[10px] font-bold", MOOD.upset.tone)}>{MOOD.upset.label}</span>}
+                          {conv.insight.points.length > 0 && (
+                            <span title={conv.insight.points.map((p) => p.text).join("\n")} className="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-bold text-amber-800">
+                              {conv.insight.points.length} to note
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </span>
                   </button>
                 ))
@@ -242,6 +288,19 @@ export function WhatsAppInboxPage() {
                     <Hand className="h-4 w-4" /> {c.needsHuman ? "You have it · hand back to Ria" : "Take over"}
                   </button>
                 </div>
+
+                {(c.lead || c.application) && (
+                  <div className="border-b border-line bg-white px-4 py-2">
+                    {showNote && (
+                      <div className="max-h-[28vh] overflow-y-auto">
+                        <ChatInsightCard key={c.id} conversationId={c.id} insight={c.insight} at={c.insightAt} stale={noteIsStale(c)} onDone={refresh} />
+                      </div>
+                    )}
+                    <button type="button" onClick={() => setShowNote(!showNote)} className="mt-1 text-[11px] font-semibold text-muted hover:text-navy">
+                      {showNote ? "Hide summary" : `Show chat summary${c.insight?.points.length ? ` (${c.insight.points.length} to note)` : ""}`}
+                    </button>
+                  </div>
+                )}
 
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-4">
                   {(thread.data?.messages ?? []).map((m) => (

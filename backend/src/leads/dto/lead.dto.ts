@@ -32,6 +32,13 @@ export class AnswerDto {
 }
 
 /** Payload the public website forms post — deliberately minimal. */
+/** One loan a person asked for, with its own amount. */
+export class NeedDto {
+  @IsOptional() @IsString() @Length(2, 80) productSlug?: string;
+  @IsOptional() @IsString() @Length(2, 80) name?: string;
+  @IsOptional() @IsNumber() @Min(0) amount?: number;
+}
+
 export class PublicLeadDto {
   @IsString()
   @Length(2, 120)
@@ -62,6 +69,9 @@ export class PublicLeadDto {
   @IsString()
   @Length(2, 80)
   productSlug?: string;
+
+  /** More than one loan for the same person, each with its own amount (the first is the lead's main loan). */
+  @IsOptional() @IsArray() @ArrayMaxSize(6) @ValidateNested({ each: true }) @Type(() => NeedDto) needs?: NeedDto[];
 
   @IsOptional()
   @IsNumber()
@@ -186,6 +196,8 @@ export class ListLeadsQuery {
   /** A form question (as shown on the lead's "Form answers"), optionally with part of the answer to look for. */
   @IsOptional() @IsString() @Length(1, 80) question?: string;
   @IsOptional() @IsString() @Length(1, 120) answer?: string;
+  /** Words to look for in everything on the lead: every answer, the notes, the city, the employer, the loan. */
+  @IsOptional() @IsString() @Length(1, 120) anything?: string;
   /** "true" lists only the people who signed in to the website chat with a mobile code. */
   @IsOptional() @IsBooleanString() chatbot?: string;
   /** A marketing channel, or "none" for leads whose origin wasn't tracked. */
@@ -244,4 +256,19 @@ export class BulkLeadsDto {
   @ValidateNested({ each: true })
   @Type(() => BulkLeadRowDto)
   rows: BulkLeadRowDto[];
+}
+
+/** One answer keyed in by staff on the lead page, to a question the customer's form asks. */
+export class SaveAnswerDto {
+  @IsString() @Length(1, 80) key: string;
+  @IsString() @Length(1, 400) value: string;
+  /** The loan (its slug) the question belongs to, when the lead asked for more than one. */
+  @IsOptional() @IsString() @Length(1, 80) loan?: string;
+}
+
+/** A loan the lead asked for, with its own amount. Choose one of ours, or give the words used. */
+export class AddRequirementDto {
+  @IsOptional() @IsString() loanProductId?: string;
+  @IsOptional() @IsString() @Length(1, 80) productName?: string;
+  @IsOptional() @Type(() => Number) @IsNumber() @Min(0) amount?: number;
 }

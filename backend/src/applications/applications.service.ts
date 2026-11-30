@@ -1,4 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from "@nestjs/common";
+import { LeadHandoff } from "./lead-handoff";
+import { DocumentReaderService } from "../document-reader/document-reader.service";
 import { ApplicationStatus, AuditAction, LeadStatus, Prisma, Role, SanctionStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import type { AuthUser } from "../auth/auth.decorators";
@@ -15,6 +17,7 @@ import {
   UpdateApplicationDto,
 } from "./dto/application.dto";
 import { EventsService } from "../events/events.service";
+import { APPLICANT_DETAILS, PROPERTY, cleanDetails } from "../customer-sheet/sheet-fields";
 
 
 const LIST_INCLUDE = {
@@ -46,11 +49,16 @@ export async function markSanctioned(tx: Pick<Prisma.TransactionClient, "sanctio
 
 @Injectable()
 export class ApplicationsService {
+  private readonly log = new Logger(ApplicationsService.name);
+
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
     private settings: SettingsService,
     private events: EventsService,
+    // Optional so a service built without it (a unit test, a script) simply skips the carry-over.
+    @Optional() private handoff?: LeadHandoff,
+    @Optional() private reader?: DocumentReaderService,
   ) {}
 
   /** Adds the derived applicationNo the UI and lenders refer to. */
@@ -77,24 +85,31 @@ export class ApplicationsService {
       if (lead.application) {
         throw new BadRequestException("This lead already has an application");
       }
-      // Seed the primary applicant from the lead so nothing is retyped.
+      // The primary applicant starts from the lead, so nothing is retyped: whether none was sent, or a screen sent only the name
+      // and contact, every detail the lead holds fills the blanks. What was sent always wins.
+      const fromLead = {
+        name: lead.name,
+        phone: lead.phone,
+        email: lead.email ?? undefined,
+        city: lead.city ?? undefined,
+        address: lead.address ?? undefined,
+        pincode: lead.pincode ?? undefined,
+        pan: lead.pan ?? undefined,
+        dateOfBirth: lead.dateOfBirth ? lead.dateOfBirth.toISOString() : undefined,
+        employmentType: lead.employmentType ?? undefined,
+        employerName: lead.employerName ?? undefined,
+        monthlyIncome: lead.monthlyIncome ? lead.monthlyIncome.toNumber() : undefined,
+      };
       if (!applicants.length) {
-        applicants = [
-          {
-            name: lead.name,
-            phone: lead.phone,
-            email: lead.email ?? undefined,
-            city: lead.city ?? undefined,
-            address: lead.address ?? undefined,
-            pincode: lead.pincode ?? undefined,
-            pan: lead.pan ?? undefined,
-            dateOfBirth: lead.dateOfBirth ? lead.dateOfBirth.toISOString() : undefined,
-            employmentType: lead.employmentType ?? undefined,
-            employerName: lead.employerName ?? undefined,
-            monthlyIncome: lead.monthlyIncome ? lead.monthlyIncome.toNumber() : undefined,
-            isPrimary: true,
-          },
-        ];
+        applicants = [{ ...fromLead, isPrimary: true }];
+      } else {
+        const marked = applicants.findIndex((a) => a.isPrimary);
+        const primary = marked === -1 ? 0 : marked;
+        applicants = applicants.map((a, i) => {
+          if (i !== primary) return a;
+          const sent = Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined && v !== null && v !== ""));
+          return { ...fromLead, ...sent } as typeof a;
+        });
       }
     }
 
@@ -106,6 +121,7 @@ export class ApplicationsService {
           requestedAmount: dto.requestedAmount,
           tenureMonths: dto.tenureMonths,
           purpose: dto.purpose,
+          ...(dto.sheetProperty && { sheetProperty: cleanDetails(dto.sheetProperty, PROPERTY) }),
           lenderId: dto.lenderId,
           ownerId: dto.ownerId ?? inheritedOwnerId ?? user.id,
           portalAccessCode: generatePortalAccessCode(),
@@ -137,6 +153,18 @@ export class ApplicationsService {
       entityLabel: this.settings.applicationNo(created.seq, created.createdAt),
       changes: diff({}, { requestedAmount: dto.requestedAmount, leadId: dto.leadId }),
     });
+
+    // What the lead already holds comes across: its documents, and the figures from its CAM. A failure here never stops the file.
+    if (dto.leadId && this.handoff) {
+      try {
+        await this.handoff.copyDocuments(dto.leadId, created.id, user.id);
+        // The bank statements are read on our own server and their balances go into the CAM, before the evaluation takes its figures from it.
+        await this.reader?.readStatementsOnServer(created.id, user);
+        await this.handoff.seedEvaluation(dto.leadId, created.id);
+      } catch (e) {
+        this.log.warn(`Carrying the lead's documents and figures onto ${created.id} failed: ${(e as Error).message}`);
+      }
+    }
 
     this.events.emit("APPLICATION_CREATED", { applicationId: created.id });
     return this.decorate(created);
@@ -237,8 +265,22 @@ export class ApplicationsService {
 
   async update(id: string, dto: UpdateApplicationDto, user: AuthUser, ip?: string) {
     const before = await this.findOne(id, user);
+    // A rejected file always says why. Reopening it clears the reason from the file; the audit trail keeps it.
+    const { rejectionReason, ...changes } = dto;
+    const status = dto.status ?? before.status;
+    const reason = rejectionReason?.trim();
+    const rejection: { rejectionReason?: string | null; rejectedAt?: Date | null } = {};
+    if (status === ApplicationStatus.REJECTED) {
+      const newly = before.status !== ApplicationStatus.REJECTED;
+      if ((newly && !reason && !before.rejectionReason) || rejectionReason === "") throw new BadRequestException("Write why the file was rejected");
+      if (reason) rejection.rejectionReason = reason;
+      if (newly) rejection.rejectedAt = new Date();
+    } else if (before.status === ApplicationStatus.REJECTED) {
+      rejection.rejectionReason = null;
+      rejection.rejectedAt = null;
+    }
     const app = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.application.update({ where: { id }, data: { ...dto }, include: LIST_INCLUDE });
+      const updated = await tx.application.update({ where: { id }, data: { ...changes, ...rejection }, include: LIST_INCLUDE });
       // A file marked Sanctioned belongs in the Sanctions section. That section lists sanction records, and only saving
       // a sanction used to make one, so a file moved to Sanctioned by status alone never appeared there.
       if (dto.status === ApplicationStatus.SANCTIONED) await markSanctioned(tx, id);
@@ -250,7 +292,7 @@ export class ApplicationsService {
       entity: "Application",
       entityId: id,
       entityLabel: this.settings.applicationNo(app.seq, app.createdAt),
-      changes: diff(before as unknown as Record<string, unknown>, dto as Record<string, unknown>),
+      changes: diff(before as unknown as Record<string, unknown>, { ...changes, ...(rejection.rejectionReason !== undefined && { rejectionReason: rejection.rejectionReason }) } as Record<string, unknown>),
       ip,
     });
 
@@ -299,6 +341,8 @@ export class ApplicationsService {
       entityLabel: "Portal access code",
       ip,
     });
+    // the customer is emailed the new one
+    this.events.emit("PORTAL_CODE_CHANGED", { applicationId: id });
 
     return { portalAccessCode };
   }
@@ -347,8 +391,8 @@ export class ApplicationsService {
   }
 
   private applicantData(a: ApplicantDto) {
-    const { id: _id, isPrimary: _isPrimary, ...rest } = a;
-    return rest;
+    const { id: _id, isPrimary: _isPrimary, details, ...rest } = a;
+    return { ...rest, ...(details && { details: cleanDetails(details, APPLICANT_DETAILS) }) };
   }
 
   private referenceData(r: ReferenceDto) {

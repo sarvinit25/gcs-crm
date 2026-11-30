@@ -15,6 +15,9 @@ const APPLICATION_SUMMARY = {
     createdAt: true,
     status: true,
     requestedAmount: true,
+    // The lender's own loan application number, and the latest sanction letter that was uploaded.
+    bankReferenceNo: true,
+    documents: { where: { category: "Sanction letter" }, orderBy: { createdAt: "desc" as const }, take: 1, select: { id: true, fileName: true } },
     loanProduct: { select: { id: true, name: true } },
     lender: { select: { id: true, name: true } },
     owner: { select: { id: true, name: true } },
@@ -88,7 +91,7 @@ export class SanctionsService {
   async upsert(applicationId: string, dto: UpsertSanctionDto, user: AuthUser, ip?: string) {
     const application = await this.prisma.application.findFirst({
       where: { id: applicationId, ...this.scopeFor(user) },
-      select: { id: true, seq: true, createdAt: true, requestedAmount: true, status: true },
+      select: { id: true, seq: true, createdAt: true, requestedAmount: true, status: true, lenderId: true, loanProductId: true },
     });
     if (!application) throw new NotFoundException("Application not found");
 
@@ -104,6 +107,13 @@ export class SanctionsService {
       );
     }
 
+    // A rejection is never recorded without its reason.
+    for (const [leg, label] of [["technical", "technical"], ["financial", "financial"], ["legal", "legal"]] as const) {
+      if (dto[`${leg}Status`] === SanctionStatus.REJECTED && !(dto[`${leg}Note`] ?? before?.[`${leg}Note`])?.trim()) {
+        throw new BadRequestException(`Write why the ${label} sanction was rejected, in its note`);
+      }
+    }
+
     // Figures the lender didn't quote are worked out from the ones they did,
     // using whatever is already on file for anything this edit leaves out.
     const amount = dto.sanctionedAmount ?? (before ? Number(before.sanctionedAmount) || undefined : undefined);
@@ -111,7 +121,7 @@ export class SanctionsService {
     const tenure = dto.tenureMonths ?? before?.tenureMonths ?? undefined;
     const termsTouched =
       dto.sanctionedAmount !== undefined || dto.interestRate !== undefined || dto.tenureMonths !== undefined;
-    const computed: { emiAmount?: number; processingFee?: number } = {};
+    const computed: { emiAmount?: number; processingFee?: number; commissionPercent?: number } = {};
     if (dto.emiAmount === undefined && termsTouched) {
       const calculated = emi(amount, rate, tenure);
       if (calculated !== null) computed.emiAmount = calculated;
@@ -119,6 +129,16 @@ export class SanctionsService {
     if (dto.processingFee === undefined && dto.processingFeePercent !== undefined) {
       const fee = feeAmount(amount, dto.processingFeePercent, undefined);
       if (fee !== null) computed.processingFee = fee;
+    }
+    // Our payout from this lender on this loan type, when it is recorded on the lender's policy and nobody has typed one: it is a
+    // fact about the lender, so it should not be retyped on every file.
+    if (dto.commissionPercent === undefined && before?.commissionPercent == null && application.lenderId && user.role !== Role.ADVISOR) {
+      const policy = await this.prisma.lenderPolicy.findFirst({
+        where: { lenderId: application.lenderId, loanProductId: application.loanProductId, commissionPercent: { not: null } },
+        orderBy: { updatedAt: "desc" },
+        select: { commissionPercent: true },
+      });
+      if (policy?.commissionPercent != null) computed.commissionPercent = Number(policy.commissionPercent);
     }
     const data = { ...dto, ...computed };
     if (user.role === Role.ADVISOR) delete data.commissionPercent;
@@ -138,12 +158,16 @@ export class SanctionsService {
       ) {
         await tx.application.update({
           where: { id: applicationId },
-          data: { status: ApplicationStatus.SANCTIONED },
+          data: { status: ApplicationStatus.SANCTIONED, rejectionReason: null, rejectedAt: null },
         });
       } else if (saved.financialStatus === SanctionStatus.REJECTED) {
         await tx.application.update({
           where: { id: applicationId },
-          data: { status: ApplicationStatus.REJECTED },
+          data: {
+            status: ApplicationStatus.REJECTED,
+            ...(saved.financialNote?.trim() && { rejectionReason: saved.financialNote.trim() }),
+            ...(application.status !== ApplicationStatus.REJECTED && { rejectedAt: new Date() }),
+          },
         });
       }
 

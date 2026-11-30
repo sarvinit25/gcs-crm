@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import {
   NotificationRecipient,
@@ -17,6 +18,7 @@ import {
 } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
+import { StorageService } from "../documents/storage.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { ProviderError, WHATSAPP_PROVIDER, type WhatsAppProvider } from "./whatsapp.provider";
 import { contactKey, toWaId, windowOpen } from "./phone";
@@ -47,6 +49,7 @@ export class ConversationsService {
     private prisma: PrismaService,
     private settings: SettingsService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
+    @Optional() private storage?: StorageService,
   ) {}
 
   /** Staff see the threads of their own leads and files; Admin and Manager see all. */
@@ -329,7 +332,14 @@ export class ConversationsService {
           applicationNo: this.settings.applicationNo(conversation.application.seq, conversation.application.createdAt),
         },
       },
-      messages,
+      messages: await Promise.all(
+        messages.map(async (m) => {
+          if (!m.mediaKey || !this.storage) return m;
+          // A short-lived link to the picture or file, so the chat can show it without a second sign-in.
+          const mediaUrl = await this.storage.signedDownloadUrl(m.mediaKey, m.mediaName ?? "file", 15 * 60, m.mediaMime ?? undefined).catch(() => null);
+          return { ...m, mediaUrl };
+        }),
+      ),
     };
   }
 

@@ -3,7 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
 import { MailService } from "./mail.service";
-import { applicationFormLink, customerThankYou, formCode, gcsIdMessage, recoveryCode, signInCode, stepAlert, teamAlert, testimonialAlert, type Org } from "./email-templates";
+import { applicationFormLink, customerThankYou, formCode, gcsIdMessage, recoveryCode, signInCode, stepAlert, teamAlert, testimonialAlert, type Org, trackingAccess, trackingCode, type TrackingAccess } from "./email-templates";
 
 type NewLead = {
   leadNo: number;
@@ -90,6 +90,16 @@ export class AlertsService {
   /** The code that opens a customer's application form link. */
   formCodeEmail(to: string, code: string, validMinutes: number) {
     return this.mail.send({ to, subject: `Your code to open your application form: ${code}`, html: formCode(this.org(), code, validMinutes) });
+  }
+
+  /** A customer's GCS ID and access code for the tracking page. */
+  trackingAccessEmail(to: string, file: TrackingAccess) {
+    return this.mail.send({ to, subject: `Your GCS ID ${file.gcsId}: track your ${file.product} application`, html: trackingAccess(this.org(), file) });
+  }
+
+  /** The one-time code that opens the tracking page. */
+  trackingCodeEmail(to: string, code: string, validMinutes: number) {
+    return this.mail.send({ to, subject: `Your code to track your application: ${code}`, html: trackingCode(this.org(), code, validMinutes) });
   }
 
   /** The GCS ID(s) for a client or partner, emailed to the address on their file. */
