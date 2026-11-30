@@ -50,6 +50,10 @@ export type WhatsAppMessage = {
   status: MessageStatus;
   error: string | null;
   createdAt: string;
+  /** A photo or file the customer sent, with a short-lived link to it, when we kept it. */
+  mediaName?: string | null;
+  mediaMime?: string | null;
+  mediaUrl?: string | null;
 };
 
 export type MetaStatus = "NOT_SUBMITTED" | "PENDING" | "APPROVED" | "REJECTED" | "PAUSED";

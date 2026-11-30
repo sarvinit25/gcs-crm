@@ -1,6 +1,6 @@
 import { INTAKE_GUIDE } from "./intake-guide";
 import { chatFields } from "./chat-form";
-import { answersByKey, conflicts, loanFor, nextQuestions, resolveField, reviewReasons, answerKey } from "./intake.engine";
+import { answersByKey, conflicts, leadFacts, loanFor, nextQuestions, resolveField, reviewReasons, answerKey } from "./intake.engine";
 import { optionsFor } from "./intake.options";
 
 const keys = (slug: string, answers: Record<string, string>) => nextQuestions(slug, answers, 100, true).fields.map((f) => f.key);
@@ -91,5 +91,15 @@ describe("the short WhatsApp list", () => {
   it("notes a later answer that disagrees with a saved one", () => {
     expect(conflicts("home-loan", { netSalary: "₹90,000" }, [{ key: "netSalary", value: "60000" }])).toHaveLength(1);
     expect(resolveField("home-loan", {}, "netSalary", "1")?.key).toBe("netSalary");
+  });
+});
+
+describe("what the answers say about the lead", () => {
+  it("gives the work type, the salary and the employer, and an NRI's income", () => {
+    expect(leadFacts("home-loan", { applicantCategory: "Salaried", netSalary: "85,000", employerName: "ABC Pvt Ltd" }, null)).toEqual({ employmentType: "SALARIED", monthlyIncome: 85000, employerName: "ABC Pvt Ltd" });
+    expect(leadFacts("home-loan", { applicantCategory: "NRI", nriIncome: "3 lakh" }, null).monthlyIncome).toBe(300000);
+  });
+  it("does not take a skipped employer as a name", () => {
+    expect(leadFacts("home-loan", { employerName: "Not sure (the expert will confirm)" }, "Salaried").employerName).toBeNull();
   });
 });

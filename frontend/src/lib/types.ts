@@ -354,6 +354,10 @@ export type Sanction = {
     applicationNo: string;
     status: ApplicationStatus;
     requestedAmount: string;
+    /** The lender's own loan application number. */
+    bankReferenceNo?: string | null;
+    /** The latest sanction letter uploaded on the file. */
+    documents?: { id: string; fileName: string }[];
     loanProduct: { id: string; name: string } | null;
     lender: { id: string; name: string } | null;
     owner: { id: string; name: string } | null;

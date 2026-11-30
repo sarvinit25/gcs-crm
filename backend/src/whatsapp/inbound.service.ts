@@ -296,7 +296,20 @@ export class InboundService {
 
   // ── Customers ───────────────────────────────────────────────
 
+  /**
+   * Has the bot already answered in this chat since `since`? One customer message must get one reply: if another run got there
+   * first (whatever made two runs happen), this one stays quiet rather than ask the same question a second time.
+   */
+  private async repliedSince(conversationId: string, since: Date): Promise<boolean> {
+    const row = await this.prisma.whatsAppMessage.findFirst({
+      where: { conversationId, sender: WhatsAppSender.BOT, createdAt: { gt: since } },
+      select: { id: true },
+    });
+    return Boolean(row);
+  }
+
   private async handleCustomer(phone: string, m: Incoming) {
+    const startedAt = new Date();
     const recorded = await this.conversations.recordInbound({
       phone,
       name: m.name,
@@ -320,8 +333,16 @@ export class InboundService {
     // Every photo, video, voice note and file is kept on the lead the moment it arrives, whoever is answering: a chat that
     // is waiting for a person, or a bot that is switched off, must not lose what the customer sent.
     let kept: SavedFile | null = null;
-    if (m.mediaId && conversation.leadId) {
-      kept = await this.media.save({ leadId: conversation.leadId, mediaId: m.mediaId, fileName: m.fileName, caption: m.caption });
+    if (m.mediaId) {
+      kept = await this.media.save({
+        leadId: conversation.leadId,
+        applicationId: conversation.applicationId,
+        conversationId: conversation.id,
+        messageId: recorded.message.id,
+        mediaId: m.mediaId,
+        fileName: m.fileName,
+        caption: m.caption,
+      });
     }
 
     if (!this.settings.get<boolean>("whatsapp.chatbotEnabled") || conversation.needsHuman) return;
@@ -406,6 +427,10 @@ export class InboundService {
       void this.provider.showTyping(m.id);
       const ai = await this.intake.reply({ id: conversation.id, leadId: conversation.leadId, name: conversation.name }, m.replyId);
       if (ai.silent) return;
+      if (ai.text && (await this.repliedSince(conversation.id, startedAt))) {
+        this.log.warn(`A reply to ${phone.slice(-4)} was already sent while this one was being written: not sending it twice`);
+        return;
+      }
       if (ai.text) {
         if (ai.handoff) await this.flagForPerson(conversation, m.body ?? "");
         const sent = ai.options ? await this.sayOptions(phone, ai.options) : await this.say(phone, ai.text);

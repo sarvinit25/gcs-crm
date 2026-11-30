@@ -866,10 +866,11 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
   private async syncLead(leadId: string, snap: Snapshot) {
     try {
       const facts = leadFacts(snap.loanSlug, snap.answers, snap.applicant);
-      const lead = await this.prisma.lead.findUnique({ where: { id: leadId }, select: { employmentType: true, monthlyIncome: true } });
+      const lead = await this.prisma.lead.findUnique({ where: { id: leadId }, select: { employmentType: true, monthlyIncome: true, employerName: true } });
       const data: Prisma.LeadUpdateInput = {};
       if (lead && !lead.employmentType && facts.employmentType) data.employmentType = facts.employmentType;
       if (lead && !lead.monthlyIncome && facts.monthlyIncome) data.monthlyIncome = facts.monthlyIncome;
+      if (lead && !lead.employerName && facts.employerName) data.employerName = facts.employerName;
       if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
       await this.ratios(leadId, snap, facts.monthlyIncome);
       const reasons = reviewReasons(snap.loanSlug, snap.answers);

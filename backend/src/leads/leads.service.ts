@@ -6,7 +6,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
-import { AuditAction, AuditActorType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
+import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
 import { PrismaService } from "../prisma/prisma.service";
@@ -32,7 +32,7 @@ import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
 import { classifyDocument } from "../documents/document-kinds";
 import { randomUUID } from "crypto";
-import { answersByKey, checkAnswer, loanFor } from "../whatsapp/intake/intake.engine";
+import { answersByKey, checkAnswer, leadFacts, loanFor, nextQuestions } from "../whatsapp/intake/intake.engine";
 
 /** The website's partner forms, by the source each posts under. */
 const PARTNER_FORMS: Record<string, string> = {
@@ -787,7 +787,9 @@ export class LeadsService implements OnApplicationBootstrap {
     });
     if (!lead) throw new NotFoundException("Lead not found");
 
-    const { application, files, whatsAppConversations, ...rest } = lead;
+    const { application, files, whatsAppConversations, ...filled } = lead;
+    // What the customer answered fills the lead's own blank boxes (work type, income, employer), whichever route the answers came by.
+    const rest = { ...filled, ...(await this.fillFromAnswers(lead)) };
     return {
       ...rest,
       // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
@@ -804,6 +806,70 @@ export class LeadsService implements OnApplicationBootstrap {
         applicationNo: this.settings.applicationNo(application.seq, application.createdAt),
       },
     };
+  }
+
+  /** The questions still open for this lead's loan (the website's detailed form, in its order), for staff to answer on a call. */
+  async openQuestions(id: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, ...this.scopeFor(user) },
+      select: { loanProduct: { select: { slug: true, name: true } }, answers: { select: { key: true, label: true, value: true } } },
+    });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const slugOfLoan = lead.loanProduct?.slug ?? null;
+    if (!slugOfLoan || !loanFor(slugOfLoan)) return { loan: lead.loanProduct?.name ?? null, remaining: 0, questions: [] };
+    const { fields, remaining } = nextQuestions(slugOfLoan, answersByKey(slugOfLoan, lead.answers), 12);
+    return {
+      loan: lead.loanProduct?.name ?? null,
+      remaining,
+      questions: fields.map((f) => ({ key: f.key, label: f.label, kind: f.kind, section: f.section ?? null, options: f.options ?? null, help: f.help ?? null })),
+    };
+  }
+
+  /** Staff key in an answer to one of the form's questions. It is checked the same way as the customer's own, and kept as an answer row. */
+  async saveStaffAnswer(id: string, dto: { key: string; value: string }, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { loanProduct: { select: { slug: true } } } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const loan = loanFor(lead.loanProduct?.slug ?? null);
+    const field = loan?.fields.find((f) => f.key === dto.key);
+    if (!loan || !field) throw new BadRequestException("That question is not on this loan's form");
+    const checked = checkAnswer(field, dto.value);
+    if (!checked.ok) throw new BadRequestException(checked.hint);
+    const row = await this.prisma.leadAnswer.upsert({
+      where: { leadId_key: { leadId: id, key: slug(field.label) } },
+      create: { leadId: id, stage: "staff", key: slug(field.label), label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      update: { stage: "staff", label: field.label.slice(0, 80), value: checked.value.slice(0, 500) },
+      select: { key: true, label: true, value: true },
+    });
+    return row;
+  }
+
+  /**
+   * Fills the lead's blank work type, monthly income and employer from the answers the customer gave (website, WhatsApp or phone).
+   * Only blanks: a value staff entered is never replaced. Returns what it filled, so the page shows it at once. Never throws.
+   */
+  private async fillFromAnswers(lead: {
+    id: string;
+    employmentType: unknown;
+    monthlyIncome: unknown;
+    employerName: string | null;
+    loanProduct?: { slug: string } | null;
+    answers: { key: string; label: string; value: string }[];
+  }): Promise<Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }>> {
+    try {
+      if (!lead.answers.length || (lead.employmentType && lead.monthlyIncome && lead.employerName)) return {};
+      const slugOfLoan = lead.loanProduct?.slug ?? null;
+      const byKey = answersByKey(slugOfLoan, lead.answers);
+      const applicant = lead.answers.find((a) => a.key === slug("You are"))?.value ?? null;
+      const facts = leadFacts(slugOfLoan, byKey, applicant);
+      const data: Partial<{ employmentType: EmploymentType; monthlyIncome: number; employerName: string }> = {};
+      if (!lead.employmentType && facts.employmentType) data.employmentType = facts.employmentType as EmploymentType;
+      if (!lead.monthlyIncome && facts.monthlyIncome) data.monthlyIncome = facts.monthlyIncome;
+      if (!lead.employerName && facts.employerName) data.employerName = facts.employerName;
+      if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: lead.id }, data });
+      return data;
+    } catch {
+      return {};
+    }
   }
 
   async update(id: string, dto: UpdateLeadDto, user: AuthUser, ip?: string) {

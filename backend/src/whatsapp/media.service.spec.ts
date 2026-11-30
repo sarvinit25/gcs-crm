@@ -3,7 +3,13 @@ import { MediaService } from "./media.service";
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
 
 function build(data: Buffer | Error) {
-  const prisma = { leadFile: { create: jest.fn().mockResolvedValue({}) }, lead: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) } };
+  const prisma = {
+    leadFile: { create: jest.fn().mockResolvedValue({ id: "F1" }) },
+    lead: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+    application: { findUnique: jest.fn().mockResolvedValue(null) },
+    document: { create: jest.fn().mockResolvedValue({}) },
+    whatsAppMessage: { update: jest.fn().mockResolvedValue({}) },
+  };
   const storage = { put: jest.fn().mockResolvedValue(undefined) };
   const provider = { downloadMedia: jest.fn(async () => { if (data instanceof Error) throw data; return { data, mimeType: "application/pdf" }; }) };
   return { prisma, storage, provider, service: new MediaService(prisma as never, storage as never, provider as never) };
@@ -50,5 +56,35 @@ describe("MediaService", () => {
   it("gives a nameless file a dated name with the right extension", async () => {
     const out = await build(PDF).service.save({ leadId: "L1", mediaId: "m1" });
     expect(out.saved && out.fileName).toMatch(/^whatsapp-\d{4}-\d{2}-\d{2}\.pdf$/);
+  });
+
+  it("also puts a later file into the application's documents when the lead has an application", async () => {
+    const { service, prisma, storage } = build(PDF);
+    prisma.application.findUnique.mockResolvedValue({ id: "A1" });
+    expect(await service.save({ leadId: "L1", mediaId: "m1", fileName: "PAN Card - Ravi.pdf" })).toMatchObject({ saved: true });
+    expect(prisma.leadFile.create).toHaveBeenCalledTimes(1);
+    expect(prisma.document.create.mock.calls[0][0].data).toMatchObject({ applicationId: "A1", fileName: "PAN Card - Ravi.pdf", mimeType: "application/pdf" });
+    expect(storage.put.mock.calls.map((c: unknown[]) => c[0])).toEqual([expect.stringMatching(/^whatsapp\/L1\//), expect.stringMatching(/^applications\/A1\//)]);
+  });
+
+  it("saves a file sent in a chat that is linked only to an application", async () => {
+    const { service, prisma } = build(PDF);
+    expect(await service.save({ leadId: null, applicationId: "A9", mediaId: "m1", fileName: "bank statement.pdf" })).toMatchObject({ saved: true });
+    expect(prisma.leadFile.create).not.toHaveBeenCalled();
+    expect(prisma.document.create.mock.calls[0][0].data).toMatchObject({ applicationId: "A9" });
+  });
+
+  it("still keeps a file from a chat with neither a lead nor an application, so the inbox can show it", async () => {
+    const { service, prisma, storage } = build(PDF);
+    expect(await service.save({ conversationId: "C1", messageId: "M1", mediaId: "m1" })).toMatchObject({ saved: true });
+    expect(storage.put.mock.calls[0][0]).toMatch(/^whatsapp\/chats\/C1\//);
+    expect(prisma.leadFile.create).not.toHaveBeenCalled();
+    expect(prisma.document.create).not.toHaveBeenCalled();
+  });
+
+  it("links the stored file to the chat message so the inbox shows it", async () => {
+    const { service, prisma } = build(PDF);
+    await service.save({ leadId: "L1", messageId: "M1", mediaId: "m1", fileName: "slip.pdf" });
+    expect(prisma.whatsAppMessage.update).toHaveBeenCalledWith({ where: { id: "M1" }, data: { mediaKey: expect.stringMatching(/^whatsapp\/L1\//), mediaMime: "application/pdf", mediaName: "slip.pdf" } });
   });
 });

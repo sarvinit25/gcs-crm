@@ -191,9 +191,9 @@ describe("reading a figure out of a sentence", () => {
 describe("what the answers say about the lead", () => {
   const { leadFacts, reviewReasons, checklistUrl } = jest.requireActual("./intake.engine");
   it("sets salaried or self-employed and the salary, the way the website's form does", () => {
-    expect(leadFacts("personal-loan", { netSalary: "₹85,000" }, "Salaried")).toEqual({ employmentType: "SALARIED", monthlyIncome: 85000 });
-    expect(leadFacts("business-loan", {}, "Proprietor")).toEqual({ employmentType: "SELF_EMPLOYED", monthlyIncome: null });
-    expect(leadFacts("home-loan", {}, "NRI")).toEqual({ employmentType: null, monthlyIncome: null });
+    expect(leadFacts("personal-loan", { netSalary: "₹85,000" }, "Salaried")).toEqual({ employmentType: "SALARIED", monthlyIncome: 85000, employerName: null });
+    expect(leadFacts("business-loan", {}, "Proprietor")).toEqual({ employmentType: "SELF_EMPLOYED", monthlyIncome: null, employerName: null });
+    expect(leadFacts("home-loan", {}, "NRI")).toEqual({ employmentType: null, monthlyIncome: null, employerName: null });
   });
   it("flags what an expert must look at, and never says to turn the customer away", () => {
     const r = reviewReasons("balance-transfer", { loanType: "Drop-Line Overdraft Balance Transfer", track: "A few delays or bounces", ownership: "A parent or family member", odOverdue: "Yes" });

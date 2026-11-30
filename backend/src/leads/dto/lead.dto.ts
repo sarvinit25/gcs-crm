@@ -245,3 +245,9 @@ export class BulkLeadsDto {
   @Type(() => BulkLeadRowDto)
   rows: BulkLeadRowDto[];
 }
+
+/** One answer keyed in by staff on the lead page, to a question the customer's form asks. */
+export class SaveAnswerDto {
+  @IsString() @Length(1, 80) key: string;
+  @IsString() @Length(1, 400) value: string;
+}

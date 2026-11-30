@@ -31,11 +31,13 @@ import { LeadSecondForm } from "../components/lead-second-form";
 import { LoanProfilePanel } from "../components/loan-profile-panel";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
-import { todayIST } from "../lib/date";
+import clsx from "clsx";
+import { formatTimeIST, istFields, todayIST } from "../lib/date";
 import { ChatInsightCard } from "../components/chat-insight-card";
 import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
+import { LeadQuestions } from "../components/lead-questions";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
 
 type AssignablePartner = { id: string; name: string; firm: string | null; commissionRate: string };
@@ -269,6 +271,12 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
   );
 }
 
+/** True when a follow-up was given a time of day (India time); midnight means it is just a day. */
+function hasTime(iso: string) {
+  const f = istFields(new Date(iso));
+  return f.hour !== 0 || f.minute !== 0;
+}
+
 export function LeadDetailPage() {
   // Non-strict: the route sits under an id-based layout route, so its full id isn't "/leads/$leadId".
   const { leadId } = useParams({ strict: false }) as { leadId: string };
@@ -277,6 +285,7 @@ export function LeadDetailPage() {
   const { user } = useAuth();
   const [note, setNote] = useState("");
   const [dueAt, setDueAt] = useState("");
+  const [dueTime, setDueTime] = useState("");
   const [showWizard, setShowWizard] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -356,12 +365,14 @@ export function LeadDetailPage() {
         method: "POST",
         body: JSON.stringify({
           note,
-          ...(dueAt && { dueAt: new Date(`${dueAt}T00:00:00+05:30`).toISOString() }),
+          // a day, and the time of day if one was chosen (India time); without a time it is the whole day
+          ...(dueAt && { dueAt: new Date(`${dueAt}T${dueTime || "00:00"}:00+05:30`).toISOString() }),
         }),
       }),
     onSuccess: () => {
       setNote("");
       setDueAt("");
+      setDueTime("");
       invalidate();
     },
   });
@@ -705,19 +716,6 @@ export function LeadDetailPage() {
                   .join(" · ")}
               </p>
             )}
-            {lead.answers && lead.answers.length > 0 && (
-              <details open={lead.answers.length <= 8} className="mt-6 border-t border-line pt-4">
-                <summary className="cursor-pointer text-[12px] font-bold text-navy">What the customer answered ({lead.answers.length})</summary>
-                <dl className="mt-3 grid gap-x-6 gap-y-3 rounded-lg bg-bg-light/60 p-4 sm:grid-cols-2">
-                  {lead.answers.map((a) => (
-                    <div key={a.key} className="min-w-0">
-                      <dt className="text-[11px] text-muted">{a.label}</dt>
-                      <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            )}
             {lead.notes && (
               <p className="mt-5 rounded-md bg-bg-light px-3 py-2.5 text-[13px] break-words whitespace-pre-wrap text-muted">
                 {lead.notes}
@@ -834,6 +832,27 @@ export function LeadDetailPage() {
         </div>
 
         <div className="space-y-5">
+        <section id="answers" className="card p-5">
+          <h2 className="text-sm font-bold text-navy">
+            What the customer answered <span className="font-normal text-muted">({lead.answers?.length ?? 0})</span>
+          </h2>
+          {lead.answers && lead.answers.length > 0 ? (
+            <>
+              <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
+              <dl className="mt-3 max-h-[24rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
+                {lead.answers.map((a) => (
+                  <div key={a.key} className="min-w-0">
+                    <dt className="text-[11px] text-muted">{a.label}</dt>
+                    <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="mt-1 text-[12px] text-muted">Nothing answered yet.</p>
+          )}
+          <LeadQuestions leadId={leadId} onSaved={invalidate} />
+        </section>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>
 
@@ -861,6 +880,16 @@ export function LeadDetailPage() {
                 title="Next follow-up"
                 placeholder="Next follow-up date"
               />
+              <label className="sr-only" htmlFor="follow-up-time">Time of the next follow-up</label>
+              <input
+                id="follow-up-time"
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                disabled={!dueAt}
+                title="Time of the next follow-up (optional)"
+                className="field w-[7.5rem] disabled:opacity-50"
+              />
               <button type="submit" disabled={addFollowUp.isPending} className="btn-primary">
                 {addFollowUp.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -870,6 +899,19 @@ export function LeadDetailPage() {
                 Log
               </button>
             </div>
+            {dueAt && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                <span>Time:</span>
+                {[["10:00", "10 am"], ["12:00", "12 pm"], ["15:00", "3 pm"], ["17:00", "5 pm"], ["19:00", "7 pm"]].map(([v, l]) => (
+                  <button key={v} type="button" onClick={() => setDueTime(v!)} className={clsx("rounded-full border px-2 py-0.5 font-semibold", dueTime === v ? "border-navy bg-navy text-white" : "border-line text-navy hover:bg-bg-light")}>
+                    {l}
+                  </button>
+                ))}
+                {dueTime && (
+                  <button type="button" onClick={() => setDueTime("")} className="underline">no set time</button>
+                )}
+              </div>
+            )}
           </form>
 
           <ul className="mt-5 space-y-3">
@@ -881,7 +923,7 @@ export function LeadDetailPage() {
                 <p className="text-[13px] whitespace-pre-wrap text-ink">{f.note}</p>
                 <p className="mt-0.5 text-[11px] text-muted">
                   {f.user.name} · {formatDateTime(f.createdAt)}
-                  {f.dueAt && ` · next ${formatDate(f.dueAt)}`}
+                  {f.dueAt && ` · next ${formatDate(f.dueAt)}${hasTime(f.dueAt) ? `, ${formatTimeIST(new Date(f.dueAt))}` : ""}`}
                 </p>
               </li>
             ))}

@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
-import { api, qs } from "../lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText, Loader2, Search, Upload } from "lucide-react";
+import { api, qs, tokenStore } from "../lib/api";
 import { ExportMenu } from "../components/export-menu";
 import { formatAmount, formatDate } from "../lib/format";
 import {
@@ -15,6 +15,67 @@ import { PageHeader } from "../components/app-shell";
 import { SanctionStatusBadge } from "../components/status-badge";
 import { DisbursalBadge } from "../components/sanction-panel";
 import { TableSkeleton } from "../components/skeleton";
+
+/** The sanction letter: view it, or upload it (the AI then reads it and fills the blank sanction details). */
+function LetterCell({ s }: { s: Sanction }) {
+  const queryClient = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const letter = s.application.documents?.[0];
+  const applicationId = s.application.id;
+
+  const upload = useMutation({
+    mutationFn: async (file: File) => {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("category", "Sanction letter");
+      // a plain fetch: api() always sends JSON, and a file needs the browser's own multipart header
+      const res = await fetch(`/crm/api/applications/${applicationId}/documents`, { method: "POST", headers: { Authorization: `Bearer ${tokenStore.get()}` }, body });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error((Array.isArray(err?.message) ? err.message.join(", ") : err?.message) ?? "Upload failed");
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["sanctions"] });
+      // the letter is read in the background: look again shortly, so the figures it filled appear
+      setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["sanctions"] }), 8000);
+    },
+  });
+  const view = useMutation({
+    mutationFn: async () => {
+      const { url } = await api<{ url: string }>(`/applications/${applicationId}/documents/${letter!.id}/download`);
+      window.open(url, "_blank", "noopener");
+    },
+  });
+  const error = (upload.error ?? view.error) as Error | null;
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      {letter && (
+        <button type="button" onClick={() => view.mutate()} disabled={view.isPending} title={letter.fileName} className="inline-flex max-w-[12rem] items-center gap-1 text-[12px] font-semibold text-navy hover:text-gold-dark">
+          {view.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
+          <span className="truncate">{letter.fileName}</span>
+        </button>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="application/pdf,image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) upload.mutate(f);
+          e.target.value = "";
+        }}
+      />
+      <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="inline-flex items-center gap-1 text-[12px] font-semibold text-muted hover:text-navy">
+        {upload.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+        {letter ? "Replace" : "Upload letter"}
+      </button>
+      {error && <p className="max-w-[12rem] text-[11px] text-red-600">{error.message}</p>}
+    </div>
+  );
+}
 
 export function SanctionsPage() {
   const [search, setSearch] = useState("");
@@ -89,7 +150,8 @@ export function SanctionsPage() {
                   <th className="px-4 py-2.5 font-bold">Sanctioned</th>
                   <th className="px-4 py-2.5 font-bold">ROI · EMI</th>
                   <th className="px-4 py-2.5 font-bold">Disbursal</th>
-                  <th className="px-4 py-2.5 font-bold">Letter</th>
+                  <th className="px-4 py-2.5 font-bold">Loan application no</th>
+                  <th className="px-4 py-2.5 font-bold">Sanction letter</th>
                   <th className="px-4 py-2.5 font-bold">Status</th>
                 </tr>
               </thead>
@@ -126,11 +188,15 @@ export function SanctionsPage() {
                         <p className="mt-0.5 text-[12px] text-muted">{formatAmount(s.drawn)} drawn</p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-muted">
-                      {s.sanctionLetterNo ?? "—"}
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-navy">{s.application.bankReferenceNo ?? "—"}</p>
+                      {s.sanctionLetterNo && <p className="text-[12px] text-muted">Letter {s.sanctionLetterNo}</p>}
                       {s.validTill && (
-                        <p className="text-[12px]">valid to {formatDate(s.validTill)}</p>
+                        <p className="text-[12px] text-muted">valid to {formatDate(s.validTill)}</p>
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <LetterCell s={s} />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
