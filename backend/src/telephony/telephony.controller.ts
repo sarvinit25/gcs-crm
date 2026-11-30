@@ -22,6 +22,12 @@ export class TelephonyController {
     return { configured: this.plivo.configured };
   }
 
+  /** What is left on the Plivo account, read live from Plivo. Always answers: a failed reading says why instead of an error page. */
+  @Get("balance")
+  balance(@Query("fresh") fresh?: string) {
+    return this.plivo.balance(fresh === "true");
+  }
+
   /** Telecaller numbers for a period, read live from Plivo's call records. */
   @Get("stats")
   async stats(

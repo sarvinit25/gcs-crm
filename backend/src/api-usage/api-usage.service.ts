@@ -15,7 +15,6 @@ type Period = { calls: number; failed: number; tokensIn: number; tokensOut: numb
 @Injectable()
 export class ApiUsageService implements OnModuleInit {
   private readonly log = new Logger("ApiUsage");
-  private balance: { at: number; usd: number | null } | null = null;
 
   private plivoSpend: { at: number; thisMonth: number | null; lastMonth: number | null } | null = null;
 
@@ -66,25 +65,10 @@ export class ApiUsageService implements OnModuleInit {
     }
   }
 
-  /** What is left on the Plivo account, in US dollars; null when there is no Plivo login or Plivo cannot be reached. Looked up at most every 5 minutes. */
+  /** What is left on the Plivo account, in US dollars; null when it cannot be read (the Telecaller page says why). */
   private async plivoBalance(): Promise<number | null> {
-    if (this.balance && Date.now() - this.balance.at < 5 * 60_000) return this.balance.usd;
-    const id = process.env.PLIVO_AUTH_ID;
-    const token = process.env.PLIVO_AUTH_TOKEN;
-    let usd: number | null = null;
-    if (id && token) {
-      try {
-        const r = await fetch(`https://api.plivo.com/v1/Account/${encodeURIComponent(id)}/`, { headers: { authorization: `Basic ${Buffer.from(`${id}:${token}`).toString("base64")}` }, signal: AbortSignal.timeout(8000) });
-        if (r.ok) {
-          const n = Number(((await r.json()) as { cash_credits?: string }).cash_credits);
-          usd = Number.isFinite(n) ? n : null;
-        }
-      } catch {
-        usd = null;
-      }
-    }
-    this.balance = { at: Date.now(), usd };
-    return usd;
+    const b = await this.plivo.balance();
+    return b.ok ? b.usd : null;
   }
 
   /** What Plivo charged for calls this month and last, in US dollars, from its own call records. Null when it cannot be read. Looked up at most every 10 minutes. */
