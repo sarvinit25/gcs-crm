@@ -186,6 +186,8 @@ export class ListLeadsQuery {
   /** A form question (as shown on the lead's "Form answers"), optionally with part of the answer to look for. */
   @IsOptional() @IsString() @Length(1, 80) question?: string;
   @IsOptional() @IsString() @Length(1, 120) answer?: string;
+  /** Words to look for in everything on the lead: every answer, the notes, the city, the employer, the loan. */
+  @IsOptional() @IsString() @Length(1, 120) anything?: string;
   /** "true" lists only the people who signed in to the website chat with a mobile code. */
   @IsOptional() @IsBooleanString() chatbot?: string;
   /** A marketing channel, or "none" for leads whose origin wasn't tracked. */

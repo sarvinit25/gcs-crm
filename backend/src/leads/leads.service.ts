@@ -83,6 +83,9 @@ function maskPan(changes: ReturnType<typeof diff>) {
   return { ...changes, pan: { from: last4(pan.from), to: last4(pan.to) } };
 }
 
+/** Form questions that ask which kind of loan it is, whatever each loan's form words them as. */
+const LOAN_TYPE_QUESTION = /(type|kind) of (home |business |personal |education |car |used car |new car )?loan|which loan|loan type|loan product/i;
+
 @Injectable()
 export class LeadsService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LeadsService.name);
@@ -472,6 +475,33 @@ export class LeadsService implements OnApplicationBootstrap {
     return rows.map((r) => ({ question: r.label, count: r._count.label }));
   }
 
+  /**
+   * The answers actually given to one form question (any loan, any route: website, WhatsApp, phone or staff), most common first.
+   * A question about the type of loan also counts the loan the lead itself is for, so "Home Loan" is found whichever way it was said.
+   */
+  async answerValues(question: string, user: AuthUser) {
+    const q = question.trim();
+    if (!q) return [];
+    const scope = { ...this.scopeFor(user), archivedAt: null };
+    const rows = await this.prisma.leadAnswer.groupBy({
+      by: ["value"],
+      where: { label: { equals: q, mode: "insensitive" }, lead: scope },
+      _count: { value: true },
+      orderBy: { _count: { value: "desc" } },
+      take: 60,
+    });
+    const out = new Map<string, number>(rows.map((r) => [r.value, r._count.value]));
+    if (LOAN_TYPE_QUESTION.test(q)) {
+      const loans = await this.prisma.lead.groupBy({ by: ["loanProductId"], where: { ...scope, loanProductId: { not: null } }, _count: { _all: true } });
+      const names = await this.prisma.loanProduct.findMany({ where: { id: { in: loans.map((l) => l.loanProductId!).filter(Boolean) } }, select: { id: true, name: true } });
+      for (const l of loans) {
+        const name = names.find((n) => n.id === l.loanProductId)?.name;
+        if (name) out.set(name, (out.get(name) ?? 0) + l._count._all);
+      }
+    }
+    return [...out.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([value, count]) => ({ value, count }));
+  }
+
   async findAll(query: ListLeadsQuery, user: AuthUser) {
     const page = query.page ?? 1;
     const pageSize = Math.min(query.pageSize ?? 25, 100);
@@ -488,14 +518,43 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.segment && { segment: query.segment }),
       // Capitalisation is ignored: the Dashboard groups "Website" and "website" as one source.
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
-      ...(query.question && {
-        answers: {
-          some: {
-            label: { equals: query.question, mode: "insensitive" },
-            ...(query.answer && { value: { contains: query.answer, mode: "insensitive" } }),
-          },
-        },
-      }),
+      // Each of these is its own condition (AND), so a search box and these never cancel one another.
+      AND: [
+        ...(query.question
+          ? [
+              {
+                OR: [
+                  {
+                    answers: {
+                      some: {
+                        label: { equals: query.question, mode: "insensitive" as const },
+                        ...(query.answer && { value: { contains: query.answer, mode: "insensitive" as const } }),
+                      },
+                    },
+                  },
+                  // asked about the type of loan: the loan the lead itself is for counts as an answer too
+                  ...(query.answer && LOAN_TYPE_QUESTION.test(query.question) ? [{ loanProduct: { name: { contains: query.answer, mode: "insensitive" as const } } }] : []),
+                ],
+              },
+            ]
+          : []),
+        // words looked for in everything on the lead
+        ...(query.anything
+          ? [
+              {
+                OR: [
+                  { answers: { some: { value: { contains: query.anything, mode: "insensitive" as const } } } },
+                  { answers: { some: { label: { contains: query.anything, mode: "insensitive" as const } } } },
+                  { notes: { contains: query.anything, mode: "insensitive" as const } },
+                  { city: { contains: query.anything, mode: "insensitive" as const } },
+                  { employerName: { contains: query.anything, mode: "insensitive" as const } },
+                  { loanProduct: { name: { contains: query.anything, mode: "insensitive" as const } } },
+                  { name: { contains: query.anything, mode: "insensitive" as const } },
+                ],
+              },
+            ]
+          : []),
+      ],
       ...(query.chatbot === "true" && { chatVerifiedAt: { not: null } }),
       ...(query.assignedOfficerId && { assignedOfficerId: query.assignedOfficerId === "none" ? null : query.assignedOfficerId }),
       ...(query.sourcingPartnerId && { sourcingPartnerId: query.sourcingPartnerId === "none" ? null : query.sourcingPartnerId }),

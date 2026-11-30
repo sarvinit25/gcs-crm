@@ -349,12 +349,20 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const [channel, setChannel] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [anything, setAnything] = useState("");
   const [ownerId, setOwnerId] = useState(link.owner ?? "");
   const [partnerId, setPartnerId] = useState("");
   const channels = useChannels();
   const questions = useQuery({
     queryKey: ["lead-answer-questions"],
     queryFn: () => api<{ question: string; count: number }[]>("/leads/answer-questions"),
+    staleTime: 60_000,
+  });
+  // The answers people really gave to the chosen question, so one is picked instead of guessed.
+  const values = useQuery({
+    queryKey: ["lead-answer-values", question],
+    queryFn: () => api<{ value: string; count: number }[]>(`/leads/answer-values${qs({ question })}`),
+    enabled: Boolean(question),
     staleTime: 60_000,
   });
   const [timeRange, setTimeRange] = useState("all");
@@ -389,10 +397,10 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
 
   const query = useQuery({
-    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, loanProductId, channel, question, answer, ownerId, partnerId, timeRange, sort, page }],
+    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, loanProductId, channel, question, answer, anything, ownerId, partnerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, channel, question: question || undefined, answer: question ? answer || undefined : undefined, assignedOfficerId: ownerId, sourcingPartnerId: partnerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, channel, question: question || undefined, answer: question ? answer || undefined : undefined, anything: anything.trim() || undefined, assignedOfficerId: ownerId, sourcingPartnerId: partnerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, sort: sortParam(sort), page })}`,
       ),
   });
 
@@ -416,6 +424,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       ownerId && { key: "owner", label: `Owner: ${nameOf(staff.data, ownerId, "Unassigned")}`, clear: () => setOwnerId("") },
       partnerId && { key: "partner", label: `Sourced by: ${nameOf(partners.data, partnerId, "Ourselves")}`, clear: () => setPartnerId("") },
       channel && { key: "channel", label: `Channel: ${channel === "none" ? "Not tracked" : channel}`, clear: () => setChannel("") },
+      anything.trim() && { key: "anything", label: `Anywhere: ${anything.trim()}`, clear: () => setAnything("") },
       question && {
         key: "question",
         label: `Form: ${question}${answer ? ` = ${answer}` : ""}`,
@@ -438,6 +447,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     setChannel("");
     setQuestion("");
     setAnswer("");
+    setAnything("");
     setChatbot(false);
     setDueOnly(false);
   };
@@ -603,12 +613,23 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                 </label>
                 {question && (
                   <label className={LABEL}>
-                    Answer contains
-                    <input value={answer} onChange={(e) => reset(() => setAnswer(e.target.value))} placeholder="Part of the answer" className="field font-normal" />
+                    Answer
+                    <select value={answer} onChange={(e) => reset(() => setAnswer(e.target.value))} className="field font-normal">
+                      <option value="">Any answer</option>
+                      {values.data?.map((v) => (
+                        <option key={v.value} value={v.value}>
+                          {v.value} ({v.count})
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 )}
               </>
             )}
+            <label className={LABEL}>
+              Search every answer
+              <input value={anything} onChange={(e) => reset(() => setAnything(e.target.value))} placeholder="Any word: a bank, a property type, a city…" className="field font-normal" />
+            </label>
           </div>
         )}
 

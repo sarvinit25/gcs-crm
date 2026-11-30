@@ -103,6 +103,12 @@ export class LeadsController {
     return this.leads.archiveView(query, user);
   }
 
+  /** The answers people actually gave to one form question, with how many, for the leads filter. */
+  @Get("answer-values")
+  answerValues(@Query("question") question: string, @CurrentUser() user: AuthUser) {
+    return this.leads.answerValues(question ?? "", user);
+  }
+
   @Get("answer-questions")
   answerQuestions(@CurrentUser() user: AuthUser) {
     return this.leads.answerQuestions(user);
