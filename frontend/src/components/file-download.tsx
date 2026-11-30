@@ -18,7 +18,7 @@ async function save(path: string, fallback: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** The file's report as a PDF, or the report, CAM and every document together in one ZIP. */
+/** The banker's pack (application form, CAM, documents) as one ZIP, and the team's own process report. */
 export function FileDownload({ applicationId, applicationNo }: { applicationId: string; applicationNo: string }) {
   const report = useMutation({ mutationFn: () => save(`/applications/${applicationId}/report.pdf`, `${applicationNo} report.pdf`) });
   const pack = useMutation({ mutationFn: () => save(`/applications/${applicationId}/pack.zip`, `${applicationNo}.zip`) });
@@ -27,15 +27,15 @@ export function FileDownload({ applicationId, applicationNo }: { applicationId: 
     <section className="no-print card flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
         <p className="text-[13px] font-bold text-navy">Download this file</p>
-        <p className="mt-0.5 text-[12px] text-muted">The pack holds the process report, the CAM Excel and every document, in one ZIP.</p>
+        <p className="mt-0.5 text-[12px] text-muted">The banker pack holds the application form, the CAM Excel and every document. The process report is for your team and is not in it.</p>
         {error && <p className="mt-1 text-[12px] font-medium text-red-700">{error.message}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-ghost" disabled={report.isPending} onClick={() => report.mutate()}>
-          {report.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Report (PDF)
+          {report.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Process report (PDF)
         </button>
         <button type="button" className="btn-primary" disabled={pack.isPending} onClick={() => pack.mutate()}>
-          {pack.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileArchive className="h-4 w-4" />} {pack.isPending ? "Packing…" : "Full file (ZIP)"}
+          {pack.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileArchive className="h-4 w-4" />} {pack.isPending ? "Packing…" : "Banker pack (ZIP)"}
         </button>
       </div>
     </section>

@@ -10,6 +10,7 @@ import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
 import { CHOICES, CUSTOM_COLUMN, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
+import { formatDateIST } from "../common/date.util";
 
 class PersonDto {
   @IsString() id: string;
@@ -65,7 +66,7 @@ export class CustomerSheetService {
   private async file(id: string, user: AuthUser) {
     const app = await this.prisma.application.findFirst({
       where: { id, ...(user.role === Role.ADVISOR ? { ownerId: user.id } : {}) },
-      include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } }, creditEvaluation: { select: { propertyValue: true } }, lead: { select: { designation: true, experienceYears: true, currentExperienceYears: true, workLocation: true, camCase: { select: { data: true } } } } },
+      include: { applicants: { orderBy: { isPrimary: "desc" } }, references: true, existingLoans: { orderBy: { createdAt: "asc" } }, creditEvaluation: { select: { propertyValue: true } }, loanProduct: { select: { name: true } }, lender: { select: { name: true } }, lead: { select: { designation: true, experienceYears: true, currentExperienceYears: true, workLocation: true, camCase: { select: { data: true } } } } },
     });
     if (!app) throw new NotFoundException("Application not found");
     // Details already given elsewhere (the lead, the CAM) fill the blanks, so nothing is asked twice.
@@ -140,11 +141,30 @@ export class CustomerSheetService {
     const app = await this.file(id, user);
     const chosen = fields ? fields.split(",").filter(isChoice) : STANDARD;
     if (!chosen.length) throw new BadRequestException("Choose at least one detail for the sheet");
-    const grids = buildSheet(app as unknown as SheetApplication, chosen);
-    const buffer = format === "pdf" ? sheetPdf(grids) : await sheetXlsx(grids);
+    const buffer = await this.draw(app, format, chosen);
     await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "FileDownload", entityId: id, entityLabel: `${app.applicationNo} · customer details sheet (${format}) downloaded`, ip });
     const name = (app.applicants[0]?.name ?? "").replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim();
     return { buffer, fileName: `Customer details ${name} ${app.applicationNo}.${format}` };
+  }
+
+  private async draw(app: Awaited<ReturnType<CustomerSheetService["file"]>>, format: "pdf" | "xlsx", chosen: string[], title?: string) {
+    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+    const setting = (key: string) => this.settings.get<string>(key) || "";
+    const brand = {
+      title,
+      company: setting("org.name") || "Growth Capital Services",
+      contact: [setting("org.phone"), setting("org.email"), "growthcapitalservices.in"].filter(Boolean).join("  |  "),
+      address: setting("org.address"),
+      reference: app.applicationNo,
+      customer: app.applicants[0]?.name ?? "",
+      date: formatDateIST(new Date()),
+    };
+    return format === "pdf" ? sheetPdf(grids, brand) : sheetXlsx(grids, brand);
+  }
+
+  /** The application form that goes to the banker with the file: the standard sheet, as a PDF. */
+  async applicationForm(id: string, user: AuthUser) {
+    return this.draw(await this.file(id, user), "pdf", STANDARD, "Loan Application Form");
   }
 
   async saveTemplate(dto: TemplateDto) {
@@ -205,5 +225,5 @@ export class CustomerSheetController {
   }
 }
 
-@Module({ controllers: [CustomerSheetController], providers: [CustomerSheetService] })
+@Module({ controllers: [CustomerSheetController], providers: [CustomerSheetService], exports: [CustomerSheetService] })
 export class CustomerSheetModule {}

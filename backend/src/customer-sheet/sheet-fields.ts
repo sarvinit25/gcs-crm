@@ -4,12 +4,14 @@
 export type SheetInput = { key: string; label: string; type?: "choice" | "long" | "date"; options?: string[] };
 
 export const PERSONAL: SheetInput[] = [
+  { key: "gender", label: "Gender", type: "choice", options: ["Male", "Female", "Other"] },
   { key: "placeOfBirth", label: "Place of birth" },
   { key: "maritalStatus", label: "Marital status", type: "choice", options: ["Married", "Single", "Divorced", "Widowed"] },
   { key: "dependants", label: "Number of dependants" },
-  { key: "education", label: "Education qualification" },
-  { key: "currentSince", label: "At current residence since (year)" },
-  { key: "permanentAddress", label: "Permanent residence address", type: "long" },
+  { key: "education", label: "Educational qualification" },
+  { key: "residenceType", label: "Type of residence", type: "choice", options: ["Self-owned", "Owned by family", "Rented", "Company provided"] },
+  { key: "currentSince", label: "Living at present address since (year)" },
+  { key: "permanentAddress", label: "Permanent address", type: "long" },
   { key: "fatherName", label: "Father's name" },
   { key: "motherName", label: "Mother's name" },
   { key: "motherMaidenName", label: "Mother's maiden name" },
@@ -17,25 +19,32 @@ export const PERSONAL: SheetInput[] = [
 ];
 
 export const BUSINESS: SheetInput[] = [
-  { key: "businessAddress", label: "Company / business address", type: "long" },
+  { key: "businessAddress", label: "Office / business address", type: "long" },
   { key: "designation", label: "Designation / nature of business" },
-  { key: "officeLandline", label: "Office landline" },
-  { key: "officialEmail", label: "Official email ID" },
-  { key: "currentExperience", label: "Experience in current company / business" },
+  { key: "businessSince", label: "Business established / date of joining" },
+  { key: "gstin", label: "GSTIN (if registered)" },
+  { key: "udyam", label: "Udyam registration number (if any)" },
+  { key: "officeLandline", label: "Office telephone number" },
+  { key: "officialEmail", label: "Official email address" },
+  { key: "currentExperience", label: "Experience in present job / business" },
   { key: "totalExperience", label: "Total work experience" },
 ];
 
 export const PROPERTY: SheetInput[] = [
-  { key: "propertyAddress", label: "Mortgage property address", type: "long" },
-  { key: "agreementValue", label: "Property agreement value" },
-  { key: "marketValue", label: "Property market value" },
+  { key: "propertyAddress", label: "Property address", type: "long" },
+  { key: "propertyType", label: "Type of property", type: "choice", options: ["Residential", "Commercial", "Industrial", "Plot / land"] },
+  { key: "propertyStatus", label: "Stage of property", type: "choice", options: ["Ready", "Under construction", "Resale"] },
+  { key: "propertyOwner", label: "Name(s) of property owner(s)" },
+  { key: "propertyArea", label: "Area (sq. ft., carpet or built-up)" },
+  { key: "agreementValue", label: "Agreement value (Rs)" },
+  { key: "marketValue", label: "Estimated market value (Rs)" },
 ];
 
 export const LOAN: SheetInput[] = [
-  { key: "security", label: "Property mortgage address / asset" },
+  { key: "security", label: "Property / asset financed" },
   { key: "borrower", label: "Borrower name (if not the applicant)" },
-  { key: "amount", label: "Loan amount" },
-  { key: "tenure", label: "Tenor (months)" },
+  { key: "amount", label: "Loan amount (Rs)" },
+  { key: "tenure", label: "Tenure (months)" },
   { key: "emiStart", label: "EMI start date" },
   { key: "repayAccount", label: "EMI repayment bank account" },
 ];

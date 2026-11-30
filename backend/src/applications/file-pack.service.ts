@@ -6,6 +6,7 @@ import { SettingsService } from "../settings/settings.service";
 import { StorageService } from "../documents/storage.service";
 import { compressFile } from "../documents/file-compress";
 import { CamService } from "../cam/cam.service";
+import { CustomerSheetService } from "../customer-sheet/customer-sheet.module";
 import type { AuthUser } from "../auth/auth.decorators";
 import { reportBlocks, type ReportData } from "./file-report";
 import { pdf } from "./simple-pdf";
@@ -39,6 +40,7 @@ export class FilePackService {
     private settings: SettingsService,
     private storage: StorageService,
     private cam: CamService,
+    private sheets: CustomerSheetService,
   ) {}
 
   private async gather(id: string, user: AuthUser) {
@@ -91,13 +93,15 @@ export class FilePackService {
     return { buffer, fileName: `${applicationNo} report.pdf` };
   }
 
-  /** The report, the CAM workbook and every document, in one ZIP, each file as small as it can be while still clear. */
+  /**
+   * What goes to the banker, in one ZIP: the application form, the CAM workbook and every document, each as small as it can be
+   * while still clear. The process report (history, lender match, payouts) is for the team and is never put in it.
+   */
   async pack(id: string, user: AuthUser, ip?: string) {
-    const { app, data, applicationNo, name } = await this.gather(id, user);
+    const { app, applicationNo, name } = await this.gather(id, user);
     if (app.documents.reduce((s, d) => s + d.sizeBytes, 0) > MAX_PACK_BYTES) throw new BadRequestException("The documents on this file are too large to pack into one download");
 
     const entries: ZipEntry[] = [];
-    const documents: ReportData["documents"] = [];
     const missing: string[] = [];
     const used = new Set<string>();
     // One at a time: shrinking large scans together would exhaust the server.
@@ -107,7 +111,6 @@ export class FilePackService {
         const out = await compressFile(original, d.mimeType);
         const path = packPath(d.category, d.fileName, out.contentType, used);
         entries.push({ name: path, data: out.body });
-        documents.push({ category: d.category, path: path.slice(path.lastIndexOf("/") + 1), createdAt: d.createdAt });
       } catch (e) {
         this.logger.warn(`Could not pack ${d.id}: ${(e as Error).message}`);
         missing.push(d.fileName);
@@ -121,7 +124,9 @@ export class FilePackService {
         missing.push("CAM workbook");
       }
     }
-    entries.unshift({ name: "Report.pdf", data: pdf(reportBlocks({ ...data, documents, missing })) });
+    entries.unshift({ name: "Application form.pdf", data: await this.sheets.applicationForm(id, user) });
+    // said inside the pack, so a file is never taken as complete when something could not be added
+    if (missing.length) entries.push({ name: "Not included.txt", data: Buffer.from(["These could not be added to this pack:", ...missing].join("\r\n")) });
     const buffer = zip(entries);
     await this.log(id, applicationNo, user, "file pack", ip);
     return { buffer, fileName: `${tidy(`${applicationNo} ${name}`)}.zip` };

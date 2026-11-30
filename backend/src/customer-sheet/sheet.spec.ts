@@ -24,12 +24,12 @@ const flat = (grids: ReturnType<typeof buildSheet>) => grids.map((g) => g.rows.m
 describe("the customer details sheet", () => {
   it("puts the main applicant first, with references, trade references and property", () => {
     const text = flat(buildSheet(app));
-    expect(text).toContain("Customer name | MAIN PERSON | CO PERSON");
-    expect(text).toContain("Ref 1: Name | Friend One | ");
-    expect(text).toContain("Ref 1: Name | Client One");
-    expect(text).toContain("Loan amount required | 3,30,00,000");
-    expect(text).toContain("Property agreement value | 3.50 CR");
-    expect(text).toContain("Property market value | 4,00,00,000");
+    expect(text).toContain("Full name (as per PAN) | MAIN PERSON | CO PERSON");
+    expect(text).toContain("Reference 1: name | Friend One | ");
+    expect(text).toContain("Reference 1: name | Client One");
+    expect(text).toContain("Loan amount required (Rs) | 3,30,00,000");
+    expect(text).toContain("Agreement value (Rs) | 3.50 CR");
+    expect(text).toContain("Estimated market value (Rs) | 4,00,00,000");
   });
   it("lists the running loans with their totals and borrowers", () => {
     const loans = flat([buildSheet(app)[1]!]);
@@ -44,13 +44,13 @@ describe("the customer details sheet", () => {
     const only = buildSheet(app, ["name", "cibil"]);
     expect(only).toHaveLength(1);
     expect(flat(only)).toContain("CIBIL score | 760 | 760");
-    expect(flat(only)).not.toContain("Mobile no.");
+    expect(flat(only)).not.toContain("Mobile number");
   });
   it("adds extra and own-named loan columns only when chosen, preferring what was typed", () => {
     expect(STANDARD).not.toContain("loan.outstanding");
     const loans = [{ lenderName: "A BANK", loanType: "HL", emi: 100, applicantId: null, outstanding: 500000, note: "pre-EMI", details: { "x.custom:Foreclosure charges": "2%", "x.loan.remarks": "typed" } }];
     const text = flat(buildSheet({ ...app, existingLoans: loans }, ["loan.lender", "loan.outstanding", "loan.remarks", "custom:Foreclosure charges"]));
-    expect(text).toContain("Bank / financier | Outstanding amount | Remarks | Foreclosure charges");
+    expect(text).toContain("Bank / NBFC | Outstanding amount | Remarks | Foreclosure charges");
     expect(text).toContain("A BANK | 5,00,000 | typed | 2%");
   });
   it("draws a PDF and an Excel with both sheets", async () => {
