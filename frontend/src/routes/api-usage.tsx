@@ -10,7 +10,7 @@ type Summary = {
   trackingSince: string | null;
   months: { thisMonth: string; lastMonth: string };
   services: { name: string; thisMonth: Period; lastMonth: Period }[];
-  plivo: { balanceUsd: number | null; configured: boolean };
+  plivo: { balance: { amount: number; symbol: string } | null; configured: boolean };
   voice: { thisMonth: { calls: number; minutes: number }; lastMonth: { calls: number; minutes: number } };
   whatsapp: { thisMonth: number; lastMonth: number };
   alerts: string[];
@@ -89,7 +89,7 @@ export function ApiUsagePage() {
               <Block title="WhatsApp messages sent" a={n(d!.whatsapp.thisMonth)} b={n(d!.whatsapp.lastMonth)} aLabel={cur} bLabel={prev} />
               <div className="card p-4">
                 <h3 className="text-[12px] font-bold tracking-wide text-muted uppercase">Plivo balance</h3>
-                <p className="mt-2 text-lg font-bold text-navy">{d!.plivo.configured ? usd(d!.plivo.balanceUsd) : "Not connected"}</p>
+                <p className="mt-2 text-lg font-bold text-navy">{d!.plivo.configured ? (d!.plivo.balance ? `${d!.plivo.balance.symbol}${d!.plivo.balance.amount.toFixed(2)}` : "—") : "Not connected"}</p>
                 <p className="text-[11px] text-muted">{d!.plivo.configured ? "Live from Plivo, checked every few minutes" : "Add the Plivo login to the server settings"}</p>
               </div>
             </div>

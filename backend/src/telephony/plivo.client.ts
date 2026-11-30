@@ -52,10 +52,21 @@ export function toCallRecord(row: PlivoCdr): CallRecord | null {
 }
 
 export type PlivoBalance =
-  | { ok: true; usd: number; checkedAt: string }
+  | { ok: true; amount: number; currency: string; symbol: string; lowBelow: number; checkedAt: string }
   | { ok: false; reason: "not_configured" | "rejected" | "sub_account" | "unreachable" | "error" | "no_credit"; message: string; checkedAt: string };
 
 const BALANCE_CACHE_MS = 2 * 60_000;
+const SYMBOLS: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", AED: "AED " };
+
+/** The currency the Plivo account is billed in. An Indian account shows rupees on its console; set PLIVO_CURRENCY=USD for a dollar account. */
+export function plivoMoney() {
+  const currency = (process.env.PLIVO_CURRENCY ?? "").trim().toUpperCase() || "INR";
+  const symbol = SYMBOLS[currency] ?? `${currency} `;
+  const set = Number(process.env.PLIVO_LOW_BALANCE);
+  // "Running low" is about a few hundred calls' worth: ₹300, or $3.
+  const lowBelow = Number.isFinite(set) && set > 0 ? set : currency === "INR" ? 300 : 3;
+  return { currency, symbol, lowBelow };
+}
 
 @Injectable()
 export class PlivoClient {
@@ -63,7 +74,7 @@ export class PlivoClient {
   private cached: { at: number; value: PlivoBalance } | null = null;
 
   /**
-   * What is left on the Plivo account, in US dollars, straight from Plivo (the same figure as "Credits" on its console).
+   * What is left on the Plivo account, in the account's own currency (rupees for an Indian account), straight from Plivo: the same figure as "Remaining credits" on its console.
    * Only a successful reading is kept, for two minutes: a failure is looked up again next time, and always says why.
    */
   async balance(fresh = false): Promise<PlivoBalance> {
@@ -98,7 +109,7 @@ export class PlivoClient {
         ? fail("sub_account", "This Auth ID belongs to a sub-account, which has no balance of its own. Use the main account's Auth ID (it starts with MA).")
         : fail("no_credit", "Plivo didn't return a balance for this account.");
     }
-    const value: PlivoBalance = { ok: true, usd, checkedAt };
+    const value: PlivoBalance = { ok: true, amount: usd, ...plivoMoney(), checkedAt };
     this.cached = { at: Date.now(), value };
     return value;
   }

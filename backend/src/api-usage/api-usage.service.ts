@@ -1,9 +1,8 @@
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { PlivoClient } from "../telephony/plivo.client";
+import { PlivoClient, plivoMoney } from "../telephony/plivo.client";
 import { classifyCall, estimateUsd, istMonthStart, tokensFrom } from "./usage-tracker";
 
-const PLIVO_LOW_USD = 3;
 
 type Period = { calls: number; failed: number; tokensIn: number; tokensOut: number; estUsd: number | null; operations: Record<string, number> };
 
@@ -65,10 +64,10 @@ export class ApiUsageService implements OnModuleInit {
     }
   }
 
-  /** What is left on the Plivo account, in US dollars; null when it cannot be read (the Telecaller page says why). */
-  private async plivoBalance(): Promise<number | null> {
+  /** What is left on the Plivo account, in its own currency; null when it cannot be read (the Telecaller page says why). */
+  private async plivoBalance(): Promise<{ amount: number; symbol: string; lowBelow: number } | null> {
     const b = await this.plivo.balance();
-    return b.ok ? b.usd : null;
+    return b.ok ? { amount: b.amount, symbol: b.symbol, lowBelow: b.lowBelow } : null;
   }
 
   /** What Plivo charged for calls this month and last, in US dollars, from its own call records. Null when it cannot be read. Looked up at most every 10 minutes. */
@@ -149,7 +148,7 @@ export class ApiUsageService implements OnModuleInit {
   async summary(now = new Date()) {
     const thisStart = istMonthStart(now);
     const lastStart = istMonthStart(now, 1);
-    const [thisMonth, lastMonth, first, plivoUsd, plivoSpent, openaiBilled] = await Promise.all([
+    const [thisMonth, lastMonth, first, plivoBal, plivoSpent, openaiBilled] = await Promise.all([
       this.period(thisStart, new Date(now.getTime() + 1000)),
       this.period(lastStart, thisStart),
       this.prisma.apiUsage.findFirst({ orderBy: { at: "asc" }, select: { at: true } }),
@@ -176,7 +175,7 @@ export class ApiUsageService implements OnModuleInit {
     const services = names.map((name) => ({ name, thisMonth: thisMonth.get(name) ?? empty, lastMonth: lastMonth.get(name) ?? empty }));
 
     const alerts: string[] = [];
-    if (plivoUsd !== null && plivoUsd < PLIVO_LOW_USD) alerts.push(`Plivo balance is low: about $${plivoUsd.toFixed(2)} left.`);
+    if (plivoBal && plivoBal.amount < plivoBal.lowBelow) alerts.push(`Plivo balance is low: about ${plivoBal.symbol}${plivoBal.amount.toFixed(2)} left.`);
     for (const s of services) {
       if (s.thisMonth.calls >= 5 && s.thisMonth.failed / s.thisMonth.calls >= 0.2) alerts.push(`${s.name}: ${s.thisMonth.failed} of ${s.thisMonth.calls} requests failed this month. Check its key and balance.`);
       if (s.lastMonth.calls >= 20 && s.thisMonth.calls > s.lastMonth.calls * 2) alerts.push(`${s.name}: this month's use is already more than double last month's.`);
@@ -196,7 +195,7 @@ export class ApiUsageService implements OnModuleInit {
 
     const openai = services.find((s) => s.name === "OpenAI");
     const balances = [
-      { service: "Plivo", balance: plivoUsd === null ? null : `$${plivoUsd.toFixed(2)}`, usedThisMonth: plivoSpent.thisMonth === null ? null : `$${plivoSpent.thisMonth.toFixed(2)}`, usedLastMonth: plivoSpent.lastMonth === null ? null : `$${plivoSpent.lastMonth.toFixed(2)}`, note: plivoUsd === null ? "Plivo could not be reached." : "Live from Plivo. Used = what Plivo charged for calls." },
+      { service: "Plivo", balance: plivoBal === null ? null : `${plivoBal.symbol}${plivoBal.amount.toFixed(2)}`, usedThisMonth: plivoSpent.thisMonth === null ? null : `${plivoMoney().symbol}${plivoSpent.thisMonth.toFixed(2)}`, usedLastMonth: plivoSpent.lastMonth === null ? null : `${plivoMoney().symbol}${plivoSpent.lastMonth.toFixed(2)}`, note: plivoBal === null ? "Plivo could not be reached." : "Live from Plivo. Used = what Plivo charged for calls." },
       { service: "OpenAI", balance: null, usedThisMonth: openaiBilled.thisMonth !== null ? `$${openaiBilled.thisMonth.toFixed(2)} (from OpenAI)` : openai?.thisMonth.estUsd == null ? null : `about $${openai.thisMonth.estUsd.toFixed(2)}`, usedLastMonth: openaiBilled.lastMonth !== null ? `$${openaiBilled.lastMonth.toFixed(2)} (from OpenAI)` : openai?.lastMonth.estUsd == null ? null : `about $${openai.lastMonth.estUsd.toFixed(2)}`, note: openaiBilled.thisMonth !== null ? "Used = what OpenAI says we were charged. The balance is only on its billing page (Settings, Billing)." : "The balance is only on OpenAI's billing page (Settings, Billing). Used = our own estimate from tokens; give the key the Usage read permission to show OpenAI's real figure." },
       { service: "WhatsApp (Meta)", balance: null, usedThisMonth: `${waThis} messages${waRate === null ? "" : `, about ₹${Math.round(waThis * waRate)}`}`, usedLastMonth: `${waLast} messages${waRate === null ? "" : `, about ₹${Math.round(waLast * waRate)}`}`, note: "Meta shows the balance in Business settings, Payments. It is not available through the API." },
       { service: "Sarvam (voice)", balance: null, usedThisMonth: `${voiceThis.minutes} min${sarvamRate === null ? "" : `, about ₹${Math.round(voiceThis.minutes * sarvamRate)}`}`, usedLastMonth: `${voiceLast.minutes} min${sarvamRate === null ? "" : `, about ₹${Math.round(voiceLast.minutes * sarvamRate)}`}`, note: "The balance is in Sarvam's dashboard. Used = minutes of the calls we received." },
@@ -210,7 +209,7 @@ export class ApiUsageService implements OnModuleInit {
       trackingSince: first?.at.toISOString() ?? null,
       months: { thisMonth: thisStart.toISOString(), lastMonth: lastStart.toISOString() },
       services,
-      plivo: { balanceUsd: plivoUsd, configured: Boolean(process.env.PLIVO_AUTH_ID && process.env.PLIVO_AUTH_TOKEN) },
+      plivo: { balance: plivoBal ? { amount: plivoBal.amount, symbol: plivoBal.symbol } : null, configured: Boolean(process.env.PLIVO_AUTH_ID && process.env.PLIVO_AUTH_TOKEN) },
       voice: { thisMonth: voiceThis, lastMonth: voiceLast },
       whatsapp: { thisMonth: waThis, lastMonth: waLast },
       alerts,
