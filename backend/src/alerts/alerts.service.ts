@@ -3,7 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
 import { MailService } from "./mail.service";
-import { applicationFormLink, customerThankYou, formCode, gcsIdMessage, recoveryCode, signInCode, stepAlert, teamAlert, testimonialAlert, type Org, trackingAccess, trackingCode, type TrackingAccess } from "./email-templates";
+import { applicationFormLink, customerThankYou, formCode, gcsIdMessage, recoveryCode, signInCode, stepAlert, teamAlert, testimonialAlert, type Org, trackingAccess, trackingCode, partnerAccess, partnerCase, type TrackingAccess } from "./email-templates";
 
 type NewLead = {
   leadNo: number;
@@ -100,6 +100,21 @@ export class AlertsService {
   /** The one-time code that opens the tracking page. */
   trackingCodeEmail(to: string, code: string, validMinutes: number) {
     return this.mail.send({ to, subject: `Your code to track your application: ${code}`, html: trackingCode(this.org(), code, validMinutes) });
+  }
+
+  /** A partner's ID and sign-in link. */
+  partnerAccessEmail(to: string, f: { name: string; partnerId: string; url: string }) {
+    return this.mail.send({ to, subject: `Your Partner ID ${f.partnerId} - ${this.settings.get<string>("org.name")}`, html: partnerAccess(this.org(), f) });
+  }
+
+  /** The one-time code that opens the partner portal. */
+  partnerCodeEmail(to: string, code: string, validMinutes: number) {
+    return this.mail.send({ to, subject: `Your partner sign-in code: ${code}`, html: trackingCode(this.org(), code, validMinutes, "Your code to sign in to the partner portal", "Type this code on the partner sign-in page.") });
+  }
+
+  /** News of a case to the partner it is credited to. */
+  partnerCaseEmail(to: string, f: { name: string; title: string; rows: [string, string][]; url: string }) {
+    return this.mail.send({ to, subject: `${f.title} - ${this.settings.get<string>("org.name")}`, html: partnerCase(this.org(), f) });
   }
 
   /** The GCS ID(s) for a client or partner, emailed to the address on their file. */

@@ -1,3 +1,4 @@
+import { EventsService } from "../events/events.service";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, LeadStatus, PartnerApplicationStatus } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
@@ -76,6 +77,7 @@ export class PartnersService {
     private audit: AuditService,
     private settings: SettingsService,
     private locks: LoginLockService,
+    private events: EventsService,
   ) {}
 
   private assertPasswordPolicy(password: string) {
@@ -171,6 +173,9 @@ export class PartnersService {
       },
       ip,
     });
+
+    // they are emailed their Partner ID
+    this.events.emit("PARTNER_CREATED", { partnerId: partner.id });
 
     return withPortalFlag(partner);
   }

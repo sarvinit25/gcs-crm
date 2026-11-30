@@ -3,6 +3,9 @@ import { partnerApi, partnerTokenStore } from "./partner-api";
 
 export type PartnerProfile = {
   id: string;
+  code: string | null;
+  manager?: { name: string } | null;
+  contact?: { phone: string; email: string };
   name: string;
   firm: string | null;
   phone: string;
@@ -15,7 +18,7 @@ export type PartnerProfile = {
 type PartnerAuthContextValue = {
   partner: PartnerProfile | null;
   ready: boolean;
-  login: (phone: string, password: string, code?: string) => Promise<void>;
+  login: (partnerId: string, proof: { password?: string; otp?: string }) => Promise<void>;
   logout: () => void;
 };
 
@@ -36,13 +39,13 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
-  const login = async (phone: string, password: string, code?: string) => {
+  const login = async (partnerId: string, proof: { password?: string; otp?: string }) => {
     const res = await partnerApi<{ accessToken: string; partner: PartnerProfile }>(
       "/partner/auth/login",
-      { method: "POST", body: JSON.stringify({ phone, password, ...(code?.trim() ? { code: code.trim() } : {}) }) },
+      { method: "POST", body: JSON.stringify({ partnerId, ...proof }) },
     );
     partnerTokenStore.set(res.accessToken);
-    setPartner(res.partner);
+    setPartner(await partnerApi<PartnerProfile>("/partner/me"));
   };
 
   const logout = () => {

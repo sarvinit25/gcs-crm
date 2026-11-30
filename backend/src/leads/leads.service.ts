@@ -1078,6 +1078,8 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     await this.prisma.lead.update({ where: { id }, data });
+    // a case newly credited to a partner is told to them
+    if (dto.sourcingPartnerId && dto.sourcingPartnerId !== before.sourcingPartner?.id) this.events.emit("PARTNER_ASSIGNED", { leadId: id });
     if (data.loanProductId !== undefined || data.amount !== undefined) await this.mirrorPrimaryRequirement(id);
     await this.refreshSegment(id);
     const lead = await this.prisma.lead.findUniqueOrThrow({ where: { id }, include: LIST_INCLUDE });

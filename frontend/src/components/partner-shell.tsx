@@ -14,7 +14,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-full">
       <header className="border-b border-line bg-navy">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2.5">
             <LogoMark size="md" />
             <div className="leading-tight text-white">
@@ -37,7 +37,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children}</main>
     </div>
   );
 }

@@ -1,182 +1,197 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, TrendingUp, Users } from "lucide-react";
+import { BadgeIndianRupee, Briefcase, CheckCircle2, Loader2, Mail, MessageCircle, Percent, Phone, Search, UserRound } from "lucide-react";
+import clsx from "clsx";
 import { partnerApi } from "../lib/partner-api";
-import { formatDate } from "../lib/format";
+import { formatAmount, formatDate } from "../lib/format";
 import { usePartnerAuth } from "../lib/partner-auth";
+import { Card } from "../components/track-extras";
 
 type Stats = { totalReferred: number; converted: number; conversionRate: number };
 
-type ReferredLead = {
+type Case = {
   id: string;
   leadNo: number;
   name: string;
   status: string;
   createdAt: string;
+  amount: string | null;
   loanProduct: { name: string } | null;
+  file: { fileNo: string; status: string; requestedAmount: string; sanctionedAmount: string | null; disbursedAmount: number } | null;
 };
 
-type RateCard = {
-  id: string;
-  label: string;
-  minRate: string;
-  maxRate: string;
-  avgAmountLabel: string;
-  earningLabel: string;
-};
+type Payout = { id: string; amount: string; sharePercent: string; status: string; paidAt: string | null; disbursedAt: string; fileNo: string; leadNo: number | null; customer: string };
 
-const STATUS_TONE: Record<string, string> = {
-  NEW: "bg-navy/8 text-navy",
-  CONTACTED: "bg-sky-50 text-sky-700",
-  QUALIFIED: "bg-gold-pale text-gold-dark",
-  DOCS_PENDING: "bg-amber-50 text-amber-700",
-  CONVERTED: "bg-emerald-50 text-emerald-700",
-  LOST: "bg-slate-100 text-slate-500",
-};
+type RateCard = { id: string; label: string; minRate: string; maxRate: string; avgAmountLabel: string; earningLabel: string };
 
-function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Users }) {
+const STEPS = ["Enquiry", "File", "Bank", "Sanction", "Disbursal"];
+const LEAD_LABEL: Record<string, string> = { NEW: "New", CONTACTED: "Contacted", QUALIFIED: "Qualified", DOCS_PENDING: "Documents pending", CONVERTED: "File opened", LOST: "Closed" };
+const FILE_LABEL: Record<string, string> = { DRAFT: "Being prepared", SUBMITTED: "Submitted", BANK_LOGIN: "Bank login", UNDER_REVIEW: "Under review", SANCTIONED: "Sanctioned", DISBURSED: "Disbursed", REJECTED: "Rejected", WITHDRAWN: "Withdrawn" };
+const REACHED: Record<string, number> = { DRAFT: 1, SUBMITTED: 1, BANK_LOGIN: 2, UNDER_REVIEW: 2, SANCTIONED: 3, DISBURSED: 4 };
+
+const closed = (c: Case) => (c.file ? ["REJECTED", "WITHDRAWN"].includes(c.file.status) : c.status === "LOST");
+const stageOf = (c: Case) => (c.file ? (FILE_LABEL[c.file.status] ?? c.file.status) : (LEAD_LABEL[c.status] ?? c.status));
+
+/** One referred case: who, how much, and how far it has come. */
+function CaseRow({ c }: { c: Case }) {
+  const reached = c.file ? (REACHED[c.file.status] ?? 1) : 0;
+  const stopped = closed(c);
+  const figure = c.file?.disbursedAmount ? ["Disbursed", c.file.disbursedAmount] : c.file?.sanctionedAmount ? ["Sanctioned", c.file.sanctionedAmount] : ["Asked", c.file?.requestedAmount ?? c.amount];
   return (
-    <div className="card flex items-center gap-3 p-4">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold-pale text-gold-dark">
-        <Icon className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{label}</p>
-        <p className="text-xl font-bold text-navy">{value}</p>
+    <li className="rounded-xl border border-line p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-bold text-navy">{c.name}</p>
+          <p className="text-[12px] text-muted">
+            Lead #{c.leadNo}
+            {c.file && ` · ${c.file.fileNo}`} · {c.loanProduct?.name ?? "Loan not chosen yet"} · {formatDate(c.createdAt)}
+          </p>
+        </div>
+        <div className="text-right">
+          <span className={clsx("inline-block rounded-full px-2.5 py-1 text-[11px] font-bold", stopped ? "bg-red-50 text-red-700" : reached >= 3 ? "bg-emerald-50 text-emerald-700" : "bg-gold-pale text-gold-dark")}>{stageOf(c)}</span>
+          {figure[1] ? <p className="mt-1 text-[12px] text-muted">{figure[0]} <span className="font-bold text-navy">{formatAmount(figure[1])}</span></p> : null}
+        </div>
       </div>
-    </div>
+      <ol className="mt-3 grid grid-cols-5 gap-1" aria-label={`Stage: ${stageOf(c)}`}>
+        {STEPS.map((step, i) => (
+          <li key={step}>
+            <span className={clsx("block h-1.5 rounded-full", stopped ? "bg-red-100" : i <= reached ? (i === reached ? "bg-gold" : "bg-navy") : "bg-line")} />
+            <span className={clsx("mt-1 block truncate text-[10px] font-semibold", !stopped && i <= reached ? "text-navy" : "text-muted")}>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </li>
   );
 }
 
+const Loading = () => (
+  <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted">
+    <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+  </p>
+);
+
 export function PartnerDashboardPage() {
   const { partner } = usePartnerAuth();
+  const [search, setSearch] = useState("");
+  const stats = useQuery({ queryKey: ["partner-stats"], queryFn: () => partnerApi<Stats>("/partner/stats") });
+  const cases = useQuery({ queryKey: ["partner-leads"], queryFn: () => partnerApi<Case[]>("/partner/leads"), refetchInterval: 60_000 });
+  const payouts = useQuery({ queryKey: ["partner-payouts"], queryFn: () => partnerApi<Payout[]>("/partner/payouts") });
+  const rateCard = useQuery({ queryKey: ["partner-rate-card"], queryFn: () => partnerApi<RateCard[]>("/partner/commission-structure") });
 
-  const stats = useQuery({
-    queryKey: ["partner-stats"],
-    queryFn: () => partnerApi<Stats>("/partner/stats"),
-  });
-
-  const leads = useQuery({
-    queryKey: ["partner-leads"],
-    queryFn: () => partnerApi<ReferredLead[]>("/partner/leads"),
-  });
-
-  const rateCard = useQuery({
-    queryKey: ["partner-rate-card"],
-    queryFn: () => partnerApi<RateCard[]>("/partner/commission-structure"),
-  });
+  const term = search.trim().toLowerCase();
+  const shown = (cases.data ?? []).filter((c) => !term || `${c.name} ${c.leadNo} ${c.file?.fileNo ?? ""}`.toLowerCase().includes(term));
+  const paid = (payouts.data ?? []).filter((p) => p.status === "PAID").reduce((s, p) => s + Number(p.amount), 0);
+  const due = (payouts.data ?? []).filter((p) => p.status !== "PAID").reduce((s, p) => s + Number(p.amount), 0);
+  const digits = partner?.contact?.phone.replace(/\D/g, "").slice(-10);
+  const tiles = [
+    { icon: Briefcase, label: "Cases referred", value: String(stats.data?.totalReferred ?? "—") },
+    { icon: CheckCircle2, label: "Files opened", value: stats.data ? `${stats.data.converted} (${stats.data.conversionRate}%)` : "—" },
+    { icon: BadgeIndianRupee, label: "Commission paid", value: payouts.data ? formatAmount(paid) : "—" },
+    { icon: BadgeIndianRupee, label: "Commission due", value: payouts.data ? formatAmount(due) : "—" },
+  ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-navy">Welcome, {partner?.name.split(" ")[0]}</h1>
-        <p className="mt-0.5 text-[13px] text-muted">
-          Your referrals, conversion and commission structure with GCS.
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Your commission rate" value={`${partner?.commissionRate}%`} icon={TrendingUp} />
-        {stats.isPending ? (
-          <div className="card flex items-center justify-center gap-2 p-4 text-sm text-muted sm:col-span-2">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-          </div>
-        ) : (
-          <>
-            <Stat label="Leads referred" value={String(stats.data?.totalReferred ?? 0)} icon={Users} />
-            <Stat
-              label="Converted"
-              value={`${stats.data?.converted ?? 0} (${stats.data?.conversionRate ?? 0}%)`}
-              icon={TrendingUp}
-            />
-          </>
-        )}
-      </div>
-
-      <section className="card p-5">
-        <h2 className="text-sm font-bold text-navy">DSA Partner Commission Structure</h2>
-        <p className="mt-1 text-[13px] text-muted">
-          Earn attractive commissions on every successful loan disbursement.
-        </p>
-
-        {rateCard.isPending ? (
-          <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-          </div>
-        ) : (
-          <div className="mt-4 overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-                <tr>
-                  <th className="px-4 py-2.5 font-bold">Loan Product</th>
-                  <th className="px-4 py-2.5 font-bold">Commission Range</th>
-                  <th className="px-4 py-2.5 font-bold">Avg. Loan Amount</th>
-                  <th className="px-4 py-2.5 font-bold">Potential Earning/Deal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rateCard.data?.map((c) => (
-                  <tr key={c.id} className="border-b border-line/70 last:border-0">
-                    <td className="px-4 py-2.5 font-semibold text-navy">{c.label}</td>
-                    <td className="px-4 py-2.5 text-muted">
-                      {c.minRate}% – {c.maxRate}%
-                    </td>
-                    <td className="px-4 py-2.5 text-muted">{c.avgAmountLabel}</td>
-                    <td className="px-4 py-2.5 font-medium text-gold-dark">{c.earningLabel}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="mt-3 text-[12px] text-muted italic">
-          Note: Commission rates may vary based on lender, loan amount, and partner tier.
-        </p>
+    <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-2xl bg-navy p-5 text-white shadow-lg sm:p-7">
+        <span aria-hidden className="absolute -top-16 -right-10 h-48 w-48 rounded-full bg-gold/15 blur-2xl" />
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-gold" />
+        <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">{partner?.code ?? "Partner"}</p>
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome, {partner?.name.split(" ")[0]}</h1>
+        <ul className="mt-4 flex flex-wrap gap-2 text-[12px] text-white/85">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><Percent className="h-3.5 w-3.5 text-gold" /> Your commission rate {partner?.commissionRate}%</li>
+          {partner?.manager && <li className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1"><UserRound className="h-3.5 w-3.5 text-gold" /> Relationship manager: {partner.manager.name}</li>}
+        </ul>
       </section>
 
-      <section className="card p-5">
-        <h2 className="text-sm font-bold text-navy">Your referrals</h2>
-        {leads.isPending ? (
-          <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gold-pale text-gold-dark"><Icon className="h-4 w-4" /></span>
+            <p className="mt-3 text-[11px] font-bold tracking-wide text-muted uppercase">{label}</p>
+            <p className="mt-0.5 text-lg font-extrabold break-words text-navy">{value}</p>
           </div>
-        ) : !leads.data?.length ? (
-          <p className="mt-3 text-[13px] text-muted">
-            No referrals yet — leads you're credited for will appear here.
-          </p>
-        ) : (
-          <div className="mt-4 overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-                <tr>
-                  <th className="px-4 py-2.5 font-bold">Lead</th>
-                  <th className="px-4 py-2.5 font-bold">Product</th>
-                  <th className="px-4 py-2.5 font-bold">Referred</th>
-                  <th className="px-4 py-2.5 font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {leads.data.map((l) => (
-                  <tr key={l.id} className="border-b border-line/70 last:border-0">
-                    <td className="px-4 py-2.5">
-                      <p className="font-semibold text-navy">{l.name}</p>
-                      <p className="text-[11px] text-muted">#{l.leadNo}</p>
-                    </td>
-                    <td className="px-4 py-2.5 text-muted">{l.loanProduct?.name ?? "—"}</td>
-                    <td className="px-4 py-2.5 text-muted">{formatDate(l.createdAt)}</td>
-                    <td className="px-4 py-2.5">
-                      <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[l.status] ?? "bg-slate-100 text-slate-600"}`}
-                      >
-                        {l.status.replace("_", " ")}
-                      </span>
-                    </td>
-                  </tr>
+        ))}
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0 space-y-5">
+          <Card
+            title="Your cases"
+            icon={Briefcase}
+            aside={
+              <span className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or number" aria-label="Search your cases" className="field w-48 pl-9" />
+              </span>
+            }
+          >
+            {cases.isPending ? <Loading /> : cases.isError ? <p className="text-[13px] text-red-700">{(cases.error as Error).message}</p> : !shown.length ? (
+              <p className="py-6 text-center text-[13px] text-muted">{term ? "No case matches." : "No cases yet. Customers you refer appear here."}</p>
+            ) : (
+              <ul className="space-y-3">{shown.map((c) => <CaseRow key={c.id} c={c} />)}</ul>
+            )}
+          </Card>
+
+          <Card title="Your commission" icon={BadgeIndianRupee}>
+            {payouts.isPending ? <Loading /> : !payouts.data?.length ? (
+              <p className="text-[13px] text-muted">Commission appears here once a loan on your case is disbursed and recorded.</p>
+            ) : (
+              <ul className="divide-y divide-line rounded-xl border border-line">
+                {payouts.data.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-navy">{p.customer || p.fileNo}</span>
+                      <span className="block text-[11px] text-muted">{p.fileNo} · disbursed {formatDate(p.disbursedAt)}</span>
+                    </span>
+                    <span className="text-right">
+                      <span className="block text-[13px] font-bold text-navy">{formatAmount(p.amount)}</span>
+                      <span className={clsx("text-[11px] font-bold", p.status === "PAID" ? "text-emerald-700" : "text-gold-dark")}>{p.status === "PAID" ? `Paid ${formatDate(p.paidAt)}` : "Due"}</span>
+                    </span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </ul>
+            )}
+          </Card>
+
+          <Card title="Commission structure" icon={Percent}>
+            {rateCard.isPending ? <Loading /> : (
+              <div className="overflow-x-auto rounded-xl border border-line">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
+                    <tr>{["Loan product", "Commission range", "Avg. loan amount", "Potential earning / deal"].map((h) => <th key={h} className="px-4 py-2.5 font-bold">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {rateCard.data?.map((c) => (
+                      <tr key={c.id} className="border-b border-line/70 last:border-0">
+                        <td className="px-4 py-2.5 font-semibold text-navy">{c.label}</td>
+                        <td className="px-4 py-2.5 text-muted">{c.minRate}% – {c.maxRate}%</td>
+                        <td className="px-4 py-2.5 text-muted">{c.avgAmountLabel}</td>
+                        <td className="px-4 py-2.5 font-medium text-gold-dark">{c.earningLabel}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="mt-3 text-[12px] text-muted">Rates may vary by lender, loan amount and partner tier.</p>
+          </Card>
+        </div>
+
+        <div className="space-y-5 lg:sticky lg:top-5">
+          <Card title="Talk to us">
+            <p className="text-[13px] text-muted">{partner?.manager ? `Your relationship manager is ${partner.manager.name}.` : "Our team is here to help."}</p>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {digits && (
+                <>
+                  <a className="btn-ghost flex-col !py-3 text-[12px]" href={`tel:+91${digits}`}><Phone className="h-5 w-5 text-gold-dark" /> Call</a>
+                  <a className="btn-ghost flex-col !py-3 text-[12px]" target="_blank" rel="noreferrer" href={`https://wa.me/91${digits}?text=${encodeURIComponent(`Hello, my Partner ID is ${partner?.code ?? ""}.`)}`}><MessageCircle className="h-5 w-5 text-emerald-600" /> WhatsApp</a>
+                </>
+              )}
+              {partner?.contact?.email && <a className="btn-ghost flex-col !py-3 text-[12px]" href={`mailto:${partner.contact.email}`}><Mail className="h-5 w-5 text-gold-dark" /> Email</a>}
+            </div>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

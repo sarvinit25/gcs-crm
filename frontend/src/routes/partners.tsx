@@ -75,7 +75,8 @@ export function PartnersPage() {
   });
 
   // Create and edit errors show inside their own dialog.
-  const error = [setPassword].find((m) => m.isError)?.error;
+  const emailId = useMutation({ mutationFn: (id: string) => api<{ to: string }>(`/partners/${id}/portal-id/email`, { method: "POST" }) });
+  const error = [setPassword, emailId].find((m) => m.isError)?.error;
 
   return (
     <>
@@ -189,7 +190,10 @@ export function PartnersPage() {
                           <Pencil className="mr-1 inline h-3 w-3" />
                           Edit
                         </button>
-                        <button
+                        <button type="button" className="btn-ghost" disabled={emailId.isPending} onClick={() => emailId.mutate(p.id)} title="Email the Partner ID and sign-in link">
+                            {emailId.isSuccess && emailId.variables === p.id ? "ID sent" : "Email ID"}
+                          </button>
+                          <button
                           onClick={() => setSettingPassword(p)}
                           className="text-[12px] font-semibold text-navy hover:text-gold-dark"
                         >
@@ -242,7 +246,7 @@ export function PartnersPage() {
               <h2 className="text-sm font-bold text-navy">Partner Portal password</h2>
               <p className="mt-1 text-[13px] text-muted">
                 Setting a new password for {settingPassword.name}. They sign in at the Partner
-                Portal with their phone number ({settingPassword.phone}) and this password.
+                Portal with their Partner ID and this password, or a code sent to their email.
               </p>
               <input
                 name="password"

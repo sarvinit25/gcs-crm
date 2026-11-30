@@ -335,6 +335,11 @@ model SourcingPartner {
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())
   tokenVersion   Int      @default(0)
+  // The one-time code emailed to the partner to sign in (only its hash is kept).
+  otpHash        String?
+  otpExpiresAt   DateTime?
+  otpAttempts    Int       @default(0)
+  otpSentAt      DateTime?
 
   // The staff member who looks after this partner.
   managerId String?
