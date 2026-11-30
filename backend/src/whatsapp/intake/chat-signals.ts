@@ -37,3 +37,16 @@ export function welcomeBack(loan: string, language: "en" | "hi" | "mr") {
   const body = w.text(loan);
   return { text: body, options: { kind: "buttons" as const, body, buttons: [{ id: "back:continue", title: w.go }, { id: "back:new", title: w.fresh }, { id: "back:team", title: w.team }] } };
 }
+
+const AGAIN = {
+  en: { text: (loan: string) => `Welcome back to Growth Capital Services. We have your ${loan} enquiry. What would you like to do?`, go: "Same enquiry", fresh: "A new loan", team: "Talk to the team" },
+  hi: { text: (loan: string) => `ग्रोथ कैपिटल सर्विसेज़ में फिर से स्वागत है। आपकी ${loan} की पूछताछ हमारे पास है। आप क्या करना चाहेंगे?`, go: "यही पूछताछ", fresh: "नया लोन", team: "टीम से बात" },
+  mr: { text: (loan: string) => `ग्रोथ कॅपिटल सर्विसेसमध्ये पुन्हा स्वागत. तुमची ${loan} ची चौकशी आमच्याकडे आहे. आपल्याला काय करायचे आहे?`, go: "हीच चौकशी", fresh: "नवीन कर्ज", team: "टीमशी बोला" },
+};
+
+/** A hello from someone whose questions are over: a choice, never a bare "our expert will contact you". */
+export function welcomeAgain(loan: string, language: "en" | "hi" | "mr") {
+  const w = AGAIN[language];
+  const body = w.text(loan);
+  return { text: body, options: { kind: "buttons" as const, body, buttons: [{ id: "back:same", title: w.go }, { id: "back:new", title: w.fresh }, { id: "back:team", title: w.team }] } };
+}

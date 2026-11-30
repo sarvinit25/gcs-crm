@@ -8,17 +8,18 @@ const SLUG = "balance-transfer";
 function setup(userSays: () => string, aiValue: () => string = userSays, lastOnly = false, firstMessage = false, done = false, opts: { extraction?: () => unknown; stopAt?: string } = {}) {
   const loan = loanFor(SLUG)!;
   // everything before "other monthly income" is already answered
-  const answers: Answers = {};
-  let openKey = opts.stopAt ?? "otherIncome";
+  const answers: Answers = { youAre: "Business Owner" };
+  let openKey = opts.stopAt ?? "rentalMonthly";
   for (;;) {
-    const q = nextQuestions(SLUG, answers, 1);
+    const q = nextQuestions(SLUG, answers, 1, true);
     const f = q.fields[0];
     if (!f) break; // everything answered
-    if (!done && (lastOnly ? q.remaining <= 1 : f.key === (opts.stopAt ?? "otherIncome"))) { openKey = f.key; break; }
+    if (!done && (lastOnly ? q.remaining <= 1 : f.key === (opts.stopAt ?? "rentalMonthly"))) { openKey = f.key; break; }
     answers[f.key] = f.kind === "choice" ? f.options![0]! : f.kind === "amount" ? "₹100000" : f.kind === "percent" ? "10%" : "x";
   }
   const rows = new Map<string, { key: string; label: string; value: string }>();
   for (const [k, v] of Object.entries(answers)) {
+    if (k === "youAre") continue;
     const f = loan.fields.find((x) => x.key === k)!;
     rows.set(answerKey(f.label), { key: answerKey(f.label), label: f.label, value: v });
   }
@@ -38,7 +39,7 @@ function setup(userSays: () => string, aiValue: () => string = userSays, lastOnl
     },
     whatsAppConversation: { update: jest.fn(async () => ({})) },
     whatsAppMessage: {
-      findMany: async () => (firstMessage ? [{ direction: WhatsAppDirection.IN, type: "text", body: userSays() }] : [{ direction: WhatsAppDirection.OUT, type: "text", body: "Other regular monthly income?" }, { direction: WhatsAppDirection.IN, type: "text", body: userSays() }].reverse()),
+      findMany: async () => (firstMessage ? [{ direction: WhatsAppDirection.IN, type: "text", body: userSays() }] : [{ direction: WhatsAppDirection.OUT, type: "text", body: "Monthly rent?" }, { direction: WhatsAppDirection.IN, type: "text", body: userSays() }].reverse()),
       findFirst: async () => ({ body: userSays() }),
     },
   };
@@ -69,20 +70,20 @@ describe("a question the customer keeps answering without a usable figure", () =
     await svc.reply(chat);
     expect(tasks.at(-1)).toMatch(/could not be used/);
     expect(tasks.at(-1)).toMatch(/example answer/);
-    expect(rows.has(answerKey("Other regular monthly income (rent, interest, etc.)"))).toBe(false);
+    expect(rows.has(answerKey("Monthly rent you receive"))).toBe(false);
 
     await svc.reply(chat);
-    const skipped = rows.get(answerKey("Other regular monthly income (rent, interest, etc.)"));
+    const skipped = rows.get(answerKey("Monthly rent you receive"));
     expect(skipped?.value).toMatch(/Not given on WhatsApp/);
     expect(tasks.at(-1)).toMatch(/our expert can take that on the call/);
-    expect(tasks.at(-1)).not.toMatch(/Other regular monthly income/); // it moved on to the next question
+    expect(tasks.at(-1)).not.toMatch(/Monthly rent you receive/); // it moved on to the next question
     said = "";
   });
 
   it("takes a real figure the first time", async () => {
     const { svc, rows } = setup(() => "55000");
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
-    expect(rows.get(answerKey("Other regular monthly income (rent, interest, etc.)"))?.value).toBe("₹55,000");
+    expect(rows.get(answerKey("Monthly rent you receive"))?.value).toBe("₹55,000");
   });
 
   it("keeps going past 20 answers: the form is not cut short", async () => {
@@ -97,7 +98,7 @@ describe("saying 'not sure'", () => {
   it("is noted for the expert and the chat moves on without pressing", async () => {
     const { svc, rows, tasks } = setup(() => "not sure");
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
-    expect(rows.get(answerKey("Other regular monthly income (rent, interest, etc.)"))?.value).toMatch(/Not sure/);
+    expect(rows.get(answerKey("Monthly rent you receive"))?.value).toMatch(/Not sure/);
     expect(tasks.at(-1)).toMatch(/our expert can take that on the call/);
     expect(tasks.at(-1)).not.toMatch(/could not be used/);
   });
@@ -107,13 +108,13 @@ describe("the AI must not invent a figure", () => {
   it("'Rent' with no number is not turned into 0: the customer is asked for the figure", async () => {
     const { svc, rows, tasks } = setup(() => "Rent", () => "0");
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
-    expect(rows.has(answerKey("Other regular monthly income (rent, interest, etc.)"))).toBe(false);
+    expect(rows.has(answerKey("Monthly rent you receive"))).toBe(false);
     expect(tasks.at(-1)).toMatch(/could not be used/);
   });
   it("a real 'none' is still taken as 0", async () => {
     const { svc, rows } = setup(() => "none", () => "0");
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
-    expect(rows.get(answerKey("Other regular monthly income (rent, interest, etc.)"))?.value).toBe("₹0");
+    expect(rows.get(answerKey("Monthly rent you receive"))?.value).toBe("₹0");
   });
 });
 
@@ -123,7 +124,7 @@ describe("carrying on after a break or a reminder", () => {
     await svc.reply({ id: "c", leadId: "l", name: "Mahesh" });
     expect(tasks.at(-1)).not.toMatch(/could not be used/);
     expect(tasks.at(-1)).toMatch(/Ask exactly this ONE question/);
-    expect(rows.has(answerKey("Other regular monthly income (rent, interest, etc.)"))).toBe(false);
+    expect(rows.has(answerKey("Monthly rent you receive"))).toBe(false);
   });
 });
 
@@ -184,30 +185,30 @@ describe("a second loan for the same customer", () => {
 describe("listening to what the customer actually says", () => {
   const keyOf = (labelStart: string) => loanFor(SLUG)!.fields.find((f) => f.label.startsWith(labelStart))!.key;
   const chat = { id: "c", leadId: "l", name: "Mahesh" };
-  const INCOME = answerKey("Other regular monthly income (rent, interest, etc.)");
+  const INCOME = answerKey("Monthly rent you receive");
 
   it("never takes a correction for the answer to the open question, and applies the correction", async () => {
-    const propKey = keyOf("Approximate market value today");
+    const propKey = keyOf("Approximate market value of the property");
     const { svc, rows, tasks } = setup(() => "Correction: My property is worth ₹2.5 crore, not ₹2 crore.", undefined, false, false, false, {
-      extraction: () => ({ answers: [{ key: "otherIncome", value: "Not sure", evidence: "Not sure" }], corrections: [{ key: propKey, value: "25000000", evidence: "My property is worth ₹2.5 crore" }] }),
+      extraction: () => ({ answers: [{ key: "rentalMonthly", value: "Not sure", evidence: "Not sure" }], corrections: [{ key: propKey, value: "25000000", evidence: "My property is worth ₹2.5 crore" }] }),
     });
     await svc.reply(chat);
     expect(rows.has(INCOME)).toBe(false); // "Not sure" was never said
-    expect(rows.get(answerKey("Approximate market value today"))?.value).toBe("₹2,50,00,000");
+    expect(rows.get(answerKey("Approximate market value of the property"))?.value).toBe("₹2,50,00,000");
     expect(tasks.at(-1)).toMatch(/corrected an earlier answer/);
     expect(tasks.at(-1)).toMatch(/Ask exactly this ONE question/); // the open question is not forgotten
   });
 
   it("needs the customer's own words to back an answer given in a long message", async () => {
     const { svc, rows } = setup(() => "I have been thinking about it and it is around fifty thousand now", undefined, false, false, false, {
-      extraction: () => ({ answers: [{ key: "otherIncome", value: "50000", evidence: "nothing of the kind was said" }] }),
+      extraction: () => ({ answers: [{ key: "rentalMonthly", value: "50000", evidence: "nothing of the kind was said" }] }),
     });
     await svc.reply(chat);
     expect(rows.has(INCOME)).toBe(false);
   });
 
   it("takes a short reply as its own evidence", async () => {
-    const { svc, rows } = setup(() => "55000", undefined, false, false, false, { extraction: () => ({ answers: [{ key: "otherIncome", value: "55000" }] }) });
+    const { svc, rows } = setup(() => "55000", undefined, false, false, false, { extraction: () => ({ answers: [{ key: "rentalMonthly", value: "55000" }] }) });
     await svc.reply(chat);
     expect(rows.get(INCOME)?.value).toBe("₹55,000");
   });
@@ -234,7 +235,7 @@ describe("listening to what the customer actually says", () => {
     const { svc, rows } = setup(() => "same", undefined, false, false, false, { stopAt: "propertyArea", extraction: () => ({ answers: [{ key: "propertyArea", value: "same", evidence: "same" }] }) });
     rows.set(answerKey("Location"), { key: answerKey("Location"), label: "Location", value: "Andheri West" });
     await svc.reply(chat);
-    expect(rows.get(answerKey("Location of the property"))?.value).toBe("Andheri West");
+    expect(rows.get(answerKey("Area and city of the property"))?.value).toBe("Andheri West");
   });
 
   it("falls back to the city when no other place was given, and still never writes 'same'", async () => {
@@ -242,14 +243,14 @@ describe("listening to what the customer actually says", () => {
     // the earlier place question was skipped, so there is no place to point at: the city they gave is the nearest thing
     rows.set(answerKey("Location"), { key: answerKey("Location"), label: "Location", value: "Not sure (the expert will confirm)" });
     await svc.reply(chat);
-    expect(rows.get(answerKey("Location of the property"))?.value).toBe("Mumbai");
+    expect(rows.get(answerKey("Area and city of the property"))?.value).toBe("Mumbai");
   });
 
   it("does the same when the AI hands nothing back and the short reply is taken as the answer", async () => {
     const { svc, rows } = setup(() => "same", undefined, false, false, false, { stopAt: "propertyArea", extraction: () => ({ answers: [] }) });
     rows.set(answerKey("Location"), { key: answerKey("Location"), label: "Location", value: "Powai" });
     await svc.reply(chat);
-    expect(rows.get(answerKey("Location of the property"))?.value).toBe("Powai");
+    expect(rows.get(answerKey("Area and city of the property"))?.value).toBe("Powai");
   });
 
   it("notes a question like 'which bank is best' for the expert and does not answer it", async () => {
@@ -275,16 +276,16 @@ describe("replies that make sense", () => {
   const chat = { id: "c", leadId: "l", name: "Mahesh" };
 
   it("tells the writer that the other earner's questions are about that person, not the customer", async () => {
-    const { svc, tasks } = setup(() => "x", undefined, false, false, false, { stopAt: "extraEarnerIncome", extraction: () => ({ answers: [] }) });
+    const { svc, tasks } = setup(() => "x", undefined, false, false, false, { stopAt: "coApplicantWork", extraction: () => ({ answers: [] }) });
     await svc.reply(chat);
-    expect(tasks.at(-1)).toMatch(/This question is about the other earning member/);
+    expect(tasks.at(-1)).toMatch(/This question is about the co-applicant/);
     expect(tasks.at(-1)).toMatch(/never say "you" for that person/);
   });
 
   it("gives a follow-up question the question it follows up on, with the customer's answer", async () => {
-    const { svc, tasks } = setup(() => "x", undefined, false, false, false, { stopAt: "existingEmi", extraction: () => ({ answers: [] }) });
+    const { svc, tasks } = setup(() => "x", undefined, false, false, false, { stopAt: "chatLoanOnIt", extraction: () => ({ answers: [] }) });
     await svc.reply(chat);
-    expect(tasks.at(-1)).toMatch(/It follows up on "Do you have any other running loans or credit cards, apart from this one\?", which the customer answered "Yes"/);
+    expect(tasks.at(-1)).toMatch(/It follows up on "Property ownership and loan on it", which the customer answered "Owned by me"/);
   });
 
   it("gives the writer the facts already given as background only, and tells it to ask just the one question", async () => {
@@ -295,41 +296,26 @@ describe("replies that make sense", () => {
   });
 
   it("asks 'lakh or crore?' when a bare 1 is given for an amount, instead of a muddled reply", async () => {
-    const { svc, rows, tasks } = setup(() => "1", undefined, false, false, false, { extraction: () => ({ answers: [{ key: "otherIncome", value: "1", evidence: "1" }] }) });
+    const { svc, rows, tasks } = setup(() => "1", undefined, false, false, false, { extraction: () => ({ answers: [{ key: "rentalMonthly", value: "1", evidence: "1" }] }) });
     await svc.reply(chat);
-    expect(rows.has(answerKey("Other regular monthly income (rent, interest, etc.)"))).toBe(false);
+    expect(rows.has(answerKey("Monthly rent you receive"))).toBe(false);
     expect(tasks.at(-1)).toMatch(/too small to be rupees/);
     expect(tasks.at(-1)).toMatch(/lakh or crore/);
   });
 
   it("never lets a large bare figure pick a choice", async () => {
-    const { svc, rows } = setup(() => "90000", undefined, false, false, false, { stopAt: "age", extraction: () => ({ answers: [{ key: "age", value: "25 to 40", evidence: "90000" }] }) });
+    const { svc, rows } = setup(() => "90000", undefined, false, false, false, { stopAt: "itrYears", extraction: () => ({ answers: [{ key: "itrYears", value: "2 years", evidence: "90000" }] }) });
     await svc.reply(chat);
-    expect(rows.has(answerKey("Your age"))).toBe(false);
+    expect(rows.has(answerKey("ITR filed for how many years?"))).toBe(false);
   });
 
   it("does not take a short message for a choice it does not say", async () => {
-    const { svc, rows } = setup(() => "LAP top-up loan", undefined, false, false, false, { stopAt: "hasLoans", extraction: () => ({ answers: [{ key: "hasLoans", value: "Yes" }] }) });
+    const { svc, rows } = setup(() => "LAP top-up loan", undefined, false, false, false, { stopAt: "coApplicant", extraction: () => ({ answers: [{ key: "coApplicant", value: "Yes" }] }) });
     await svc.reply(chat);
-    expect(rows.has(answerKey("Do you have any other running loans or credit cards, apart from this one?"))).toBe(false);
+    expect(rows.has(answerKey("Will a co-applicant join you?"))).toBe(false);
   });
 
-  it("reads what the customer said before the long questions began, so it is not asked again", async () => {
-    const { svc, rows } = setup(() => "Hi I am Vinit from mumbai and my property is a commercial shop in Ghatkopar", undefined, false, false, false, {
-      stopAt: "propertyArea",
-      extraction: () => ({ answers: [{ key: "propertyArea", value: "Ghatkopar", evidence: "Ghatkopar" }] }),
-    });
-    await svc.reply(chat, "more|yes");
-    expect(rows.get(answerKey("Location of the property"))?.value).toBe("Ghatkopar");
-  });
 
-  it("does not ask 'do you receive rent?' once the rent has been given", async () => {
-    const { svc, rows, tasks } = setup(() => "ok", undefined, false, false, false, { stopAt: "hasRentalIncome", extraction: () => ({ answers: [] }) });
-    rows.set(answerKey("Rent you receive every month"), { key: answerKey("Rent you receive every month"), label: "Rent you receive every month", value: "₹60,000" });
-    await svc.reply(chat);
-    expect(rows.get(answerKey("Do you receive any rent?"))?.value).toBe("Yes");
-    expect(tasks.at(-1)).not.toMatch(/Ask exactly this ONE question:\s*Do you receive any rent/);
-  });
 });
 
 describe("not inventing corrections or losing free-text answers", () => {
@@ -339,35 +325,69 @@ describe("not inventing corrections or losing free-text answers", () => {
 
   it("never treats a plain answer as a correction, even if the AI offers one", async () => {
     const { svc, rows } = setup(() => "60000", undefined, false, false, false, {
-      extraction: () => ({ answers: [{ key: "otherIncome", value: "60000", evidence: "60000" }], corrections: [{ key: salaryKey, value: "60000", evidence: "60000" }] }),
+      extraction: () => ({ answers: [{ key: "rentalMonthly", value: "60000", evidence: "60000" }], corrections: [{ key: salaryKey, value: "60000", evidence: "60000" }] }),
     });
+    rows.set(SALARY, { key: SALARY, label: "Monthly take-home salary", value: "₹100000" });
     await svc.reply(chat);
-    expect(rows.get(answerKey("Other regular monthly income (rent, interest, etc.)"))?.value).toBe("₹60,000");
+    expect(rows.get(answerKey("Monthly rent you receive"))?.value).toBe("₹60,000");
     expect(rows.get(SALARY)?.value).toBe("₹100000"); // the salary is untouched
   });
 
   it("saves a short reply to a free-text question as the answer even when the AI hands nothing back", async () => {
     const { svc, rows } = setup(() => "Last 6 months, insufficient funds.", undefined, false, false, false, { stopAt: "propertyArea", extraction: () => ({ answers: [] }) });
     await svc.reply(chat);
-    expect(rows.get(answerKey("Location of the property"))?.value).toBe("Last 6 months, insufficient funds.");
+    expect(rows.get(answerKey("Area and city of the property"))?.value).toBe("Last 6 months, insufficient funds.");
   });
 
   it("does not take a question or a long statement for a free-text answer", async () => {
     const q = setup(() => "Which bank is best?", undefined, false, false, false, { stopAt: "propertyArea", extraction: () => ({ answers: [], their_question: "which bank" }) });
     await q.svc.reply(chat);
-    expect(q.rows.has(answerKey("Location of the property"))).toBe(false);
+    expect(q.rows.has(answerKey("Area and city of the property"))).toBe(false);
   });
 
-  it("says whose figure it is when echoing back an amount about someone else", async () => {
-    const { svc, tasks } = setup(() => "50000", undefined, false, false, false, { stopAt: "extraEarnerIncome", extraction: () => ({ answers: [{ key: "extraEarnerIncome", value: "50000", evidence: "50000" }] }) });
-    await svc.reply(chat);
-    expect(tasks.at(-1)).toMatch(/this is about the other earning member of the family whose income is counted, not the customer/);
-  });
 
   it("asks a free-text question again in plain words, without borrowing an amount example from another kind of question", async () => {
     const { svc, tasks } = setup(() => "ok thanks", undefined, false, false, false, { stopAt: "propertyArea", extraction: () => ({ answers: [] }) });
     await svc.reply(chat);
     expect(tasks.at(-1)).toMatch(/Ask the SAME question again in other plain words/);
     expect(tasks.at(-1)).not.toMatch(/example answer \(for an amount/);
+  });
+});
+
+describe("the shorter chat", () => {
+  const chat = { id: "c", leadId: "l", name: "Mahesh" };
+
+  it("offers a choice to someone who says hi after the questions are over, instead of repeating that we will call", async () => {
+    const { svc } = setup(() => "Hi", undefined, false, false, true);
+    const r = await svc.reply(chat);
+    expect(r.options).toMatchObject({ kind: "buttons", buttons: [{ id: "back:same" }, { id: "back:new" }, { id: "back:team" }] });
+    expect(r.handoff).toBe(false);
+  });
+
+  it("starts a new lead for a new loan, keeping the finished enquiry as it was", async () => {
+    const { svc, leads, updates } = setup(() => "A new loan", undefined, false, false, true);
+    const list = await svc.reply(chat, "back:new");
+    expect(list.options).toMatchObject({ kind: "list" });
+    expect(updates).toEqual([]);
+    await svc.reply(chat, "newloan|new-car-loan").catch(() => undefined);
+    expect(leads.startAnotherEnquiry).toHaveBeenCalledWith("l", "new-car-loan", expect.any(Array));
+  });
+
+  it("offers CIBIL help after 'I don't know', and credit advisory below 650", async () => {
+    for (const [index, page] of [[4, "/cibil"], [3, "/cibil-advisory"]] as const) {
+      const { svc } = setup(() => "x", undefined, false, false, false, { stopAt: "cibilKnown" });
+      const r = await svc.reply(chat, `ans|cibilKnown|${index}`);
+      expect(r.text).toContain(`key${page}
+`);
+    }
+    const good = setup(() => "x", undefined, false, false, false, { stopAt: "cibilKnown" });
+    expect((await good.svc.reply(chat, "ans|cibilKnown|0")).text).not.toContain("/cibil");
+  });
+
+  it("asks what they do when they choose Other", async () => {
+    const { svc, rows, tasks } = setup(() => "x");
+    rows.set(answerKey("You are"), { key: answerKey("You are"), label: "You are", value: "Other" });
+    await svc.reply(chat);
+    expect(tasks.at(-1)).toMatch(/Ask what they do/);
   });
 });

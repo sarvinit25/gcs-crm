@@ -4,11 +4,19 @@
 
 import { slug as answerKey } from "../../leads/lead-answers";
 import { INTAKE_GUIDE, type IntakeField, type IntakeLoan } from "./intake-guide";
+import { chatFields, withChatForm } from "./chat-form";
 
 /** Answers so far, by the form's own question key. */
 export type Answers = Record<string, string>;
 
-export const loanFor = (loanSlug: string | null | undefined): IntakeLoan | null => (loanSlug ? (INTAKE_GUIDE[loanSlug] ?? null) : null);
+const forms = new Map<string, IntakeLoan>();
+export function loanFor(loanSlug: string | null | undefined): IntakeLoan | null {
+  const guide = loanSlug ? INTAKE_GUIDE[loanSlug] : undefined;
+  if (!guide) return null;
+  let form = forms.get(loanSlug!);
+  if (!form) forms.set(loanSlug!, (form = withChatForm(loanSlug!, guide)));
+  return form;
+}
 
 /** The loans grouped as the website groups them (Property Finance, Business Growth ...), so every one of the 28 can be picked by tap. */
 export function loanGroups(): { name: string; loans: { slug: string; title: string }[] }[] {
@@ -58,7 +66,7 @@ export function incomeTypeSeed(loan: IntakeLoan, applicant: string | null | unde
     : who === "nri" ? has("NRI")
     : who === "partner" ? (has("Partnership") ?? has("Self-Employed"))
     : who === "director" ? (has("Pvt Ltd Co") ?? has("Self-Employed"))
-    : who === "proprietor" || who === "professional" ? has("Self-Employed")
+    : who === "proprietor" || who === "professional" || who === "business owner" ? has("Self-Employed")
     : undefined;
   return value ? { key: field.key, value } : null;
 }
@@ -109,68 +117,20 @@ export function otherToSpecify(loanSlug: string, answers: Answers): IntakeField 
   const loan = loanFor(loanSlug);
   if (!loan) return null;
   const all = withSeeds(loan, answers);
-  return loan.fields.find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
+  return chatFields(loanSlug).find((f) => f.kind === "choice" && f.options?.includes("Other") && all[f.key] === "Other" && showing(loan, f, all)) ?? null;
 }
 
 /**
- * Questions a first WhatsApp enquiry does not need. They stay on the website form, and the call-back covers them (and the AI
- * still saves them if the customer volunteers the answer). Only the five most-asked loans are trimmed so far.
- * Why: the chat asked for every existing loan's bank, size, rate and age; the co-applicant's income twice; rent in three places.
+ * The questions still to ask, in order, and how many are left in all. With firstChat, only the WhatsApp chat's short list (see
+ * chat-form.ts); what the customer volunteers beyond it is still saved (see resolveField).
  */
-const TRIMMED = new Set(["home-loan", "loan-against-property", "business-loan", "overdraft-limit", "personal-loan", "dlod"]);
-/** Late payments are covered by "anything on your credit report?"; what is left on a mortgage waits for the call. */
-const SHARED_LATER = ["latePayments", "mortgageOutstanding"];
-/** Lenders size these on turnover, so it stays in the first chat. */
-const SIZED_ON_TURNOVER = new Set(["business-loan", "overdraft-limit", "dlod", "cash-credit"]);
-/**
- * Every other loan gets only the part of the trim that is clearly the same question everywhere: the loan-by-loan detail, a
- * repeated "declined before", rent asked apart from other income, and small details. Loan-specific questions stay.
- */
-const CORE_LATER = new Set([
-  ...SHARED_LATER, "employerType", "bookingPaid",
-  "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
-  "pastRejection", "pastRejectionNote",
-  "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
-  "coApplicantMobile", "employerName", "salaryMode",
-]);
-/** A professional (doctor, CA, consultant...) is not asked what only a trader needs. */
-const NOT_FOR_PROFESSIONALS = new Set(["gstRegistered", "annualTurnover", "bankStatements", "monthlyCredits", "constitution", "nature", "vintage"]);
-const LATER = new Set([
-  ...SHARED_LATER,
-  // each running loan in detail: one total monthly EMI is enough to start (see EXISTING_LOAN_DETAIL for balance transfers)
-  "loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "hasLoan2", "loan2Bank", "loan2Type", "loan2Outstanding", "loan2Emi",
-  // "declined before" repeats the earlier "applied elsewhere" answers
-  "pastRejection", "pastRejectionNote",
-  // a second earner is the co-applicant, asked once; rent is asked once as other income
-  "extraEarner", "extraEarnerRelation", "extraEarnerAge", "extraEarnerWork", "extraEarnerEmployer", "extraEarnerIncome",
-  "ownsOtherProperty", "otherPropertyType", "otherPropertyLocation", "otherPropertyUse", "hasRentalIncome", "rentalProperty", "rentalMonthly",
-  "coApplicantMobile", "employerName",
-  // detail for the call-back
-  "salaryMode", "employerType", "bankStatements", "annualTurnover", "structure", "tenure", "propertyArea", "propertyUse", "monthlyRent", "ownerJoins", "mortgageWish",
-  "bookingPaid", "presentRate", "presentUsed", "primaryBank", "monthlyCredits", "constitution",
-]);
-/** For these the existing loan IS the case, so its details stay in the first conversation. */
-const EXISTING_LOAN_DETAIL = new Set(["loan1Bank", "loan1Type", "loan1Original", "loan1Outstanding", "loan1Emi", "loan1Roi", "loan1Left", "presentRate", "presentUsed", "mortgageWish", "mortgageOutstanding"]);
-const TAKES_OVER = /balance transfer|top-?up|consolidat|refinanc|take.?over|move/i;
-
-/** Is this a question for the call-back, not the first chat? */
-export function isLater(loanSlug: string, key: string, answers: Answers, applicant?: string | null): boolean {
-  if (/^professional$/i.test((applicant ?? "").trim()) && NOT_FOR_PROFESSIONALS.has(key)) return true;
-  if (key === "annualTurnover" && SIZED_ON_TURNOVER.has(loanSlug)) return false;
-  if (!(TRIMMED.has(loanSlug) ? LATER : CORE_LATER).has(key)) return false;
-  if (EXISTING_LOAN_DETAIL.has(key) && Object.entries(answers).some(([k, v]) => /^(homeLoanType|loanKind|requirement|purpose|structure|mortgageWish)$/.test(k) && TAKES_OVER.test(v.replace(/ready[- ]to[- ]move([- ]in)?/gi, "")))) return false;
-  return true;
-}
-
-/**
- * The questions still to ask, in the form's order, and how many are left in all. With firstChat, the ones a first enquiry
- * does not need are left out (the customer's own volunteered answers are still saved: see resolveField).
- */
-export function nextQuestions(loanSlug: string, answers: Answers, limit = 2, firstChat = false, applicant?: string | null) {
-  const loan = loanFor(loanSlug);
+export function nextQuestions(loanSlug: string, answers: Answers, limit = 2, firstChat = false) {
+  // outside the chat (a phone call) the website form's own questions and rules apply
+  const loan = firstChat ? loanFor(loanSlug) : (INTAKE_GUIDE[loanSlug] ?? null);
   if (!loan) return { fields: [] as IntakeField[], remaining: 0 };
   const all = withSeeds(loan, answers);
-  const open = loan.fields.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all) && !(firstChat && isLater(loanSlug, f.key, all, applicant)));
+  const asked = firstChat ? chatFields(loanSlug) : loan.fields;
+  const open = asked.filter((f) => showing(loan, f, all) && !answered(all, f.key) && !coveredByOther(loan, f, all));
   return { fields: open.slice(0, limit), remaining: open.length };
 }
 
@@ -324,7 +284,7 @@ export function resolveField(loanSlug: string, answers: Answers, key: string, va
   const direct = loan.fields.find((f) => f.key === key) ?? loan.fields.find((f) => answerKey(f.label) === answerKey(key));
   if (direct) return direct;
   const low = value.trim().toLowerCase();
-  const open = nextQuestions(loanSlug, answers, 6).fields;
+  const open = nextQuestions(loanSlug, answers, 6, true).fields;
   const byChoice = open.filter((f) => f.options?.some((o) => o.toLowerCase() === low));
   if (byChoice.length === 1) return byChoice[0]!;
   return null;
@@ -336,7 +296,8 @@ export function answersByKey(loanSlug: string | null | undefined, rows: { key: s
   if (!loan) return {};
   const byRow = new Map(rows.map((r) => [r.key, r.value]));
   const out: Answers = {};
-  for (const f of loan.fields) {
+  // the chat's wording first, then the website form's wording for the same question
+  for (const f of [...loan.fields, ...(INTAKE_GUIDE[loanSlug!]?.fields ?? [])]) {
     const v = byRow.get(answerKey(f.label));
     if (v !== undefined && !(f.key in out)) out[f.key] = v;
   }
@@ -345,7 +306,7 @@ export function answersByKey(loanSlug: string | null | undefined, rows: { key: s
 
 export { answerKey };
 
-const SELF_EMPLOYED_WORDS = ["self-employed", "self employed", "proprietor", "partner", "director", "professional", "partnership", "pvt ltd co"];
+const SELF_EMPLOYED_WORDS = ["business owner", "self-employed", "self employed", "proprietor", "partner", "director", "professional", "partnership", "pvt ltd co"];
 
 /**
  * What the lead's own fields should say, worked out from the answers, the same way the website's second form does it:
@@ -379,10 +340,10 @@ export function reviewReasons(loanSlug: string | null | undefined, answers: Answ
     } else if (/is any amount overdue/i.test(f.label) && v === "Yes") say("An amount is overdue on the present facility");
     else if (/cheque returns or missed instalments/i.test(f.label) && /more often/i.test(v)) say("Cheque returns or missed instalments, more than once or twice");
     else if (/late or missed emi or card payments/i.test(f.label) && /more often/i.test(v)) say("Late or missed payments in the last year, more than once or twice");
-    else if (/anything on your credit report/i.test(f.label) && /write-off|settlement|overdue|cheque bounce/i.test(v)) say(`Credit report concern: ${v}`);
+    else if (/anything on your credit report|overdue or settlement on your credit/i.test(f.label) && /write-off|settlement|overdue|cheque bounce/i.test(v)) say(`Credit report concern: ${v}`);
     else if (/declined before/i.test(f.label) && v === "Yes") say("A similar application was declined before");
     else if (/where does that application stand/i.test(f.label) && /declin|reject/i.test(v)) say("An application with another lender was declined");
-    else if (/whose name is the property in/i.test(f.label) && v !== "My own name") say("The property is not in the applicant's own name");
+    else if (/whose name is the property in|owner of the property|ownership and loan on it/i.test(f.label) && !/^(My own name|Owned by me|Being purchased|No loan on it|Loan running on it)$/.test(v)) say("The property is not in the applicant's own name");
     else if (/is the title clear/i.test(f.label) && !/^Yes/.test(v)) say("Property title is not confirmed clear");
   }
   return out;

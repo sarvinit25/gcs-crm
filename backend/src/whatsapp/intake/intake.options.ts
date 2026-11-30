@@ -22,7 +22,15 @@ export const MAIN_LOANS: { slug: string; title: string }[] = [
 ];
 
 /** The website's "You Are" list, so a lead from WhatsApp says the same thing as one from the form. */
-export const YOU_ARE = ["Salaried", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other"];
+export const YOU_ARE = ["Salaried", "Business Owner", "Professional", "Other"];
+/** What they call themselves, in the chat's four groups: a proprietor is a business owner, a doctor a professional. */
+export function asApplicant(said: string): string | undefined {
+  const t = said.trim().toLowerCase();
+  return YOU_ARE.find((v) => v.toLowerCase() === t) ?? (/^(proprietor|partner|director|business|self[- ]?employed)$/.test(t) ? "Business Owner" : /^(doctor|ca|chartered accountant|consultant|architect|lawyer|advocate)$/.test(t) ? "Professional" : undefined);
+}
+
+/** What the customer reads on each of those. */
+const YOU_ARE_SHOWN: Record<string, string> = { Professional: "Doctor, CA, Consultant" };
 
 /** The two buttons that ask whether the customer will answer more questions. */
 export const MORE_CHOICES = [
@@ -102,7 +110,7 @@ export function groupOptions(): OptionSet {
     titleLimit: 24,
     choices: [
       ...loanGroups().map((g, i) => ({ id: `loan|g|${i}`, value: g.name, english: g.name })),
-      { id: "loan|other", value: "other", english: "Type it myself" },
+      { id: "loan|other", value: "other", english: "Other (type it)" },
     ],
   };
 }
@@ -114,7 +122,7 @@ export function groupLoanOptions(index: number): OptionSet | null {
   return {
     kind: "list",
     titleLimit: 24,
-    choices: [...g.loans.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })), { id: "loan|other", value: "other", english: "Type it myself" }].slice(0, 10),
+    choices: [...g.loans.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })), { id: "loan|other", value: "other", english: "Other (type it)" }].slice(0, 10),
   };
 }
 
@@ -126,31 +134,16 @@ export function optionsFor(key: string, field?: Pick<IntakeField, "kind" | "opti
       titleLimit: 24,
       choices: [
         ...MAIN_LOANS.map((l) => ({ id: `loan|${l.slug}`, value: l.slug, english: l.title })),
-        { id: "loan|more", value: "more", english: "More loan types" },
+        { id: "loan|more", value: "more", english: "Other loans" },
       ],
     };
   }
   if (key === "applicant") {
-    return { kind: "list", titleLimit: 24, choices: YOU_ARE.map((v, i) => ({ id: `you|${i}`, value: v, english: v })) };
+    return { kind: "list", titleLimit: 24, choices: YOU_ARE.map((v, i) => ({ id: `you|${i}`, value: v, english: YOU_ARE_SHOWN[v] ?? v })) };
   }
   if (key === "more_details") return { kind: "buttons", titleLimit: 20, choices: MORE_CHOICES };
-  if (key === "loan_amount") {
-    return {
-      kind: "list",
-      titleLimit: 24,
-      choices: [
-        ...AMOUNT_RANGES.map((r) => ({ id: `amt|${r.value}`, value: String(r.value), english: r.label })),
-        { id: "amt|type", value: "type", english: "Type the exact amount" },
-      ],
-    };
-  }
-  if (key === "existingEmi") {
-    return {
-      kind: "list",
-      titleLimit: 24,
-      choices: [...EMI_RANGES.map((label, i) => ({ id: `emi|${i}`, value: label, english: label })), { id: "emi|type", value: "type", english: "Type exact amount" }],
-    };
-  }
+  // amounts (the loan wanted, the monthly EMI) are typed, never picked from ranges
+  if (key === "loan_amount" || key === "existingEmi") return null;
   const options = field?.options;
   if (field && (field.kind === "choice") && options && options.length >= 2 && options.length <= 10) {
     // buttons cannot carry a longer line, so they are used only when every choice fits in 20 characters

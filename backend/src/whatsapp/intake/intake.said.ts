@@ -41,10 +41,7 @@ export function readChange(typed: string, savedCity: string | null | undefined):
 
 const SELF: [RegExp, string][] = [
   [/salaried/i, "Salaried"],
-  [/proprietor/i, "Proprietor"],
-  [/(?:a )?partner in\b/i, "Partner"],
-  [/(?:a )?director\b/i, "Director"],
-  [/(?:an )?nri\b/i, "NRI"],
+  [/proprietor|partner in\b|director\b/i, "Business Owner"],
   [/\b(?:doctor|dentist|physician|surgeon|chartered accountant|ca|architect|lawyer|advocate|consultant)\b/i, "Professional"],
 ];
 

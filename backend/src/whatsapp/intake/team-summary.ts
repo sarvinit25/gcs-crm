@@ -24,15 +24,18 @@ export function teamSummary(lead: Lead): TeamSummary | null {
   // a middle figure stands in for a tapped range, so the range itself is shown unless an exact figure came later
   add("Amount asked", range && !row("Loan amount given exactly") && [500000, 750000, 1750000, 3750000, 7500000, 30000000, 70000000].includes(amount) ? `${range} (range chosen)` : amount ? rupees(amount) : range);
   add("Purpose", said("purpose", "odPurpose", "homeLoanType"));
+  add("Purchase", said("purchaseType"));
+  add("Present lender", said("bank"));
   add("Property", said("propertyKind", "propertyType"));
   add("Property value", said("propertyValue", "agreementValue"));
   add("Property location", said("propertyArea"));
   add("City", lead.city ?? said("location"));
-  add("Ownership", said("ownership"));
-  add("Loan on the property", said("existingMortgage"));
+  add("Ownership", said("ownership", "chatOwner", "ownershipStatus"));
+  add("Loan on the property", said("existingMortgage", "chatLoanOnIt"));
   add("Title documents", said("titleClear"));
   add("Applicant", [row("You are"), said("applicantCategory", "applicantType")].filter(Boolean).filter((v, i, all) => all.indexOf(v) === i).join(", "));
-  add("Business", [said("nature"), said("vintage") && `running ${said("vintage")}`].filter(Boolean).join(", "));
+  add("Company", said("employerName"));
+  add("Business", [said("businessType", "practiceName", "nature"), said("yearsInBusiness", "practiceYears", "vintage") && `running ${said("yearsInBusiness", "practiceYears", "vintage")}`].filter(Boolean).join(", "));
   add("Take-home salary (a month)", said("netSalary"));
   add("Other income such as rent (a month)", said("otherIncome", "rentalMonthly"));
   add("Profit or income as per ITR (a year)", said("annualProfit"));

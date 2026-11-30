@@ -29,28 +29,3 @@ describe("the team's summary of an enquiry", () => {
   });
 });
 
-describe("the shorter question list", () => {
-  const keys = (slug: string, answers: Answers) => nextQuestions(slug, answers, 300, true).fields.map((f) => f.key);
-  it("does not take a ready-to-move home for a transfer of a loan", () => {
-    expect(keys("home-loan", { purpose: "Ready-to-move flat or house", hasLoans: "Yes" })).not.toContain("loan1Bank");
-    expect(keys("home-loan", { homeLoanType: "Home Loan Balance Transfer", hasLoans: "Yes" })).toContain("loan1Bank");
-  });
-  it("asks about credit once, and still asks about other income such as rent", () => {
-    const k = keys("loan-against-property", { hasLoans: "Yes", applicantCategory: "Salaried", existingMortgage: "Yes" });
-    expect(k).toContain("creditConcern");
-    expect(k).not.toEqual(expect.arrayContaining(["latePayments"]));
-    expect(k).toContain("otherIncome");
-    expect(k).not.toContain("mortgageOutstanding");
-  });
-  it("keeps turnover for a business loan, and trims the drop-line overdraft", () => {
-    expect(keys("business-loan", {})).toContain("annualTurnover");
-    expect(keys("dlod", { hasLoans: "Yes" })).not.toContain("loan1Bank");
-  });
-  it("offers EMI ranges with an exact figure", () => {
-    const o = optionsFor("existingEmi", { kind: "amount" })!;
-    expect(o.choices.length).toBeLessThanOrEqual(10);
-    expect(o.choices.every((c) => c.english.length <= 24)).toBe(true);
-    expect(parseTap(o.choices[1]!.id)).toMatchObject({ kind: "emi", label: expect.stringContaining("10,000") });
-    expect(parseTap("emi|type")).toEqual({ kind: "emi-type" });
-  });
-});
