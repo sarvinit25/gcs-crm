@@ -36,6 +36,8 @@ export function actionFor(message: string): { label: string; danger: boolean } {
     [/^go back/i, "Go back", true],
     [/^submit/i, "Submit application", false],
     [/^move/i, "Move file", false],
+    [/^mark .+ as paid/i, "Mark paid", false],
+    [/^undo/i, "Undo payment", false],
     [/^mark/i, "Mark received", false],
     [/^archive/i, "Archive", false],
     [/^put/i, "Put it back", false],

@@ -560,3 +560,60 @@ export type MoneyTrail = {
 };
 
 export type CommissionSummary = Record<PayoutStatus, { count: number; amount: number; received: number }>;
+
+export type CommissionPayee = {
+  key: string;
+  name: string;
+  kind: "staff" | "partner";
+  partnerId: string | null;
+  bank: string | null;
+  due: number;
+  ready: number;
+  paid: number;
+  lines: {
+    splitId: string;
+    commissionId: string;
+    applicationId: string;
+    applicationNo: string;
+    applicant: string | null;
+    role: string | null;
+    sharePercent: number;
+    amount: number;
+    status: PayoutStatus;
+    funded: boolean;
+  }[];
+};
+
+export type CommissionOverview = {
+  totals: Record<
+    | "disbursed" | "cases" | "commission" | "received" | "outstanding" | "unrecordedCount" | "unrecordedExpected"
+    | "extras" | "extrasDue" | "payouts" | "payoutsPaid" | "payoutsDue" | "net",
+    number
+  >;
+  unrecorded: {
+    disbursementId: string;
+    id: string;
+    applicationNo: string;
+    applicant: string | null;
+    loan: string | null;
+    lender: Named | null;
+    amount: number;
+    disbursedAt: string;
+    days: number;
+    rate: number | null;
+    rateFrom: "sanction" | "lender terms" | "lender default" | null;
+    expected: number | null;
+  }[];
+  lenders: {
+    id: string | null;
+    name: string;
+    cases: number;
+    disbursed: number;
+    commission: number;
+    received: number;
+    outstanding: number;
+    unrecorded: number;
+    oldestClaimDays: number | null;
+  }[];
+  payees: CommissionPayee[];
+};

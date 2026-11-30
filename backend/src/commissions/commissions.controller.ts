@@ -23,6 +23,12 @@ export class CommissionsController {
     return this.commissions.findAll(query, user);
   }
 
+  @Get("overview")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  overview(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
+    return this.commissions.overview(query, user);
+  }
+
   @Patch(":id")
   @Roles(Role.ADMIN, Role.MANAGER)
   updateStatus(

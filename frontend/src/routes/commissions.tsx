@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import clsx from "clsx";
 import { api, qs } from "../lib/api";
@@ -8,77 +8,69 @@ import { ExportMenu } from "../components/export-menu";
 import { formatAmount, formatDate } from "../lib/format";
 import {
   COMMISSION_STATUS_LABEL,
-  EXTRA_SOURCE_LABEL,
+  type CommissionOverview,
+  type CommissionPayee,
   type CommissionRow,
   type CommissionSummary,
   type Paginated,
   type PayoutStatus,
 } from "../lib/types";
-import { STATUS_STYLE } from "../components/commission-block";
+import { CommissionBlock, SPLIT_STATUS_LABEL, STATUS_STYLE } from "../components/commission-block";
 import { PageHeader } from "../components/app-shell";
 import { DatePicker } from "../components/date-picker";
 import { TableSkeleton } from "../components/skeleton";
 import { ask } from "../components/confirm";
 
-type Result = Paginated<CommissionRow> & { totalAmount: string | number; summary: CommissionSummary };
-
-/** Splits move pending → part → paid; the lender's commission goes through claim and receipt instead. */
-const nextStatus = (status: PayoutStatus): PayoutStatus =>
-  status === "PENDING" ? "PARTIAL" : status === "PARTIAL" ? "PAID" : "PENDING";
+type Ledger = Paginated<CommissionRow> & { totalAmount: string | number; summary: CommissionSummary };
 
 const STAGES: PayoutStatus[] = ["PENDING", "CLAIMED", "PARTIAL", "PAID"];
+const TABS = [
+  ["ledger", "Ledger"],
+  ["record", "To record"],
+  ["payouts", "Payouts"],
+  ["lenders", "By lender"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+const PAGE_SIZE = 25;
 
 export function CommissionsPage() {
-  const queryClient = useQueryClient();
+  const [tab, setTab] = useState<Tab>("ledger");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
-  const query = useQuery({
-    queryKey: ["commissions", { search, status, from, to }],
-    queryFn: () =>
-      api<Result>(
-        `/commissions${qs({
-          search,
-          status: status || undefined,
-          from: from || undefined,
-          to: to || undefined,
-        })}`,
-      ),
+  const filters = { search: search || undefined, from: from || undefined, to: to || undefined };
+
+  const overview = useQuery({
+    queryKey: ["commission-overview", filters],
+    queryFn: () => api<CommissionOverview>(`/commissions/overview${qs(filters)}`),
+    placeholderData: keepPreviousData,
+  });
+  const ledger = useQuery({
+    queryKey: ["commissions", { ...filters, status, page }],
+    queryFn: () => api<Ledger>(`/commissions${qs({ ...filters, status: status || undefined, page, pageSize: PAGE_SIZE })}`),
+    placeholderData: keepPreviousData,
   });
 
-  const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["commissions"] });
-
-  const claim = useMutation({
-    mutationFn: (id: string) => api(`/commissions/${id}/claim`, { method: "POST", body: JSON.stringify({}) }),
-    onSuccess: invalidate,
-  });
-
-  const receive = useMutation({
-    mutationFn: (id: string) => api(`/commissions/${id}/receive`, { method: "POST", body: JSON.stringify({}) }),
-    onSuccess: invalidate,
-  });
-
-  const updateSplitStatus = useMutation({
-    mutationFn: ({ id, splitId, status }: { id: string; splitId: string; status: PayoutStatus }) =>
-      api(`/commissions/${id}/splits/${splitId}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      }),
-    onSuccess: invalidate,
-  });
+  const t = overview.data?.totals;
+  const counts: Partial<Record<Tab, number>> = {
+    record: t?.unrecordedCount,
+    payouts: overview.data?.payees.filter((p) => p.due > 0).length,
+  };
+  /** Any change to the filters starts again from the first page. */
+  const filter = (set: (v: string) => void) => (value: string) => {
+    set(value);
+    setPage(1);
+  };
 
   return (
     <>
       <PageHeader
         title="Commissions"
-        subtitle={
-          query.data
-            ? `${query.data.total} entries · ${formatAmount(query.data.totalAmount)} gross`
-            : "Ledger per disbursed case, split across every stakeholder"
-        }
+        subtitle="What lenders owe GCS, what has come in, and who is still to be paid"
         actions={
           <ExportMenu type="commissions" filters={{ q: search, status: status || undefined, from: from || undefined, to: to || undefined }} />
         }
@@ -88,224 +80,396 @@ export function CommissionsPage() {
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Application no or applicant"
-              className="field w-64 pl-9"
-            />
+            <input value={search} onChange={(e) => filter(setSearch)(e.target.value)} placeholder="Application no or applicant" className="field w-64 pl-9" />
           </div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="field w-44">
-            <option value="">All statuses</option>
-            {STAGES.map((st) => (
-              <option key={st} value={st}>
-                {COMMISSION_STATUS_LABEL[st]}
-              </option>
-            ))}
-          </select>
-          <DatePicker value={from} onChange={setFrom} max={to || undefined} className="w-44" title="From" placeholder="From date" />
-          <DatePicker value={to} onChange={setTo} min={from || undefined} className="w-44" title="To" placeholder="To date" />
+          <DatePicker value={from} onChange={filter(setFrom)} max={to || undefined} className="w-48" title="Disbursed from" placeholder="From date" />
+          <DatePicker value={to} onChange={filter(setTo)} min={from || undefined} className="w-48" title="Disbursed to" placeholder="To date" />
+          {(search || from || to) && (
+            <button
+              onClick={() => {
+                setSearch("");
+                setFrom("");
+                setTo("");
+                setPage(1);
+              }}
+              className="text-[12px] font-semibold text-gold-dark hover:text-navy"
+            >
+              Clear
+            </button>
+          )}
         </div>
 
-        {[claim, receive].find((m) => m.isError) && (
-          <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">
-            {([claim, receive].find((m) => m.isError)?.error as Error).message}
-          </p>
-        )}
+        {overview.isError && <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(overview.error as Error).message}</p>}
 
-        {query.data && (
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {STAGES.map((st) => {
-              const row = query.data.summary[st];
-              return (
-                <button
-                  key={st}
-                  onClick={() => setStatus(status === st ? "" : st)}
-                  className={clsx(
-                    "card p-3 text-left transition",
-                    status === st && "ring-2 ring-gold",
-                  )}
-                >
-                  <p className="text-[11px] font-bold tracking-wide text-muted uppercase">
-                    {COMMISSION_STATUS_LABEL[st]} · {row.count}
-                  </p>
-                  <p className="mt-0.5 text-[16px] font-bold text-navy">{formatAmount(row.amount)}</p>
-                  {st === "PARTIAL" && row.received > 0 && (
-                    <p className="text-[11px] text-muted">{formatAmount(row.received)} received so far</p>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <Stat
+            label="Not yet recorded"
+            value={t ? String(t.unrecordedCount) : "—"}
+            note={t ? (t.unrecordedExpected > 0 ? `about ${formatAmount(t.unrecordedExpected)} expected` : "disbursed cases without a commission") : ""}
+            alert={Boolean(t?.unrecordedCount)}
+            onClick={() => setTab("record")}
+          />
+          <Stat label="To collect from lenders" value={t ? formatAmount(t.outstanding) : "—"} note={t ? `of ${formatAmount(t.commission)} commission` : ""} onClick={() => setTab("lenders")} />
+          <Stat label="Received" value={t ? formatAmount(t.received) : "—"} note={t && t.extras > 0 ? `plus extras ${formatAmount(t.extras - t.extrasDue)}` : "from lenders"} onClick={() => setTab("ledger")} />
+          <Stat label="To pay out" value={t ? formatAmount(t.payoutsDue) : "—"} note={t ? `${formatAmount(t.payoutsPaid)} paid` : ""} onClick={() => setTab("payouts")} />
+          <Stat label="GCS keeps" value={t ? formatAmount(t.net) : "—"} note="commission + extras − payouts" dark />
+        </div>
 
-        <div className="card overflow-x-auto">
-          {query.isPending ? (
-            <TableSkeleton />
-          ) : query.isError ? (
-            <p className="py-16 text-center text-sm text-red-600">
-              {(query.error as Error).message}
-            </p>
-          ) : !query.data.items.length ? (
-            <p className="py-16 text-center text-sm text-muted">
-              No commissions recorded yet — add one from a disbursed application.
-            </p>
-          ) : (
-            <table className="w-full text-left text-[13px]">
-              <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-                <tr>
-                  <th className="w-8 px-2 py-2.5" />
-                  <th className="px-4 py-2.5 font-bold">Application</th>
-                  <th className="px-4 py-2.5 font-bold">Applicant</th>
-                  <th className="px-4 py-2.5 font-bold">Lender</th>
-                  <th className="px-4 py-2.5 font-bold">Gross</th>
-                  <th className="px-4 py-2.5 font-bold">Rate</th>
-                  <th className="px-4 py-2.5 font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {query.data.items.map((c) => {
-                  const isOpen = expanded === c.id;
-                  return (
-                    <Fragment key={c.id}>
-                      <tr
-                        onClick={() => setExpanded(isOpen ? null : c.id)}
-                        className="cursor-pointer border-b border-line/70 last:border-0 hover:bg-bg-light/70"
-                      >
-                        <td className="px-2 py-3 text-muted">
-                          {isOpen ? (
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          ) : (
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          )}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Link
-                            to="/applications/$applicationId"
-                            params={{ applicationId: c.disbursement.application.id }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-navy hover:text-gold-dark"
-                          >
-                            {c.disbursement.application.applicationNo}
-                          </Link>
-                          <p className="text-[12px] text-muted">
-                            {c.disbursement.application.loanProduct?.name}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          {c.disbursement.application.applicants[0]?.name ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-muted">
-                          {c.disbursement.application.lender?.name ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 font-medium">{formatAmount(c.grossAmount)}</td>
-                        <td className="px-4 py-3 text-muted">{c.grossRate}%</td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={clsx(
-                                "rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap",
-                                STATUS_STYLE[c.status],
-                              )}
-                            >
-                              {COMMISSION_STATUS_LABEL[c.status]}
-                            </span>
-                            {c.status === "PENDING" && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  claim.mutate(c.id);
-                                }}
-                                className="text-[11px] font-semibold text-gold-dark hover:text-navy"
-                              >
-                                Claim
-                              </button>
-                            )}
-                            {(c.status === "CLAIMED" || c.status === "PARTIAL") && (
-                              <button
-                                onClick={async (e) => {
-                                  e.stopPropagation();
-                                  const left =
-                                    Number(c.grossAmount) - Number(c.receivedAmount ?? 0);
-                                  if (await ask(`Mark ${formatAmount(left)} as received in full?`))
-                                    receive.mutate(c.id);
-                                }}
-                                title="Record the whole outstanding amount as received — use the application page for a part payment"
-                                className="text-[11px] font-semibold text-gold-dark hover:text-navy"
-                              >
-                                Received
-                              </button>
-                            )}
+        <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-line">
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={clsx("-mb-px border-b-2 px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition", tab === key ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy")}
+            >
+              {label}
+              {Boolean(counts[key]) && <span className="ml-1.5 rounded-full bg-gold-pale px-1.5 py-0.5 text-[10px] font-bold text-navy">{counts[key]}</span>}
+            </button>
+          ))}
+        </div>
+
+        {tab === "ledger" ? (
+          <LedgerTab
+            query={ledger}
+            status={status}
+            onStatus={filter(setStatus)}
+            page={page}
+            onPage={setPage}
+          />
+        ) : !overview.data ? (
+          <div className="card">{overview.isPending && <TableSkeleton />}</div>
+        ) : tab === "record" ? (
+          <RecordTab rows={overview.data.unrecorded} />
+        ) : tab === "payouts" ? (
+          <PayoutsTab payees={overview.data.payees} />
+        ) : (
+          <LendersTab rows={overview.data.lenders} />
+        )}
+      </div>
+    </>
+  );
+}
+
+function Stat({ label, value, note, alert, dark, onClick }: { label: string; value: string; note: string; alert?: boolean; dark?: boolean; onClick?: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={!onClick}
+      className={clsx(
+        "card p-3.5 text-left transition",
+        onClick && "hover:border-navy/30 hover:shadow-sm",
+        alert && "!border-amber-300 !bg-amber-50",
+        dark && "col-span-2 !border-navy !bg-navy lg:col-span-1",
+      )}
+    >
+      <p className={clsx("text-[11px] font-bold tracking-wide uppercase", dark ? "text-gold-pale" : "text-muted")}>{label}</p>
+      <p className={clsx("mt-1 text-[19px] font-bold tabular-nums", dark ? "text-white" : "text-navy")}>{value}</p>
+      <p className={clsx("text-[11px]", dark ? "text-white/70" : "text-muted")}>{note}</p>
+    </button>
+  );
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="px-4 py-14 text-center text-sm text-muted">{children}</p>;
+
+const FileCell = ({ id, no, sub }: { id: string; no: string; sub?: string | null }) => (
+  <>
+    <Link to="/applications/$applicationId" params={{ applicationId: id }} onClick={(e) => e.stopPropagation()} className="font-semibold text-navy hover:text-gold-dark">
+      {no}
+    </Link>
+    {sub && <p className="text-[12px] text-muted">{sub}</p>}
+  </>
+);
+
+function LedgerTab({
+  query,
+  status,
+  onStatus,
+  page,
+  onPage,
+}: {
+  query: { data?: Ledger; isPending: boolean; isError: boolean; error: unknown };
+  status: string;
+  onStatus: (s: string) => void;
+  page: number;
+  onPage: (p: number) => void;
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const data = query.data;
+  const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(["", ...STAGES] as const).map((st) => {
+          const row = st && data ? data.summary[st] : null;
+          return (
+            <button
+              key={st || "all"}
+              onClick={() => onStatus(st)}
+              className={clsx("rounded-full border px-3 py-1.5 text-[12px] font-semibold transition", status === st ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/30")}
+            >
+              {st ? COMMISSION_STATUS_LABEL[st] : "All"}
+              {row && row.count > 0 && <span className="ml-1.5 font-normal opacity-75">{row.count} · {formatAmount(row.amount)}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="card overflow-x-auto">
+        {query.isPending ? (
+          <TableSkeleton />
+        ) : query.isError || !data ? (
+          <p className="py-16 text-center text-sm text-red-600">{(query.error as Error)?.message}</p>
+        ) : !data.items.length ? (
+          <Empty>No commissions here yet. Disbursed cases waiting for one are under “To record”.</Empty>
+        ) : (
+          <table className="data-table clickable">
+            <thead>
+              <tr>
+                <th className="w-8" />
+                <th>Application</th>
+                <th>Lender</th>
+                <th className="num">Disbursed</th>
+                <th className="num">Commission</th>
+                <th className="num">Received</th>
+                <th className="num">Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((c) => {
+                const open = expanded === c.id;
+                const gross = Number(c.grossAmount);
+                const received = Number(c.receivedAmount ?? (c.status === "PAID" ? gross : 0));
+                const balance = c.status === "PAID" ? 0 : Math.max(gross - received, 0);
+                const app = c.disbursement.application;
+                return (
+                  <Fragment key={c.id}>
+                    <tr onClick={() => setExpanded(open ? null : c.id)}>
+                      <td className="text-muted">{open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</td>
+                      <td>
+                        <FileCell id={app.id} no={app.applicationNo} sub={[app.applicants[0]?.name, app.loanProduct?.name].filter(Boolean).join(" · ")} />
+                      </td>
+                      <td>{app.lender?.name ?? "—"}</td>
+                      <td className="num">
+                        {formatAmount(c.disbursement.amount)}
+                        <p className="text-[12px] text-muted">{formatDate(c.disbursement.disbursedAt)}</p>
+                      </td>
+                      <td className="num font-semibold">
+                        {formatAmount(gross)}
+                        <p className="text-[12px] font-normal text-muted">{c.grossRate}%</p>
+                      </td>
+                      <td className="num">{received > 0 ? formatAmount(received) : "—"}</td>
+                      <td className={clsx("num", balance > 0 && "font-semibold text-amber-700")}>{balance > 0 ? formatAmount(balance) : "—"}</td>
+                      <td>
+                        <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap", STATUS_STYLE[c.status])}>{COMMISSION_STATUS_LABEL[c.status]}</span>
+                      </td>
+                    </tr>
+                    {open && (
+                      <tr>
+                        <td />
+                        <td colSpan={7} className="wrap" style={{ cursor: "default" }}>
+                          <div className="max-w-3xl whitespace-normal">
+                            <CommissionBlock applicationId={app.id} disbursementId={c.disbursement.id} amount={c.disbursement.amount} commission={{ ...c, disbursementId: c.disbursement.id }} />
                           </div>
                         </td>
                       </tr>
-                      {isOpen && (
-                        <tr className="border-b border-line/70 bg-bg-light/40 last:border-0">
-                          <td />
-                          <td colSpan={6} className="px-4 py-3">
-                            <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
-                              Disbursed {formatAmount(c.disbursement.amount)} on{" "}
-                              {formatDate(c.disbursement.disbursedAt)}
-                            </p>
-                            {c.extras.length > 0 && (
-                              <p className="mb-2 text-[12px] text-muted">
-                                Extras:{" "}
-                                {c.extras
-                                  .map(
-                                    (e) =>
-                                      `${EXTRA_SOURCE_LABEL[e.source]} ${formatAmount(e.amount)}${e.status === "PAID" ? " (received)" : ""}`,
-                                  )
-                                  .join(" · ")}
-                              </p>
-                            )}
-                            {!c.splits.length ? (
-                              <p className="text-[12px] text-muted">No splits recorded.</p>
-                            ) : (
-                              <ul className="space-y-1.5">
-                                {c.splits.map((s) => (
-                                  <li
-                                    key={s.id}
-                                    className="flex items-center justify-between gap-2 text-[12px]"
-                                  >
-                                    <span className="text-muted">
-                                      {s.stakeholderRole && (
-                                        <span className="mr-1 rounded bg-navy/5 px-1.5 py-0.5 text-[10px] font-bold text-navy">
-                                          {s.stakeholderRole}
-                                        </span>
-                                      )}
-                                      {s.user?.name ?? s.sourcingPartner?.name ?? "—"} ·{" "}
-                                      {s.sharePercent}% · {formatAmount(s.amount)}
-                                    </span>
-                                    <button
-                                      onClick={() =>
-                                        updateSplitStatus.mutate({
-                                          id: c.id,
-                                          splitId: s.id,
-                                          status: nextStatus(s.status),
-                                        })
-                                      }
-                                      className={clsx(
-                                        "rounded-full px-2 py-0.5 text-[10px] font-bold",
-                                        STATUS_STYLE[s.status],
-                                      )}
-                                    >
-                                      {s.status}
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {pages > 1 && (
+        <div className="mt-3 flex items-center justify-end gap-3 text-[13px] text-muted">
+          <span>Page {page} of {pages}</span>
+          <button disabled={page <= 1} onClick={() => onPage(page - 1)} className="btn-ghost !py-1 disabled:opacity-50">Previous</button>
+          <button disabled={page >= pages} onClick={() => onPage(page + 1)} className="btn-ghost !py-1 disabled:opacity-50">Next</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+const RATE_FROM = { sanction: "on the sanction", "lender terms": "lender's terms", "lender default": "lender's usual" } as const;
+
+function RecordTab({ rows }: { rows: CommissionOverview["unrecorded"] }) {
+  if (!rows.length) return <div className="card"><Empty>Every disbursed case has its commission recorded.</Empty></div>;
+  return (
+    <div className="card overflow-x-auto">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th>Application</th>
+            <th>Lender</th>
+            <th>Disbursed on</th>
+            <th className="num">Amount</th>
+            <th className="num">Expected commission</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.disbursementId}>
+              <td>
+                <FileCell id={r.id} no={r.applicationNo} sub={[r.applicant, r.loan].filter(Boolean).join(" · ")} />
+              </td>
+              <td>{r.lender?.name ?? "—"}</td>
+              <td>
+                {formatDate(r.disbursedAt)}
+                <p className={clsx("text-[12px]", r.days > 30 ? "font-semibold text-red-600" : "text-muted")}>{r.days === 0 ? "today" : `${r.days} days ago`}</p>
+              </td>
+              <td className="num">{formatAmount(r.amount)}</td>
+              <td className="num">
+                {r.expected !== null ? formatAmount(r.expected) : <span className="text-muted">No rate saved</span>}
+                {r.rate !== null && r.rateFrom && <p className="text-[12px] text-muted">{r.rate}% · {RATE_FROM[r.rateFrom]}</p>}
+              </td>
+              <td>
+                <CommissionBlock
+                  applicationId={r.id}
+                  disbursementId={r.disbursementId}
+                  amount={r.amount}
+                  commission={null}
+                  expected={r.rate !== null && r.rateFrom ? { rate: r.rate, from: r.rateFrom } : null}
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PayoutsTab({ payees }: { payees: CommissionPayee[] }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState<string | null>(null);
+  const setStatus = useMutation({
+    mutationFn: ({ commissionId, splitId, status }: { commissionId: string; splitId: string; status: PayoutStatus }) =>
+      api(`/commissions/${commissionId}/splits/${splitId}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["commissions"] });
+      void queryClient.invalidateQueries({ queryKey: ["commission-overview"] });
+    },
+  });
+
+  if (!payees.length) return <div className="card"><Empty>No shares recorded yet. Add them when you record a commission.</Empty></div>;
+  return (
+    <div className="space-y-3">
+      {setStatus.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(setStatus.error as Error).message}</p>}
+      {payees.map((p) => (
+        <div key={p.key} className="card overflow-hidden">
+          <button onClick={() => setOpen(open === p.key ? null : p.key)} aria-expanded={open === p.key} className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 text-left hover:bg-bg-light">
+            <span className="flex items-center gap-2">
+              {open === p.key ? <ChevronDown className="h-4 w-4 text-muted" /> : <ChevronRight className="h-4 w-4 text-muted" />}
+              <span>
+                <span className="text-[14px] font-bold text-navy">{p.name}</span>
+                <span className="ml-2 rounded bg-navy/5 px-1.5 py-0.5 text-[10px] font-bold text-navy uppercase">{p.kind}</span>
+                <span className="block text-[12px] text-muted">
+                  {p.kind === "partner" ? (p.bank ?? "No bank account saved on the partner") : `${p.lines.length} ${p.lines.length === 1 ? "case" : "cases"}`}
+                </span>
+              </span>
+            </span>
+            <span className="flex gap-6 text-right">
+              <Figure label="To pay" value={p.due} strong />
+              <Figure label="Ready to pay" value={p.ready} />
+              <Figure label="Paid" value={p.paid} />
+            </span>
+          </button>
+          {open === p.key && (
+            <div className="overflow-x-auto border-t border-line">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Application</th>
+                    <th>Role</th>
+                    <th className="num">Share</th>
+                    <th className="num">Amount</th>
+                    <th>Lender money</th>
+                    <th>Payout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.lines.map((l) => (
+                    <tr key={l.splitId}>
+                      <td><FileCell id={l.applicationId} no={l.applicationNo} sub={l.applicant} /></td>
+                      <td>{l.role ?? "—"}</td>
+                      <td className="num">{l.sharePercent}%</td>
+                      <td className="num font-semibold">{formatAmount(l.amount)}</td>
+                      <td>{l.funded ? <span className="text-emerald-700">Received</span> : <span className="text-amber-700">Not fully in yet</span>}</td>
+                      <td>
+                        <span className={clsx("mr-2 rounded-full px-2 py-0.5 text-[11px] font-bold", STATUS_STYLE[l.status])}>{SPLIT_STATUS_LABEL[l.status]}</span>
+                        <button
+                          disabled={setStatus.isPending}
+                          onClick={async () => {
+                            const paying = l.status !== "PAID";
+                            const early = paying && !l.funded ? " The lender has not paid GCS for this case in full yet." : "";
+                            const question = paying ? `Mark ${formatAmount(l.amount)} to ${p.name} as paid?${early}` : `Undo the payout to ${p.name} and show it as “To pay” again?`;
+                            if (await ask(question)) setStatus.mutate({ commissionId: l.commissionId, splitId: l.splitId, status: paying ? "PAID" : "PENDING" });
+                          }}
+                          className="text-[12px] font-semibold text-gold-dark hover:text-navy"
+                        >
+                          {l.status === "PAID" ? "Undo" : "Mark paid"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-      </div>
-    </>
+      ))}
+    </div>
+  );
+}
+
+const Figure = ({ label, value, strong }: { label: string; value: number; strong?: boolean }) => (
+  <span>
+    <span className="block text-[10px] font-bold tracking-wide text-muted uppercase">{label}</span>
+    <span className={clsx("text-[14px] tabular-nums", strong && value > 0 ? "font-bold text-amber-700" : "text-navy")}>{formatAmount(value)}</span>
+  </span>
+);
+
+function LendersTab({ rows }: { rows: CommissionOverview["lenders"] }) {
+  if (!rows.length) return <div className="card"><Empty>No disbursements in this range.</Empty></div>;
+  return (
+    <div className="card overflow-x-auto">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th>Lender</th>
+            <th className="num">Payouts</th>
+            <th className="num">Disbursed</th>
+            <th className="num">Commission</th>
+            <th className="num">Received</th>
+            <th className="num">To collect</th>
+            <th>Oldest open claim</th>
+            <th className="num">Not recorded</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((l) => (
+            <tr key={l.id ?? "none"}>
+              <td className="font-semibold text-navy">
+                {l.id ? <Link to="/lenders/$lenderId" params={{ lenderId: l.id }} className="hover:text-gold-dark">{l.name}</Link> : l.name}
+              </td>
+              <td className="num">{l.cases}</td>
+              <td className="num">{formatAmount(l.disbursed)}</td>
+              <td className="num">{formatAmount(l.commission)}</td>
+              <td className="num">{formatAmount(l.received)}</td>
+              <td className={clsx("num", l.outstanding > 0 && "font-semibold text-amber-700")}>{formatAmount(l.outstanding)}</td>
+              <td className={clsx((l.oldestClaimDays ?? 0) > 45 && "font-semibold text-red-600")}>{l.oldestClaimDays === null ? "—" : `${l.oldestClaimDays} days`}</td>
+              <td className="num">{l.unrecorded || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

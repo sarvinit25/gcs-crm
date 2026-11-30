@@ -17,6 +17,7 @@ import {
   UpdateSplitDto,
 } from "./dto/commission.dto";
 import { percentOf, round2 } from "../common/loan-math";
+import { commissionOverview, type OverviewRow } from "./commission-overview";
 
 const SPLIT_INCLUDE = {
   user: { select: { id: true, name: true } },
@@ -379,7 +380,10 @@ export class CommissionsService {
       where: { id: splitId },
       data: {
         ...(dto.status && { status: dto.status }),
-        ...(dto.paidAt !== undefined && { paidAt: dto.paidAt }),
+        // A payout marked paid carries a date; moving it back clears it.
+        ...(dto.paidAt !== undefined
+          ? { paidAt: dto.paidAt }
+          : dto.status && { paidAt: dto.status === PayoutStatus.PAID ? (split.paidAt ?? new Date()) : null }),
         ...(dto.stakeholderRole !== undefined && { stakeholderRole: dto.stakeholderRole }),
       },
       include: SPLIT_INCLUDE,
@@ -420,6 +424,81 @@ export class CommissionsService {
       ...(query.status && { status: query.status }),
       disbursement: disbursementWhere,
     };
+  }
+
+  /** Money not yet recorded, what each lender owes and who is still to be paid, across every disbursed payout. */
+  async overview(query: ListCommissionsQuery, user: AuthUser) {
+    const range = rangeFilter(resolveRange(query));
+    const where = this.buildWhere({ ...query, status: undefined }, user).disbursement as Prisma.DisbursementWhereInput;
+    const found = await this.prisma.disbursement.findMany({
+      where: { ...where, ...(range && { disbursedAt: range }) },
+      orderBy: { disbursedAt: "desc" },
+      select: {
+        id: true,
+        amount: true,
+        disbursedAt: true,
+        application: {
+          select: {
+            id: true,
+            seq: true,
+            createdAt: true,
+            lenderId: true,
+            loanProductId: true,
+            loanProduct: { select: { name: true } },
+            lender: { select: { id: true, name: true, defaultCommission: true } },
+            applicants: { where: { isPrimary: true }, take: 1, select: { name: true } },
+            sanction: { select: { commissionPercent: true } },
+          },
+        },
+        commission: {
+          include: {
+            extras: true,
+            splits: {
+              include: {
+                user: { select: { id: true, name: true } },
+                sourcingPartner: { select: { id: true, name: true, bankName: true, accountNumber: true, ifsc: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // The lender's agreed rate for that loan type, for payouts whose sanction carries none.
+    const policies = await this.prisma.lenderPolicy.findMany({
+      where: { commissionPercent: { not: null } },
+      select: { lenderId: true, loanProductId: true, commissionPercent: true },
+    });
+    const terms = new Map(policies.map((p) => [`${p.lenderId}:${p.loanProductId}`, Number(p.commissionPercent)]));
+
+    const rows: OverviewRow[] = found.map((d) => {
+      const a = d.application;
+      const sanctioned = a.sanction?.commissionPercent;
+      const policy = terms.get(`${a.lenderId}:${a.loanProductId}`);
+      const usual = a.lender?.defaultCommission;
+      return {
+        id: d.id,
+        amount: d.amount,
+        disbursedAt: d.disbursedAt,
+        application: {
+          id: a.id,
+          applicationNo: this.applicationNo(a),
+          applicant: a.applicants[0]?.name ?? null,
+          loan: a.loanProduct?.name ?? null,
+          lender: a.lender ? { id: a.lender.id, name: a.lender.name } : null,
+        },
+        expected:
+          sanctioned != null
+            ? { rate: Number(sanctioned), from: "sanction" }
+            : policy !== undefined
+              ? { rate: policy, from: "lender terms" }
+              : usual != null
+                ? { rate: Number(usual), from: "lender default" }
+                : null,
+        commission: d.commission,
+      };
+    });
+    return commissionOverview(rows);
   }
 
   /** Firm-wide commission ledger. */
