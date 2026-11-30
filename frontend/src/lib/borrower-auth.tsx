@@ -6,7 +6,7 @@ export type BorrowerProfile = { applicationNo: string; loanProduct: string; stat
 type BorrowerAuthContextValue = {
   borrower: BorrowerProfile | null;
   ready: boolean;
-  login: (phone: string, accessCode: string) => Promise<void>;
+  login: (gcsId: string, proof: { accessCode?: string; otp?: string }) => Promise<void>;
   logout: () => void;
 };
 
@@ -27,10 +27,10 @@ export function BorrowerAuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
-  const login = async (phone: string, accessCode: string) => {
+  const login = async (gcsId: string, proof: { accessCode?: string; otp?: string }) => {
     const res = await borrowerApi<{ accessToken: string; applicationNo: string }>(
       "/borrower/auth/login",
-      { method: "POST", body: JSON.stringify({ phone, accessCode }) },
+      { method: "POST", body: JSON.stringify({ gcsId, ...proof }) },
     );
     borrowerTokenStore.set(res.accessToken);
     const profile = await borrowerApi<BorrowerProfile>("/borrower/me");

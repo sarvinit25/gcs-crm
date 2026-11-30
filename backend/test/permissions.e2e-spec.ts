@@ -169,8 +169,8 @@ describe("permissions", () => {
       await post("/partners", admin, { name: "E2E Partner", phone: "9000044444", commissionRate: 20, password: "PartnerPass#1234" });
       partner = (await post("/partner/auth/login", undefined, { phone: "9000044444", password: "PartnerPass#1234" })).body.accessToken;
 
-      const code = (await get(`/applications/${applicationId}`, admin)).body.portalAccessCode as string;
-      borrower = (await post("/borrower/auth/login", undefined, { phone: "9000033333", accessCode: code })).body.accessToken;
+      const file = (await get(`/applications/${applicationId}`, admin)).body as { portalAccessCode: string; applicationNo: string };
+      borrower = (await post("/borrower/auth/login", undefined, { gcsId: file.applicationNo, accessCode: file.portalAccessCode })).body.accessToken;
     });
 
     it("each portal's own token works on its own area", async () => {
@@ -205,7 +205,7 @@ describe("permissions", () => {
     });
 
     it("a wrong access code is refused", async () => {
-      const res = await post("/borrower/auth/login", undefined, { phone: "9000033333", accessCode: "WRONGCODE" });
+      const res = await post("/borrower/auth/login", undefined, { gcsId: "GCS-2026-88888", accessCode: "WRONGCODE" });
       expect([400, 401]).toContain(res.status);
     });
   });

@@ -26,7 +26,8 @@ function make({ whatsappReady, partner }: { whatsappReady: boolean; partner: Par
   const sender = { whatsappReady, whatsappIdReady: whatsappReady, send: jest.fn().mockResolvedValue(true), sendGcsId: jest.fn().mockResolvedValue(true) };
   const alerts = { idRecoveryCodeEmail: jest.fn().mockResolvedValue(true), gcsIdEmail: jest.fn().mockResolvedValue(true) };
   const config = { get: (k: string) => (k === "JWT_SECRET" ? "x".repeat(40) : undefined) };
-  const svc = new IdRecoveryService(prisma as never, sender as never, alerts as never, config as never);
+  const settings = { applicationNo: (seq: number) => `GCS-2026-${seq}` };
+  const svc = new IdRecoveryService(prisma as never, sender as never, alerts as never, config as never, settings as never);
   return { svc, sender, alerts, prisma };
 }
 

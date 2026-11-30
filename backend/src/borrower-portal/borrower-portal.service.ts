@@ -48,6 +48,9 @@ export class BorrowerPortalService {
     const terms = shown("sanctionTerms");
     return {
       applicationNo: this.settings.applicationNo(app.seq, app.createdAt),
+      // who to reach, and where the other services are
+      contact: { company: this.settings.get<string>("org.name"), phone: this.settings.get<string>("org.phone"), email: this.settings.get<string>("org.email") },
+      siteUrl: (process.env["PUBLIC_SITE_URL"]?.trim() || "https://growthcapitalservices.in").replace(/\/+$/, ""),
       status: app.status,
       loanProduct: app.loanProduct.name,
       lender: shown("lender") ? (app.lender?.name ?? null) : null,

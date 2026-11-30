@@ -341,6 +341,8 @@ export class ApplicationsService {
       entityLabel: "Portal access code",
       ip,
     });
+    // the customer is emailed the new one
+    this.events.emit("PORTAL_CODE_CHANGED", { applicationId: id });
 
     return { portalAccessCode };
   }

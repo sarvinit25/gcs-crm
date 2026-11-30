@@ -733,6 +733,11 @@ model Application {
   portalAccessCode   String? @unique
   // Bumped when the access code is regenerated, which ends any borrower session already open.
   portalTokenVersion Int     @default(0)
+  // The one-time code emailed to the customer to open the tracking page (only its hash is kept).
+  portalOtpHash      String?
+  portalOtpExpiresAt DateTime?
+  portalOtpAttempts  Int       @default(0)
+  portalOtpSentAt    DateTime?
 
   status     ApplicationStatus @default(DRAFT)
   /// Why the file was rejected, written by staff. Cleared if the file is reopened (the audit trail keeps it).

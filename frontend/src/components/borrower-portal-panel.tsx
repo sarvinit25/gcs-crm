@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Loader2, RefreshCw } from "lucide-react";
+import { Check, Copy, Loader2, Mail, RefreshCw } from "lucide-react";
 import { api } from "../lib/api";
 import type { ApplicationDetail } from "../lib/types";
 
 /**
- * Gives staff what they need to hand a borrower portal access: the phone
- * number already on file plus a code, shared with the borrower by phone or
- * WhatsApp — there's no SMS/email automation wired up yet, so this is
- * deliberately a "read it out to them" flow, not a self-serve one.
+ * The customer's tracking sign-in: their GCS ID and access code, emailed to them when the file is opened. Staff can send
+ * them again, or issue a new code.
  */
 export function BorrowerPortalPanel({ applicationId }: { applicationId: string }) {
   const queryClient = useQueryClient();
@@ -31,10 +29,14 @@ export function BorrowerPortalPanel({ applicationId }: { applicationId: string }
     },
   });
 
+  const email = useMutation({
+    mutationFn: () => api<{ sent: boolean; to: string }>(`/applications/${applicationId}/portal-access-code/email`, { method: "POST" }),
+  });
+
   const app = query.data;
   if (!app) return null;
 
-  const primaryPhone = app.applicants.find((a) => a.isPrimary)?.phone;
+  const primaryEmail = app.applicants.find((a) => a.isPrimary)?.email;
 
   const copyCode = () => {
     if (!app.portalAccessCode) return;
@@ -63,14 +65,14 @@ export function BorrowerPortalPanel({ applicationId }: { applicationId: string }
       </div>
 
       <p className="text-[13px] text-muted">
-        Share these with the applicant so they can track this file themselves at{" "}
-        <span className="font-mono text-[12px]">/crm/track-login</span>.
+        The applicant tracks this file at <span className="font-mono text-[12px]">/crm/track-login</span> with the GCS ID, then either the
+        access code or a code sent to their email.
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Phone</p>
-          <p className="mt-0.5 text-[13px] text-ink">{primaryPhone || "Not on file"}</p>
+          <p className="text-[11px] font-bold tracking-wide text-muted uppercase">GCS ID</p>
+          <p className="mt-0.5 font-mono text-[13px] text-ink">{app.applicationNo}</p>
         </div>
         <div>
           <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Access code</p>
@@ -93,6 +95,17 @@ export function BorrowerPortalPanel({ applicationId }: { applicationId: string }
             )}
           </div>
         </div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Email</p>
+          <p className="mt-0.5 truncate text-[13px] text-ink">{primaryEmail || "Not on file"}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" className="btn-primary" disabled={email.isPending || !app.portalAccessCode} onClick={() => email.mutate()}>
+          {email.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Email GCS ID and code
+        </button>
+        {email.isSuccess && <p className="text-[12px] font-semibold text-emerald-700">Sent to {email.data.to}</p>}
+        {email.isError && <p className="text-[12px] font-medium text-red-700">{(email.error as Error).message}</p>}
       </div>
     </section>
   );

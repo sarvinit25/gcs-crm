@@ -6,7 +6,7 @@ const file = (portalShared: string[]) => ({
   sanction: { technicalStatus: "APPROVED", financialStatus: "REJECTED", legalStatus: "PENDING", sanctionedAmount: 5, interestRate: 9, tenureMonths: 12, validTill: null },
   disbursements: [{ type: "FULL", amount: 5, disbursedAt: new Date() }],
 });
-const view = (shared: string[]) => new BorrowerPortalService({ application: { findUnique: async () => file(shared) } } as never, { applicationNo: () => "GCS-1" } as never).me("a");
+const view = (shared: string[]) => new BorrowerPortalService({ application: { findUnique: async () => file(shared) } } as never, { applicationNo: () => "GCS-1", get: () => "x" } as never).me("a");
 
 describe("what the customer sees", () => {
   it("shows only the stage and the basics until staff share more", async () => {

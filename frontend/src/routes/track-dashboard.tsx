@@ -3,6 +3,7 @@ import { Check, Loader2 } from "lucide-react";
 import clsx from "clsx";
 import { borrowerApi } from "../lib/borrower-api";
 import { formatAmount, formatDate } from "../lib/format";
+import { TrackDocuments, TrackHelp, TrackServices, NextStep } from "../components/track-extras";
 
 type SanctionView = {
   technicalStatus: string | null;
@@ -16,6 +17,8 @@ type SanctionView = {
 
 type MyApplication = {
   applicationNo: string;
+  contact: { company: string; phone: string; email: string };
+  siteUrl: string;
   status: string;
   loanProduct: string;
   lender: string | null;
@@ -124,6 +127,7 @@ export function TrackDashboardPage() {
       <section className="card p-5">
         <h2 className="mb-4 text-sm font-bold text-navy">Status</h2>
         <Stepper status={app.status} />
+        <NextStep status={app.status} />
         {app.rejectionReason && <p className="mt-3 text-[13px] whitespace-pre-line text-ink"><span className="font-semibold">Reason: </span>{app.rejectionReason}</p>}
       </section>
 
@@ -206,6 +210,10 @@ export function TrackDashboardPage() {
           </div>
         </section>
       )}
+
+      <TrackDocuments />
+      <TrackHelp advisor={app.advisor} contact={app.contact} gcsId={app.applicationNo} />
+      <TrackServices siteUrl={app.siteUrl} />
     </div>
   );
 }

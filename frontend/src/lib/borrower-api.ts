@@ -25,7 +25,8 @@ export async function borrowerApi<T>(path: string, init: RequestInit = {}): Prom
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      // a file goes as the browser's own multipart, which sets its own header
+      ...(!(init.body instanceof FormData) && { "Content-Type": "application/json" }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...init.headers,
     },
