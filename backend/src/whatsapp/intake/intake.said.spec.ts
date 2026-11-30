@@ -25,7 +25,7 @@ describe("reading a change to the basics", () => {
 describe("other things said in passing", () => {
   it("hears what they are", () => {
     expect(saidApplicant("50 lakh, i live in Thane and i am salaried")).toBe("Salaried");
-    expect(saidApplicant("I'm a proprietor")).toBe("Proprietor");
+    expect(saidApplicant("I'm a proprietor")).toBe("Business Owner");
     expect(saidApplicant("my wife is salaried")).toBeNull();
     for (const t of ["i am a doctor", "I'm a CA", "my name is X, i am in Mumbai, i am an architect"]) expect(saidApplicant(t)).toBe("Professional");
     expect(saidApplicant("i am a car dealer")).toBeNull();

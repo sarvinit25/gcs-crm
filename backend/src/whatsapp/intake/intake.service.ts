@@ -5,7 +5,7 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { SettingsService } from "../../settings/settings.service";
 import type { Interactive } from "../whatsapp.provider";
 import { LeadsService } from "../../leads/leads.service";
-import { ASKS_IF_BOT, CHANGES_MIND, ONLY_GREETING, REJECTS_LOAN, WANTS_ANOTHER_LOAN, welcomeBack } from "./chat-signals";
+import { ASKS_IF_BOT, CHANGES_MIND, ONLY_GREETING, REJECTS_LOAN, WANTS_ANOTHER_LOAN, welcomeAgain, welcomeBack } from "./chat-signals";
 import { withoutSharedStart } from "./intake.options";
 import { conflicts, constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
@@ -13,7 +13,7 @@ import { bestNeed, loanPurposes } from "./intake.need";
 import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
 import { isReference, resolveReply } from "./intake.refs";
 import { foir, ltv } from "../../credit-evaluation/credit-calcs";
-import { AMOUNT_RANGES, YOU_ARE, groupLoanOptions, rangeOf, groupOptions, optionsFor, parseTap, shorten, type OptionSet, type Tap } from "./intake.options";
+import { AMOUNT_RANGES, MAIN_LOANS, YOU_ARE, asApplicant, groupLoanOptions, rangeOf, groupOptions, optionsFor, parseTap, shorten, type OptionSet, type Tap } from "./intake.options";
 
 type Turn = { role: "user" | "assistant"; content: string };
 type Chat = { role: "system" | "user" | "assistant"; content: string };
@@ -55,11 +55,6 @@ type Plan = { kind: "ask"; ask: Ask[]; left: number } | { kind: "wrap"; declined
 export type IntakeReply = { text: string | null; handoff: boolean; options?: Interactive; /** Nothing to say, and nobody needs to take over (the customer only said thanks). */ silent?: boolean };
 
 const MAX_HISTORY = 16;
-/**
- * After they agree to more questions the assistant carries on through the whole of the loan's second form, so nothing is
- * left out. This is only a safety stop for a runaway chat; the customer can always stop sooner ("rest on the call").
- */
-const ENOUGH_ANSWERS = 90;
 /** A question the customer has not answered usefully is explained once, then skipped for the expert to cover on the call. */
 const MAX_TRIES = 2;
 /** However they answer, one question is not put more than this many times running. */
@@ -86,6 +81,7 @@ export function amountLine(amount: unknown, rangeLabel: string | null): string |
 }
 
 const ROW_MORE = "Agreed to answer more questions";
+const CIBIL_LABEL = "Roughly what is your CIBIL score?";
 /** A message that only says thanks or ok, in the languages we write in. */
 const JUST_THANKS = /^\s*(ok|okay|k|thanks?|thank you|thanks a lot|thx|ty|great|fine|cool|dhanyavad|dhanyawad|shukriya|bahut dhanyavad|theek hai|thik hai|ji|धन्यवाद|बहुत धन्यवाद|शुक्रिया|ठीक है|जी|आभारी आहे|ठीक आहे|ok thanks|okay thanks|ok thank you)[\s.!🙏👍]*$/i;
 /** They say they are done with questions ("I'll tell the rest on the call"). Needs clear wording, so an ordinary answer is never mistaken for it. */
@@ -128,7 +124,8 @@ const BASIC_WORDING: Record<string, string> = {
   city: "Which city do you live or work in?",
   loan_slug: "Which loan are you looking for?",
   loan_amount: "About how much do you need?",
-  applicant: "What describes you best?",
+  applicant: "What do you do?",
+  applicant_other: "Please tell us what you do.",
   more_details: "A few more questions will help us find better offers. Continue?",
 };
 
@@ -186,13 +183,28 @@ export class IntakeService {
 
     // 1. What did the customer say? A tap is exact; typed words are read by the AI.
     let before = await this.snapshot(leadId);
-    // Someone who only says hello part way through is first asked what they want, not handed the last question again.
-    if (!replyId && !media && !opts.another && ONLY_GREETING.test(lastTyped) && turns.some((t) => t.role === "assistant") && before.loanName && this.toAsk(before).length) {
+    // Someone who only says hello is asked what they want: not handed the last question again, and not just told we will call.
+    if (!replyId && !media && !opts.another && ONLY_GREETING.test(lastTyped) && turns.some((t) => t.role === "assistant") && before.loanName) {
       const language = detectLanguage(turns);
-      return { handoff: false, ...welcomeBack(before.loanName, language === "hi" ? "hi" : language === "mr" ? "mr" : "en") };
+      const spoken = language === "hi" ? "hi" : language === "mr" ? "mr" : "en";
+      return { handoff: false, ...(this.toAsk(before).length ? welcomeBack(before.loanName, spoken) : welcomeAgain(before.loanName, spoken)) };
     }
+    // "I need a new loan" after a finished enquiry, without saying which: the choice starts its own lead.
+    if (!replyId && !media && !opts.another && this.leads && before.loanSlug && !this.toAsk(before).length && WANTS_ANOTHER_LOAN.test(lastTyped)) return { handoff: false, ...this.askNewLoan() };
     // What they chose there.
     if (replyId === "back:team") return { text: "Sure. A team member will message you here shortly.", handoff: true };
+    if (replyId === "back:same") return { text: "Sure. Type anything you would like to add or ask, and our loan specialist will see it.", handoff: false };
+    // A new loan after a finished enquiry is its own lead, so the first one is kept as it was.
+    if (replyId === "back:new" && before.loanSlug && !this.toAsk(before).length && this.leads) {
+      return { handoff: false, ...this.askNewLoan() };
+    }
+    if (replyId?.startsWith("newloan|")) {
+      const slug = replyId.slice("newloan|".length);
+      if (slug === "more") return { handoff: false, ...this.askNewLoan(true) };
+      const switched = loanFor(slug) && slug !== before.loanSlug ? await this.startLead(conversation, leadId, before, slug) : null;
+      if (!switched) return { text: "Please type what you need, and our team will help you with it.", handoff: false };
+      return this.reply({ ...conversation, leadId: switched.leadId }, undefined, media, { another: switched.loan });
+    }
     const startOver = replyId === "back:new";
     if (startOver) {
       await this.prisma.lead.update({ where: { id: leadId }, data: { loanProduct: { disconnect: true }, amount: null } });
@@ -217,6 +229,12 @@ export class IntakeService {
       replyId = undefined;
     }
     let tap = parseTap(replyId);
+    // Two loans tapped one after the other: the later pick stands, and the question already on screen is not sent again.
+    if (tap?.kind === "loan" && before.loanSlug && this.toAsk(before)[0]?.key === "loan_amount") {
+      const product = loanFor(tap.slug) ? await this.prisma.loanProduct.findUnique({ where: { slug: tap.slug }, select: { id: true } }) : null;
+      if (product) await this.prisma.lead.update({ where: { id: leadId }, data: { loanProduct: { connect: { id: product.id } } } });
+      return { text: null, handoff: false, silent: true };
+    }
     // Someone who said "not now" stays at "not now" until they clearly ask to go on; just writing again does not restart the questions.
     if (!tap && !media && before.more === "No" && before.basicsDone && RESUME_ASKING.test(lastTyped)) {
       await this.writeAnswer(leadId, ROW_MORE, "Yes");
@@ -251,7 +269,7 @@ export class IntakeService {
     // "Not sure" or "skip" on a question the form allows to skip: noted for the expert, and the chat moves on without pressing.
     let notSure = false;
     const open = asked[0];
-    const basicKeys = ["name", "city", "loan_slug", "loan_amount", "applicant", "more_details"];
+    const basicKeys = ["name", "city", "loan_slug", "loan_amount", "applicant", "applicant_other"];
     if (!tap && !media && !cityTap && open && !basicKeys.includes(open.key) && (NOT_SURE.test(lastTyped) || LEAVE_IT.test(lastTyped))) {
       const real = open.key.endsWith("__other") ? open.key.replace(/__other$/, "") : open.key;
       const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === real) : undefined;
@@ -262,18 +280,8 @@ export class IntakeService {
       }
     }
     // A file, photo or voice note cannot be read here: nothing is learned from it, and the same question is asked again.
-    // "Yes, continue" typed to the question whether to go on is that yes.
-    const typedYes = !carryOn && !startOver && resume && asked[0]?.key === "more_details";
     // If the reader cannot be reached, nothing is learned from this message and the chat carries on: it is not ended.
-    const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : typedYes ? { more_details: true } : notSure || resume || cityTap ? {} : change ? {} : ((await this.extract(turns, asked, before)) ?? {});
-    // A tapped EMI range is kept as the range it is, marked as such.
-    if (tap?.kind === "emi") {
-      const field = before.loanSlug ? loanFor(before.loanSlug)?.fields.find((f) => f.key === "existingEmi") : undefined;
-      if (field) {
-        await this.writeAnswer(leadId, field.label, `${tap.label} a month (range chosen)`);
-        before = await this.snapshot(leadId);
-      }
-    }
+    const extracted: Extracted = media ? { sent_file: media } : tap ? this.fromTap(tap, before) : notSure || resume || cityTap ? {} : change ? {} : ((await this.extract(turns, asked, before)) ?? {});
     if (media && media.startsWith("not_saved")) await this.writeAnswer(leadId, "Tried to send a file on WhatsApp", `${media.replace(/_/g, " ")} (not kept: ask for it on the call)`);
     let loanChanged: string | null = null;
     // These are decided on the customer's LATEST typed message only, in code, so an old message cannot keep raising them.
@@ -325,7 +333,6 @@ export class IntakeService {
       allowed.add("applicant");
     }
     const volunteer = new Set(this.openAhead(before, asked).map((f) => f.key));
-    const goingOn = tap?.kind === "more" && tap.yes;
     const { saved, figures, rejected, corrected } = await this.apply(leadId, extracted, allowed, tap || media || cityTap ? "" : lastTyped, volunteer);
     if (change?.kind === "amount") {
       await this.prisma.lead.update({ where: { id: leadId }, data: { amount: change.value } });
@@ -344,8 +351,11 @@ export class IntakeService {
       corrected.push(`loan: ${loanChanged}`);
     }
 
-    // When the customer agrees to the longer questions, what they already said in earlier messages is read once, so nothing is asked again.
-    if (goingOn) await this.catchUp(leadId, turns);
+    // "What do you do?" answered "Other" is followed by what exactly, in their own words.
+    if (!tap && !media && asked[0]?.key === "applicant_other" && lastTyped.trim().length >= 2 && !lastTyped.includes("?")) {
+      await this.writeAnswer(leadId, ROW_YOU_ARE, `Other (${NOT_SURE.test(lastTyped) || LEAVE_IT.test(lastTyped) ? "not specified" : lastTyped.trim().slice(0, 120)})`);
+      saved.push("you are");
+    }
 
     // A short reply to a free-text question (a locality, a bank, a reason) is its own answer, even if the AI did not hand it back.
     if (!tap && !media && !cityTap && asked.length === 1 && !saved.length && !corrected.length && !extracted.their_question && !extracted.wants_person && !notSure && !resume) {
@@ -379,13 +389,6 @@ export class IntakeService {
     let after = await this.snapshot(leadId);
     if (!tap && JUST_THANKS.test(lastTyped) && this.toAsk(after).length === 0) return { text: null, handoff: false, silent: true };
 
-    // Rent already given answers the later "do you receive rent?" questions, so they are not asked again.
-    if (after.loanSlug && after.answers["rentalMonthly"] && !after.answers["hasRentalIncome"]) {
-      await this.writeAnswer(leadId, "Do you receive any rent?", "Yes");
-      if (!after.answers["rentalProperty"]) await this.writeAnswer(leadId, "Is the rent from a property you already own, or one you plan to buy?", "One I already own");
-      after = await this.snapshot(leadId);
-    }
-
     // What the answers say about the person goes onto the lead's own fields, so the lead lands in the right working list.
     await this.syncLead(leadId, after);
 
@@ -413,12 +416,9 @@ export class IntakeService {
         skipped = true;
         after = await this.snapshot(leadId);
       } else if (n >= MAX_TRIES + 1) {
-        // one of the basics, or the "more questions" choice, still unanswered: stop asking
+        // one of the basics still unanswered: stop asking
         this.tries.delete(tryKey);
-        if (openKey === "more_details") {
-          await this.writeAnswer(leadId, ROW_MORE, "No");
-          after = await this.snapshot(leadId);
-        } else giveUp = true;
+        giveUp = true;
       } else {
         retry = rejected?.hint ?? "Their reply did not answer the question.";
       }
@@ -439,7 +439,7 @@ export class IntakeService {
           skipped = true;
           retry = null;
           after = await this.snapshot(leadId);
-        } else if (openKey !== "more_details") giveUp = true;
+        } else giveUp = true;
       }
     }
 
@@ -449,15 +449,13 @@ export class IntakeService {
     if (extracted.wants_person || giveUp) plan = { kind: "handoff" };
     else {
       const next = this.toAsk(after);
-      const answeredLoanQuestions = Object.keys(after.answers).length;
-      const finished = next.length === 0 || (after.more === "Yes" && answeredLoanQuestions >= ENOUGH_ANSWERS);
-      if (finished) plan = { kind: "wrap", declined: after.more === "No" };
+      if (next.length === 0) plan = { kind: "wrap", declined: after.more === "No" };
       else {
         const f = this.focus(after);
         const first = f.ask[0]!;
-        const typeIt = (extracted.typing === "loan" && first.key === "loan_slug") || (extracted.typing === "amount" && first.key === "loan_amount") || (extracted.typing === "emi" && first.key === "existingEmi");
+        const typeIt = extracted.typing === "loan" && first.key === "loan_slug";
         options = typeIt ? null : extracted.browse ? (extracted.browse.step === "groups" ? groupOptions() : groupLoanOptions(extracted.browse.index)) : f.options;
-        const left = after.loanSlug && after.more === "Yes" ? nextQuestions(after.loanSlug, after.answers, 1, true, after.applicant).remaining : 0;
+        const left = after.loanSlug ? nextQuestions(after.loanSlug, after.answers, 1, true).remaining : 0;
         plan = { kind: "ask", ask: f.ask, left };
       }
     }
@@ -476,7 +474,38 @@ export class IntakeService {
     // 3. Word the reply.
     const written = await this.write(turns, plan, extracted, saved, after, options, tap ? [] : figures, { retry, skipped, late, returning, corrected, noted, another: opts.another ?? null, resumed: resume, newSection: plan.kind === "ask" && plan.ask[0]?.section && plan.ask[0].section !== asked[0]?.section ? plan.ask[0].section : null, summary: justFinished && !late ? this.summaryOf(after) : null, checklist: justFinished && !late ? checklistUrl(this.siteUrl(), after.loanSlug, after.applicant) : null, loanHelp: Boolean(!tap && !media && !firstMessage && plan.kind === "ask" && plan.ask[0]?.key === "loan_slug" && lastTyped.trim().length > 12 && /property|flat|house|shop|office|factory|business|ghar|dukaan|घर|दुकान|व्यवसाय|मालमत्ता/i.test(lastTyped)) });
     if (!written) return { text: null, handoff: plan.kind === "handoff" };
-    return { text: written.text, handoff: plan.kind === "handoff", ...(written.options ? { options: written.options } : {}) };
+    // A CIBIL answer of "I don't know" or "Below 650" is followed by the service that helps with it.
+    const offer = saved.includes(CIBIL_LABEL) ? this.cibilOffer(after.answers["cibilKnown"]) : null;
+    const add = (body: string) => `${offer}\n\n${body}`.slice(0, 1024);
+    const shown = written.options && offer ? { ...written.options, body: add(written.options.body) } : written.options;
+    return { text: offer ? add(written.text) : written.text, handoff: plan.kind === "handoff", ...(shown ? { options: shown } : {}) };
+  }
+
+  private cibilOffer(score: string | undefined): string | null {
+    if (score === "Below 650") return `We also offer credit advisory to help you understand and work on your score: ${this.siteUrl()}/cibil-advisory`;
+    if (score === "I don't know") return `We can help you check and understand your CIBIL report: ${this.siteUrl()}/cibil`;
+    return null;
+  }
+
+  /** The loans to pick from for a second enquiry; their taps start a new lead. */
+  private askNewLoan(all = false): { text: string; options: Interactive } {
+    const body = "Which loan do you need now?";
+    const shown = all ? loanChoices().filter((l) => !MAIN_LOANS.some((m) => m.slug === l.slug)).slice(0, 10) : MAIN_LOANS;
+    const rows = [...shown.map((l) => ({ id: `newloan|${l.slug}`, title: shorten(l.title, 24) })), ...(all ? [] : [{ id: "newloan|more", title: "Other loans" }])];
+    return { text: body, options: { kind: "list", body, button: "Choose", rows } };
+  }
+
+  /** A second lead for another loan, carrying what the customer already told us about themselves; the chat moves to it. */
+  private async startLead(conversation: ConversationRef, leadId: string, snap: Snapshot, slug: string) {
+    if (!this.leads) return null;
+    const carry = sharedAnswers(snap.loanSlug, slug, snap.answers).map((a) => ({ key: answerKey(a.label), label: a.label.slice(0, 80), value: a.value.slice(0, 500) }));
+    for (const label of [ROW_YOU_ARE, "Consent to be contacted"]) {
+      const row = await this.prisma.leadAnswer.findUnique({ where: { leadId_key: { leadId, key: answerKey(label) } }, select: { value: true } });
+      if (row) carry.push({ key: answerKey(label), label, value: row.value });
+    }
+    const created = await this.leads.startAnotherEnquiry(leadId, slug, carry);
+    await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { leadId: created.id } });
+    return { leadId: created.id, loan: loanFor(slug)!.title };
   }
 
   /** The language the customer writes in, kept on the lead so staff know which language to call in. A short English reply never undoes Hindi or Marathi. */
@@ -511,6 +540,8 @@ export class IntakeService {
     const loanSlug = lead?.loanProduct?.slug ?? null;
     const answers = answersByKey(loanSlug, rows);
     const applicant = rows.find((r) => r.key === answerKey(ROW_YOU_ARE))?.value ?? null;
+    // which questions show depends on what they are
+    if (applicant) answers["youAre"] = applicant;
     // "Proprietor" already says the income is self-employed and the business a proprietorship.
     const loan = loanFor(loanSlug);
     for (const seed of loan ? [incomeTypeSeed(loan, applicant), constitutionSeed(loan, applicant)] : []) if (seed && !(answers[seed.key] ?? "").trim()) answers[seed.key] = seed.value;
@@ -523,29 +554,27 @@ export class IntakeService {
     if (!lead || GENERIC_NAME.test(lead.name)) missing.push("name");
     if (!lead?.city) missing.push("city");
     if (!applicant) missing.push("applicant");
+    else if (applicant === "Other") missing.push("applicant_other");
     return { lead, loanSlug, loanName: lead?.loanProduct?.name ?? null, answers, rows, applicant, more, rangeLabel, missing, basicsDone: missing.length === 0 };
   }
 
-  /** What to ask next: ONE thing. Part 1's basics, then whether to go on, then (if they agreed) the loan's own questions. */
+  /** What to ask next: ONE thing. The basics first, then the loan's short list of questions. */
   private toAsk(snap: Snapshot): Ask[] {
     const basics: Record<string, Ask> = {
       name: { key: "name", question: "Their name", type: "text" },
       city: { key: "city", question: "The city they live or work in", type: "text" },
       loan_slug: { key: "loan_slug", question: "Which loan they need", type: "choice" },
-      loan_amount: { key: "loan_amount", question: "About how much they need", type: "choice" },
-      applicant: { key: "applicant", question: "What describes them best (salaried, own business, professional...)", type: "choice", choices: YOU_ARE },
+      loan_amount: { key: "loan_amount", question: "How much loan they need", type: "amount" },
+      applicant: { key: "applicant", question: "What they do (salaried, business owner, professional such as doctor or CA, or other)", type: "choice", choices: YOU_ARE },
+      applicant_other: { key: "applicant_other", question: "They chose \"Other\". Ask what they do, in a few words", type: "text" },
     };
     const first = snap.missing[0];
     if (first) return [basics[first]!];
-    // Part 1 is done. Only a loan that has detailed questions has a Part 2 to offer.
-    if (!loanFor(snap.loanSlug)) return [];
-    if (snap.more === undefined) {
-      return [{ key: "more_details", question: "Whether they are happy to answer a few more questions so the experts can find better offers", type: "choice", choices: ["Yes", "No"] }];
-    }
-    if (snap.more === "No" || !snap.loanSlug) return [];
+    // they said they will give the rest on the call
+    if (snap.more === "No" || !snap.loanSlug || !loanFor(snap.loanSlug)) return [];
     const unclear = otherToSpecify(snap.loanSlug, snap.answers);
     if (unclear) return [{ key: `${unclear.key}__other`, question: `You chose "Other" for "${unclear.label}". Ask what it is, in a few words`, type: "text" }];
-    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1, true, snap.applicant);
+    const { fields } = nextQuestions(snap.loanSlug, snap.answers, 1, true);
     const loan = loanFor(snap.loanSlug);
     return fields.map((f) => {
       // "Their monthly income" is the co-applicant's, never the customer's: the wording must say so.
@@ -579,10 +608,9 @@ export class IntakeService {
     if (tap.kind === "loan-other") return { typing: "loan" };
     if (tap.kind === "loan-more") return { browse: { step: "groups" } };
     if (tap.kind === "loan-group") return { browse: { step: "group", index: tap.index } };
+    // buttons from messages sent before amounts were typed
     if (tap.kind === "amount") return { loan_amount: tap.value, amount_range_label: tap.label };
-    if (tap.kind === "amount-type") return { typing: "amount" };
-    if (tap.kind === "emi-type") return { typing: "emi" };
-    if (tap.kind === "emi") return {};
+    if (tap.kind === "amount-type" || tap.kind === "emi-type" || tap.kind === "emi") return {};
     if (tap.kind === "you") return { applicant: YOU_ARE[tap.index] ?? null };
     if (tap.kind === "more") return { more_details: tap.yes };
     const field = loanFor(snap.loanSlug)?.fields.find((f) => f.key === tap.key);
@@ -619,7 +647,7 @@ Rules:
 ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the customer's messages so far, not only the latest, and fill any open question they have already clearly answered. Quote their exact words as evidence.\n" : ""}- Fill only what the customer clearly said in their LATEST message(s) since the assistant last spoke, in answer to the question above. Never guess and never infer from context: if their words do not state it, leave it out. Use null or [] otherwise.
 - Numbers may be written as Hindi or Marathi words, in English or Devanagari letters (ek, do, teen, paanch, das, pachchis, chabbis = 26, pachaas = 50, sau = 100; "chabbis lakh" = 26 lakh = 2600000; "डेढ़ करोड़" = 15000000). Convert them to a rupee number.
 - "answers": use the exact "key" from the question above. For a question with choices, "value" must be one of the choices, written exactly. The customer may write in Hindi, Marathi or Hinglish: translate their meaning to the matching choice. For amounts give a rupee number (40 lakh = 4000000, 2 crore = 20000000). For yes/no questions use "Yes" or "No".
-- applicant: only if asked, and one of: Salaried, Proprietor, Partner, Director, Professional, NRI, Other (a shop or business owner on their own = Proprietor; a doctor, CA or similar = Professional).
+- applicant: only if asked, and one of: Salaried, Business Owner, Professional, Other (a shop owner, proprietor, partner or director = Business Owner; a doctor, CA or similar = Professional).
 - more_details: only if asked. true if they agree to go on ("yes", "ok", "sure", "haan", "chalo", "होय"), false if they decline ("not now", "later", "no", "nahi").
 - Messages marked "(tapped)" are the customer's pick from a list we showed; the text after it is the option's title.
 - loan_slug: the loan whose purpose (listed above) matches what the customer says they need, even if they never name a loan: "I want to buy a flat" = home-loan, "money against my shop" = loan-against-property, "my daughter's masters abroad" = education-loan, "need to buy a truck" = commercial-vehicle. Match by meaning, in English, Hindi or Marathi. If two loans fit about equally, or it is not clear what they need, null: they will be asked.
@@ -694,7 +722,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
     }
     if (Object.keys(data).length) await this.prisma.lead.update({ where: { id: leadId }, data });
 
-    const who = allowed.has("applicant") && typeof x.applicant === "string" ? YOU_ARE.find((v) => v.toLowerCase() === x.applicant!.trim().toLowerCase()) : undefined;
+    const who = allowed.has("applicant") && typeof x.applicant === "string" ? asApplicant(x.applicant) : undefined;
     if (who) {
       await this.writeAnswer(leadId, ROW_YOU_ARE, who);
       saved.push("you are");
@@ -727,7 +755,7 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
           corrected.push(`loan amount: ${rupees(n)}`);
         }
       } else if (key === "applicant") {
-        const who = YOU_ARE.find((v) => v.toLowerCase() === value.toLowerCase());
+        const who = asApplicant(value);
         if (who) {
           await this.writeAnswer(leadId, ROW_YOU_ARE, who);
           saved.push("you are");
@@ -899,31 +927,10 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
       );
       const slug = raw ? (JSON.parse(raw) as { slug?: string | null }).slug : null;
       if (!slug || slug === snap.loanSlug || !loanFor(slug)) return null;
-      const carry = sharedAnswers(snap.loanSlug, slug, snap.answers).map((a) => ({ key: answerKey(a.label), label: a.label.slice(0, 80), value: a.value.slice(0, 500) }));
-      for (const label of [ROW_YOU_ARE, ROW_MORE, "Consent to be contacted"]) {
-        const row = await this.prisma.leadAnswer.findUnique({ where: { leadId_key: { leadId, key: answerKey(label) } }, select: { value: true } });
-        if (row) carry.push({ key: answerKey(label), label, value: label === ROW_MORE ? "Yes" : row.value });
-      }
-      const created = await this.leads.startAnotherEnquiry(leadId, slug, carry);
-      await this.prisma.whatsAppConversation.update({ where: { id: conversation.id }, data: { leadId: created.id } });
-      return { leadId: created.id, loan: loanFor(slug)!.title };
+      return await this.startLead(conversation, leadId, snap, slug);
     } catch (error) {
       this.log.warn(`Could not start a second enquiry: ${(error as Error).message.slice(0, 200)}`);
       return null;
-    }
-  }
-
-  /** Reads everything the customer said before the longer questions began, and fills what they have already answered. */
-  private async catchUp(leadId: string, turns: Turn[]) {
-    try {
-      const snap = await this.snapshot(leadId);
-      const open = this.openAhead(snap, []);
-      const said = turns.filter((t) => t.role === "user" && !t.content.startsWith("(tapped)")).map((t) => t.content).join(" . ");
-      if (!open.length || said.trim().length < 25) return;
-      const x = await this.extract(turns, [], snap, true);
-      if (x) await this.apply(leadId, x, new Set(), said, new Set(open.map((f) => f.key)));
-    } catch (error) {
-      this.log.warn(`Could not read the earlier messages: ${(error as Error).message.slice(0, 200)}`);
     }
   }
 
@@ -940,8 +947,8 @@ ${catchUp ? "- THIS IS A CATCH-UP: no question was just asked. Read ALL the cust
 
   /** The next few questions still open after the one just asked: the customer may answer these out of turn. */
   private openAhead(snap: Snapshot, asked: Ask[]) {
-    if (!snap.loanSlug || !snap.basicsDone || snap.more !== "Yes") return [];
-    return nextQuestions(snap.loanSlug, snap.answers, 10, true, snap.applicant).fields.filter((f) => !asked.some((a) => a.key === f.key));
+    if (!snap.loanSlug || !snap.basicsDone || snap.more === "No") return [];
+    return nextQuestions(snap.loanSlug, snap.answers, 10, true).fields.filter((f) => !asked.some((a) => a.key === f.key));
   }
 
   /** Is a loan question open right now? Then a reply is most likely its answer. */
@@ -1025,7 +1032,7 @@ LANGUAGE AND STYLE: write in the language the customer TYPED, not the language o
 - Marathi in Devanagari: reply in Marathi, polite "तुम्ही / तुमचे". Example: "नमस्कार! मी रिया, ग्रोथ कॅपिटल सर्विसेसमधून. तुम्हाला कोणते कर्ज हवे आहे?"`;
 
     // the name is given to the writer only where it belongs: the bridge to the longer questions and the closing message
-    const useName = plan.kind === "wrap" || (plan.kind === "ask" && plan.ask[0]?.key === "more_details") || turns.filter((t) => t.role === "assistant").length === 0;
+    const useName = plan.kind === "wrap" || turns.filter((t) => t.role === "assistant").length === 0;
     const known = [useName && snap.lead && !GENERIC_NAME.test(snap.lead.name) ? `first name ${snap.lead.name.trim().split(/\s+/)[0]}` : null, snap.lead?.city ? `city ${snap.lead.city}` : null, snap.loanName ? `loan ${snap.loanName}` : null, snap.applicant ? `they are: ${snap.applicant}` : null].filter(Boolean).join(", ");
     const lines: string[] = [`LANGUAGE FOR THIS MESSAGE (decided from what the customer typed): ${LANGUAGE_NAME[detectLanguage(turns)]}. Write the whole message, and any option titles, in it. Do not drift into another language, including in a thank-you or goodbye.`];
     const first = turns.filter((t) => t.role === "assistant").length === 0;
@@ -1066,21 +1073,15 @@ After that, ask your first question on a new line. If your first question is whi
     if (figures.length) lines.push(`They typed an amount in their own words. Repeat it back once, briefly, as a plain statement (never as a question, and do not ask "is that correct"), in digits, so they can correct it if it is wrong; then ask your question. Use exactly these figures: ${figures.join("; ")}.`);
     if (x.browse) lines.push(x.browse.step === "groups" ? "They want to see more loan types. Ask which group of loans they are looking for. Keep it to one short line." : `They chose the group "${loanGroups()[x.browse.index]?.name ?? ""}". Ask which loan in it they need. Keep it to one short line.`);
     if (x.typing === "loan") lines.push("They chose to type which loan they need. Ask them to type it in their own words.");
-    if (x.typing === "amount") lines.push("They chose to type the amount. Ask them to type about how much they need, for example 25 lakh.");
 
     if (plan.kind === "ask") {
       const a = plan.ask[0]!;
-      if (a.key === "more_details") {
-        lines.push(
-          `Write only this (translate it faithfully if needed), then stop: "Thanks. A few more questions will help us find you better offers. Continue?" The customer will tap Yes or Not now. Do NOT ask any other question.`,
-        );
-      } else {
+      {
         const aboutNote = a.about ? ` [This question is about ${a.about}. Make that plain in your wording ("the co-applicant", "the other earning member"), and never say "you" for that person.]` : "";
         const followNote = a.followUp ? ` [It follows up on "${a.followUp.question}", which the customer answered "${a.followUp.answer}". Word it as a natural follow-up to that, so it makes sense on its own.]` : "";
-        // the monthly EMI total is offered as ranges to tap, so no figure is demanded
-        const amountNote = a.type === "amount" && a.key !== "existingEmi" ? ` [an amount in rupees: ask in a few words, with no instructions and no example${a.allowZero ? "; add that they can type 0 if there is none" : ""}]` : "";
+                const amountNote = a.type === "amount" ? ` [an amount in rupees: ask in a few words, with no instructions and no example${a.allowZero ? "; add that they can type 0 if there is none" : ""}]` : "";
         lines.push(`Ask exactly this ONE question:\n${a.question}${aboutNote}${followNote}${amountNote}${!options && a.choices ? (a.choices.length > 6 ? ` [there are many possible answers; do NOT list them: just ask openly, you may give two or three examples such as ${a.choices.slice(0, 3).join(", ")}]` : ` [choices: ${a.choices.join(" | ")}]`) : ""}${a.help ? ` [background note, never read out or quoted: ${a.help}]` : ""}`);
-        if (snap.more === "Yes" && plan.left === 1) lines.push("This is the LAST question: say so in two or three words.");
+        if (plan.left === 1) lines.push("This is the LAST question: say so in two or three words.");
       }
       const facts = this.recentFacts(snap);
       if (facts) lines.push(`Background, for your information only: facts the customer has already given: ${facts}. Do NOT ask about any of them, and never assume, invent or add any other fact, such as a loan type, an amount or a place. Your message must contain ONLY the one question above (with at most one short lead-in sentence): never a second question, and never a question that is not written above.`);

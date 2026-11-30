@@ -18,7 +18,7 @@ describe("a number typed under a list", () => {
 describe("when the writer cannot be reached", () => {
   it("still asks the open question with its choices", () => {
     const r = plainReply({ kind: "ask", ask: [{ key: "applicant", question: "What describes them best", type: "choice" }], left: 0 } as never, options);
-    expect(r.text).toContain("What describes you best?");
+    expect(r.text).toContain("What do you do?");
     expect(r.options).toBeDefined();
   });
   it("closes politely at the end", () => {

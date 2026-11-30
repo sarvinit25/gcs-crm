@@ -1,4 +1,4 @@
-import { AMOUNT_RANGES, MAIN_LOANS, optionsFor, parseTap, shorten } from "./intake.options";
+import { MAIN_LOANS, optionsFor, parseTap, shorten } from "./intake.options";
 
 describe("tap-to-choose options", () => {
   it("decodes what the customer tapped", () => {
@@ -21,7 +21,9 @@ describe("tap-to-choose options", () => {
     expect(loans.kind).toBe("list");
     expect(loans.choices.length).toBeLessThanOrEqual(10);
     expect(MAIN_LOANS.length + 1).toBeLessThanOrEqual(10);
-    expect(optionsFor("loan_amount")!.choices.length).toBe(AMOUNT_RANGES.length + 1);
+    // amounts are typed
+    expect(optionsFor("loan_amount")).toBeNull();
+    expect(optionsFor("existingEmi", { kind: "amount" })).toBeNull();
     expect(optionsFor("x", { kind: "choice", options: ["Yes", "No"] })!.kind).toBe("buttons");
     expect(optionsFor("x", { kind: "choice", options: ["a", "b", "c", "d"] })!.kind).toBe("list");
     expect(optionsFor("x", { kind: "choice", options: Array.from({ length: 11 }, (_, i) => `o${i}`) })).toBeNull();
@@ -38,7 +40,7 @@ describe("tap-to-choose options", () => {
 describe("reaching every one of the 29 loans by tap", () => {
   const { loanGroups } = jest.requireActual("./intake.engine");
   const { parseTap, groupOptions, groupLoanOptions, optionsFor } = jest.requireActual("./intake.options");
-  it("offers 'More loan types' on the first list and the groups after it", () => {
+  it("offers 'Other loans' on the first list and the groups after it", () => {
     expect(optionsFor("loan_slug").choices.at(-1).id).toBe("loan|more");
     expect(parseTap("loan|more")).toEqual({ kind: "loan-more" });
     expect(groupOptions().choices.length).toBeLessThanOrEqual(10);

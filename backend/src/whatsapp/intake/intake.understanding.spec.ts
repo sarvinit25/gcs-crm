@@ -127,7 +127,7 @@ describe("changing something told earlier", () => {
   it("changes what they are", async () => {
     const t = chat({ lead: KNOWN, rows: { "You are": "Salaried" }, said: "actually I am a Proprietor", extraction: { corrections: [{ key: "applicant", value: "Proprietor", evidence: "I am a Proprietor" }] } });
     await t.svc.reply(t.convo);
-    expect(t.rows.get(answerKey("You are"))?.value).toBe("Proprietor");
+    expect(t.rows.get(answerKey("You are"))?.value).toBe("Business Owner");
   });
   it("does not change anything just because the AI says so: they must say it is a change", async () => {
     const t = chat({ lead: KNOWN, rows: { "You are": "Salaried" }, said: "I live in Pune", extraction: { corrections: [{ key: "city", value: "Pune", evidence: "I live in Pune" }] } });
