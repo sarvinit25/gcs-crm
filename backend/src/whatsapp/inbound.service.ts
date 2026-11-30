@@ -320,8 +320,16 @@ export class InboundService {
     // Every photo, video, voice note and file is kept on the lead the moment it arrives, whoever is answering: a chat that
     // is waiting for a person, or a bot that is switched off, must not lose what the customer sent.
     let kept: SavedFile | null = null;
-    if (m.mediaId && conversation.leadId) {
-      kept = await this.media.save({ leadId: conversation.leadId, mediaId: m.mediaId, fileName: m.fileName, caption: m.caption });
+    if (m.mediaId) {
+      kept = await this.media.save({
+        leadId: conversation.leadId,
+        applicationId: conversation.applicationId,
+        conversationId: conversation.id,
+        messageId: recorded.message.id,
+        mediaId: m.mediaId,
+        fileName: m.fileName,
+        caption: m.caption,
+      });
     }
 
     if (!this.settings.get<boolean>("whatsapp.chatbotEnabled") || conversation.needsHuman) return;
