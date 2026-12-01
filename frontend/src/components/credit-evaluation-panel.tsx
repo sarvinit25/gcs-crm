@@ -133,7 +133,7 @@ export function CreditEvaluationPanel({ applicationId }: { applicationId: string
     <section className="card p-5" id="credit">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-navy">Credit evaluation</h2>
+          <h2 className="text-sm font-bold text-navy">CAM Credit evaluation</h2>
           <p className="text-[12px] text-muted">
             {ev ? `${ev.profile === "SALARIED" ? "Salaried" : ev.profile === "BUSINESS" ? "Business / self-employed" : "Profile not set"} · ${ev.loanProduct}${ev.secured ? " · secured" : ""}` : "Checks the file before it goes to a lender"}
           </p>

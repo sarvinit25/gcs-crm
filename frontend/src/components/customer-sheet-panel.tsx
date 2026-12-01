@@ -321,7 +321,7 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
           <button type="button" className="btn-ghost w-full" onClick={() => setV({ ...v, loans: [...v.loans, { lenderName: "", loanType: "", emi: "", applicantId: "", details: {} }] })}>
             <Plus className="h-4 w-4" /> Add a running loan
           </button>
-          {v.loans.some((l) => l.id) && <p className="text-[12px] text-muted">To remove a saved loan, use Credit evaluation.</p>}
+          {v.loans.some((l) => l.id) && <p className="text-[12px] text-muted">To remove a saved loan, use CAM Credit evaluation.</p>}
         </div>
         {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
         <div className="sticky bottom-0 flex justify-end gap-2 border-t border-line bg-white pt-3">
