@@ -64,7 +64,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Ready-to-move flat or house",
      "Under-construction property (builder purchase)",
      "Resale property",
-     "Plot / land",
+     "Plot or land",
      "Self-construction"
     ],
     "showWhen": {
@@ -83,8 +83,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "About the home you want to buy or build",
     "options": [
-     "Flat / apartment",
-     "Independent house / villa",
+     "Flat or apartment",
+     "Independent house or villa",
      "Row house",
      "Other"
     ],
@@ -113,7 +113,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Ready-to-move flat or house",
       "Under-construction property (builder purchase)",
       "Resale property",
-      "Plot / land"
+      "Plot or land"
      ]
     }
    },
@@ -176,7 +176,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "builderName",
-    "label": "Name of the builder / project",
+    "label": "Name of the builder or project",
     "kind": "text",
     "section": "About the home you want to buy or build",
     "showWhen": {
@@ -188,7 +188,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "agreementValue",
-    "label": "Agreement value / cost of the property",
+    "label": "Agreement value or cost of the property",
     "kind": "amount",
     "section": "About the home you want to buy or build",
     "showWhen": {
@@ -197,14 +197,14 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Ready-to-move flat or house",
       "Under-construction property (builder purchase)",
       "Resale property",
-      "Plot / land"
+      "Plot or land"
      ]
     },
     "help": "A rough figure is fine if it is not final yet."
    },
    {
     "key": "workCost",
-    "label": "Estimated cost of construction / renovation",
+    "label": "Estimated cost of construction or renovation",
     "kind": "amount",
     "section": "About the home you want to buy or build",
     "showWhen": {
@@ -370,15 +370,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -411,15 +404,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -430,16 +416,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "20 to 25 years",
-     "25 to 30 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -470,10 +448,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -486,14 +464,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -504,18 +476,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantCategory",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -557,7 +523,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -878,14 +844,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -987,13 +947,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAbroad",
     "label": "Years working abroad",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -1015,7 +970,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "nriAccount",
-    "label": "Do you have an NRE / NRO account in India?",
+    "label": "Do you have an NRE or NRO account in India?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -1250,15 +1205,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -1598,20 +1546,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -1699,15 +1640,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "remaining",
     "label": "How long is left on the loan?",
-    "kind": "choice",
-    "section": "About the loan you have today",
-    "options": [
-     "Less than 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "More than 20 years"
-    ]
+    "kind": "text",
+    "section": "About the loan you have today"
    },
    {
     "key": "track",
@@ -1760,15 +1694,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -1801,15 +1728,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -2073,10 +1993,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -2089,14 +2009,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -2107,18 +2021,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -2160,7 +2068,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -2489,14 +2397,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -2795,15 +2697,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -3143,20 +3038,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -3271,11 +3159,11 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
-     "Residential (flat / house)",
-     "Commercial (shop / office)",
-     "Industrial (factory / warehouse)",
+     "Residential (flat or house)",
+     "Commercial (shop or office)",
+     "Industrial (factory or warehouse)",
      "Mixed-use or specialised property",
-     "Plot / land"
+     "Plot or land"
     ]
    },
    {
@@ -3291,9 +3179,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "showWhen": {
      "key": "propertyKind",
      "values": [
-      "Residential (flat / house)",
-      "Commercial (shop / office)",
-      "Industrial (factory / warehouse)"
+      "Residential (flat or house)",
+      "Commercial (shop or office)",
+      "Industrial (factory or warehouse)"
      ]
     }
    },
@@ -3319,15 +3207,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "propertyAge",
     "label": "Age of the property",
-    "kind": "choice",
-    "section": "About the property you would offer as security",
-    "options": [
-     "Under construction",
-     "Less than 5 years",
-     "5 to 10 years",
-     "10 to 20 years",
-     "More than 20 years"
-    ]
+    "kind": "text",
+    "section": "About the property you would offer as security"
    },
    {
     "key": "propertyValue",
@@ -3434,15 +3315,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -3475,15 +3349,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -3494,15 +3361,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "structure",
@@ -3545,10 +3405,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -3561,14 +3421,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -3579,18 +3433,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantCategory",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -3632,7 +3480,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -3953,14 +3801,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -4062,13 +3904,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAbroad",
     "label": "Years working abroad",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
@@ -4090,7 +3927,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "nriAccount",
-    "label": "Do you have an NRE / NRO account in India?",
+    "label": "Do you have an NRE or NRO account in India?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -4325,15 +4162,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -4635,20 +4465,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -4767,11 +4590,11 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
-     "Residential (flat / house)",
-     "Commercial (shop / office)",
-     "Industrial (factory / warehouse)",
+     "Residential (flat or house)",
+     "Commercial (shop or office)",
+     "Industrial (factory or warehouse)",
      "Mixed-use or specialised property",
-     "Plot / land"
+     "Plot or land"
     ]
    },
    {
@@ -4787,9 +4610,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "showWhen": {
      "key": "propertyKind",
      "values": [
-      "Residential (flat / house)",
-      "Commercial (shop / office)",
-      "Industrial (factory / warehouse)"
+      "Residential (flat or house)",
+      "Commercial (shop or office)",
+      "Industrial (factory or warehouse)"
      ]
     }
    },
@@ -4815,15 +4638,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "propertyAge",
     "label": "Age of the property",
-    "kind": "choice",
-    "section": "About the property you would offer as security",
-    "options": [
-     "Under construction",
-     "Less than 5 years",
-     "5 to 10 years",
-     "10 to 20 years",
-     "More than 20 years"
-    ]
+    "kind": "text",
+    "section": "About the property you would offer as security"
    },
    {
     "key": "propertyValue",
@@ -4930,15 +4746,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -4971,15 +4780,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -4990,15 +4792,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 3 years",
-     "3 to 5 years",
-     "5 to 7 years",
-     "7 to 10 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -5018,10 +4813,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -5034,14 +4829,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -5052,18 +4841,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -5105,7 +4888,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -5426,14 +5209,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -5724,15 +5501,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -6034,20 +5804,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -6109,7 +5872,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "About the let-out property and the lease",
     "options": [
      "Office",
-     "Shop / retail space",
+     "Shop or retail space",
      "Warehouse",
      "Mall or multi-tenant building",
      "Educational institute",
@@ -6144,14 +5907,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "leaseRemaining",
     "label": "How long does the lease still have to run?",
-    "kind": "choice",
-    "section": "About the let-out property and the lease",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About the let-out property and the lease"
    },
    {
     "key": "tenantType",
@@ -6162,7 +5919,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "A listed or multinational company",
      "A private limited company",
      "A partnership or proprietorship",
-     "Government / PSU",
+     "Government or PSU",
      "More than one tenant"
     ]
    },
@@ -6248,15 +6005,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -6289,15 +6039,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -6308,15 +6051,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -6388,13 +6124,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "firmYears",
     "label": "Years the company or firm has been running",
-    "kind": "choice",
+    "kind": "text",
     "section": "About you, the owner",
-    "options": [
-     "Less than 2 years",
-     "2 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "ownerType",
      "values": [
@@ -6613,15 +6344,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -6923,20 +6647,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -7051,11 +6768,11 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
-     "Residential (flat / house)",
-     "Commercial (shop / office)",
-     "Industrial (factory / warehouse)",
+     "Residential (flat or house)",
+     "Commercial (shop or office)",
+     "Industrial (factory or warehouse)",
      "Mixed-use or specialised property",
-     "Plot / land"
+     "Plot or land"
     ]
    },
    {
@@ -7071,9 +6788,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "showWhen": {
      "key": "propertyKind",
      "values": [
-      "Residential (flat / house)",
-      "Commercial (shop / office)",
-      "Industrial (factory / warehouse)"
+      "Residential (flat or house)",
+      "Commercial (shop or office)",
+      "Industrial (factory or warehouse)"
      ]
     }
    },
@@ -7099,15 +6816,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "propertyAge",
     "label": "Age of the property",
-    "kind": "choice",
-    "section": "About the property you would offer as security",
-    "options": [
-     "Under construction",
-     "Less than 5 years",
-     "5 to 10 years",
-     "10 to 20 years",
-     "More than 20 years"
-    ]
+    "kind": "text",
+    "section": "About the property you would offer as security"
    },
    {
     "key": "propertyValue",
@@ -7197,15 +6907,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -7238,15 +6941,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -7388,15 +7084,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Preferred period",
-    "kind": "choice",
-    "section": "The limit you would like",
-    "options": [
-     "Up to 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "The limit you would like"
    },
    {
     "key": "timeline",
@@ -7428,10 +7117,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -7444,14 +7133,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -7462,18 +7145,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -7515,7 +7192,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -7836,14 +7513,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -8134,15 +7805,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -8444,20 +8108,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -8610,15 +8267,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -8651,15 +8301,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -8801,14 +8444,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in business",
-    "kind": "choice",
+    "kind": "text",
     "section": "About the promoters",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ],
     "showWhen": {
      "key": "venture",
      "values": [
@@ -9132,15 +8769,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -9543,15 +9173,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "About you",
-    "options": [
-     "Below 21",
-     "21 to 35",
-     "36 to 50",
-     "51 to 60",
-     "Above 60"
-    ],
     "help": "Lenders for this loan usually take applicants between about 21 and 60."
    },
    {
@@ -9581,15 +9204,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -9622,15 +9238,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -9655,10 +9264,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -9671,14 +9280,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -9689,18 +9292,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -9742,7 +9339,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -10063,14 +9660,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -10207,15 +9798,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "What you need the loan for",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "What you need the loan for"
    },
    {
     "key": "timeline",
@@ -10426,15 +10010,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -10773,7 +10350,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -10800,15 +10377,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "About you",
-    "options": [
-     "Below 21",
-     "21 to 35",
-     "36 to 50",
-     "51 to 60",
-     "Above 60"
-    ],
     "help": "Lenders for this loan usually take applicants between about 21 and 60."
    },
    {
@@ -10846,15 +10416,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -10887,15 +10450,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -10920,10 +10476,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -10936,14 +10492,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -10954,18 +10504,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -11007,7 +10551,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -11328,14 +10872,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -11432,15 +10970,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "consolLoanCount",
     "label": "How many active loans do you have?",
-    "kind": "choice",
-    "section": "Your loans and cards to consolidate",
-    "options": [
-     "1",
-     "2",
-     "3",
-     "4",
-     "5 or more"
-    ]
+    "kind": "text",
+    "section": "Your loans and cards to consolidate"
    },
    {
     "key": "consolOutstanding",
@@ -11472,16 +11003,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "consolRemaining",
     "label": "How much time is left on these loans?",
-    "kind": "choice",
-    "section": "Your loans and cards to consolidate",
-    "options": [
-     "Less than 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "Your loans and cards to consolidate"
    },
    {
     "key": "consolForeclosure",
@@ -11507,14 +11030,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "consolCardCount",
     "label": "How many credit cards have an outstanding amount?",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your loans and cards to consolidate",
-    "options": [
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ],
     "showWhen": {
      "key": "consolCards",
      "values": [
@@ -11622,15 +11139,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "Your repayment plan",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "Your repayment plan"
    },
    {
     "key": "timeline",
@@ -11868,7 +11378,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -11965,15 +11475,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "maritalStatus",
@@ -11990,15 +11493,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -12031,15 +11527,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -12155,15 +11644,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "What you need the money for",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -12374,15 +11856,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -12722,20 +12197,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -12818,28 +12286,14 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About you and your business",
-    "options": [
-     "Less than 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ]
+    "kind": "text",
+    "section": "About you and your business"
    },
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "About you and your business",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders for this loan usually take applicants between 25 and 65."
    },
    {
@@ -12869,15 +12323,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -12910,15 +12357,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -13051,15 +12491,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "Property and repayment",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 4 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "Property and repayment"
    },
    {
     "key": "timeline",
@@ -13270,15 +12703,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -13617,7 +13043,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -13744,16 +13170,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "vintage",
-    "label": "Years since the institution / business started",
-    "kind": "choice",
-    "section": "About your enterprise",
-    "options": [
-     "Less than 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ]
+    "label": "Years since the institution or business started",
+    "kind": "text",
+    "section": "About your enterprise"
    },
    {
     "key": "maritalStatus",
@@ -13770,15 +13189,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -13811,15 +13223,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -13891,15 +13296,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "The facility you need",
-    "options": [
-     "Up to 3 years",
-     "3 to 5 years",
-     "5 to 7 years",
-     "More than 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "The facility you need"
    },
    {
     "key": "timeline",
@@ -14177,15 +13575,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -14525,20 +13916,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -14694,7 +14078,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "vendorName",
-    "label": "Name of the vendor / supplier",
+    "label": "Name of the vendor or supplier",
     "kind": "text",
     "section": "The equipment",
     "showWhen": {
@@ -14771,15 +14155,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -14812,15 +14189,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -14845,15 +14215,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "profitable",
@@ -14947,15 +14310,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 2 years",
-     "2 to 4 years",
-     "4 to 6 years",
-     "6 to 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -15166,15 +14522,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -15514,20 +14863,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -15623,15 +14965,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "maritalStatus",
@@ -15648,15 +14983,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -15689,15 +15017,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -15837,15 +15158,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "moratorium",
@@ -16067,15 +15381,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -16415,20 +15722,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -16513,15 +15813,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "maritalStatus",
@@ -16538,15 +15831,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -16579,15 +15865,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -16996,15 +16275,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -17344,20 +16616,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -17454,15 +16719,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -17495,15 +16753,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -17691,10 +16942,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -17707,14 +16958,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -17725,18 +16970,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -17778,7 +17017,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -18099,14 +17338,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -18397,15 +17630,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -18745,20 +17971,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -18920,15 +18139,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -18961,15 +18173,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -19067,15 +18272,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "gstRegistered",
@@ -19341,15 +18539,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -19689,20 +18880,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -19795,7 +18979,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "goods",
-    "label": "Goods to be imported / purchased",
+    "label": "Goods to be imported or purchased",
     "kind": "text",
     "section": "The letter of credit"
    },
@@ -19835,15 +19019,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -19876,15 +19053,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -19988,15 +19158,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "gstRegistered",
@@ -20262,15 +19425,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -20610,20 +19766,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -20712,15 +19861,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "maritalStatus",
@@ -20737,15 +19879,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -20778,15 +19913,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -21176,15 +20304,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -21524,20 +20645,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -21627,15 +20741,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -21668,15 +20775,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -21708,10 +20808,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -21724,14 +20824,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -21742,18 +20836,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -21795,7 +20883,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -22116,14 +21204,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -22351,15 +21433,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Preferred period",
-    "kind": "choice",
-    "section": "The limit you would like",
-    "options": [
-     "Up to 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "15 to 20 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "The limit you would like"
    },
    {
     "key": "timeline",
@@ -22570,15 +21645,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -22918,20 +21986,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -23001,14 +22062,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "studentAge",
     "label": "Student's age",
-    "kind": "choice",
-    "section": "The course",
-    "options": [
-     "Below 18",
-     "18 to 22",
-     "23 to 27",
-     "28 and above"
-    ]
+    "kind": "text",
+    "section": "The course"
    },
    {
     "key": "country",
@@ -23074,14 +22129,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "duration",
     "label": "How long is the course?",
-    "kind": "choice",
-    "section": "The course",
-    "options": [
-     "Up to 1 year",
-     "2 years",
-     "3 years",
-     "4 years or more"
-    ]
+    "kind": "text",
+    "section": "The course"
    },
    {
     "key": "test",
@@ -23115,15 +22164,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -23156,15 +22198,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -23210,14 +22245,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "marks",
     "label": "Marks in the last exam",
-    "kind": "choice",
-    "section": "Cost and own funds",
-    "options": [
-     "Above 75%",
-     "60% to 75%",
-     "50% to 60%",
-     "Below 50%"
-    ]
+    "kind": "text",
+    "section": "Cost and own funds"
    },
    {
     "key": "coRelation",
@@ -23478,20 +22507,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -23563,7 +22585,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Trust",
      "Society",
      "Private limited company",
-     "Section 8 / not-for-profit company",
+     "Section 8 or not-for-profit company",
      "Partnership or LLP",
      "Proprietorship",
      "Other"
@@ -23649,14 +22671,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsRunning",
-    "label": "Years since the institution / business started",
-    "kind": "choice",
-    "section": "About your institution",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ]
+    "label": "Years since the institution or business started",
+    "kind": "text",
+    "section": "About your institution"
    },
    {
     "key": "premises",
@@ -23685,15 +22702,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -23726,15 +22736,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -23759,14 +22762,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "auditedYears",
     "label": "For how many years are the audited accounts ready?",
-    "kind": "choice",
-    "section": "Income and accounts",
-    "options": [
-     "None",
-     "1 year",
-     "2 years",
-     "3 years or more"
-    ]
+    "kind": "text",
+    "section": "Income and accounts"
    },
    {
     "key": "itrYears",
@@ -23938,14 +22935,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "The funding you need",
-    "options": [
-     "Up to 5 years",
-     "5 to 10 years",
-     "10 to 15 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "The funding you need"
    },
    {
     "key": "timeline",
@@ -24156,15 +23147,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -24577,7 +23561,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "downPayment",
-    "label": "Down payment / margin money",
+    "label": "Down payment or margin money",
     "kind": "amount",
     "section": "The car",
     "allowZero": true,
@@ -24608,15 +23592,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -24649,15 +23626,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -24682,10 +23652,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -24698,14 +23668,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -24716,18 +23680,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -24769,7 +23727,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -25090,14 +24048,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -25205,15 +24157,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "Registration and repayment",
-    "options": [
-     "Up to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "Registration and repayment"
    },
    {
     "key": "emiComfort",
@@ -25430,15 +24375,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -25778,20 +24716,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -25860,14 +24791,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "carAge",
     "label": "How old is the car?",
-    "kind": "choice",
+    "kind": "text",
     "section": "The car",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 8 years",
-     "More than 8 years"
-    ],
     "help": "Most lenders take cars up to 8 years old when the loan ends."
    },
    {
@@ -25888,7 +24813,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "downPayment",
-    "label": "Down payment / margin money",
+    "label": "Down payment or margin money",
     "kind": "amount",
     "section": "The car",
     "allowZero": true
@@ -25929,15 +24854,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -25970,15 +24888,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -26003,10 +24914,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -26019,14 +24930,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -26037,18 +24942,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -26090,7 +24989,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -26411,14 +25310,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -26526,15 +25419,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "Registration and repayment",
-    "options": [
-     "Up to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "5 to 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "Registration and repayment"
    },
    {
     "key": "emiComfort",
@@ -26751,15 +25637,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -27099,20 +25978,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -27187,14 +26059,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "carAge",
     "label": "How old is it?",
-    "kind": "choice",
-    "section": "Your car",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 8 years",
-     "More than 8 years"
-    ]
+    "kind": "text",
+    "section": "Your car"
    },
    {
     "key": "ownName",
@@ -27301,15 +26167,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -27342,15 +26201,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -27386,15 +26238,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "What you need the money for",
-    "options": [
-     "Up to 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -27425,10 +26270,10 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "choice",
     "section": "Your work and income",
     "options": [
-     "Government / PSU",
+     "Government or PSU",
      "Listed or MNC company",
      "Private limited company",
-     "Small firm / proprietorship",
+     "Small firm or proprietorship",
      "Other"
     ],
     "showWhen": {
@@ -27441,14 +26286,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInJob",
     "label": "Years in the current job",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -27459,18 +26298,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "totalExperience",
     "label": "Total work experience, all jobs together",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
-     "key": "yearsInJob",
+     "key": "applicantType",
      "values": [
-      "Less than 1 year"
+      "Salaried"
      ]
     }
    },
@@ -27512,7 +26345,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "employerType",
      "values": [
       "Private limited company",
-      "Small firm / proprietorship",
+      "Small firm or proprietorship",
       "Other"
      ]
     },
@@ -27833,14 +26666,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsInBusiness",
     "label": "Years in the business or profession",
-    "kind": "choice",
+    "kind": "text",
     "section": "Your work and income",
-    "options": [
-     "Less than 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
@@ -28131,15 +26958,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -28479,20 +27299,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -28579,14 +27392,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vehicleAge",
     "label": "How old is it?",
-    "kind": "choice",
+    "kind": "text",
     "section": "The vehicle",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 8 years",
-     "More than 8 years"
-    ],
     "showWhen": {
      "key": "condition",
      "values": [
@@ -28602,7 +27409,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "downPayment",
-    "label": "Down payment / margin money",
+    "label": "Down payment or margin money",
     "kind": "amount",
     "section": "The vehicle",
     "allowZero": true
@@ -28645,15 +27452,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -28686,15 +27486,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -28718,14 +27511,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "experience",
     "label": "Years of experience in transport or this business",
-    "kind": "choice",
-    "section": "About you and your business",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ]
+    "kind": "text",
+    "section": "About you and your business"
    },
    {
     "key": "ownedVehicles",
@@ -28827,15 +27614,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "How you would like to repay",
-    "options": [
-     "Up to 2 years",
-     "2 to 4 years",
-     "4 to 5 years",
-     "5 to 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -29046,15 +27826,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -29394,20 +28167,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -29553,15 +28319,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -29594,15 +28353,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -29873,15 +28625,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -30221,20 +28966,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -30326,14 +29064,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "experience",
     "label": "Years in practice",
-    "kind": "choice",
-    "section": "About your practice",
-    "options": [
-     "Less than 2 years",
-     "2 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your practice"
    },
    {
     "key": "practiceType",
@@ -30379,15 +29111,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -30420,15 +29145,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -30536,15 +29254,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "tenure",
     "label": "Loan tenure required",
-    "kind": "choice",
-    "section": "What you need the money for",
-    "options": [
-     "Up to 2 years",
-     "2 to 4 years",
-     "4 to 6 years",
-     "6 to 7 years",
-     "Not sure"
-    ]
+    "kind": "text",
+    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -30755,15 +29466,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "750 or above",
-     "700 to 749",
-     "650 to 699",
-     "Below 650",
-     "I don't know"
-    ]
+    "kind": "text",
+    "section": "Your existing loans and credit"
    },
    {
     "key": "creditConcern",
@@ -31103,20 +29807,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },
@@ -31217,14 +29914,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "vintage",
     "label": "How long has the business been running?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "About your business"
    },
    {
     "key": "maritalStatus",
@@ -31241,15 +29932,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "dependants",
     "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "education",
@@ -31282,15 +29966,8 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "choice",
-    "section": "Your personal details",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "existingCustomer",
@@ -31728,20 +30405,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "age",
     "label": "Your age (years)",
-    "kind": "choice",
+    "kind": "text",
     "section": "A few last details",
-    "options": [
-     "Below 25",
-     "25 to 40",
-     "41 to 55",
-     "56 to 65",
-     "Above 65"
-    ],
     "help": "Lenders set age limits, so it helps us pick the right ones."
    },
    {
     "key": "employerName",
-    "label": "Name of employer / business",
+    "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
    },

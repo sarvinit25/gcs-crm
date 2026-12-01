@@ -88,7 +88,7 @@ function ApplicantFields({
           </option>
         ))}
       </SelectWithOther>
-      <input name={`${prefix}EmployerName`} defaultValue={defaults?.employerName} placeholder="Employer / business name" className="field" />
+      <input name={`${prefix}EmployerName`} defaultValue={defaults?.employerName} placeholder="Employer or business name" className="field" />
       <input name={`${prefix}MonthlyIncome`} type="number" defaultValue={defaults?.monthlyIncome} placeholder="Monthly income" className="field" />
       <input name={`${prefix}CibilScore`} type="number" placeholder="CIBIL score" className="field" />
       <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -360,7 +360,7 @@ export function NewApplicationWizard({
             </select>
             <textarea
               name="purpose"
-              placeholder="Purpose / property details (e.g. Purchase of flat in Thane)"
+              placeholder="Purpose or property details (e.g. Purchase of flat in Thane)"
               className="field min-h-[70px] resize-none sm:col-span-2"
             />
           </div>

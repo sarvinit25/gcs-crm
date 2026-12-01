@@ -376,7 +376,7 @@ export class LenderPoliciesService {
   async profileForLead(leadId: string, actor: AuthUser): Promise<Profile> {
     const lead = await this.prisma.lead.findFirst({
       where: { id: leadId, ...(actor.role === Role.ADVISOR ? { assignedOfficerId: actor.id } : {}) },
-      select: { amount: true, city: true, employmentType: true, monthlyIncome: true, answers: { select: { label: true, value: true }, take: 150 } },
+      select: { amount: true, city: true, employmentType: true, monthlyIncome: true, answers: { select: { key: true, label: true, value: true }, take: 150 } },
     });
     if (!lead) throw new NotFoundException("Lead not found");
     const cam = await this.prisma.camCase.findUnique({ where: { leadId }, select: { data: true } });

@@ -25,7 +25,8 @@ describe("the customer details sheet", () => {
   it("puts the main applicant first, with references, trade references and property", () => {
     const text = flat(buildSheet(app));
     expect(text).toContain("Full name (as per PAN) | MAIN PERSON | CO PERSON");
-    expect(text).toContain("Reference 1: name | Friend One | ");
+    expect(text).toContain("Reference 1: name | Friend One");
+    expect(text).toContain("Reference 2: name | ");
     expect(text).toContain("Reference 1: name | Client One");
     expect(text).toContain("Loan amount required (Rs) | 3,30,00,000");
     expect(text).toContain("Agreement value (Rs) | 3.50 CR");
@@ -50,7 +51,7 @@ describe("the customer details sheet", () => {
     expect(STANDARD).not.toContain("loan.outstanding");
     const loans = [{ lenderName: "A BANK", loanType: "HL", emi: 100, applicantId: null, outstanding: 500000, note: "pre-EMI", details: { "x.custom:Foreclosure charges": "2%", "x.loan.remarks": "typed" } }];
     const text = flat(buildSheet({ ...app, existingLoans: loans }, ["loan.lender", "loan.outstanding", "loan.remarks", "custom:Foreclosure charges"]));
-    expect(text).toContain("Bank / NBFC | Outstanding amount | Remarks | Foreclosure charges");
+    expect(text).toContain("Bank or NBFC | Outstanding amount | Remarks | Foreclosure charges");
     expect(text).toContain("A BANK | 5,00,000 | typed | 2%");
   });
   it("draws a PDF and an Excel with both sheets", async () => {
@@ -119,7 +120,7 @@ describe("the full application form, in the banks' words", () => {
 
   it("asks what the banks ask: names, residential status, business, finances, banks, references and the partners table", () => {
     const out = cells();
-    for (const text of ["Title", "Mrs.", "Maiden name (if any)", "Residential status", "Nature of business", "01-06-2015", "Financial details", "Savings in bank deposits (Rs)", "Bank accounts", "Second bank: name", "Years known", "10", "Occupation", "Teacher", "Type of transaction", "Resale", "Name of builder / project", "Sunrise Developers", "Ravi Shah", "Partner", "ABCDE1234F", "02-04-1980"]) expect(out).toContain(text);
+    for (const text of ["Title", "Mrs.", "Maiden name (if any)", "Residential status", "Nature of business", "01-06-2015", "Financial details", "Savings in bank deposits (Rs)", "Bank accounts", "Second bank: name", "Years known", "10", "Occupation", "Teacher", "Type of transaction", "Resale", "Name of builder or project", "Sunrise Developers", "Ravi Shah", "Partner", "ABCDE1234F", "02-04-1980"]) expect(out).toContain(text);
   });
 
   it("keeps identity numbers, religion and category out unless asked for", () => {

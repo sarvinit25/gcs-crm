@@ -45,3 +45,18 @@ describe("filling the profile from the CAM", () => {
     expect(fillProfileFromCam({ amount: 1 }, null)).toEqual({ amount: 1 });
   });
 });
+
+describe("answers saved under the current wording", () => {
+  it("are read as before, by key", () => {
+    const p = profileFromLead({
+      amount: 5_000_000,
+      answers: [
+        { key: "annualTurnover", label: "Gross annual turnover (last financial year)", value: "2,00,00,000" },
+        { key: "annualProfit", label: "Net profit as per ITR (last financial year)", value: "20,00,000" },
+        { key: "tenure", label: "Loan tenure required", value: "10 to 15 years" },
+        { key: "existingEmi", label: "Total monthly EMI obligations", value: "15,000" },
+      ],
+    } as never);
+    expect(p).toMatchObject({ annualTurnover: 20000000, annualProfit: 2000000, tenureMonths: 180, existingEmi: 15000 });
+  });
+});

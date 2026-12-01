@@ -402,7 +402,7 @@ export function ApplicationDetailPage() {
                         ["Aadhaar (last 4)", a!.aadhaarLast4],
                         ["Address", [a!.address, a!.city, a!.pincode].filter(Boolean).join(", ")],
                         ["Work", a!.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[a!.employmentType], a!.employmentOther) : null],
-                        ["Employer / business", a!.employerName],
+                        ["Employer or business", a!.employerName],
                         ["Monthly income", a!.monthlyIncome ? formatAmount(a!.monthlyIncome) : null],
                       ] as [string, string | null | undefined][]).map(([k, v]) => (
                         <div key={k} className="flex gap-2">

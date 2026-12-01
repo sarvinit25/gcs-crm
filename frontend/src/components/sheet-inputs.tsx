@@ -42,7 +42,7 @@ export function SheetParties({ fields, parties, onChange }: { fields: SheetInput
       {parties.map((party, i) => (
         <div key={i} className="space-y-2 rounded-lg border border-line p-3">
           <div className="flex items-center justify-between">
-            <p className="text-[12px] font-bold tracking-wide text-muted uppercase">{party.role || "Partner / director"} {i + 1}</p>
+            <p className="text-[12px] font-bold tracking-wide text-muted uppercase">{party.role || "Partner or director"} {i + 1}</p>
             <button type="button" aria-label={`Remove partner or director ${i + 1}`} className="rounded p-1 text-muted hover:bg-bg-light hover:text-red-600" onClick={() => onChange(parties.filter((_, j) => j !== i))}>
               <Trash2 className="h-4 w-4" />
             </button>

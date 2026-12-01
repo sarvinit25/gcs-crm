@@ -5,6 +5,7 @@
 // Cautious on purpose: a band ("700 to 749") becomes the low end of the band, never a precise figure; anything not clearly
 // stated is left out, and the match then says it is unknown instead of guessing.
 
+import { labelsFor } from "../common/legacy-labels";
 import { parseMoney } from "../whatsapp/intake/intake.engine";
 import type { Profile } from "./policy-matcher";
 
@@ -13,7 +14,7 @@ export type LeadForProfile = {
   city?: string | null;
   employmentType?: string | null;
   monthlyIncome?: unknown;
-  answers?: { label: string; value: string }[];
+  answers?: { key?: string; label: string; value: string }[];
 };
 
 const num = (v: unknown): number | undefined => {
@@ -73,7 +74,7 @@ export function profileFromLead(lead: LeadForProfile): Profile {
   const by = new Map<string, string>();
   for (const a of lead.answers ?? []) {
     const v = (a.value ?? "").trim();
-    if (v && !/^Not (sure|given)/i.test(v)) by.set(a.label.trim().toLowerCase(), v);
+    if (v && !/^Not (sure|given)/i.test(v)) for (const l of a.key ? labelsFor(a.key, a.label) : [a.label]) if (!by.has(l.trim().toLowerCase()) || l === a.label) by.set(l.trim().toLowerCase(), v);
   }
   const get = (...starts: string[]): string | undefined => {
     for (const start of starts) {
@@ -99,8 +100,10 @@ export function profileFromLead(lead: LeadForProfile): Profile {
   const emi = money("Total EMIs you pay every month", "What is your total existing EMI", "Total repayments the business makes every month");
   if (emi) p.existingEmi = emi;
 
-  const cibil = get("Roughly what is your CIBIL");
-  if (cibil) {
+  const cibil = get("Roughly what is your CIBIL", "Your approximate CIBIL");
+  const typedScore = cibil && /^\s*\d{3}\s*$/.test(cibil) ? Number(cibil) : undefined;
+  if (typedScore && typedScore >= 300 && typedScore <= 900) p.creditScore = typedScore;
+  else if (cibil) {
     if (/750/.test(cibil)) p.creditScore = 750;
     else if (/700/.test(cibil)) p.creditScore = 700;
     else if (/650/.test(cibil) && !/below/i.test(cibil)) p.creditScore = 650;

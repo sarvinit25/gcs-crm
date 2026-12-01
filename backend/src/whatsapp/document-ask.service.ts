@@ -45,7 +45,7 @@ export class DocumentAskService {
     });
     if (!lead) return null;
     const answer = (re: RegExp) => lead.answers.find((a) => re.test(a.label))?.value ?? "";
-    const setUp = `${answer(/set up/i)} ${answer(/^you are$/i)}`;
+    const setUp = `${answer(/set up|business entity/i)} ${answer(/^you are$/i)}`;
     const bucket = resolveChecklistBucket({
       isNRI: /\bnri\b/i.test(answer(/^you are$/i)),
       employmentType: lead.employmentType,

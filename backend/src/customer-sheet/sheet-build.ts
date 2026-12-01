@@ -94,7 +94,7 @@ const PERSON_ROWS: Row[] = [
 const FINANCIAL_ROWS: Row[] = ["savingsDeposits", "otherProperties", "pfBalance", "insurancePolicies", "sharesValue", "vehicles", "creditCards", "firstProperty"].map(personal);
 const BUSINESS_ROWS: Row[] = [
   { key: "employmentType", label: "Occupation", of: (a) => words(a.employmentType) },
-  { key: "businessName", label: "Company / business name", of: (a) => a.employerName ?? "" },
+  { key: "businessName", label: "Company or business name", of: (a) => a.employerName ?? "" },
   { key: "constitution", label: "Constitution of business", of: (a) => words(a.constitution) },
   ...BUSINESS.map((f): Row => (f.type === "date" ? { key: f.key, label: f.label, of: (a) => date(bag(a.details)[f.key]) } : detail(f.key, f.label))),
 ];
@@ -106,16 +106,16 @@ const REQUIREMENT: { key: string; label: string; of: (app: SheetApplication) => 
   { key: "loanAmountRequired", label: "Loan amount required (Rs)", of: (a) => amount(a.requestedAmount) },
   { key: "loanTenure", label: "Tenure required (months)", of: (a) => text(a.tenureMonths) },
   { key: "loanPurpose", label: "Purpose of loan", of: (a) => a.purpose ?? "" },
-  { key: "lender", label: "Bank / NBFC", of: (a) => a.lender?.name ?? "" },
+  { key: "lender", label: "Bank or NBFC", of: (a) => a.lender?.name ?? "" },
   // what the customer or the team filled in about the facility, kept with the file
   ...REQUIREMENT_INPUTS.map((f) => ({ key: f.key, label: f.label, of: (a: SheetApplication) => text(bag(a.sheetProperty)[f.key]) })),
 ];
 
 export const DECLARATION =
-  "I/We confirm that the details given in this sheet are true and complete to the best of my/our knowledge, and agree that they may be shared with banks and NBFCs for assessing this loan application.";
+  "I or we confirm that the details given in this sheet are true and complete to the best of my or our knowledge, and agree that they may be shared with banks and NBFCs for assessing this loan application.";
 
 const LOAN_COLUMNS = [
-  { key: "loan.lender", label: "Bank / NBFC", width: 15 },
+  { key: "loan.lender", label: "Bank or NBFC", width: 15 },
   { key: "loan.security", label: LOAN[0]!.label, width: 24 },
   { key: "loan.borrower", label: "Borrower name", width: 17 },
   { key: "loan.amount", label: "Loan amount (Rs)", width: 11 },
@@ -133,14 +133,14 @@ const LOAN_COLUMNS = [
 export const EXTRA_COLUMNS = [
   { key: "loan.outstanding", label: "Outstanding amount", width: 11 },
   { key: "loan.monthsLeft", label: "Balance tenor (months)", width: 9 },
-  { key: "loan.closing", label: "To be closed / balance transfer", width: 11 },
+  { key: "loan.closing", label: "To be closed or transferred", width: 11 },
   { key: "loan.remarks", label: "Remarks", width: 16 },
   { key: "loan.rate", label: "Interest rate %", width: 8 },
   { key: "loan.accountNo", label: "Loan account number", width: 15 },
   { key: "loan.endDate", label: "EMI end date", width: 10 },
   { key: "loan.emisPaid", label: "EMIs paid", width: 7 },
   { key: "loan.delays", label: "Delays or bounces", width: 11 },
-  { key: "loan.secured", label: "Secured / unsecured", width: 10 },
+  { key: "loan.secured", label: "Secured or unsecured", width: 10 },
 ];
 
 /** A column the team named themselves: "custom:Foreclosure charges". No commas, as the chosen list is sent comma-separated. */
@@ -168,8 +168,8 @@ export const CHOICES: Choice[] = [
   ...REQUIREMENT.map((r) => ({ key: r.key, label: r.label, group: "Loan requirement" })),
   ...PERSON_ROWS.map((r) => ({ key: r.key, label: r.label, group: "Personal details" })),
   ...FINANCIAL_ROWS.map((r) => ({ key: r.key, label: r.label, group: "Financial details" })),
-  ...BUSINESS_ROWS.filter((r) => !isBank(r.key)).map((r) => ({ key: r.key, label: r.label, group: "Employment / business details" })),
-  { key: "partners", label: "Partners / directors of the firm or company", group: "Partners / directors" },
+  ...BUSINESS_ROWS.filter((r) => !isBank(r.key)).map((r) => ({ key: r.key, label: r.label, group: "Employment and business details" })),
+  { key: "partners", label: "Partners and directors of the firm or company", group: "Partners and directors" },
   ...BUSINESS_ROWS.filter((r) => isBank(r.key)).map((r) => ({ key: r.key, label: r.label, group: "Bank accounts" })),
   { key: "references", label: "Personal references", group: "References" },
   { key: "tradeReferences", label: "Business references (self-employed)", group: "References" },
@@ -229,7 +229,7 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
   const businessRows = BUSINESS_ROWS.filter((r) => want.has(r.key) && !isBank(r.key));
   const moreBusiness = customIn(chosen, "business");
   if (businessRows.length || moreBusiness.length) {
-    heading("Employment / business details");
+    heading("Employment and business details");
     who();
     for (const r of businessRows) perPerson(r.label, r.of);
     for (const c of moreBusiness) perPerson(c.label, ofPerson(c.key));
@@ -241,20 +241,18 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
     for (const r of bankRows) perPerson(r.label, r.of);
   }
 
-  const known = new Set(people.map((p) => p.id));
   if (want.has("references")) {
+    // References belong to the application, not to each applicant: two are asked for the whole file, however many apply.
     heading("Personal references");
-    who();
-    // A reference noted against nobody belongs to the main applicant.
-    const of = (i: number) => app.references.filter((r) => r.kind !== "TRADE" && (r.applicantId && known.has(r.applicantId) ? r.applicantId === people[i]?.id : i === 0));
-    const most = Math.max(2, ...people.map((_, i) => of(i).length));
-    for (let n = 0; n < most; n++) {
-      perPerson(`Reference ${n + 1}: name`, (_, i) => of(i)[n]?.name ?? "");
-      perPerson("Relationship", (_, i) => of(i)[n]?.relation ?? "");
-      perPerson("Years known", (_, i) => of(i)[n]?.yearsKnown ?? "");
-      perPerson("Occupation", (_, i) => of(i)[n]?.occupation ?? "");
-      perPerson("Mobile number", (_, i) => of(i)[n]?.phone ?? "");
-      perPerson("Address", (_, i) => of(i)[n]?.address ?? "");
+    const personal = app.references.filter((r) => r.kind !== "TRADE");
+    for (let n = 0; n < Math.max(2, personal.length); n++) {
+      const r = personal[n];
+      wide(`Reference ${n + 1}: name`, r?.name ?? "");
+      wide("Relationship", r?.relation ?? "");
+      wide("Years known", r?.yearsKnown ?? "");
+      wide("Occupation", r?.occupation ?? "");
+      wide("Mobile number", r?.phone ?? "");
+      wide("Address", r?.address ?? "");
     }
   }
 
@@ -273,7 +271,7 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
       wide(`Reference ${n + 1}: name`, trade[n]?.name ?? "");
       wide("Relationship", trade[n]?.relation ?? "");
       wide("Years known", trade[n]?.yearsKnown ?? "");
-      wide("Occupation / business", trade[n]?.occupation ?? "");
+      wide("Occupation or business", trade[n]?.occupation ?? "");
       wide("Mobile number", trade[n]?.phone ?? "");
       wide("Address", trade[n]?.address ?? "");
     }
@@ -313,7 +311,7 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
       landscape: true,
       widths: [6, ...cols.map((c) => c.w)],
       rows: [
-        [{ text: "Partners / directors details (for a partnership firm, LLP, private or public limited company, HUF or trust)", span: cols.length + 1, bold: true, fill: "head" }],
+        [{ text: "Partners and directors details (for a partnership firm, LLP, private or public limited company, HUF or trust)", span: cols.length + 1, bold: true, fill: "head" }],
         [{ text: "No.", bold: true, fill: "mark", align: "center" }, ...cols.map((c): Cell => ({ text: c.f.label, bold: true, fill: "mark", align: "center" }))],
         ...Array.from({ length: Math.max(3, parties.length) }, (_, n): Cell[] => [{ text: String(n + 1), align: "center" }, ...cols.map((c): Cell => ({ text: parties[n] ? value(parties[n]!, c.f.key) : "" }))]),
       ],

@@ -13,7 +13,7 @@ type Loan = { id?: string; lenderName: string; loanType: string; emi: string; ap
 
 const EXTRA_GROUP = "Extra loan columns";
 /** The parts of the sheet a team column can be added to. "" is the loan table. */
-const SEGMENTS: Record<string, string> = { "Loan requirement": "requirement", "Personal details": "personal", "Financial details": "personal", "Employment / business details": "business", "Bank accounts": "business", References: "references", "Property offered as security": "property", "Existing loans": "" };
+const SEGMENTS: Record<string, string> = { "Loan requirement": "requirement", "Personal details": "personal", "Financial details": "personal", "Employment and business details": "business", "Bank accounts": "business", References: "references", "Property offered as security": "property", "Existing loans": "" };
 const keyFor = (segment: string, label: string) => (segment ? `custom@${segment}:${label}` : `custom:${label}`);
 const isOwn = (k: string) => k.startsWith("custom:") || k.startsWith("custom@");
 const ownLabel = (k: string) => k.slice(k.indexOf(":") + 1);
@@ -335,7 +335,7 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
         {v.applicants.map((a, i) => (
           <div key={a.id} className="space-y-2">
             <p className={title}>{a.name} ({a.isPrimary ? "applicant" : "co-applicant"})</p>
-            {([["Personal details", personalOnly, true], ["Financial details", financial, false], ["Employment / business details", businessOnly, false], ["Bank accounts", banks, false]] as [string, typeof personal, boolean][]).map(([title, fields, open]) => (
+            {([["Personal details", personalOnly, true], ["Financial details", financial, false], ["Employment and business details", businessOnly, false], ["Bank accounts", banks, false]] as [string, typeof personal, boolean][]).map(([title, fields, open]) => (
               <div key={title}>{fold(title, open && i === 0, <SheetInputs fields={fields} values={a.details} onChange={(details) => setV({ ...v, applicants: v.applicants.map((x, j) => (j === i ? { ...x, details } : x)) })} />)}</div>
             ))}
           </div>
@@ -345,7 +345,7 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
           <SheetInputs fields={requirement} values={v.property} onChange={(p) => setV({ ...v, property: p })} />
         </div>
         <div className="space-y-2">
-          <p className={title}>Partners / directors (firm or company)</p>
+          <p className={title}>Partners and directors (firm or company)</p>
           <p className="text-[12px] text-muted">For a partnership firm, LLP, private or public limited company, HUF or trust. Leave empty for a proprietor or a salaried person.</p>
           <SheetParties fields={party} parties={v.parties} onChange={(parties) => setV({ ...v, parties })} />
         </div>
@@ -364,7 +364,6 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
                   <option value="TRADE">Trade reference</option>
                 </select>
               </label>
-              {who(r.applicantId, (applicantId) => setRef(i, { applicantId }))}
               <input className="field" placeholder="Name" required value={r.name} onChange={(e) => setRef(i, { name: e.target.value })} />
               <input className="field" placeholder="Mobile number" required inputMode="numeric" maxLength={10} value={r.phone} onChange={(e) => setRef(i, { phone: e.target.value.replace(/\D/g, "") })} />
               <RelationField value={r.relation} onChange={(relation) => setRef(i, { relation })} />

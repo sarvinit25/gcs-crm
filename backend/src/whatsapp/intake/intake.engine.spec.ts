@@ -114,12 +114,12 @@ describe("checkAnswer", () => {
   const slug = "education-infrastructure-loan";
 
   it("accepts a choice in any case and by its start", () => {
-    const f = field(slug, "yearsRunning");
-    expect(checkAnswer(f, "more than 5 years")).toEqual({ ok: true, value: "More than 5 years" });
-    expect(checkAnswer(f, "Less than 3")).toEqual({ ok: true, value: "Less than 3 years" });
+    const f = field(slug, "studentStrength");
+    expect(checkAnswer(f, "more than 400")).toEqual({ ok: true, value: "More than 400" });
+    expect(checkAnswer(f, "Less than 200")).toEqual({ ok: true, value: "Less than 200" });
   });
   it("refuses a choice that is not on the list, saying what is allowed", () => {
-    const r = checkAnswer(field(slug, "yearsRunning"), "yesterday");
+    const r = checkAnswer(field(slug, "studentStrength"), "yesterday");
     expect(r.ok).toBe(false);
   });
   it("keeps free wording as 'Other (...)' where the question has an Other", () => {
