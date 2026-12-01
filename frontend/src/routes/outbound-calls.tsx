@@ -4,7 +4,6 @@ import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, PhoneOutgoing, Trash
 import clsx from "clsx";
 import { api, tokenStore } from "../lib/api";
 import { formatDateTime } from "../lib/format";
-import { PageHeader } from "../components/app-shell";
 
 type Verdict = "READY" | "INVALID" | "DUPLICATE" | "DO_NOT_CALL" | "RECENT";
 type Row = { name?: string; phone: string; city?: string; product?: string; amount?: number; digits: string | null; verdict: Verdict; why: string; alreadyALead: boolean };
@@ -77,7 +76,8 @@ function BatchRow({ b }: { b: Batch }) {
   );
 }
 
-export function OutboundCallsPage() {
+/** The outbound half of the Telecaller page: upload a list, check it, send it to the dialler, and follow each list. */
+export function OutboundPanel() {
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -105,7 +105,6 @@ export function OutboundCallsPage() {
 
   return (
     <>
-      <PageHeader title="Outbound calls" subtitle="Upload a list of numbers: the AI phone agent calls them, talks about our loans and notes what each person needs" />
       <div className="space-y-5 px-6 py-5">
         {status.data && !status.data.configured && (
           <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-900">
