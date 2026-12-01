@@ -206,6 +206,8 @@ export function cleanProgram(raw: unknown): Program | null {
 }
 
 export const MAX_PROGRAMS = 40;
+/** The longest a policy's notes may be: room for many flyers' terms. */
+export const MAX_NOTES = 12000;
 export function cleanPrograms(raw: unknown): Program[] {
   const seen = new Set<string>();
   const out: Program[] = [];

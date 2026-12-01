@@ -1,5 +1,5 @@
 import { cleanPrograms, mergePrograms } from "../lender-policies/policy-extras";
-import { bestLender, dropFalseMinimums, mergeOffers, normalizeExtraction } from "./offer-extraction";
+import { bestLender, dropFalseMinimums, mergeIntoPolicy, mergeOffers, normalizeExtraction } from "./offer-extraction";
 
 const slugs = new Set(["home-loan"]);
 const read = (offers: object[], contacts: object[] = []) => normalizeExtraction({ kind: "LENDER_OFFER", lenderName: "Jio Credit Ltd.", offers, contacts }, slugs);
@@ -69,5 +69,16 @@ describe("a reading stored before newer fields existed", () => {
     const old = { scheme: "RTR", productSlug: "home-loan", maxAmount: 30000000, employmentTypes: [], cities: [], documents: [] } as never;
     const [p] = mergeOffers([old]).policies;
     expect([p!.minAmount, p!.maxAmount, p!.minAge, p!.conditions]).toEqual([null, 30000000, null, {}]);
+  });
+});
+
+describe("a second flyer on a policy that already has long notes", () => {
+  const draft = mergeOffers([{ scheme: "LAP", productSlug: "home-loan", notes: "FOIR 85% up to 3 Cr " + "x".repeat(600), employmentTypes: [], cities: [], documents: [] } as never]).policies[0]!;
+  const held = (notes: string) => ({ minAmount: null, maxAmount: null, minRate: null, maxRate: null, minTenureMonths: null, maxTenureMonths: null, rateType: null, processingFee: null, specialScheme: null, employmentTypes: [], cities: [], gstRequired: false, allIndia: false, minCreditScore: null, notes, minAge: null, maxAgeAtMaturity: null, minAnnualTurnover: null, minBusinessVintageMonths: null, hasFoir: false, programs: [], conditions: {} });
+  it("still gets the new terms", () => {
+    expect(String(mergeIntoPolicy(held("y".repeat(900)), draft, "2026-12-01").fields.notes)).toContain("FOIR 85%");
+  });
+  it("says so when there is no room left", () => {
+    expect(mergeIntoPolicy(held("y".repeat(11900)), draft, "2026-12-01").changes.join()).toContain("NOT ADDED");
   });
 });

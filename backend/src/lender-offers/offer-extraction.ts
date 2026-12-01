@@ -1,5 +1,5 @@
 import { cleanSheet, type SheetData } from "../lender-policies/policy-sheet-schema";
-import { cleanConditions, cleanPrograms, cleanTables, commonConditions, conditionsText, mergeConditions, mergePrograms, type Conditions, type Conflict, type Program, type ProgramTable } from "../lender-policies/policy-extras";
+import { MAX_NOTES, cleanConditions, cleanPrograms, cleanTables, commonConditions, conditionsText, mergeConditions, mergePrograms, type Conditions, type Conflict, type Program, type ProgramTable } from "../lender-policies/policy-extras";
 
 // What a flyer, poster or forwarded message says about a lender, as plain data. The AI only reads; everything it returns
 // passes through `normalizeExtraction` here, so a bad or invented value is dropped before a person ever sees it.
@@ -191,7 +191,7 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
     documents: list(raw.documents, 20, 120),
     charges: text(raw.charges, 300),
     turnaround: text(raw.turnaround, 120),
-    notes: text(raw.notes, 500),
+    notes: text(raw.notes, 1500),
     ...ageAndMore(raw),
   };
 }
@@ -385,7 +385,7 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       })
       .filter(Boolean)
       .join(" | ")
-      .slice(0, 1000);
+      .slice(0, 4000);
     // Several schemes can disagree (one says "1 crore", another "up to 60 lakh"): a minimum above the maximum is dropped.
     const amountLowStated = group.reduce<number | null>((a, g) => lo(a, g.minAmount), null);
     // A requirement is stated for the loan type only when EVERY scheme states it. If one scheme says nothing, its requirement is
@@ -552,9 +552,12 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
   }
   if (draft.notes && !squash(existing.notes ?? "").includes(squash(draft.notes))) {
     const next = [existing.notes, `From flyer ${today}: ${draft.notes}`].filter(Boolean).join("\n");
-    if (next.length <= 1000) {
+    if (next.length <= MAX_NOTES) {
       fields.notes = next;
       changes.push("new notes from the flyer (schemes, charges, documents)");
+    } else {
+      // Never dropped silently: the person is told, and the flyer stays with the reading.
+      changes.push("NOT ADDED: this flyer's notes, because the policy's notes are full. Shorten them and add the new terms by hand");
     }
   }
   return { fields, changes, conflicts: progs.conflicts };

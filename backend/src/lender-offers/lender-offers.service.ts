@@ -280,7 +280,7 @@ export class LenderOffersService {
     const merged0 = mergeOffers(x.offers);
     const skipped = merged0.skipped + merged0.empty;
     // The date the flyer says the offer holds till goes into each policy's notes, so nobody takes it for open-ended.
-    const policies = merged0.policies.map((p) => (x.validTill ? { ...p, notes: [p.notes, `offer valid till ${x.validTill}`].filter(Boolean).join("; ").slice(0, 900) } : p));
+    const policies = merged0.policies.map((p) => (x.validTill ? { ...p, notes: [p.notes, `offer valid till ${x.validTill}`].filter(Boolean).join("; ").slice(0, 4000) } : p));
     if (!policies.length && !Object.keys(x.sheet ?? {}).length) throw new BadRequestException("There is nothing here to add: no product has a loan type we offer together with figures or conditions to record. Pick a loan type for each product, or fill in what the page says.");
 
     const lender = await this.resolveLender(body, x);
@@ -384,7 +384,7 @@ export class LenderOffersService {
     if (p.foirPct !== null) out.foirBands = [{ upTo: null, value: p.foirPct }];
     if (p.programs.length) out.programs = p.programs;
     if (Object.keys(p.conditions).length) out.conditions = p.conditions;
-    if (p.notes) out.notes = `From flyer ${TODAY()}: ${p.notes}`.slice(0, 1000);
+    if (p.notes) out.notes = `From flyer ${TODAY()}: ${p.notes}`.slice(0, 5000);
     return out;
   }
 

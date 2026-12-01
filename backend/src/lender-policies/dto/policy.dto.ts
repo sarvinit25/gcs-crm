@@ -63,7 +63,7 @@ export class PolicyFieldsDto {
 
   @IsOptional() @IsBoolean() allIndia?: boolean;
   @apply(list()) cities?: string[];
-  @IsOptional() @IsString() @Length(0, 1000) notes?: string | null;
+  @IsOptional() @IsString() @Length(0, 12000) notes?: string | null;
 }
 
 export class CreatePolicyDto extends PolicyFieldsDto {
