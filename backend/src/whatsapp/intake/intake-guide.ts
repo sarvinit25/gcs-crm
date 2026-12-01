@@ -1248,24 +1248,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -1614,91 +1596,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "choice",
@@ -1811,20 +1708,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "15 to 20 years",
      "More than 20 years"
     ]
-   },
-   {
-    "key": "vintage",
-    "label": "How long have you been repaying it?",
-    "kind": "choice",
-    "section": "About the loan you have today",
-    "options": [
-     "Less than 1 year",
-     "1 to 2 years",
-     "2 to 3 years",
-     "3 to 5 years",
-     "More than 5 years"
-    ],
-    "help": "Most lenders want at least a year of EMIs paid before they take a loan over."
    },
    {
     "key": "track",
@@ -2910,24 +2793,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -3054,6 +2919,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -3145,91 +3135,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -4418,24 +4323,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -4740,129 +4627,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ],
     "showWhen": {
      "key": "ownsOtherProperty",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "hasRentalIncome",
-    "label": "Do you receive any rent?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "rentalProperty",
-    "label": "Is the rent from a property you already own, or one you plan to buy?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "One I already own",
-     "One I plan to buy"
-    ],
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "rentalMonthly",
-    "label": "Rent you receive every month",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -5958,24 +5722,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -6280,129 +6026,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ],
     "showWhen": {
      "key": "ownsOtherProperty",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "hasRentalIncome",
-    "label": "Do you receive any rent?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "rentalProperty",
-    "label": "Is the rent from a property you already own, or one you plan to buy?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "One I already own",
-     "One I plan to buy"
-    ],
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "rentalMonthly",
-    "label": "Rent you receive every month",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -6988,24 +6611,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -7132,6 +6737,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -7185,129 +6915,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ],
     "showWhen": {
      "key": "ownsOtherProperty",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "hasRentalIncome",
-    "label": "Do you receive any rent?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "rentalProperty",
-    "label": "Is the rent from a property you already own, or one you plan to buy?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "One I already own",
-     "One I plan to buy"
-    ],
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "rentalMonthly",
-    "label": "Rent you receive every month",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -7395,25 +7002,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Self-Employed"
     ],
     "required": true
-   },
-   {
-    "key": "constitution",
-    "label": "How is your business or practice set up?",
-    "kind": "choice",
-    "section": "About the property you would offer as security",
-    "options": [
-     "Professional (doctor, CA, architect, etc.)",
-     "Proprietorship",
-     "Partnership or LLP",
-     "Private limited company",
-     "Limited company"
-    ],
-    "showWhen": {
-     "key": "applicantType",
-     "values": [
-      "Self-Employed"
-     ]
-    }
    },
    {
     "key": "purposeBusiness",
@@ -7833,17 +7421,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Average amount that comes into the account every month",
     "kind": "amount",
     "section": "Your banking"
-   },
-   {
-    "key": "chequeReturns",
-    "label": "Any cheque returns or missed instalments in the last 6 months?",
-    "kind": "choice",
-    "section": "Your banking",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often"
-    ]
    },
    {
     "key": "employerType",
@@ -8555,24 +8132,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -8699,6 +8258,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -8752,129 +8436,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ],
     "showWhen": {
      "key": "ownsOtherProperty",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "hasRentalIncome",
-    "label": "Do you receive any rent?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "rentalProperty",
-    "label": "Is the rent from a property you already own, or one you plan to buy?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "One I already own",
-     "One I plan to buy"
-    ],
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "rentalMonthly",
-    "label": "Rent you receive every month",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -9569,24 +9130,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -9713,6 +9256,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -9804,91 +9472,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -10841,24 +10424,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -10985,6 +10550,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -11076,91 +10766,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -12040,6 +11645,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -12131,91 +11861,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -12727,24 +12372,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -12871,6 +12498,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -12962,91 +12714,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -13258,27 +12925,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
-   },
-   {
-    "key": "accountAge",
-    "label": "Has your business account been in use for at least 6 months?",
-    "kind": "choice",
-    "section": "Your banking and income",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "audited",
-    "label": "Do you have audited or CA-certified statements for the last 2 to 3 years?",
-    "kind": "choice",
-    "section": "Your banking and income",
-    "options": [
-     "Yes, all years",
-     "Some years",
-     "No"
-    ]
    },
    {
     "key": "gstRegistered",
@@ -13622,24 +13268,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -13766,6 +13394,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -13857,91 +13610,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -14507,24 +14175,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -14651,6 +14301,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -14742,91 +14517,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -15153,22 +14843,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "required": true
    },
    {
-    "key": "nature",
-    "label": "What does your business do?",
-    "kind": "choice",
-    "section": "About your business",
-    "options": [
-     "Manufacturing",
-     "Trading or distribution",
-     "Retail",
-     "Services",
-     "Export or import",
-     "Construction",
-     "Healthcare",
-     "Other"
-    ]
-   },
-   {
     "key": "vintage",
     "label": "How long has the business been running?",
     "kind": "choice",
@@ -15490,24 +15164,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -15634,6 +15290,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -15725,91 +15506,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -16070,17 +15766,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Other"
      ]
     }
-   },
-   {
-    "key": "audited",
-    "label": "Do you have audited or CA-certified statements for the last 2 to 3 years?",
-    "kind": "choice",
-    "section": "Accounts and turnover",
-    "options": [
-     "Yes, all years",
-     "Some years",
-     "No"
-    ]
    },
    {
     "key": "gstRegistered",
@@ -16380,24 +16065,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -16524,6 +16191,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -16615,91 +16407,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -17026,17 +16733,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
-    "key": "audited",
-    "label": "Are your accounts audited?",
-    "kind": "choice",
-    "section": "Accounts and turnover",
-    "options": [
-     "Yes",
-     "Not yet",
-     "No"
-    ]
-   },
-   {
     "key": "gstRegistered",
     "label": "Is your business registered under GST?",
     "kind": "choice",
@@ -17298,24 +16994,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -17442,6 +17120,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -17533,91 +17336,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -17720,25 +17438,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Self-Employed"
     ],
     "required": true
-   },
-   {
-    "key": "constitution",
-    "label": "How is your business or practice set up?",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Professional (doctor, CA, architect, etc.)",
-     "Proprietorship",
-     "Partnership or LLP",
-     "Private limited company",
-     "Limited company"
-    ],
-    "showWhen": {
-     "key": "applicantType",
-     "values": [
-      "Self-Employed"
-     ]
-    }
    },
    {
     "key": "maritalStatus",
@@ -17985,17 +17684,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Average amount that comes into the account every month",
     "kind": "amount",
     "section": "Your banking"
-   },
-   {
-    "key": "chequeReturns",
-    "label": "Any cheque returns or missed instalments in the last 6 months?",
-    "kind": "choice",
-    "section": "Your banking",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often"
-    ]
    },
    {
     "key": "employerType",
@@ -18707,24 +18395,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -18851,6 +18521,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -18942,91 +18737,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -19629,24 +19339,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -19773,6 +19465,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -19864,91 +19681,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -20528,24 +20260,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -20672,6 +20386,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -20763,91 +20602,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -21420,24 +21174,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -21564,6 +21300,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -21661,91 +21522,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "choice",
@@ -21837,65 +21613,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "required": true
    },
    {
-    "key": "constitution",
-    "label": "How is your business or practice set up?",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Professional (doctor, CA, architect, etc.)",
-     "Proprietorship",
-     "Partnership or LLP",
-     "Private limited company",
-     "Limited company"
-    ],
-    "showWhen": {
-     "key": "applicantType",
-     "values": [
-      "Self-Employed"
-     ]
-    }
-   },
-   {
-    "key": "nature",
-    "label": "What does your business do?",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Manufacturing",
-     "Trading or distribution",
-     "Retail",
-     "Services",
-     "Export or import",
-     "Construction",
-     "Healthcare",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "applicantType",
-     "values": [
-      "Self-Employed"
-     ]
-    }
-   },
-   {
-    "key": "vintage",
-    "label": "Years since the institution / business started",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ],
-    "showWhen": {
-     "key": "applicantType",
-     "values": [
-      "Self-Employed"
-     ]
-    }
-   },
-   {
     "key": "maritalStatus",
     "label": "Marital status",
     "kind": "choice",
@@ -21984,39 +21701,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Average amount that comes into the account every month",
     "kind": "amount",
     "section": "Your bank account"
-   },
-   {
-    "key": "chequeReturns",
-    "label": "Any cheque returns or missed instalments in the last 6 months?",
-    "kind": "choice",
-    "section": "Your bank account",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often"
-    ]
-   },
-   {
-    "key": "adverse",
-    "label": "Any overdue or adverse remark on your present credit facilities?",
-    "kind": "choice",
-    "section": "Your bank account",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "adverseNote",
-    "label": "Please give brief details",
-    "kind": "text",
-    "section": "Your bank account",
-    "showWhen": {
-     "key": "adverse",
-     "values": [
-      "Yes"
-     ]
-    }
    },
    {
     "key": "employerType",
@@ -22884,24 +22568,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -23028,6 +22694,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -23119,91 +22910,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -24448,24 +24154,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -24592,6 +24280,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -24683,91 +24496,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -25700,24 +25428,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -25844,6 +25554,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -25935,91 +25770,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -26999,24 +26749,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -27143,6 +26875,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -27234,91 +27091,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -28357,24 +28129,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -28501,6 +28255,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -28592,91 +28471,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -29250,24 +29044,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any late or missed repayments or cheque returns in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Roughly what is the owner's or promoters' CIBIL score?",
     "kind": "choice",
@@ -29394,6 +29170,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -29485,91 +29386,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -30055,24 +29871,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -30199,6 +29997,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -30290,91 +30213,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -30915,24 +30753,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "latePayments",
-    "label": "Any delay or default in EMI or card payments in the last 12 months?",
-    "kind": "choice",
-    "section": "Your existing loans and credit",
-    "options": [
-     "No",
-     "Yes, once or twice",
-     "Yes, more often",
-     "Not sure"
-    ],
-    "showWhen": {
-     "key": "hasLoans",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
     "key": "cibilKnown",
     "label": "Your approximate CIBIL score",
     "kind": "choice",
@@ -31059,6 +30879,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -31150,91 +31095,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]
@@ -31644,6 +31504,131 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicant",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantRelation",
+    "label": "Relationship of the co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantMobile",
+    "label": "Co-applicant's mobile number",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantWork",
+    "label": "Occupation of the co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantIncome",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "coApplicantEmi",
+    "label": "EMIs the co-applicant already pays every month",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicantWork",
+     "values": [
+      "Salaried",
+      "Runs a business",
+      "Practises a profession",
+      "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -31735,91 +31720,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarner",
-    "label": "Is there another earning member whose income should be counted?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Yes",
-     "No"
-    ]
-   },
-   {
-    "key": "extraEarnerRelation",
-    "label": "Relationship of that person with you",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Spouse",
-     "Father",
-     "Mother",
-     "Brother",
-     "Sister",
-     "Son",
-     "Daughter",
-     "Business partner",
-     "Other"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerAge",
-    "label": "Their age",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerWork",
-    "label": "Are they salaried or self-employed?",
-    "kind": "choice",
-    "section": "More about your finances",
-    "options": [
-     "Salaried",
-     "Self-employed"
-    ],
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerEmployer",
-    "label": "Their company, or business name",
-    "kind": "text",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
-     "values": [
-      "Yes"
-     ]
-    }
-   },
-   {
-    "key": "extraEarnerIncome",
-    "label": "Their monthly income, or net profit if they run a business",
-    "kind": "amount",
-    "section": "More about your finances",
-    "showWhen": {
-     "key": "extraEarner",
      "values": [
       "Yes"
      ]

@@ -74,7 +74,7 @@ export function incomeTypeSeed(loan: IntakeLoan, applicant: string | null | unde
 
 /** What "what describes you best" already answers about how the business is set up, where only one choice can be meant. */
 export function constitutionSeed(loan: IntakeLoan, applicant: string | null | undefined): { key: string; value: string } | null {
-  const field = loan.fields.find((f) => f.key === "constitution");
+  const field = loan.fields.find((f) => f.key === "constitution" || f.key === "entityType");
   const who = applicant?.trim().toLowerCase();
   const want = who === "proprietor" ? /proprietor/i : who === "partner" ? /^partnership/i : who === "professional" ? /professional/i : null;
   if (!field || !want) return null;
