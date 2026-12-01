@@ -1,3 +1,4 @@
+import { RelationField } from "../components/relation-field";
 import { withNote } from "../lib/other-label";
 import { LogoMark } from "../components/logo";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import {
   type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
 import type { SheetDefinitions } from "../lib/customer-sheet";
-import { SheetInputs, SheetLoans, SheetPeople } from "../components/sheet-inputs";
+import { SheetInputs, SheetLoans, SheetParties, SheetPeople } from "../components/sheet-inputs";
 import { choiceOf, offersOther } from "../lib/other";
 import { OtherInput } from "../components/other-input";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
@@ -352,6 +353,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
             </Extra>
             <Extra title="Is someone applying with you? Add a co-applicant (optional)">
+              <p className="mb-2 text-[12px] text-muted">Choose how they are related to you in the first box: father, mother, brother, sister, spouse and so on.</p>
               <SheetPeople fields={[...view.sheetFields.coApplicant, ...view.sheetFields.personal, ...view.sheetFields.business]} people={values.sheet.coApplicants} onChange={(coApplicants) => set("sheet", { ...values.sheet, coApplicants })} />
             </Extra>
           </>
@@ -400,6 +402,12 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 <SheetInputs fields={view.sheetFields.business} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
               </Extra>
             )}
+            {(values.employmentType === "SELF_EMPLOYED" || values.employmentType === "BUSINESS") && values.constitution !== "PROPRIETORSHIP" && (
+              <Extra title="Partners or directors of your firm or company (optional)">
+                <p className="mb-2 text-[12px] text-muted">For a partnership firm, LLP, private or public limited company, HUF or trust, the bank asks for each partner or director.</p>
+                <SheetParties fields={view.sheetFields.party} parties={values.sheet.parties} onChange={(parties) => set("sheet", { ...values.sheet, parties })} />
+              </Extra>
+            )}
             <Field label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
               <input className="field" inputMode="numeric" value={values.monthlyIncome} onChange={(e) => set("monthlyIncome", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("monthlyIncome")} />
             </Field>
@@ -420,6 +428,9 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <Field label="What is the loan for? (optional)">
               <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} />
             </Field>
+            <Extra title="About the loan, in the bank's words (optional)">
+              <SheetInputs fields={view.sheetFields.requirement} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            </Extra>
             <Extra title="Property being mortgaged or bought, if any (optional)">
               <SheetInputs fields={view.sheetFields.property} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
             </Extra>
@@ -452,15 +463,15 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                   </select>
                 </Field>
                 {(["name", "phone", "relation", "address"] as const).map((k) => (
-                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How do they know you? (optional)", address: "Address (optional)" }[k]}>
-                    <input
+                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How are they related to you, or how do they know you? (optional)", address: "Address (optional)" }[k]}>
+                    {k === "relation" ? <RelationField value={r.relation ?? ""} onChange={(relation) => set("references", values.references.map((x, j) => (j === i ? { ...x, relation } : x)))} /> : <input
                       className="field"
                       value={r[k]}
                       inputMode={k === "phone" ? "numeric" : undefined}
                       maxLength={k === "phone" ? 10 : undefined}
                       onChange={(e) => set("references", values.references.map((x, j) => (j === i ? { ...x, [k]: k === "phone" ? e.target.value.replace(/\D/g, "") : e.target.value } : x)))}
                       onBlur={() => touch("references")}
-                    />
+                    />}
                   </Field>
                 ))}
               </div>

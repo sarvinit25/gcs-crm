@@ -1,3 +1,4 @@
+import { RelationField } from "./relation-field";
 import { SelectWithOther } from "./select-with-other";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -304,11 +305,7 @@ export function NewApplicationWizard({
           <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
             Co-Applicant (optional)
           </p>
-          <input
-            name="coApplicantRelation"
-            placeholder="Relation to primary applicant (e.g. Spouse, Father)"
-            className="field mb-2.5"
-          />
+          <div className="mb-2.5"><RelationField name="coApplicantRelation" label="Relation to the primary applicant" /></div>
           <ApplicantFields prefix="coApplicant" />
           {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={coDetails} onChange={setCoDetails} />}
         </div>
@@ -379,7 +376,7 @@ export function NewApplicationWizard({
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 <input name={`reference${i}Name`} placeholder={`Reference ${i} name`} className="field" />
                 <input name={`reference${i}Phone`} placeholder="Phone" className="field" />
-                <input name={`reference${i}Relation`} placeholder="Relation" className="field" />
+                <RelationField name={`reference${i}Relation`} />
                 <input name={`reference${i}Address`} placeholder="Address" className="field" />
               </div>
             ))}

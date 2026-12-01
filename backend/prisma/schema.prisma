@@ -754,6 +754,8 @@ model Application {
   portalShared String[] @default([])
   /// The mortgage property: address and values, for the customer details sheet.
   sheetProperty Json?
+  /// Partners, directors or other key persons of the applicant firm or company, as the banks ask for them.
+  sheetParties  Json?
   archivedAt DateTime?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -836,6 +838,9 @@ model Reference {
   kind          String      @default("PERSONAL")
   /// Whose reference it is; blank means the main applicant.
   applicantId   String?
+  /// How many years they have known the applicant, and what they do (the banks ask both).
+  yearsKnown    String?
+  occupation    String?
 
   @@index([applicationId])
 }

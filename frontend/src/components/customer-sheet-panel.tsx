@@ -1,17 +1,19 @@
+
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, FileText, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { api, tokenStore } from "../lib/api";
 import type { SheetDefinitions, SheetValues } from "../lib/customer-sheet";
 import { Modal } from "./modal";
-import { SheetInputs } from "./sheet-inputs";
+import { SheetInputs, SheetParties } from "./sheet-inputs";
+import { RelationField } from "./relation-field";
 import { ask } from "./confirm";
 
 type Loan = { id?: string; lenderName: string; loanType: string; emi: string; applicantId: string; details: SheetValues; extra?: SheetValues };
 
 const EXTRA_GROUP = "Extra loan columns";
 /** The parts of the sheet a team column can be added to. "" is the loan table. */
-const SEGMENTS: Record<string, string> = { "Loan requirement": "requirement", "Personal details": "personal", "Employment / business details": "business", References: "references", "Property offered as security": "property", "Existing loans": "" };
+const SEGMENTS: Record<string, string> = { "Loan requirement": "requirement", "Personal details": "personal", "Financial details": "personal", "Employment / business details": "business", "Bank accounts": "business", References: "references", "Property offered as security": "property", "Existing loans": "" };
 const keyFor = (segment: string, label: string) => (segment ? `custom@${segment}:${label}` : `custom:${label}`);
 const isOwn = (k: string) => k.startsWith("custom:") || k.startsWith("custom@");
 const ownLabel = (k: string) => k.slice(k.indexOf(":") + 1);
@@ -34,8 +36,8 @@ function AddColumn({ name, onAdd }: { name: string; onAdd: (label: string) => vo
     </span>
   );
 }
-type Ref = { name: string; phone: string; relation: string; address: string; kind: "PERSONAL" | "TRADE"; applicantId: string };
-type Editable = { applicants: { id: string; name: string; isPrimary: boolean; details: SheetValues }[]; property: SheetValues; loans: Loan[]; references: Ref[] };
+type Ref = { name: string; phone: string; relation: string; address: string; yearsKnown: string; occupation: string; kind: "PERSONAL" | "TRADE"; applicantId: string };
+type Editable = { applicants: { id: string; name: string; isPrimary: boolean; details: SheetValues }[]; property: SheetValues; parties: SheetValues[]; loans: Loan[]; references: Ref[] };
 type Sheet = Editable & {
   definitions: SheetDefinitions;
   choices: { key: string; label: string; group: string }[];
@@ -136,18 +138,18 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-navy">Customer details sheet (for the banker)</h2>
+        <h2 className="text-sm font-bold text-navy">Application form (for the banker)</h2>
         <button type="button" className="btn-ghost" onClick={() => setEditing(true)}>
           <Pencil className="h-4 w-4" /> Fill details
         </button>
       </div>
-      <p className="mt-1 text-[12px] text-muted">Made from what is already on this file. Use “Fill details” for anything still blank, then download and send it on WhatsApp or email.</p>
+      <p className="mt-1 text-[12px] text-muted">One full form, worded the way the banks word theirs, made from what is already on this file. Use “Fill details” for anything still blank, then download it, or customise it below for a particular bank.</p>
       {error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{error.message}</p>}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3">
         <div>
-          <p className="text-[13px] font-bold text-navy">Standard short form</p>
-          <p className="text-[12px] text-muted">Applicants, business, references, property and running loans.</p>
+          <p className="text-[13px] font-bold text-navy">Full application form</p>
+          <p className="text-[12px] text-muted">Loan requirement, applicants, employment or business, partners or directors, finances, bank accounts, references, property, running loans and the declaration.</p>
         </div>
         {buttons()}
       </div>
@@ -155,8 +157,8 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
       <div className="mt-3 rounded-lg border border-line p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[13px] font-bold text-navy">Customised form</p>
-            <p className="text-[12px] text-muted">Choose only what a particular bank or relationship manager wants.</p>
+            <p className="text-[13px] font-bold text-navy">Customise the form</p>
+            <p className="text-[12px] text-muted">Tick only what a particular bank or relationship manager wants, add your own lines, and save the list for that bank.</p>
           </div>
           <button type="button" className="btn-ghost" onClick={() => setCustom(!custom)}>{custom ? "Close" : "Choose details"}</button>
         </div>
@@ -281,7 +283,7 @@ function Extras({ applicationId, loans, columns, format, onClose, onSaved }: { a
 
 function Editor({ applicationId, sheet, onClose }: { applicationId: string; sheet: Sheet; onClose: () => void }) {
   const client = useQueryClient();
-  const [v, setV] = useState<Editable>({ applicants: sheet.applicants, property: sheet.property, loans: sheet.loans, references: sheet.references });
+  const [v, setV] = useState<Editable>({ applicants: sheet.applicants, property: sheet.property, parties: sheet.parties ?? [], loans: sheet.loans, references: sheet.references });
   const save = useMutation({
     mutationFn: () =>
       api<Sheet>(`/applications/${applicationId}/sheet`, {
@@ -289,6 +291,7 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
         body: JSON.stringify({
           applicants: v.applicants.map((a) => ({ id: a.id, details: a.details })),
           property: v.property,
+          parties: v.parties,
           loans: v.loans.map((l) => ({ ...l, applicantId: l.applicantId || undefined })),
           references: v.references.filter((r) => r.name.trim() || r.phone).map((r) => ({ ...r, applicantId: r.applicantId || undefined })),
         }),
@@ -300,7 +303,20 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
     },
   });
   const title = "text-[12px] font-bold tracking-wide text-gold-dark uppercase";
-  const { personal, business, property, loan } = sheet.definitions;
+  const { personal, business, property, loan, requirement, party } = sheet.definitions;
+  // The long lists are split the way the banks' forms split them, and folded away until needed.
+  const FINANCIAL = ["savingsDeposits", "otherProperties", "pfBalance", "insurancePolicies", "sharesValue", "vehicles", "creditCards", "firstProperty"];
+  const BANK = /^bank\d/;
+  const personalOnly = personal.filter((f) => !FINANCIAL.includes(f.key));
+  const financial = personal.filter((f) => FINANCIAL.includes(f.key));
+  const businessOnly = business.filter((f) => !BANK.test(f.key));
+  const banks = business.filter((f) => BANK.test(f.key));
+  const fold = (title: string, open: boolean, children: React.ReactNode) => (
+    <details open={open} className="rounded-lg border border-line p-3">
+      <summary className="cursor-pointer text-[12px] font-bold tracking-wide text-navy uppercase">{title}</summary>
+      <div className="mt-2.5">{children}</div>
+    </details>
+  );
   const who = (value: string, onChange: (id: string) => void) => (
     <label className="block text-[12px] font-semibold text-navy">
       Whose
@@ -319,9 +335,20 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
         {v.applicants.map((a, i) => (
           <div key={a.id} className="space-y-2">
             <p className={title}>{a.name} ({a.isPrimary ? "applicant" : "co-applicant"})</p>
-            <SheetInputs fields={[...personal, ...business]} values={a.details} onChange={(details) => setV({ ...v, applicants: v.applicants.map((x, j) => (j === i ? { ...x, details } : x)) })} />
+            {([["Personal details", personalOnly, true], ["Financial details", financial, false], ["Employment / business details", businessOnly, false], ["Bank accounts", banks, false]] as [string, typeof personal, boolean][]).map(([title, fields, open]) => (
+              <div key={title}>{fold(title, open && i === 0, <SheetInputs fields={fields} values={a.details} onChange={(details) => setV({ ...v, applicants: v.applicants.map((x, j) => (j === i ? { ...x, details } : x)) })} />)}</div>
+            ))}
           </div>
         ))}
+        <div className="space-y-2">
+          <p className={title}>Loan requirement, in the banks' words</p>
+          <SheetInputs fields={requirement} values={v.property} onChange={(p) => setV({ ...v, property: p })} />
+        </div>
+        <div className="space-y-2">
+          <p className={title}>Partners / directors (firm or company)</p>
+          <p className="text-[12px] text-muted">For a partnership firm, LLP, private or public limited company, HUF or trust. Leave empty for a proprietor or a salaried person.</p>
+          <SheetParties fields={party} parties={v.parties} onChange={(parties) => setV({ ...v, parties })} />
+        </div>
         <div className="space-y-2">
           <p className={title}>Mortgage property</p>
           <SheetInputs fields={property} values={v.property} onChange={(p) => setV({ ...v, property: p })} />
@@ -340,14 +367,16 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
               {who(r.applicantId, (applicantId) => setRef(i, { applicantId }))}
               <input className="field" placeholder="Name" required value={r.name} onChange={(e) => setRef(i, { name: e.target.value })} />
               <input className="field" placeholder="Mobile number" required inputMode="numeric" maxLength={10} value={r.phone} onChange={(e) => setRef(i, { phone: e.target.value.replace(/\D/g, "") })} />
-              <input className="field" placeholder="Relationship" value={r.relation} onChange={(e) => setRef(i, { relation: e.target.value })} />
+              <RelationField value={r.relation} onChange={(relation) => setRef(i, { relation })} />
+              <input className="field" placeholder="Years known" maxLength={40} value={r.yearsKnown} onChange={(e) => setRef(i, { yearsKnown: e.target.value })} />
+              <input className="field" placeholder="Occupation" maxLength={80} value={r.occupation} onChange={(e) => setRef(i, { occupation: e.target.value })} />
               <input className="field" placeholder="Address" value={r.address} onChange={(e) => setRef(i, { address: e.target.value })} />
               <button type="button" className="btn-ghost sm:col-span-2" onClick={() => setV({ ...v, references: v.references.filter((_, j) => j !== i) })}>
                 <Trash2 className="h-4 w-4" /> Remove reference
               </button>
             </div>
           ))}
-          <button type="button" className="btn-ghost w-full" onClick={() => setV({ ...v, references: [...v.references, { name: "", phone: "", relation: "", address: "", kind: "PERSONAL", applicantId: "" }] })}>
+          <button type="button" className="btn-ghost w-full" onClick={() => setV({ ...v, references: [...v.references, { name: "", phone: "", relation: "", address: "", yearsKnown: "", occupation: "", kind: "PERSONAL", applicantId: "" }] })}>
             <Plus className="h-4 w-4" /> Add a reference
           </button>
         </div>

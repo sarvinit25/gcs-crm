@@ -1,5 +1,5 @@
 import { otherNote } from "../common/other-note";
-import { SHEET_DEFINITIONS, cleanFormSheet, coApplicantFrom, rupeeNumber } from "../customer-sheet/sheet-fields";
+import { SHEET_DEFINITIONS, cleanFormSheet, cleanParties, coApplicantFrom, rupeeNumber } from "../customer-sheet/sheet-fields";
 import { timingSafeEqual } from "node:crypto";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -43,6 +43,7 @@ const APPLICATION_FOR_FORM = {
   tenureMonths: true,
   purpose: true,
   sheetProperty: true,
+  sheetParties: true,
   loanProduct: { select: { name: true, slug: true } },
   applicants: { where: { isPrimary: true }, take: 1 },
   references: true,
@@ -76,7 +77,7 @@ function formFromRecords(app: FormApplication): FormData {
     purpose: app.purpose,
     references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation, address: r.address, kind: r.kind })),
     // co-applicants and loans staff already hold are not shown back on the link
-    sheet: cleanFormSheet({ applicant: a?.details, property: app.sheetProperty }),
+    sheet: cleanFormSheet({ applicant: a?.details, property: app.sheetProperty, parties: app.sheetParties }),
   };
 }
 
@@ -544,6 +545,12 @@ export class CustomerFormService {
           const blanks = Object.fromEntries(Object.entries(co.columns).filter(([k]) => !(held as unknown as Record<string, unknown>)[k]));
           await tx.applicant.update({ where: { id: held.id }, data: { ...blanks, details: { ...co.details, ...((held.details as Record<string, string> | null) ?? {}) } } });
         }
+      }
+      // The partners or directors the customer listed are added; one already on the file is left as staff have it.
+      if (sheet.parties.length) {
+        const have = cleanParties(app.sheetParties);
+        const named = new Set(have.map((p) => p.name.toLowerCase()));
+        await tx.application.update({ where: { id: app.id }, data: { sheetParties: [...have, ...sheet.parties.filter((p) => !named.has(p.name.toLowerCase()))].slice(0, 12) } });
       }
       if (primary) {
         await tx.applicant.update({

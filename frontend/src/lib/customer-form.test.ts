@@ -10,7 +10,7 @@ const complete: FormValues = {
   name: "Asha Patil", email: "asha@example.com", dateOfBirth: "1990-05-17", pan: "ABCDE1234F", aadhaarLast4: "",
   address: "12 MG Road", city: "Mumbai", pincode: "400001", isNRI: false, employmentType: "SALARIED", constitution: "", employmentOther: "", constitutionOther: "",
   employerName: "Acme", monthlyIncome: "85000", requestedAmount: "2500000", tenureMonths: "120", purpose: "",
-  sheet: { applicant: {}, property: {}, loans: [], coApplicants: [] },
+  sheet: { applicant: {}, property: {}, loans: [], coApplicants: [], parties: [] },
   references: [ref("A"), ref("B")],
 };
 const errors = (v: FormValues, referencesRequired = 2) => fieldErrors(v, { referencesRequired, today });

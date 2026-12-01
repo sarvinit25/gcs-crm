@@ -272,6 +272,46 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "titleName",
+    "label": "In whose name will the property be bought?",
+    "kind": "choice",
+    "section": "About the home you want to buy or build",
+    "options": [
+     "My name",
+     "Jointly with the co-applicant",
+     "Another family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan",
+      "Home Construction Loan"
+     ]
+    }
+   },
+   {
+    "key": "firstHome",
+    "label": "Is this the first residential property in your family?",
+    "kind": "choice",
+    "section": "About the home you want to buy or build",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    },
+    "help": "Some government interest-subsidy schemes depend on this."
+   },
+   {
     "key": "ownContribution",
     "label": "Your own contribution available (savings or down payment)",
     "kind": "amount",
@@ -289,6 +329,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     },
     "allowZero": true,
     "help": "Lenders fund only a part of the cost, so the rest has to come from you."
+   },
+   {
+    "key": "contributionSource",
+    "label": "Where will your own contribution come from?",
+    "kind": "choice",
+    "section": "About the home you want to buy or build",
+    "options": [
+     "Savings",
+     "Fixed deposits",
+     "Shares or mutual funds",
+     "Sale of another property",
+     "PF or insurance",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan",
+      "Home Construction Loan",
+      "Home Renovation Loan",
+      "Home Extension Loan"
+     ]
+    }
    },
    {
     "key": "tenure",
@@ -329,7 +394,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -348,7 +413,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -366,7 +431,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -379,6 +444,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -415,14 +492,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantCategory",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -446,7 +823,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -944,7 +1321,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicant",
-    "label": "Will someone apply with you (spouse, parent, sibling, partner)?",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -953,15 +1330,30 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of the co-applicant with you",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
      "Spouse",
-     "Parent",
-     "Sibling",
-     "Child",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
      "Business partner",
      "Other"
     ],
@@ -974,7 +1366,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantMobile",
-    "label": "Their mobile number",
+    "label": "Co-applicant's mobile number",
     "kind": "text",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -985,8 +1377,25 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantWork",
-    "label": "What do they do?",
+    "label": "Occupation of the co-applicant",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -1005,7 +1414,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantIncome",
-    "label": "Their monthly income",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -1021,7 +1430,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantEmi",
-    "label": "EMIs they already pay every month",
+    "label": "EMIs the co-applicant already pays every month",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -1034,6 +1443,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      ]
     },
     "allowZero": true
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -1144,15 +1625,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -1630,7 +2114,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -1649,7 +2133,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -1667,7 +2151,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -1680,6 +2164,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -1716,8 +2212,55 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -1726,6 +2269,265 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Self-Employed",
       "Partnership",
       "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -1751,7 +2553,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -2180,6 +2982,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -2288,15 +3162,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -2485,7 +3362,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyKind",
-    "label": "Type of property",
+    "label": "Nature of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -2498,7 +3375,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyUse",
-    "label": "How is the property used today?",
+    "label": "Present status of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -2535,15 +3412,28 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Lenders differ by city and by locality."
    },
    {
+    "key": "propertyAge",
+    "label": "Age of the property",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Under construction",
+     "Less than 5 years",
+     "5 to 10 years",
+     "10 to 20 years",
+     "More than 20 years"
+    ]
+   },
+   {
     "key": "propertyValue",
-    "label": "Approximate market value of the property",
+    "label": "Estimated market value of the property",
     "kind": "amount",
     "section": "About the property you would offer as security",
     "help": "A rough figure is fine."
    },
    {
     "key": "ownership",
-    "label": "Whose name is the property in?",
+    "label": "Title of the property is in whose name?",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -2674,7 +3564,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -2693,7 +3583,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -2711,7 +3601,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -2724,6 +3614,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -2760,14 +3662,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantCategory",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -2791,7 +3993,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -3289,7 +4491,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicant",
-    "label": "Will someone apply with you (spouse, parent, sibling, partner)?",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -3298,15 +4500,30 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of the co-applicant with you",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
      "Spouse",
-     "Parent",
-     "Sibling",
-     "Child",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
      "Business partner",
      "Other"
     ],
@@ -3319,7 +4536,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantMobile",
-    "label": "Their mobile number",
+    "label": "Co-applicant's mobile number",
     "kind": "text",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -3330,8 +4547,25 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantWork",
-    "label": "What do they do?",
+    "label": "Occupation of the co-applicant",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -3350,7 +4584,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantIncome",
-    "label": "Their monthly income",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -3366,7 +4600,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantEmi",
-    "label": "EMIs they already pay every month",
+    "label": "EMIs the co-applicant already pays every month",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -3379,6 +4613,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      ]
     },
     "allowZero": true
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -3489,15 +4795,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -3690,7 +4999,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyKind",
-    "label": "Type of property",
+    "label": "Nature of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -3703,7 +5012,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyUse",
-    "label": "How is the property used today?",
+    "label": "Present status of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -3740,15 +5049,28 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Lenders differ by city and by locality."
    },
    {
+    "key": "propertyAge",
+    "label": "Age of the property",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Under construction",
+     "Less than 5 years",
+     "5 to 10 years",
+     "10 to 20 years",
+     "More than 20 years"
+    ]
+   },
+   {
     "key": "propertyValue",
-    "label": "Approximate market value of the property",
+    "label": "Estimated market value of the property",
     "kind": "amount",
     "section": "About the property you would offer as security",
     "help": "A rough figure is fine."
    },
    {
     "key": "ownership",
-    "label": "Whose name is the property in?",
+    "label": "Title of the property is in whose name?",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -3856,7 +5178,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -3875,7 +5197,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -3893,7 +5215,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -3906,6 +5228,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -3942,14 +5276,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -3973,7 +5607,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -4397,7 +6031,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicant",
-    "label": "Will someone apply with you (spouse, parent, sibling, partner)?",
+    "label": "Is there a co-applicant (spouse, father, mother, brother, sister or partner)?",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -4406,15 +6040,30 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "coApplicantName",
+    "label": "Co-applicant's full name, as on the PAN card",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of the co-applicant with you",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
      "Spouse",
-     "Parent",
-     "Sibling",
-     "Child",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
      "Business partner",
      "Other"
     ],
@@ -4427,7 +6076,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantMobile",
-    "label": "Their mobile number",
+    "label": "Co-applicant's mobile number",
     "kind": "text",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -4438,8 +6087,25 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantOwner",
+    "label": "Is the co-applicant also an owner of the property?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No",
+     "There is no property yet"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantWork",
-    "label": "What do they do?",
+    "label": "Occupation of the co-applicant",
     "kind": "choice",
     "section": "Anyone applying with you?",
     "options": [
@@ -4458,7 +6124,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantIncome",
-    "label": "Their monthly income",
+    "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -4474,7 +6140,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "coApplicantEmi",
-    "label": "EMIs they already pay every month",
+    "label": "EMIs the co-applicant already pays every month",
     "kind": "amount",
     "section": "Anyone applying with you?",
     "showWhen": {
@@ -4487,6 +6153,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      ]
     },
     "allowZero": true
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -4597,15 +6335,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -5319,6 +7060,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -5427,15 +7240,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -5643,7 +7459,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyKind",
-    "label": "Type of property",
+    "label": "Nature of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -5656,7 +7472,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "propertyUse",
-    "label": "How is the property used today?",
+    "label": "Present status of the property",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -5693,15 +7509,28 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Lenders differ by city and by locality."
    },
    {
+    "key": "propertyAge",
+    "label": "Age of the property",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Under construction",
+     "Less than 5 years",
+     "5 to 10 years",
+     "10 to 20 years",
+     "More than 20 years"
+    ]
+   },
+   {
     "key": "propertyValue",
-    "label": "Approximate market value of the property",
+    "label": "Estimated market value of the property",
     "kind": "amount",
     "section": "About the property you would offer as security",
     "help": "A rough figure is fine."
    },
    {
     "key": "ownership",
-    "label": "Whose name is the property in?",
+    "label": "Title of the property is in whose name?",
     "kind": "choice",
     "section": "About the property you would offer as security",
     "options": [
@@ -5946,7 +7775,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -5965,7 +7794,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -5983,7 +7812,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -5996,6 +7825,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -6032,14 +7873,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -6063,7 +8204,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -6486,6 +8627,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -6594,15 +8807,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -7425,6 +9641,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -7533,15 +9821,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -7705,7 +9996,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -7724,7 +10015,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -7742,7 +10033,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -7755,6 +10046,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -7791,14 +10094,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -7822,7 +10425,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -8310,6 +10913,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -8418,15 +11093,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -8561,7 +11239,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -8580,7 +11258,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -8598,7 +11276,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -8611,6 +11289,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -8647,14 +11337,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -8678,7 +11668,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -8978,6 +11968,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -9086,15 +12148,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -9734,6 +12799,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -9842,15 +12979,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -10554,6 +13694,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -10662,15 +13874,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -11364,6 +14579,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -11472,15 +14759,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -12272,6 +15562,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -12380,15 +15742,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -13087,6 +16452,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -13195,15 +16632,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -13930,6 +17370,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -14038,15 +17550,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -14412,7 +17927,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -14431,7 +17946,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -14449,7 +17964,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -14462,6 +17977,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -14498,14 +18025,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -14529,7 +18356,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -14952,6 +18779,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -15060,15 +18959,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -15799,6 +19701,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -15907,15 +19881,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -16623,6 +20600,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -16731,15 +20780,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -17440,6 +21492,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -17548,15 +21672,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -17821,7 +21948,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -17840,7 +21967,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -17858,7 +21985,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -17871,6 +21998,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -17907,14 +22046,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -17938,7 +22377,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -18517,6 +22956,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -18625,15 +23136,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -19002,6 +23516,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -19110,15 +23696,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -19931,6 +24520,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -20039,15 +24700,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -20214,7 +24878,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -20233,7 +24897,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -20251,7 +24915,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -20264,6 +24928,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -20300,14 +24976,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -20331,7 +25307,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -20796,6 +25772,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -20904,15 +25952,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -21126,7 +26177,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -21145,7 +26196,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -21163,7 +26214,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -21176,6 +26227,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -21212,14 +26275,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -21243,7 +26606,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -21708,6 +27071,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -21816,15 +27251,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -22139,7 +27577,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "employerType",
-    "label": "Where do you work?",
+    "label": "Type of employer",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -22158,7 +27596,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "yearsInJob",
-    "label": "Time with the current employer",
+    "label": "Years in the current job",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -22176,7 +27614,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "totalExperience",
-    "label": "Total work experience so far",
+    "label": "Total work experience, all jobs together",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -22189,6 +27627,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "yearsInJob",
      "values": [
       "Less than 1 year"
+     ]
+    }
+   },
+   {
+    "key": "designation",
+    "label": "Your designation",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
      ]
     }
    },
@@ -22225,14 +27675,314 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "help": "Cash salary is accepted by some lenders, so say it as it is."
    },
    {
+    "key": "entityType",
+    "label": "Type of business entity",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Proprietorship",
+     "Partnership firm",
+     "LLP",
+     "Private Limited company",
+     "Public Limited company",
+     "HUF",
+     "Trust or society",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    },
+    "help": "Banks ask for different papers, and for details of the partners or directors, depending on this."
+   },
+   {
+    "key": "businessNature",
+    "label": "Nature of the business",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Manufacturer",
+     "Wholesale trader",
+     "Retail trader",
+     "Service provider",
+     "Professional (doctor, CA, lawyer, architect, engineer)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
     "key": "businessType",
-    "label": "Your business or profession",
+    "label": "What the business or profession does, in a few words",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "premises",
+    "label": "Are the business premises owned or rented?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Owned",
+     "Rented",
+     "Parental or family-owned",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "partnerCount",
+    "label": "How many partners or directors does the firm or company have, including you?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "2",
+     "3",
+     "4",
+     "5 or more"
+    ],
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company",
+      "HUF",
+      "Trust or society"
+     ]
+    }
+   },
+   {
+    "key": "yourShare",
+    "label": "Your own profit share or shareholding in it",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "entityType",
+     "values": [
+      "Partnership firm",
+      "LLP",
+      "Private Limited company",
+      "Public Limited company"
+     ]
+    }
+   },
+   {
+    "key": "partner2Name",
+    "label": "Name of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Role",
+    "label": "Designation of the second partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Share",
+    "label": "Profit share or shareholding of the second partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner2Experience",
+    "label": "Years of experience of the second partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "2",
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Name",
+    "label": "Name of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Role",
+    "label": "Designation of the third partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Share",
+    "label": "Profit share or shareholding of the third partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner3Experience",
+    "label": "Years of experience of the third partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "3",
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Name",
+    "label": "Name of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Role",
+    "label": "Designation of the fourth partner or director",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Partner",
+     "Designated partner",
+     "Managing partner",
+     "Director",
+     "Managing director",
+     "Whole-time director",
+     "Trustee",
+     "Karta (HUF)",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Share",
+    "label": "Profit share or shareholding of the fourth partner or director",
+    "kind": "percent",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
+     ]
+    }
+   },
+   {
+    "key": "partner4Experience",
+    "label": "Years of experience of the fourth partner or director",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "partnerCount",
+     "values": [
+      "4",
+      "5 or more"
      ]
     }
    },
@@ -22256,7 +28006,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "gstRegistered",
-    "label": "Is your business registered under GST?",
+    "label": "Is the business registered under GST?",
     "kind": "choice",
     "section": "Your work and income",
     "options": [
@@ -22679,6 +28429,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -22787,15 +28609,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -23497,6 +29322,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -23605,15 +29502,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -24227,6 +30127,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -24335,15 +30307,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -25012,6 +30987,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -25120,15 +31167,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {
@@ -25522,6 +31572,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "About you",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "About you"
+   },
+   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -25630,15 +31752,18 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "extraEarnerRelation",
-    "label": "How are they related to you?",
+    "label": "Relationship of that person with you",
     "kind": "choice",
     "section": "More about your finances",
     "options": [
      "Spouse",
      "Father",
      "Mother",
+     "Brother",
+     "Sister",
      "Son",
      "Daughter",
+     "Business partner",
      "Other"
     ],
     "showWhen": {

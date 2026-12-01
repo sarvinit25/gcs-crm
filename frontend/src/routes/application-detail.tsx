@@ -1,3 +1,4 @@
+import { RelationField } from "../components/relation-field";
 import { SelectWithOther } from "../components/select-with-other";
 import { withNote } from "../lib/other-label";
 import { useState } from "react";
@@ -311,7 +312,7 @@ export function ApplicationDetailPage() {
                   className="mb-4 grid gap-2 rounded-lg bg-bg-light p-3 sm:grid-cols-3"
                 >
                   <input name="name" required placeholder="Full name" className="field" />
-                  <input name="relation" placeholder="Relation" className="field" />
+                  <RelationField name="relation" />
                   <input name="phone" placeholder="10-digit phone" className="field" />
                   <input name="pan" placeholder="PAN" className="field uppercase" />
                   <input
@@ -536,7 +537,7 @@ export function ApplicationDetailPage() {
                 >
                   <input name="name" required placeholder="Name" className="field" />
                   <input name="phone" required placeholder="10-digit phone" className="field" />
-                  <input name="relation" placeholder="Relation" className="field" />
+                  <RelationField name="relation" />
                   <button type="submit" disabled={addReference.isPending} className="btn-primary">
                     {addReference.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
