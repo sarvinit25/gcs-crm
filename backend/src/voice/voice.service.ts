@@ -9,6 +9,7 @@ import { answerKey, answersByKey, loanFor, parseMoney } from "../whatsapp/intake
 import { bestNeed } from "../whatsapp/intake/intake.need";
 import { acceptReading, acceptRequirements, amountsSaid, analyseBasics, checkNeeds, mentions, turnsOf, type Basics } from "./call-analysis";
 import { CallReader } from "./call-reader";
+import { OutboundService } from "./outbound/outbound.service";
 
 /** The CA or legal services a call was about: what the agent reported, or else what its own words say. */
 export function caLegalOf(c: CallDetails): { services: string[]; need: string | null } | null {
@@ -84,6 +85,7 @@ export class VoiceService {
     private leads: LeadsService,
     private events?: EventsService,
     private reader?: CallReader,
+    private outbound?: OutboundService,
   ) {}
 
   private readonly pending = new Set<Promise<unknown>>();
@@ -275,6 +277,12 @@ export class VoiceService {
         error = (err as Error).message.slice(0, 500);
         this.log.error(`Could not turn a call into a lead: ${error}`);
       }
+    }
+
+    // A call we placed: the contact's status follows the call, and a person who says do not call is never rung again.
+    if (this.outbound) {
+      await this.outbound.recordResult({ contactId: call.outboundId, phone: call.phone, connectivity: call.connectivity, connected: call.connected, callId: call.callId, leadId: leadId ?? null });
+      if (call.extra.doNotCall && call.phone) await this.outbound.addDoNotCall(call.phone, "Asked not to be called, on a call", "call").catch(() => undefined);
     }
 
     try {

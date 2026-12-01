@@ -2025,6 +2025,52 @@ model CamCase {
 }
 
 /// One end-of-call message from the voice agent (Sarvam), kept exactly as received so the field mapping can be checked against real calls.
+/// A list of numbers sent to the AI phone agent to call, as one batch.
+model OutboundBatch {
+  id           String            @id @default(cuid())
+  name         String
+  createdById  String?
+  createdAt    DateTime          @default(now())
+  /// The Sarvam cohort the numbers were streamed into.
+  cohortId     String?
+  total        Int               @default(0)
+  sent         Int               @default(0)
+  note         String?
+  contacts     OutboundContact[]
+
+  @@index([createdAt])
+}
+
+/// One person to be called. The id is also sent to Sarvam as user_identifier, so each result finds its contact.
+model OutboundContact {
+  id          String        @id @default(cuid())
+  batchId     String
+  batch       OutboundBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  phone       String
+  name        String?
+  city        String?
+  loanInterest String?
+  amount      Decimal?      @db.Decimal(14, 2)
+  /// QUEUED, SENT (given to the dialler), CONNECTED, NO_ANSWER, BUSY, FAILED, REJECTED (the dialler refused the number)
+  status      String        @default("QUEUED")
+  attempts    Int           @default(0)
+  lastAttemptAt DateTime?
+  leadId      String?
+  callId      String?
+  createdAt   DateTime      @default(now())
+
+  @@index([batchId])
+  @@index([phone])
+}
+
+/// Numbers that must never be called: asked on a call, added by staff, or on the national do-not-call register extract.
+model DoNotCall {
+  phone     String   @id
+  reason    String?
+  source    String   @default("staff")
+  createdAt DateTime @default(now())
+}
+
 model VoiceCall {
   id         String   @id @default(cuid())
   receivedAt DateTime @default(now())

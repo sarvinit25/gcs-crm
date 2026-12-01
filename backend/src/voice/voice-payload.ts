@@ -10,6 +10,10 @@ export type Need = { slug: string | null; name: string; amount: number | null };
 
 export type CallDetails = {
   callId: string | null;
+  /** For a call we placed: the id of the contact we gave the dialler (its user_identifier). */
+  outboundId: string | null;
+  /** What the dialler reported: connected, busy, no_answer or failed. */
+  connectivity: string | null;
   phone: string | null;
   name: string | null;
   city: string | null;
@@ -316,6 +320,8 @@ export function readCall(payload: unknown): CallDetails {
 
   return {
     callId,
+    outboundId: text(find(payload, ["user_identifier"]), 60),
+    connectivity: text(find(payload, ["connectivity_status"]), 30),
     phone,
     name: text(find(payload, ["full_name"]), 120) ?? nameFromTranscript(transcript) ?? text(find(payload, ["name", "customer_name", "caller_name", "lead_name", "user_name"]), 120),
     city: text(find(payload, ["city", "location", "customer_city"]), 80),
