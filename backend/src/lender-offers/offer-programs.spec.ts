@@ -63,3 +63,11 @@ describe("a newer flyer", () => {
     expect(r.updated).toEqual(["Income Multiplier"]);
   });
 });
+
+describe("a reading stored before newer fields existed", () => {
+  it("is still shown, with the missing figures as not stated", () => {
+    const old = { scheme: "RTR", productSlug: "home-loan", maxAmount: 30000000, employmentTypes: [], cities: [], documents: [] } as never;
+    const [p] = mergeOffers([old]).policies;
+    expect([p!.minAmount, p!.maxAmount, p!.minAge, p!.conditions]).toEqual([null, 30000000, null, {}]);
+  });
+});

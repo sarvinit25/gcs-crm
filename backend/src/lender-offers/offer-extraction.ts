@@ -335,7 +335,7 @@ const programName = (g: OfferTerms) => {
 };
 const programOf = (g: OfferTerms): Program | null =>
   programName(g)
-    ? cleanPrograms([{ name: programName(g), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.notes, conditionsText(g.conditions)].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
+    ? cleanPrograms([{ name: programName(g), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.notes, conditionsText(g.conditions ?? {})].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
     : null;
 
 /**
@@ -347,13 +347,22 @@ export const hasTerms = (o: OfferTerms) =>
   [o.minAmount, o.maxAmount, o.minRate, o.maxRate, o.minTenureMonths, o.maxTenureMonths, o.minCreditScore].some((n) => n !== null) ||
   Boolean(o.processingFee || o.ltv || o.charges || o.turnaround || o.notes || o.rateType) ||
   o.employmentTypes.length > 0 || o.documents.length > 0 || o.cities.length > 0 || o.gstRequired !== null || o.allIndia !== null ||
-  [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions).length > 0;
+  [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions ?? {}).length > 0;
+
+/** A reading stored before a field existed has no value for it: that is "not stated", not a missing value. */
+const NOT_STATED: Partial<OfferTerms> = {
+  scheme: null, productSlug: null, minAmount: null, maxAmount: null, minRate: null, maxRate: null, minTenureMonths: null, maxTenureMonths: null,
+  rateType: null, processingFee: null, employmentTypes: [], gstRequired: null, minCreditScore: null, allIndia: null, cities: [], ltv: null,
+  documents: [], charges: null, turnaround: null, notes: null, minAge: null, maxAge: null, minTurnover: null, minVintageMonths: null,
+  foirPct: null, who: null, conditions: {},
+};
+const complete = (o: OfferTerms): OfferTerms => ({ ...(NOT_STATED as OfferTerms), ...o });
 
 export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; skipped: number; empty: number } {
   const bySlug = new Map<string, OfferTerms[]>();
   let skipped = 0;
   let empty = 0;
-  for (const o of offers) {
+  for (const o of offers.map(complete)) {
     if (!o.productSlug) { skipped += 1; continue; }
     if (!hasTerms(o)) { empty += 1; continue; }
     bySlug.set(o.productSlug, [...(bySlug.get(o.productSlug) ?? []), o]);
@@ -418,7 +427,7 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       foirPct: group.every((g) => g.foirPct === group[0]!.foirPct) ? group[0]!.foirPct : null,
       programs: group.length >= 2 || group.some((g) => g.productLine || g.tables?.length) ? cleanPrograms(group.map(programOf).filter((p): p is Program => p !== null)) : [],
       // Only what every scheme says, the same way, is said of the loan type; each scheme's own rules are kept in its program entry.
-      conditions: commonConditions(group.map((g) => g.conditions)),
+      conditions: commonConditions(group.map((g) => g.conditions ?? {})),
     };
   });
   return { policies, skipped, empty };

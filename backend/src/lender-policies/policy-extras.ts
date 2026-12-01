@@ -290,7 +290,7 @@ export function mergeConditions(existing: Conditions, incoming: Conditions): { c
 }
 
 /** Conditions as one readable line ("Minimum credit rating of the borrower: BBB- and above; Guarantee: ..."), for a program's own notes. */
-export function conditionsText(c: Conditions): string {
+export function conditionsText(c: Conditions = {}): string {
   return CONDITION_FIELDS.filter((f) => c[f.key] !== undefined)
     .map((f) => `${f.label}: ${c[f.key]}`)
     .join("; ");
