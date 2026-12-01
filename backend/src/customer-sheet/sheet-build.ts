@@ -121,6 +121,10 @@ export const EXTRA_COLUMNS = [
 
 /** A column the team named themselves: "custom:Foreclosure charges". No commas, as the chosen list is sent comma-separated. */
 export const CUSTOM_COLUMN = /^custom:[^,]{2,40}$/;
+/** A line the team named themselves in another part of the sheet: "custom@personal:Blood group". */
+export const CUSTOM_PERSON = /^custom@(personal|business|references):[^,]{2,40}$/;
+export const CUSTOM_FILE = /^custom@(requirement|property):[^,]{2,40}$/;
+const customIn = (chosen: string[], segment: string) => chosen.filter((k) => (CUSTOM_PERSON.test(k) || CUSTOM_FILE.test(k)) && k.startsWith(`custom@${segment}:`)).map((key) => ({ key, label: key.slice(key.indexOf(":") + 1) }));
 const columnFor = (key: string) => ({ key, label: key.slice("custom:".length), width: 12 });
 
 /** What an extra column shows for one loan: what was typed at export, else what the loan record already says. */
@@ -148,7 +152,7 @@ export const CHOICES: Choice[] = [
   { key: "photograph", label: "Photograph box", group: "Personal details" },
   ...EXTRA_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Extra loan columns (asked while exporting)" })),
 ];
-export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CHOICES.some((c) => c.key === key);
+export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CUSTOM_PERSON.test(key) || CUSTOM_FILE.test(key) || CHOICES.some((c) => c.key === key);
 
 /** The ready-made short form: what bankers ask for at login. Aadhaar, income and CIBIL are added only when chosen. */
 export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !["aadhaar", "monthlyIncome", "cibil"].includes(k) && !EXTRA_COLUMNS.some((c) => c.key === k));
@@ -165,24 +169,34 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
   const wide = (name: string, value: string) => rows.push([label(name), { text: value, span: columns }]);
   const who = () => rows.push([{ text: "Particulars", bold: true, fill: "mark" }, ...blank.map((i): Cell => ({ text: i === 0 ? "Applicant" : `Co-applicant ${i}`, bold: true, fill: "mark" }))]);
 
+  // What was typed for the team's own lines: file-wide ones are kept with the property details, a person's with that person.
+  const ofFile = (key: string) => bag(app.sheetProperty)[`x.${key}`] ?? "";
+  const ofPerson = (key: string) => (a: Applicant) => bag(a.details)[`x.${key}`] ?? "";
+
   const requirement = REQUIREMENT.filter((r) => want.has(r.key));
-  if (requirement.length) {
+  const moreRequirement = customIn(chosen, "requirement");
+  if (requirement.length || moreRequirement.length) {
     heading("Loan requirement");
     for (const r of requirement) wide(r.label, r.of(app));
+    for (const c of moreRequirement) wide(c.label, ofFile(c.key));
   }
 
   const personRows = PERSON_ROWS.filter((r) => want.has(r.key));
-  if (personRows.length) {
+  const morePersonal = customIn(chosen, "personal");
+  if (personRows.length || morePersonal.length) {
     heading("Personal details");
     who();
     if (want.has("photograph")) perPerson("Photograph (sign across)", () => "\n\n\n\n\n");
     for (const r of personRows) perPerson(r.label, r.of);
+    for (const c of morePersonal) perPerson(c.label, ofPerson(c.key));
   }
   const businessRows = BUSINESS_ROWS.filter((r) => want.has(r.key));
-  if (businessRows.length) {
+  const moreBusiness = customIn(chosen, "business");
+  if (businessRows.length || moreBusiness.length) {
     heading("Employment / business details");
     who();
     for (const r of businessRows) perPerson(r.label, r.of);
+    for (const c of moreBusiness) perPerson(c.label, ofPerson(c.key));
   }
 
   const known = new Set(people.map((p) => p.id));
@@ -200,6 +214,12 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
     }
   }
 
+  const moreReferences = customIn(chosen, "references");
+  if (moreReferences.length) {
+    if (!want.has("references")) { heading("References"); who(); }
+    for (const c of moreReferences) perPerson(c.label, ofPerson(c.key));
+  }
+
   const trade = app.references.filter((r) => r.kind === "TRADE");
   // a file where everyone is salaried has no business to give references for
   const allSalaried = people.length > 0 && people.every((p) => p.employmentType === "SALARIED");
@@ -215,12 +235,14 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
 
   const property = bag(app.sheetProperty);
   const shownProperty = PROPERTY.filter((f) => want.has(f.key));
-  if (shownProperty.length) {
+  const moreProperty = customIn(chosen, "property");
+  if (shownProperty.length || moreProperty.length) {
     heading("Property offered as security");
     for (const f of shownProperty) {
       const value = f.key === "marketValue" ? amount(property.marketValue || app.creditEvaluation?.propertyValue) : f.key === "agreementValue" ? amount(property.agreementValue) : (property[f.key] ?? "");
       wide(f.label, value);
     }
+    for (const c of moreProperty) wide(c.label, ofFile(c.key));
   }
 
   // signed at the foot of the details, one space for each person

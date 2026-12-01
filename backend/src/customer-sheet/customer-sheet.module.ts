@@ -8,7 +8,7 @@ import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
-import { CHOICES, CUSTOM_COLUMN, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
+import { CHOICES, CUSTOM_COLUMN, CUSTOM_FILE, CUSTOM_PERSON, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 import { applicationFormPdf } from "./application-form";
 import { formatDateIST } from "../common/date.util";
@@ -41,7 +41,7 @@ export class SaveSheetDto {
 }
 export class TemplateDto {
   @IsString() @Length(2, 80) name: string;
-  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(120) @Matches(new RegExp(`^(${CHOICES.map((c) => c.key.replace(".", "\\.")).join("|")}|custom:[^,]{2,40})$`), { each: true }) fields: string[];
+  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(120) @Matches(new RegExp(`^(${CHOICES.map((c) => c.key.replace(".", "\\.")).join("|")}|custom(@(requirement|personal|business|references|property))?:[^,]{2,40})$`), { each: true }) fields: string[];
 }
 
 class ExtraLoanDto {
@@ -50,9 +50,23 @@ class ExtraLoanDto {
 }
 export class ExtrasDto {
   @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => ExtraLoanDto) loans: ExtraLoanDto[];
+  /** The team's own lines about each applicant, and about the file as a whole. */
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => ExtraLoanDto) applicants?: ExtraLoanDto[];
+  @IsOptional() @IsObject() file?: Record<string, string>;
 }
 
 const isExtra = (key: string) => CUSTOM_COLUMN.test(key) || EXTRA_COLUMNS.some((c) => c.key === key);
+/** Puts what was typed into the stored details; a box emptied is forgotten. */
+const typedInto = (held: unknown, values: Record<string, string>, allowed: (key: string) => boolean): Details => {
+  const details: Details = { ...((held ?? {}) as Details) };
+  for (const [key, value] of Object.entries(values)) {
+    if (!allowed(key)) continue;
+    const text = String(value ?? "").trim().slice(0, 160);
+    if (text) details[`x.${key}`] = text;
+    else delete details[`x.${key}`];
+  }
+  return details;
+};
 /** The values typed while exporting, which saving the other details must not wipe. */
 const typedExtras = (details: unknown) => Object.fromEntries(Object.entries((details ?? {}) as Details).filter(([k]) => k.startsWith("x.")));
 
@@ -102,8 +116,8 @@ export class CustomerSheetService {
     if (dto.applicants.some((p) => !people.has(p.id)) || dto.loans.some((l) => l.id && !loans.has(l.id))) throw new BadRequestException("This file has changed. Refresh and try again.");
     const person = (v?: string) => (v && people.has(v) ? v : null);
     await this.prisma.$transaction(async (tx) => {
-      for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: cleanDetails(p.details, APPLICANT_DETAILS) } });
-      await tx.application.update({ where: { id }, data: { sheetProperty: cleanDetails(dto.property, PROPERTY) } });
+      for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: { ...typedExtras(app.applicants.find((a) => a.id === p.id)?.details), ...cleanDetails(p.details, APPLICANT_DETAILS) } } });
+      await tx.application.update({ where: { id }, data: { sheetProperty: { ...typedExtras(app.sheetProperty), ...cleanDetails(dto.property, PROPERTY) } } });
       for (const l of dto.loans) {
         const emi = rupeeNumber(l.emi);
         if (emi === null) throw new BadRequestException(`Enter the EMI of the ${l.lenderName} loan as a number`);
@@ -125,14 +139,17 @@ export class CustomerSheetService {
     for (const row of dto.loans) {
       const loan = app.existingLoans.find((l) => l.id === row.id);
       if (!loan) throw new BadRequestException("This file has changed. Refresh and try again.");
-      const details: Details = { ...((loan.details ?? {}) as Details) };
-      for (const [key, value] of Object.entries(row.values)) {
-        if (!isExtra(key)) continue;
-        const text = String(value ?? "").trim().slice(0, 160);
-        if (text) details[`x.${key}`] = text;
-        else delete details[`x.${key}`];
-      }
-      await this.prisma.existingLoan.update({ where: { id: loan.id }, data: { details } });
+      await this.prisma.existingLoan.update({ where: { id: loan.id }, data: { details: typedInto(loan.details, row.values, isExtra) } });
+    }
+    for (const row of dto.applicants ?? []) {
+      // The stored details, not the ones topped up from the lead or CAM, so nothing is copied in by accident.
+      const person = await this.prisma.applicant.findFirst({ where: { id: row.id, applicationId: id }, select: { id: true, details: true } });
+      if (!person) throw new BadRequestException("This file has changed. Refresh and try again.");
+      await this.prisma.applicant.update({ where: { id: person.id }, data: { details: typedInto(person.details, row.values, (k) => CUSTOM_PERSON.test(k)) } });
+    }
+    if (dto.file && Object.keys(dto.file).length) {
+      const held = await this.prisma.application.findUnique({ where: { id }, select: { sheetProperty: true } });
+      await this.prisma.application.update({ where: { id }, data: { sheetProperty: typedInto(held?.sheetProperty, dto.file, (k) => CUSTOM_FILE.test(k)) } });
     }
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Application", entityId: id, entityLabel: `${app.applicationNo} · extra loan columns`, ip });
     return this.view(id, user);

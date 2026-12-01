@@ -10,6 +10,30 @@ import { ask } from "./confirm";
 type Loan = { id?: string; lenderName: string; loanType: string; emi: string; applicantId: string; details: SheetValues; extra?: SheetValues };
 
 const EXTRA_GROUP = "Extra loan columns";
+/** The parts of the sheet a team column can be added to. "" is the loan table. */
+const SEGMENTS: Record<string, string> = { "Loan requirement": "requirement", "Personal details": "personal", "Employment / business details": "business", References: "references", "Property offered as security": "property", "Existing loans": "" };
+const keyFor = (segment: string, label: string) => (segment ? `custom@${segment}:${label}` : `custom:${label}`);
+const isOwn = (k: string) => k.startsWith("custom:") || k.startsWith("custom@");
+const ownLabel = (k: string) => k.slice(k.indexOf(":") + 1);
+const segmentOf = (k: string) => (k.startsWith("custom@") ? k.slice(7, k.indexOf(":")) : "");
+
+function AddColumn({ name, onAdd }: { name: string; onAdd: (label: string) => void }) {
+  const [text, setText] = useState("");
+  const add = () => {
+    const label = text.replace(/,/g, " ").replace(/\s+/g, " ").trim();
+    if (label.length < 2) return;
+    onAdd(label);
+    setText("");
+  };
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <input className="field w-56" placeholder="New column name" aria-label={name} maxLength={40} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+      <button type="button" className="btn-ghost" disabled={text.trim().length < 2} onClick={add}>
+        <Plus className="h-4 w-4" /> Add column
+      </button>
+    </span>
+  );
+}
 type Ref = { name: string; phone: string; relation: string; address: string; kind: "PERSONAL" | "TRADE"; applicantId: string };
 type Editable = { applicants: { id: string; name: string; isPrimary: boolean; details: SheetValues }[]; property: SheetValues; loans: Loan[]; references: Ref[] };
 type Sheet = Editable & {
@@ -40,7 +64,7 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   const [name, setName] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [editing, setEditing] = useState(false);
-  const [own, setOwn] = useState("");
+  const [where, setWhere] = useState("");
   // the format waiting while the extra columns are filled
   const [asking, setAsking] = useState<"pdf" | "xlsx" | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: ["customer-sheet", applicationId] });
@@ -59,17 +83,13 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   if (!s) return null;
   const chosen = picked ?? s.standard;
   const groups = [...new Set(s.choices.map((c) => c.group))];
-  const ownColumns = chosen.filter((k) => k.startsWith("custom:"));
-  const extraKeys = chosen.filter((k) => k.startsWith("custom:") || s.choices.some((c) => c.key === k && c.group.startsWith(EXTRA_GROUP)));
+  const ownIn = (segment: string) => chosen.filter((k) => isOwn(k) && segmentOf(k) === segment);
+  const extraKeys = chosen.filter((k) => isOwn(k) || s.choices.some((c) => c.key === k && c.group.startsWith(EXTRA_GROUP)));
+  // loan columns need a running loan to be filled in; the other added columns do not
+  const toAsk = extraKeys.filter((k) => k.startsWith("custom@") || s.loans.length);
   const start = (format: "pdf" | "xlsx", fields?: string[]) => {
-    if (fields && extraKeys.length && s.loans.length) setAsking(format);
+    if (fields && toAsk.length) setAsking(format);
     else get.mutate({ format, fields });
-  };
-  const addOwn = () => {
-    const label = own.replace(/,/g, " ").replace(/\s+/g, " ").trim();
-    if (label.length < 2) return;
-    toggle([`custom:${label}`], true);
-    setOwn("");
   };
   const toggle = (keys: string[], on: boolean) => setPicked(on ? [...new Set([...chosen, ...keys])] : chosen.filter((k) => !keys.includes(k)));
   const buttons = (fields?: string[]) => (
@@ -144,22 +164,21 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
                         <input type="checkbox" className="mt-0.5" checked={chosen.includes(c.key)} onChange={(e) => toggle([c.key], e.target.checked)} /> {c.label}
                       </label>
                     ))}
+                    {g in SEGMENTS && ownIn(SEGMENTS[g]!).map((k) => (
+                      <label key={k} className="flex items-start gap-2 text-[13px] text-ink">
+                        <input type="checkbox" className="mt-0.5" checked onChange={() => toggle([k], false)} /> {ownLabel(k)} <span className="text-[11px] text-muted">(added)</span>
+                      </label>
+                    ))}
                   </div>
+                  {g in SEGMENTS && <div className="mt-2"><AddColumn name={`New column in ${g}`} onAdd={(label) => toggle([keyFor(SEGMENTS[g]!, label)], true)} /></div>}
                 </fieldset>
               );
             })}
-            <div>
-              {ownColumns.map((k) => (
-                <label key={k} className="mr-4 inline-flex items-center gap-2 text-[13px] text-ink">
-                  <input type="checkbox" checked onChange={() => toggle([k], false)} /> {k.slice(7)}
-                </label>
-              ))}
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <input className="field w-56" placeholder="Your own loan column" maxLength={40} value={own} onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } }} />
-                <button type="button" className="btn-ghost" disabled={own.trim().length < 2} onClick={addOwn}>
-                  <Plus className="h-4 w-4" /> Add column
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              <select className="field w-56" aria-label="Add the column under" value={where} onChange={(e) => setWhere(e.target.value)}>
+                {Object.entries(SEGMENTS).map(([title, code]) => <option key={title} value={code}>Add under: {title}</option>)}
+              </select>
+              <AddColumn name="Your own column" onAdd={(label) => toggle([keyFor(where, label)], true)} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <input className="field w-56" placeholder="Name of bank or RM" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
@@ -181,7 +200,9 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
         <Extras
           applicationId={applicationId}
           loans={s.loans}
-          columns={extraKeys.map((k) => ({ key: k, label: k.startsWith("custom:") ? k.slice(7) : s.choices.find((c) => c.key === k)!.label }))}
+          applicants={s.applicants}
+          file={s.property}
+          columns={toAsk.map((k) => ({ key: k, label: isOwn(k) ? ownLabel(k) : s.choices.find((c) => c.key === k)!.label }))}
           format={asking}
           onClose={() => setAsking(null)}
           onSaved={() => { const format = asking; setAsking(null); get.mutate({ format, fields: chosen }); }}
@@ -192,18 +213,42 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   );
 }
 
-/** Asked only at export: the extra loan columns, already filled where the loan knows the answer. */
-function Extras({ applicationId, loans, columns, format, onClose, onSaved }: { applicationId: string; loans: Loan[]; columns: { key: string; label: string }[]; format: "pdf" | "xlsx"; onClose: () => void; onSaved: () => void }) {
+/** Asked only at export: the extra and added columns, already filled where the file knows the answer. */
+function Extras({ applicationId, loans, applicants, file, columns: all, format, onClose, onSaved }: { applicationId: string; loans: Loan[]; applicants: Editable["applicants"]; file: SheetValues; columns: { key: string; label: string }[]; format: "pdf" | "xlsx"; onClose: () => void; onSaved: () => void }) {
   const client = useQueryClient();
+  const columns = all.filter((c) => !c.key.startsWith("custom@"));
+  const personal = all.filter((c) => ["personal", "business", "references"].includes(segmentOf(c.key)));
+  const whole = all.filter((c) => ["requirement", "property"].includes(segmentOf(c.key)));
   const [values, setValues] = useState<SheetValues[]>(() => loans.map((l) => Object.fromEntries(columns.map((c) => [c.key, l.extra?.[c.key] ?? ""]))));
+  const [people, setPeople] = useState<SheetValues[]>(() => applicants.map((a) => Object.fromEntries(personal.map((c) => [c.key, a.details[`x.${c.key}`] ?? ""]))));
+  const [common, setCommon] = useState<SheetValues>(() => Object.fromEntries(whole.map((c) => [c.key, file[`x.${c.key}`] ?? ""])));
+  const box = (label: string, value: string, onChange: (v: string) => void, key: string) => (
+    <label key={key} className="block text-[12px] font-semibold text-navy">
+      {label}
+      <input className="field mt-1 font-normal" maxLength={160} value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
   const save = useMutation({
-    mutationFn: () => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: loans.map((l, i) => ({ id: l.id, values: values[i] })) }) }),
+    mutationFn: () => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: columns.length ? loans.map((l, i) => ({ id: l.id, values: values[i] })) : [], applicants: personal.length ? applicants.map((a, i) => ({ id: a.id, values: people[i] })) : [], file: common }) }),
     onSuccess: (data) => { client.setQueryData(["customer-sheet", applicationId], data); onSaved(); },
   });
   return (
-    <Modal title="Fill the extra columns" subtitle="Leave any box blank if it is not needed. What you type is remembered for next time." onClose={onClose} maxWidth="max-w-3xl">
+    <Modal title="Fill the added columns" subtitle="Leave any box blank if it is not needed. What you type is remembered for next time." onClose={onClose} maxWidth="max-w-3xl">
       <form className="max-h-[70vh] space-y-3 overflow-y-auto pr-1" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        {loans.map((l, i) => (
+        {whole.length > 0 && (
+          <div className="grid gap-2 rounded-lg border border-line p-3 sm:grid-cols-2">
+            {whole.map((c) => box(c.label, common[c.key] ?? "", (v) => setCommon({ ...common, [c.key]: v }), c.key))}
+          </div>
+        )}
+        {personal.length > 0 && applicants.map((a, i) => (
+          <div key={a.id} className="rounded-lg border border-line p-3">
+            <p className="text-[13px] font-bold text-navy">{a.name} ({a.isPrimary ? "applicant" : "co-applicant"})</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {personal.map((c) => box(c.label, people[i]![c.key] ?? "", (v) => setPeople(people.map((x, j) => (j === i ? { ...x, [c.key]: v } : x))), c.key))}
+            </div>
+          </div>
+        ))}
+        {columns.length > 0 && loans.map((l, i) => (
           <div key={l.id} className="rounded-lg border border-line p-3">
             <p className="text-[13px] font-bold text-navy">{l.lenderName}{l.loanType ? ` · ${l.loanType}` : ""} · EMI {l.emi}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">

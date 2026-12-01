@@ -1,5 +1,5 @@
 import { Workbook } from "exceljs";
-import { STANDARD, buildSheet, type SheetApplication } from "./sheet-build";
+import { STANDARD, buildSheet, type SheetApplication, isChoice } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 import { cleanFormSheet, coApplicantFrom, knownAlready, rupeeNumber } from "./sheet-fields";
 
@@ -85,5 +85,24 @@ describe("what the form may send", () => {
     expect(cleanFormSheet({ applicant: { fatherName: " A ", hack: "x" }, loans: [{ lender: "B", emi: "10" }] })).toEqual({ applicant: { fatherName: "A" }, property: {}, loans: [{ lender: "B", emi: "10" }], coApplicants: [] });
     expect(rupeeNumber("₹ 13,50,000")).toBe(1350000);
     expect(rupeeNumber("4 CR")).toBeNull();
+  });
+});
+
+describe("a line the team adds to a part of the sheet", () => {
+  const app = {
+    applicationNo: "GCS-TEST", requestedAmount: 100000, sheetProperty: { "x.custom@property:Society name": "Sunrise", "x.custom@requirement:Urgency": "This month" }, references: [], existingLoans: [],
+    applicants: [{ id: "a1", isPrimary: true, name: "Asha", phone: null, email: null, dateOfBirth: null, pan: null, aadhaarLast4: null, address: null, city: null, pincode: null, employerName: null, monthlyIncome: null, cibilScore: null, details: { "x.custom@personal:Blood group": "O+" } }],
+  };
+  const cells = (chosen: string[]) => buildSheet(app as never, chosen).flatMap((g) => g.rows.flatMap((r) => r.map((c) => c.text)));
+
+  it("is printed under that part with what was typed", () => {
+    const out = cells(["custom@requirement:Urgency", "custom@personal:Blood group", "custom@property:Society name", "custom@business:Shop size", "custom@references:Years known"]);
+    for (const text of ["Loan requirement", "Urgency", "This month", "Personal details", "Blood group", "O+", "Property offered as security", "Society name", "Sunrise", "Shop size", "Years known"]) expect(out).toContain(text);
+  });
+
+  it("is accepted as a choice, and an unknown part is not", () => {
+    expect(isChoice("custom@personal:Blood group")).toBe(true);
+    expect(isChoice("custom:Foreclosure charges")).toBe(true);
+    expect(isChoice("custom@other:Nope")).toBe(false);
   });
 });
