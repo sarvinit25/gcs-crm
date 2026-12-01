@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, FileText, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { api, tokenStore } from "../lib/api";
@@ -55,6 +55,15 @@ async function download(path: string, fallback: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** What goes into an added column, typed beside it. It is saved when the box is left. */
+function Value({ label, saved, onSave }: { label: string; saved: string; onSave: (value: string) => void }) {
+  return (
+    <input key={saved} className="field w-56" placeholder={label} aria-label={label} title={label} maxLength={160} defaultValue={saved}
+      onBlur={(e) => { if (e.target.value.trim() !== saved) onSave(e.target.value.trim()); }}
+      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />
+  );
+}
+
 /** The Customer Details Sheet sent to a banker at login: the standard one, or only the details chosen for that bank. */
 export function CustomerSheetPanel({ applicationId }: { applicationId: string }) {
   const client = useQueryClient();
@@ -68,6 +77,15 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   // the format waiting while the extra columns are filled
   const [asking, setAsking] = useState<"pdf" | "xlsx" | null>(null);
   const refresh = () => void client.invalidateQueries({ queryKey: ["customer-sheet", applicationId] });
+  // Saves are made one after another, and a download waits for them, so a value just typed is on the sheet.
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const [saveError, setSaveError] = useState<Error | null>(null);
+  const saveValue = (body: { loans?: { id: string; values: SheetValues }[]; applicants?: { id: string; values: SheetValues }[]; file?: SheetValues }) => {
+    saving.current = saving.current
+      .then(() => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: [], ...body }) }))
+      .then((data) => { client.setQueryData(["customer-sheet", applicationId], data); setSaveError(null); })
+      .catch((e: Error) => setSaveError(e));
+  };
 
   const get = useMutation({
     mutationFn: ({ format, fields }: { format: "pdf" | "xlsx"; fields?: string[] }) =>
@@ -85,11 +103,22 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   const groups = [...new Set(s.choices.map((c) => c.group))];
   const ownIn = (segment: string) => chosen.filter((k) => isOwn(k) && segmentOf(k) === segment);
   const extraKeys = chosen.filter((k) => isOwn(k) || s.choices.some((c) => c.key === k && c.group.startsWith(EXTRA_GROUP)));
-  // loan columns need a running loan to be filled in; the other added columns do not
-  const toAsk = extraKeys.filter((k) => k.startsWith("custom@") || s.loans.length);
+  // added columns are filled beside their names; only the ready-made loan columns are asked while exporting
+  const toAsk = s.loans.length ? extraKeys.filter((k) => !isOwn(k)) : [];
   const start = (format: "pdf" | "xlsx", fields?: string[]) => {
-    if (fields && toAsk.length) setAsking(format);
-    else get.mutate({ format, fields });
+    void saving.current.then(() => {
+      if (fields && toAsk.length) setAsking(format);
+      else get.mutate({ format, fields });
+    });
+  };
+  const valuesFor = (k: string) => {
+    const segment = segmentOf(k);
+    const name = ownLabel(k);
+    if (segment === "requirement" || segment === "property") return <Value label={`Enter ${name}`} saved={s.property[`x.${k}`] ?? ""} onSave={(v) => saveValue({ file: { [k]: v } })} />;
+    if (segment) return s.applicants.map((a) => <Value key={a.id} label={`${name}: ${a.name}`} saved={a.details[`x.${k}`] ?? ""} onSave={(v) => saveValue({ applicants: [{ id: a.id, values: { [k]: v } }] })} />);
+    const saved = s.loans.filter((l) => l.id);
+    if (!saved.length) return <span className="text-[12px] text-muted">Add a running loan under “Fill details” to enter this.</span>;
+    return saved.map((l) => <Value key={l.id} label={`${name}: ${l.lenderName}`} saved={l.extra?.[k] ?? ""} onSave={(v) => saveValue({ loans: [{ id: l.id!, values: { [k]: v } }] })} />);
   };
   const toggle = (keys: string[], on: boolean) => setPicked(on ? [...new Set([...chosen, ...keys])] : chosen.filter((k) => !keys.includes(k)));
   const buttons = (fields?: string[]) => (
@@ -102,7 +131,7 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
       </button>
     </div>
   );
-  const error = (get.error ?? keep.error ?? drop.error) as Error | null;
+  const error = (saveError ?? get.error ?? keep.error ?? drop.error) as Error | null;
 
   return (
     <section className="card p-5">
@@ -165,9 +194,12 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
                       </label>
                     ))}
                     {g in SEGMENTS && ownIn(SEGMENTS[g]!).map((k) => (
-                      <label key={k} className="flex items-start gap-2 text-[13px] text-ink">
-                        <input type="checkbox" className="mt-0.5" checked onChange={() => toggle([k], false)} /> {ownLabel(k)} <span className="text-[11px] text-muted">(added)</span>
-                      </label>
+                      <div key={k} className="flex flex-wrap items-center gap-2 sm:col-span-2">
+                        <label className="flex items-center gap-2 text-[13px] text-ink">
+                          <input type="checkbox" checked onChange={() => toggle([k], false)} /> {ownLabel(k)} <span className="text-[11px] text-muted">(added)</span>
+                        </label>
+                        {valuesFor(k)}
+                      </div>
                     ))}
                   </div>
                   {g in SEGMENTS && <div className="mt-2"><AddColumn name={`New column in ${g}`} onAdd={(label) => toggle([keyFor(SEGMENTS[g]!, label)], true)} /></div>}
@@ -200,9 +232,7 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
         <Extras
           applicationId={applicationId}
           loans={s.loans}
-          applicants={s.applicants}
-          file={s.property}
-          columns={toAsk.map((k) => ({ key: k, label: isOwn(k) ? ownLabel(k) : s.choices.find((c) => c.key === k)!.label }))}
+          columns={toAsk.map((k) => ({ key: k, label: s.choices.find((c) => c.key === k)!.label }))}
           format={asking}
           onClose={() => setAsking(null)}
           onSaved={() => { const format = asking; setAsking(null); get.mutate({ format, fields: chosen }); }}
@@ -213,42 +243,18 @@ export function CustomerSheetPanel({ applicationId }: { applicationId: string })
   );
 }
 
-/** Asked only at export: the extra and added columns, already filled where the file knows the answer. */
-function Extras({ applicationId, loans, applicants, file, columns: all, format, onClose, onSaved }: { applicationId: string; loans: Loan[]; applicants: Editable["applicants"]; file: SheetValues; columns: { key: string; label: string }[]; format: "pdf" | "xlsx"; onClose: () => void; onSaved: () => void }) {
+/** Asked only at export: the extra loan columns, already filled where the loan knows the answer. */
+function Extras({ applicationId, loans, columns, format, onClose, onSaved }: { applicationId: string; loans: Loan[]; columns: { key: string; label: string }[]; format: "pdf" | "xlsx"; onClose: () => void; onSaved: () => void }) {
   const client = useQueryClient();
-  const columns = all.filter((c) => !c.key.startsWith("custom@"));
-  const personal = all.filter((c) => ["personal", "business", "references"].includes(segmentOf(c.key)));
-  const whole = all.filter((c) => ["requirement", "property"].includes(segmentOf(c.key)));
   const [values, setValues] = useState<SheetValues[]>(() => loans.map((l) => Object.fromEntries(columns.map((c) => [c.key, l.extra?.[c.key] ?? ""]))));
-  const [people, setPeople] = useState<SheetValues[]>(() => applicants.map((a) => Object.fromEntries(personal.map((c) => [c.key, a.details[`x.${c.key}`] ?? ""]))));
-  const [common, setCommon] = useState<SheetValues>(() => Object.fromEntries(whole.map((c) => [c.key, file[`x.${c.key}`] ?? ""])));
-  const box = (label: string, value: string, onChange: (v: string) => void, key: string) => (
-    <label key={key} className="block text-[12px] font-semibold text-navy">
-      {label}
-      <input className="field mt-1 font-normal" maxLength={160} value={value} onChange={(e) => onChange(e.target.value)} />
-    </label>
-  );
   const save = useMutation({
-    mutationFn: () => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: columns.length ? loans.map((l, i) => ({ id: l.id, values: values[i] })) : [], applicants: personal.length ? applicants.map((a, i) => ({ id: a.id, values: people[i] })) : [], file: common }) }),
+    mutationFn: () => api<Sheet>(`/applications/${applicationId}/sheet/extras`, { method: "PUT", body: JSON.stringify({ loans: loans.map((l, i) => ({ id: l.id, values: values[i] })) }) }),
     onSuccess: (data) => { client.setQueryData(["customer-sheet", applicationId], data); onSaved(); },
   });
   return (
-    <Modal title="Fill the added columns" subtitle="Leave any box blank if it is not needed. What you type is remembered for next time." onClose={onClose} maxWidth="max-w-3xl">
+    <Modal title="Fill the extra columns" subtitle="Leave any box blank if it is not needed. What you type is remembered for next time." onClose={onClose} maxWidth="max-w-3xl">
       <form className="max-h-[70vh] space-y-3 overflow-y-auto pr-1" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        {whole.length > 0 && (
-          <div className="grid gap-2 rounded-lg border border-line p-3 sm:grid-cols-2">
-            {whole.map((c) => box(c.label, common[c.key] ?? "", (v) => setCommon({ ...common, [c.key]: v }), c.key))}
-          </div>
-        )}
-        {personal.length > 0 && applicants.map((a, i) => (
-          <div key={a.id} className="rounded-lg border border-line p-3">
-            <p className="text-[13px] font-bold text-navy">{a.name} ({a.isPrimary ? "applicant" : "co-applicant"})</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {personal.map((c) => box(c.label, people[i]![c.key] ?? "", (v) => setPeople(people.map((x, j) => (j === i ? { ...x, [c.key]: v } : x))), c.key))}
-            </div>
-          </div>
-        ))}
-        {columns.length > 0 && loans.map((l, i) => (
+        {loans.map((l, i) => (
           <div key={l.id} className="rounded-lg border border-line p-3">
             <p className="text-[13px] font-bold text-navy">{l.lenderName}{l.loanType ? ` · ${l.loanType}` : ""} · EMI {l.emi}</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
