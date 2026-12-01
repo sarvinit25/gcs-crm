@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Loader2, Save } from "lucide-react";
 import { api } from "../lib/api";
@@ -13,6 +13,7 @@ type Field = {
   showWhen?: { key: string; values: string[] };
   required?: boolean;
   help?: string;
+  section?: string;
 };
 type Questions = { loanSlug: string | null; title: string | null; fields: Field[]; values: Record<string, string> };
 
@@ -74,10 +75,13 @@ export function LeadSecondForm({ leadId }: { leadId: string }) {
 
       {open && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {visible.map((f) => {
+          {visible.map((f, idx) => {
             const v = values[f.key] ?? "";
+            const heading = f.section && f.section !== visible[idx - 1]?.section ? f.section : null;
             return (
-              <label key={f.key} className="grid gap-1 text-[12px] font-semibold text-navy sm:[&:has(textarea)]:col-span-2">
+              <Fragment key={f.key}>
+              {heading && <h3 className="border-b border-line pb-1 text-[11px] font-bold tracking-wide text-muted uppercase sm:col-span-2 [&:not(:first-child)]:mt-3">{heading}</h3>}
+              <label className="grid gap-1 text-[12px] font-semibold text-navy sm:[&:has(textarea)]:col-span-2">
                 <span>{f.label}</span>
                 {f.kind === "choice" ? (
                   <>
@@ -124,6 +128,7 @@ export function LeadSecondForm({ leadId }: { leadId: string }) {
                   />
                 )}
               </label>
+              </Fragment>
             );
           })}
 
