@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Loader2, Save } from "lucide-react";
 import { api } from "../lib/api";
-import { choiceOf, offersOther } from "../lib/other";
+import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { OtherInput } from "./other-input";
 
 type Field = {
@@ -81,9 +81,9 @@ export function LeadSecondForm({ leadId }: { leadId: string }) {
                 <span>{f.label}</span>
                 {f.kind === "choice" ? (
                   <>
-                  <select value={offersOther(f.options) ? choiceOf(v) : v} onChange={(e) => set(f.key, e.target.value)} className="field font-normal">
+                  <select value={offersOther(f.options) ? choiceOf(v) : (closestOption(v, f.options ?? []) ?? v)} onChange={(e) => set(f.key, e.target.value)} className="field font-normal">
                     <option value="">Not answered</option>
-                    {v && !(f.options ?? []).includes(offersOther(f.options) ? choiceOf(v) : v) && <option value={v}>{v}</option>}
+                    {v && !(f.options ?? []).includes(offersOther(f.options) ? choiceOf(v) : (closestOption(v, f.options ?? []) ?? v)) && <option value={v}>{v}</option>}
                     {(f.options ?? []).map((o) => (
                       <option key={o} value={o}>
                         {o}
