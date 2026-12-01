@@ -125,6 +125,7 @@ export class CreateLeadDto extends PublicLeadDto {
   nextFollowUpAt?: string;
 
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType;
+  @IsOptional() @IsString() @Length(0, 120) employmentOther?: string;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
   @IsOptional() @IsString() @Length(0, 40) meetingMode?: string;
   @IsOptional() @IsString() @Length(0, 200) meetingPlace?: string;
@@ -160,6 +161,7 @@ export class UpdateLeadDto {
   @IsOptional() @DateInput() nextFollowUpAt?: string;
   @IsOptional() @IsString() @Length(0, 4000) notes?: string;
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType | null;
+  @IsOptional() @IsString() @Length(0, 120) employmentOther?: string | null;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number | null;
 
   /** A second number to reach them on. A blank clears it. */

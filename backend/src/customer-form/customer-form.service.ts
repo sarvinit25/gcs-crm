@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { SHEET_DEFINITIONS, cleanFormSheet, coApplicantFrom, rupeeNumber } from "../customer-sheet/sheet-fields";
 import { timingSafeEqual } from "node:crypto";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
@@ -65,6 +66,8 @@ function formFromRecords(app: FormApplication): FormData {
     pincode: a?.pincode ?? null,
     employmentType: a?.employmentType ?? null,
     constitution: a?.constitution ?? null,
+    employmentOther: a?.employmentOther ?? null,
+    constitutionOther: a?.constitutionOther ?? null,
     isNRI: a?.isNRI ?? false,
     employerName: a?.employerName ?? null,
     monthlyIncome: a?.monthlyIncome ? Number(a.monthlyIncome) : null,
@@ -556,6 +559,8 @@ export class CustomerFormService {
             pincode: form.pincode,
             employmentType: form.employmentType,
             constitution: form.constitution ?? null,
+            employmentOther: otherNote(form.employmentType ?? null, form.employmentOther ?? null),
+            constitutionOther: otherNote(form.constitution ?? null, form.constitutionOther ?? null),
             isNRI: Boolean(form.isNRI),
             employerName: form.employerName || null,
             monthlyIncome: form.monthlyIncome,
@@ -580,6 +585,7 @@ export class CustomerFormService {
             address: form.address,
             pincode: form.pincode,
             employmentType: form.employmentType,
+            employmentOther: otherNote(form.employmentType ?? null, form.employmentOther ?? null),
             ...(form.employerName ? { employerName: form.employerName } : {}),
             monthlyIncome: form.monthlyIncome,
             amount: form.requestedAmount!,

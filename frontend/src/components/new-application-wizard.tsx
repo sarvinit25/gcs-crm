@@ -1,3 +1,4 @@
+import { SelectWithOther } from "./select-with-other";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
@@ -48,6 +49,7 @@ function ApplicantFields({
     address?: string;
     pincode?: string;
     employmentType?: string;
+    employmentOther?: string;
     employerName?: string;
     monthlyIncome?: number;
   };
@@ -69,22 +71,22 @@ function ApplicantFields({
       <input name={`${prefix}Address`} defaultValue={defaults?.address} placeholder="Address" className="field sm:col-span-2" />
       <input name={`${prefix}City`} defaultValue={defaults?.city} placeholder="City" className="field" />
       <input name={`${prefix}Pincode`} defaultValue={defaults?.pincode} placeholder="Pincode" className="field" />
-      <select name={`${prefix}EmploymentType`} defaultValue={defaults?.employmentType ?? ""} className="field">
+      <SelectWithOther otherName={`${prefix}EmploymentOther`} otherDefault={defaults?.employmentOther} name={`${prefix}EmploymentType`} defaultValue={defaults?.employmentType ?? ""} className="field">
         <option value="">Employment type</option>
         {EMPLOYMENT_TYPES.map((t) => (
           <option key={t} value={t}>
             {EMPLOYMENT_TYPE_LABEL[t]}
           </option>
         ))}
-      </select>
-      <select name={`${prefix}Constitution`} defaultValue="" className="field">
+      </SelectWithOther>
+      <SelectWithOther otherName={`${prefix}ConstitutionOther`} name={`${prefix}Constitution`} defaultValue="" className="field">
         <option value="">Business constitution (if self-employed)</option>
         {CONSTITUTIONS.map((c) => (
           <option key={c} value={c}>
             {CONSTITUTION_LABEL[c]}
           </option>
         ))}
-      </select>
+      </SelectWithOther>
       <input name={`${prefix}EmployerName`} defaultValue={defaults?.employerName} placeholder="Employer / business name" className="field" />
       <input name={`${prefix}MonthlyIncome`} type="number" defaultValue={defaults?.monthlyIncome} placeholder="Monthly income" className="field" />
       <input name={`${prefix}CibilScore`} type="number" placeholder="CIBIL score" className="field" />
@@ -119,6 +121,8 @@ function applicantFromForm(f: FormData, prefix: string, isPrimary: boolean) {
     city: str(f, `${prefix}City`),
     pincode: str(f, `${prefix}Pincode`),
     employmentType: str(f, `${prefix}EmploymentType`),
+    employmentOther: str(f, `${prefix}EmploymentOther`),
+    constitutionOther: str(f, `${prefix}ConstitutionOther`),
     constitution: str(f, `${prefix}Constitution`),
     employerName: str(f, `${prefix}EmployerName`),
     monthlyIncome: num(f, `${prefix}MonthlyIncome`),
@@ -171,6 +175,7 @@ export function NewApplicationWizard({
     address?: string;
     pincode?: string;
     employmentType?: string;
+    employmentOther?: string;
     employerName?: string;
     monthlyIncome?: number;
   };

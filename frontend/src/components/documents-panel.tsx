@@ -8,6 +8,7 @@ import { formatDateTime } from "../lib/format";
 type Doc = {
   id: string;
   category: string;
+  categoryNote?: string | null;
   fileName: string;
   mimeType: string;
   sizeBytes: number;
@@ -52,6 +53,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState(CATEGORIES[0]);
+  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -69,6 +71,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
       const body = new FormData();
       body.append("file", file);
       body.append("category", category);
+      if (category === "Other" && note.trim()) body.append("categoryNote", note.trim());
 
       const res = await fetch(`/crm/api/applications/${applicationId}/documents`, {
         method: "POST",
@@ -81,6 +84,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
           Array.isArray(json?.message) ? json.message.join(", ") : (json?.message ?? "Upload failed"),
         );
       }
+      setNote("");
       void queryClient.invalidateQueries({ queryKey: ["documents", applicationId] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
@@ -198,6 +202,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
             </option>
           ))}
         </select>
+        {category === "Other" && <input className="field w-56" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is this document?" aria-label="What is this document?" />}
         <input
           ref={fileRef}
           type="file"
@@ -235,7 +240,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-medium text-ink">{doc.fileName}</p>
                 <p className="text-[12px] text-muted">
-                  {doc.category} · {formatSize(doc.sizeBytes)} ·{" "}
+                  {doc.category}{doc.categoryNote ? ` (${doc.categoryNote})` : ""} · {formatSize(doc.sizeBytes)} ·{" "}
                   {doc.uploadedBy?.name ?? (doc.inviteId ? "Customer (online form)" : "Unknown")} · {formatDateTime(doc.createdAt)}
                 </p>
               </div>

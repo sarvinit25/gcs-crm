@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
 import { archivedByMap, averageDays, daysInPipeline, lostReasons } from "./archive-view";
@@ -401,7 +402,7 @@ export class LeadsService implements OnApplicationBootstrap {
   async startAnotherEnquiry(fromLeadId: string, productSlug: string, carry: { key: string; label: string; value: string }[]) {
     const from = await this.prisma.lead.findUnique({
       where: { id: fromLeadId },
-      select: { id: true, leadNo: true, name: true, phone: true, email: true, city: true, source: true, channel: true, notes: true, assignedOfficerId: true, assignedManagerId: true, employmentType: true, monthlyIncome: true, employerName: true },
+      select: { id: true, leadNo: true, name: true, phone: true, email: true, city: true, source: true, channel: true, notes: true, assignedOfficerId: true, assignedManagerId: true, employmentType: true, employmentOther: true, monthlyIncome: true, employerName: true },
     });
     if (!from) throw new NotFoundException("Lead not found");
     const product = await this.prisma.loanProduct.findUnique({ where: { slug: productSlug }, select: { id: true, name: true } });
@@ -416,6 +417,7 @@ export class LeadsService implements OnApplicationBootstrap {
         channel: from.channel,
         loanProductId: product.id,
         employmentType: from.employmentType,
+        employmentOther: from.employmentOther,
         monthlyIncome: from.monthlyIncome,
         employerName: from.employerName,
         assignedOfficerId: from.assignedOfficerId,
@@ -458,6 +460,7 @@ export class LeadsService implements OnApplicationBootstrap {
         assignedManagerId: dto.assignedManagerId,
         nextFollowUpAt: dto.nextFollowUpAt,
         employmentType: dto.employmentType,
+        employmentOther: otherNote(dto.employmentType, dto.employmentOther),
         monthlyIncome: dto.monthlyIncome,
         meetingMode: dto.meetingMode,
         meetingPlace: dto.meetingPlace,
@@ -1050,7 +1053,7 @@ export class LeadsService implements OnApplicationBootstrap {
 
     // The segment is handled on its own below: staff either pin one or hand it back to the rules.
     const { segment: requestedSegment, ...fields } = dto;
-    const data: Prisma.LeadUncheckedUpdateInput = { ...fields };
+    const data: Prisma.LeadUncheckedUpdateInput = { ...fields, employmentOther: otherNote(fields.employmentType, fields.employmentOther ?? undefined) };
     if (requestedSegment === "AUTO") {
       data.segmentLocked = false;
     } else if (requestedSegment) {

@@ -20,6 +20,8 @@ export type FormValues = {
   isNRI: boolean;
   employmentType: EmploymentType | "";
   constitution: ApplicantConstitution | "";
+  employmentOther: string;
+  constitutionOther: string;
   employerName: string;
   monthlyIncome: string;
   requestedAmount: string;
@@ -42,6 +44,8 @@ export type ServerForm = {
   isNRI?: boolean | null;
   employmentType?: EmploymentType | null;
   constitution?: ApplicantConstitution | null;
+  employmentOther?: string | null;
+  constitutionOther?: string | null;
   employerName?: string | null;
   monthlyIncome?: number | null;
   requestedAmount?: number | null;
@@ -70,6 +74,8 @@ export function fromServer(f: ServerForm): FormValues {
     isNRI: Boolean(f.isNRI),
     employmentType: f.employmentType ?? "",
     constitution: f.constitution ?? "",
+    employmentOther: f.employmentOther ?? "",
+    constitutionOther: f.constitutionOther ?? "",
     employerName: text(f.employerName),
     monthlyIncome: num(f.monthlyIncome),
     requestedAmount: num(f.requestedAmount),
@@ -93,7 +99,7 @@ const validReference = (r: FormReference) => r.name.trim().length >= 2 && PHONE.
 /** Which step each field is on, so a problem can take the customer back to it. */
 export const STEP_OF: Record<string, StepIndex> = {
   name: 0, dateOfBirth: 0, email: 0, pan: 0, aadhaarLast4: 0, address: 0, city: 0, pincode: 0,
-  employmentType: 1, employerName: 1, constitution: 1, monthlyIncome: 1,
+  employmentType: 1, employmentOther: 1, employerName: 1, constitution: 1, constitutionOther: 1, monthlyIncome: 1,
   requestedAmount: 2, tenureMonths: 2, purpose: 2,
   references: 3,
 };
@@ -165,6 +171,8 @@ export function toPayload(v: FormValues): Record<string, unknown> {
   out.isNRI = v.isNRI;
   out.employmentType = v.employmentType || null;
   out.constitution = v.constitution || null;
+  out.employmentOther = v.employmentType === "OTHER" ? v.employmentOther.trim() || null : null;
+  out.constitutionOther = v.constitution === "OTHER" ? v.constitutionOther.trim() || null : null;
   const number = (key: string, value: string, min: number, max: number, whole = false) => {
     if (value.trim() === "") out[key] = null;
     else {

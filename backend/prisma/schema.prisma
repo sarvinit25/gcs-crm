@@ -438,6 +438,8 @@ model Lead {
   // Closed files are archived, never deleted: hidden from working lists, still searchable and in reports.
   archivedAt             DateTime?
   employmentType         EmploymentType?
+  // What was typed when the list above says Other.
+  employmentOther  String?
   monthlyIncome          Decimal?        @db.Decimal(14, 2)
   // What a lender asks before a meeting. All optional, and they carry over to the applicant when the lead becomes a file.
   secondaryPhone         String?
@@ -806,7 +808,9 @@ model Applicant {
   city           String?
   pincode        String?
   employmentType EmploymentType?
+  employmentOther String?
   constitution   ApplicantConstitution?
+  constitutionOther String?
   isNRI          Boolean                @default(false)
   employerName   String?
   monthlyIncome  Decimal?               @db.Decimal(14, 2)
@@ -882,6 +886,7 @@ model Document {
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   category     String
+  categoryNote String?
   // The checklist line it was uploaded under on the customer form; blank for other uploads.
   checklistItem String?
   fileName     String
@@ -1025,6 +1030,7 @@ model Disbursement {
 
   // How and where the money moved.
   mode      DisbursalMode?
+  modeOther String?
   bankName  String?
   accountNo String?
   ifsc      String?
@@ -1087,6 +1093,7 @@ model CommissionExtra {
   commissionId String
   commission   Commission            @relation(fields: [commissionId], references: [id], onDelete: Cascade)
   source       ExtraCommissionSource
+  sourceOther String?
   note         String?
   amount       Decimal               @db.Decimal(14, 2)
   status       PayoutStatus          @default(PENDING)

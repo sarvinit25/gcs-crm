@@ -24,6 +24,8 @@ export class ApplicantDto {
   @IsOptional() @Matches(/^\d{6}$/) pincode?: string;
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType;
   @IsOptional() @IsEnum(ApplicantConstitution) constitution?: ApplicantConstitution;
+  @IsOptional() @IsString() @Length(0, 120) employmentOther?: string;
+  @IsOptional() @IsString() @Length(0, 120) constitutionOther?: string;
   @IsOptional() @IsBoolean() isNRI?: boolean;
   @IsOptional() @IsString() employerName?: string;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
@@ -48,6 +50,8 @@ export class UpdateApplicantDto {
   @IsOptional() @Matches(/^\d{6}$/) pincode?: string;
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType;
   @IsOptional() @IsEnum(ApplicantConstitution) constitution?: ApplicantConstitution;
+  @IsOptional() @IsString() @Length(0, 120) employmentOther?: string;
+  @IsOptional() @IsString() @Length(0, 120) constitutionOther?: string;
   @IsOptional() @IsBoolean() isNRI?: boolean;
   @IsOptional() @IsString() employerName?: string;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;

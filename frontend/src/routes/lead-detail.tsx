@@ -1,3 +1,5 @@
+import { SelectWithOther } from "../components/select-with-other";
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -120,6 +122,7 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
             dateOfBirth: text("dateOfBirth") || null,
             pan: text("pan") || null,
             employmentType: text("employmentType") || null,
+            employmentOther: text("employmentOther"),
             employerName: text("employerName") || null,
             designation: text("designation") || null,
             currentExperienceYears: num("currentExperienceYears"),
@@ -195,14 +198,14 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
         <Section title="Employment details">
           <label className={`${BLOCK} sm:col-span-2`}>
             Employment type
-            <select name="employmentType" defaultValue={lead.employmentType ?? ""} className="field font-normal">
+            <SelectWithOther otherName="employmentOther" otherDefault={lead.employmentOther} name="employmentType" defaultValue={lead.employmentType ?? ""} className="field font-normal">
               <option value="">Not known</option>
               {(Object.keys(EMPLOYMENT_TYPE_LABEL) as EmploymentType[]).map((k) => (
                 <option key={k} value={k}>
                   {EMPLOYMENT_TYPE_LABEL[k]}
                 </option>
               ))}
-            </select>
+            </SelectWithOther>
           </label>
           <label className={`${BLOCK} sm:col-span-2`}>
             Company / business name
@@ -627,7 +630,7 @@ export function LeadDetailPage() {
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
               </Group>
               <Group title="Work and income">
-                <Field label="Employment" value={lead.employmentType ? EMPLOYMENT_TYPE_LABEL[lead.employmentType] : null} />
+                <Field label="Employment" value={lead.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[lead.employmentType], lead.employmentOther) : null} />
                 <Field label="Monthly income" value={lead.monthlyIncome ? formatAmount(lead.monthlyIncome) : null} />
                 {/* The details a lender asks for show once they are known, so the card stays short until then. */}
                 {lead.dateOfBirth && <Field label="Date of birth" value={formatDate(lead.dateOfBirth)} />}
@@ -831,6 +834,7 @@ export function LeadDetailPage() {
                   address: lead.address ?? undefined,
                   pincode: lead.pincode ?? undefined,
                   employmentType: lead.employmentType ?? undefined,
+                  employmentOther: lead.employmentOther ?? undefined,
                   employerName: lead.employerName ?? undefined,
                   monthlyIncome: lead.monthlyIncome ? Number(lead.monthlyIncome) : undefined,
                 }}

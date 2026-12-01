@@ -1,3 +1,4 @@
+import { withNote } from "../lib/other-label";
 import { LogoMark } from "../components/logo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "@tanstack/react-router";
@@ -373,6 +374,11 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 ))}
               </div>
             </Field>
+            {values.employmentType === "OTHER" && (
+              <Field label="Please say what you do">
+                <input className="field" maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
+              </Field>
+            )}
             {values.employmentType && values.employmentType !== "OTHER" && (
               <Field label={values.employmentType === "SALARIED" ? "Employer name" : "Business or firm name"} error={shown("employerName")}>
                 <input className="field" value={values.employerName} onChange={(e) => set("employerName", e.target.value)} onBlur={() => touch("employerName")} />
@@ -386,6 +392,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                     <option key={c} value={c}>{CONSTITUTION_LABEL[c]}</option>
                   ))}
                 </select>
+                {values.constitution === "OTHER" && <input className="field mt-2" maxLength={120} placeholder="Please specify" aria-label="How your business is set up: please specify" value={values.constitutionOther} onChange={(e) => set("constitutionOther", e.target.value)} />}
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
@@ -525,7 +532,7 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
     { label: "Date of birth", value: values.dateOfBirth ? formatDate(`${values.dateOfBirth}T00:00:00+05:30`) : "", field: "dateOfBirth" },
     { label: "PAN", value: values.pan, field: "pan" },
     { label: "Address", value: [values.address, values.city, values.pincode].filter(Boolean).join(", "), field: "address" },
-    { label: "Work", value: values.employmentType ? `${EMPLOYMENT_TYPE_LABEL[values.employmentType]}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
+    { label: "Work", value: values.employmentType ? `${withNote(EMPLOYMENT_TYPE_LABEL[values.employmentType], values.employmentType === "OTHER" ? values.employmentOther : null)}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
     { label: "Monthly income", value: values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))}` : "", field: "monthlyIncome" },
     { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}${values.tenureMonths ? ` · ${tenureInWords(Number(values.tenureMonths))}` : ""}` : "", field: "requestedAmount" },
     ...(values.sheet.coApplicants.some((c) => c.name?.trim()) ? [{ label: "Co-applicants", value: values.sheet.coApplicants.map((c) => c.name?.trim()).filter(Boolean).join(", "), field: "name" }] : []),

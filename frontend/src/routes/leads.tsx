@@ -1,3 +1,4 @@
+import { SelectWithOther } from "../components/select-with-other";
 import { useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,6 +100,7 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             assignedManagerId: f.get("assignedManagerId") || undefined,
             sourcingPartnerId: reference === "partner" ? f.get("sourcingPartnerId") || undefined : undefined,
             employmentType: f.get("employmentType") || undefined,
+            employmentOther: f.get("employmentOther") || undefined,
             monthlyIncome: f.get("monthlyIncome") ? Number(f.get("monthlyIncome")) : undefined,
             meetingMode: f.get("meetingMode") || undefined,
             meetingPlace: f.get("meetingPlace") || undefined,
@@ -259,14 +261,14 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             )}
             <label className={LABEL}>
               Employment type
-              <select name="employmentType" defaultValue="" className="field font-normal">
+              <SelectWithOther otherName="employmentOther" name="employmentType" defaultValue="" className="field font-normal">
                 <option value="">Not known</option>
                 {(Object.keys(EMPLOYMENT_TYPE_LABEL) as EmploymentType[]).map((t) => (
                   <option key={t} value={t}>
                     {EMPLOYMENT_TYPE_LABEL[t]}
                   </option>
                 ))}
-              </select>
+              </SelectWithOther>
             </label>
             <label className={LABEL}>
               Monthly income (₹)

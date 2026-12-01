@@ -1,3 +1,4 @@
+import { withNote } from "../lib/other-label";
 import { ArrowRight, Check, MessageCircle, Phone } from "lucide-react";
 import clsx from "clsx";
 import { formatAmount, formatCompact, formatDate, humanize, initials } from "../lib/format";
@@ -163,7 +164,7 @@ export function FileAtAGlance({ app }: { app: ApplicationDetail }) {
         <Item label="PAN">{a?.pan}</Item>
         <Item label="Aadhaar (last 4)">{a?.aadhaarLast4}</Item>
         <Item label="CIBIL score">{a?.cibilScore ? String(a.cibilScore) : "Not recorded"}</Item>
-        <Item label="Work">{a?.employmentType ? EMPLOYMENT_TYPE_LABEL[a.employmentType] : null}</Item>
+        <Item label="Work">{a?.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[a.employmentType], a.employmentOther) : null}</Item>
         <Item label="Monthly income">{a?.monthlyIncome ? formatAmount(a.monthlyIncome) : null}</Item>
         <Item label="Address">{[a?.address, a?.city, a?.pincode].filter(Boolean).join(", ")}</Item>
       </>)}
@@ -176,7 +177,7 @@ export function FileAtAGlance({ app }: { app: ApplicationDetail }) {
         <Item label="Lender">{app.lender?.name}</Item>
       </>)}
       {(a?.constitution || a?.employerName) && block("Business", <>
-        <Item label="Entity type">{a?.constitution ? CONSTITUTION_LABEL[a.constitution] : null}</Item>
+        <Item label="Entity type">{a?.constitution ? withNote(CONSTITUTION_LABEL[a.constitution], a.constitutionOther) : null}</Item>
         <Item label="Employer / business">{a?.employerName}</Item>
       </>)}
       {block("Internal", <>

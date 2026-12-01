@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from "@nestjs/common";
 import { LeadHandoff } from "./lead-handoff";
 import { DocumentReaderService } from "../document-reader/document-reader.service";
@@ -97,6 +98,7 @@ export class ApplicationsService {
         pan: lead.pan ?? undefined,
         dateOfBirth: lead.dateOfBirth ? lead.dateOfBirth.toISOString() : undefined,
         employmentType: lead.employmentType ?? undefined,
+        employmentOther: lead.employmentOther ?? undefined,
         employerName: lead.employerName ?? undefined,
         monthlyIncome: lead.monthlyIncome ? lead.monthlyIncome.toNumber() : undefined,
       };
@@ -358,7 +360,7 @@ export class ApplicationsService {
     await this.findOne(id, user);
     return this.prisma.applicant.update({
       where: { id: applicantId },
-      data: { ...dto },
+      data: { ...dto, ...this.otherNotes(dto) },
     });
   }
 
@@ -392,7 +394,11 @@ export class ApplicationsService {
 
   private applicantData(a: ApplicantDto) {
     const { id: _id, isPrimary: _isPrimary, details, ...rest } = a;
-    return { ...rest, ...(details && { details: cleanDetails(details, APPLICANT_DETAILS) }) };
+    return { ...rest, ...this.otherNotes(a), ...(details && { details: cleanDetails(details, APPLICANT_DETAILS) }) };
+  }
+
+  private otherNotes(a: { employmentType?: string | null; employmentOther?: string; constitution?: string | null; constitutionOther?: string }) {
+    return { employmentOther: otherNote(a.employmentType, a.employmentOther), constitutionOther: otherNote(a.constitution, a.constitutionOther) };
   }
 
   private referenceData(r: ReferenceDto) {
