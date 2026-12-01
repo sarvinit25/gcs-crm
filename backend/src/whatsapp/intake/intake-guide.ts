@@ -356,6 +356,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
+   },
+   {
     "key": "tenure",
     "label": "Loan tenure required",
     "kind": "choice",
@@ -1445,78 +1517,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -1861,6 +1861,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Something is overdue now"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "odSanctioned",
@@ -2982,78 +3054,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -3513,6 +3513,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Some documents are missing",
      "Not sure"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "tenure",
@@ -4615,78 +4687,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -5150,6 +5150,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Some documents are missing",
      "Not sure"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "tenure",
@@ -6155,78 +6227,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -6609,6 +6609,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "tenure",
@@ -7058,78 +7130,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
-   },
-   {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -7593,6 +7593,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Some documents are missing",
      "Not sure"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "requirement",
@@ -8627,78 +8699,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -9033,6 +9033,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Built, with units left to sell or let"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "projectCost",
@@ -9641,78 +9713,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -9982,6 +9982,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "With my parents",
      "In company accommodation"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "applicantType",
@@ -10913,78 +10985,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -11225,6 +11225,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "With my parents",
      "In company accommodation"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "applicantType",
@@ -11968,78 +12040,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -12329,6 +12329,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "5 to 10 years",
      "More than 10 years"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "gstRegistered",
@@ -12799,78 +12871,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -13186,6 +13186,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "No"
     ],
     "help": "Many lenders ask for a woman co-applicant when the applicant is a man."
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "accountAge",
@@ -13694,78 +13766,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -14086,6 +14086,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "3 to 5 years",
      "More than 5 years"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "structure",
@@ -14579,78 +14651,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -15065,6 +15065,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Equipment on lease"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "constitution",
@@ -15562,78 +15634,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -15936,6 +15936,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "5 to 10 years",
      "More than 10 years"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "gapCause",
@@ -16452,78 +16524,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -16815,6 +16815,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "5 to 10 years",
      "More than 10 years"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "avgStock",
@@ -17370,78 +17442,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -17739,6 +17739,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Self-Employed"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "securityKind",
@@ -18779,78 +18851,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -19194,6 +19194,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Within a month",
      "Later"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "margin",
@@ -19701,78 +19773,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -20087,6 +20087,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Yes",
      "Not yet"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "hasLcLimit",
@@ -20600,78 +20672,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -20967,6 +20967,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "5 to 10 years",
      "More than 10 years"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "invoiceVolume",
@@ -21492,78 +21564,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -21894,6 +21894,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Self-Employed"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "primaryBank",
@@ -22956,78 +23028,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -23395,6 +23395,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
+   },
+   {
     "key": "totalCost",
     "label": "Total cost of the course, including living expenses",
     "kind": "amount",
@@ -23514,78 +23586,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes, a fixed deposit"
      ]
     }
-   },
-   {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -23963,6 +23963,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Rented premises",
      "Other"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "annualTurnover",
@@ -24520,78 +24592,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -24864,6 +24864,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Personal use",
      "Business use"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "applicantType",
@@ -25770,78 +25842,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
-   },
-   {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -26165,6 +26165,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
+   },
+   {
     "key": "applicantType",
     "label": "Type of income (salaried or self-employed)",
     "kind": "choice",
@@ -27069,78 +27141,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
-   },
-   {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
@@ -27513,6 +27513,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "purpose",
@@ -28429,78 +28501,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -28835,6 +28835,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "Applying for them",
      "Not needed"
     ]
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "constitution",
@@ -29322,78 +29394,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -29721,6 +29721,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "No, please check for me"
     ],
     "help": "Lenders accept only the securities on their approved list."
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "purpose",
@@ -30127,78 +30199,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -30525,6 +30525,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Partner in a firm"
      ]
     }
+   },
+   {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
    },
    {
     "key": "receipts",
@@ -30987,78 +31059,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
-   },
-   {
     "key": "ownsOtherProperty",
     "label": "Do you own any property today?",
     "kind": "choice",
@@ -31367,6 +31367,78 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     ]
    },
    {
+    "key": "maritalStatus",
+    "label": "Marital status",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Single",
+     "Married",
+     "Divorced",
+     "Widowed"
+    ]
+   },
+   {
+    "key": "dependants",
+    "label": "Number of people who depend on you financially",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "None",
+     "1",
+     "2",
+     "3",
+     "4 or more"
+    ]
+   },
+   {
+    "key": "education",
+    "label": "Your highest educational qualification",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Below SSC",
+     "SSC",
+     "Under-graduate",
+     "Graduate",
+     "Post-graduate",
+     "Professional (doctor, CA, CS, engineer)",
+     "Other"
+    ]
+   },
+   {
+    "key": "residenceType",
+    "label": "Your present residence is",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Self-owned",
+     "Owned by family",
+     "Rented",
+     "Company provided",
+     "Other"
+    ]
+   },
+   {
+    "key": "yearsAtResidence",
+    "label": "Years at the present address",
+    "kind": "choice",
+    "section": "Your personal details",
+    "options": [
+     "Less than 1 year",
+     "1 to 3 years",
+     "3 to 5 years",
+     "5 to 10 years",
+     "More than 10 years"
+    ]
+   },
+   {
+    "key": "existingCustomer",
+    "label": "Do you already have a loan or an account with the lender you prefer?",
+    "kind": "text",
+    "section": "Your personal details"
+   },
+   {
     "key": "annualTurnover",
     "label": "Latest annual turnover",
     "kind": "amount",
@@ -31570,78 +31642,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
-   },
-   {
-    "key": "maritalStatus",
-    "label": "Marital status",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Single",
-     "Married",
-     "Divorced",
-     "Widowed"
-    ]
-   },
-   {
-    "key": "dependants",
-    "label": "Number of people who depend on you financially",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "None",
-     "1",
-     "2",
-     "3",
-     "4 or more"
-    ]
-   },
-   {
-    "key": "education",
-    "label": "Your highest educational qualification",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Below SSC",
-     "SSC",
-     "Under-graduate",
-     "Graduate",
-     "Post-graduate",
-     "Professional (doctor, CA, CS, engineer)",
-     "Other"
-    ]
-   },
-   {
-    "key": "residenceType",
-    "label": "Your present residence is",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Self-owned",
-     "Owned by family",
-     "Rented",
-     "Company provided",
-     "Other"
-    ]
-   },
-   {
-    "key": "yearsAtResidence",
-    "label": "Years at the present address",
-    "kind": "choice",
-    "section": "About you",
-    "options": [
-     "Less than 1 year",
-     "1 to 3 years",
-     "3 to 5 years",
-     "5 to 10 years",
-     "More than 10 years"
-    ]
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "About you"
    },
    {
     "key": "ownsOtherProperty",
