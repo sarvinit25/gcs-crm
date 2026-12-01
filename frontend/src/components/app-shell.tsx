@@ -29,7 +29,7 @@ import {
   Users,
   UserSquare,
 } from "lucide-react";
-import { BellRing, Gavel, Star, Headphones, MessageCircle, Phone, PhoneOutgoing, Plug, ScrollText } from "lucide-react";
+import { BellRing, Gavel, Star, Headphones, MessageCircle, Phone, Plug, ScrollText } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -72,7 +72,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/whatsapp/setup", label: "WhatsApp setup", icon: Plug, roles: ["ADMIN"] },
       { to: "/telephony", label: "Telecaller", icon: Phone, roles: ["ADMIN", "MANAGER"] },
       { to: "/voice-calls", label: "Voice calls", icon: Headphones, roles: ["ADMIN", "MANAGER"] },
-      { to: "/outbound-calls", label: "Outbound calls", icon: PhoneOutgoing, roles: ["ADMIN", "MANAGER"] },
       { to: "/api-usage", label: "API usage", icon: Gauge, roles: ["ADMIN"] },
     ],
   },

@@ -65,7 +65,6 @@ import { parseLeadSearch } from "./lib/lead-filters";
 import { NotificationTemplatesPage } from "./routes/notification-templates";
 import { NotificationLogsPage } from "./routes/notification-logs";
 import { VoiceCallsPage } from "./routes/voice-calls";
-import { OutboundCallsPage } from "./routes/outbound-calls";
 import { ApiUsagePage } from "./routes/api-usage";
 
 const rootRoute = createRootRoute({ component: RootLayout });
@@ -285,7 +284,6 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => protectedRoute, path: "/notifications/templates", component: NotificationTemplatesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/notifications/logs", component: NotificationLogsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/voice-calls", component: VoiceCallsPage }),
-    createRoute({ getParentRoute: () => protectedRoute, path: "/outbound-calls", component: OutboundCallsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/api-usage", component: ApiUsagePage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/reports", component: ReportsHubPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/reports/analysis", component: ReportsPage }),

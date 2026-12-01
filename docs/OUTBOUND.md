@@ -1,6 +1,6 @@
 # Outbound calls: the AI agent phones a list of numbers
 
-Upload a list in the CRM (**Telecaller → Outbound calls**). The numbers are checked, sent to a Sarvam campaign, and the AI phone agent calls them, talks about our loans, finds the loan that suits each person and books a call with an expert. Every call comes back to the CRM the same way an inbound call does: a lead (or an update to an existing lead), the transcript, the loans asked for, and the follow-up email to the team.
+Upload a list in the CRM (**Telecaller**, then the **Outbound** switch at the top). The numbers are checked, sent to a Sarvam campaign, and the AI phone agent calls them, talks about our loans, finds the loan that suits each person and books a call with an expert. Every call comes back to the CRM the same way an inbound call does: a lead (or an update to an existing lead), the transcript, the loans asked for, and the follow-up email to the team.
 
 ## How it fits together
 - **Sarvam does the calling.** A campaign (the agent, the phone number, the calling hours, the retries) is made once in the Sarvam dashboard. Sarvam documents a "Stream cohort" call that adds numbers to a running campaign; the CRM uses it.
