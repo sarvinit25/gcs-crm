@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Pencil, Scale, Users } from "lucide-react";
+import { ArrowLeft, ExternalLink, Merge, Pencil, Scale, Users } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -15,6 +15,7 @@ import { LenderCodes, type LenderCodeRow } from "../components/lender-codes";
 import { LenderBranches } from "../components/lender-branches";
 import { LenderPolicySheet } from "../components/lender-policy-sheet";
 import { LenderFlyers } from "../components/lender-flyers";
+import { LenderMergeModal } from "../components/lender-merge";
 
 type Policy = {
   id: string;
@@ -79,6 +80,7 @@ export function LenderDetailPage() {
   const isAdmin = user?.role === "ADMIN";
   const canPolicies = user?.role === "ADMIN" || user?.role === "MANAGER";
   const [contacts, setContacts] = useState(false);
+  const [merging, setMerging] = useState(false);
 
   const query = useQuery({
     queryKey: ["lender", lenderId],
@@ -111,6 +113,11 @@ export function LenderDetailPage() {
             <Link to="/lenders" className="btn-ghost">
               <ArrowLeft className="h-4 w-4" /> Lenders
             </Link>
+            {isAdmin && l.active && (
+              <button type="button" className="btn-ghost" onClick={() => setMerging(true)}>
+                <Merge className="h-4 w-4" /> Merge into another lender
+              </button>
+            )}
             {isAdmin && (
               <Link to="/lenders/$lenderId/edit" params={{ lenderId: l.id }} className="btn-primary">
                 <Pencil className="h-4 w-4" /> Edit lender
@@ -119,6 +126,8 @@ export function LenderDetailPage() {
           </div>
         }
       />
+
+      {merging && <LenderMergeModal from={{ id: l.id, name: l.name }} onClose={() => setMerging(false)} />}
 
       <div className="space-y-5 px-6 py-5">
         <section className="card overflow-hidden">

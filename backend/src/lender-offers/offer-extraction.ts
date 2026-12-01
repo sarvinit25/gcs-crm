@@ -15,6 +15,8 @@ export type OfferTerms = {
   scheme: string | null;
   /** A named version of the product the page is about ("HL Prime", "HL Near Prime"), so its programs stay apart from another version's. */
   productLine?: string | null;
+  /** Chosen by a person: the program already held that this scheme updates, whatever the flyer calls it. */
+  mergeInto?: string | null;
   /** The page's own tables for this scheme. */
   tables?: ProgramTable[];
   /** One of our loan-product slugs, or null when the flyer's product is not one we offer. */
@@ -171,6 +173,7 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
   return {
     scheme: text(raw.scheme, 80),
     productLine: text(raw.productLine, 40),
+    mergeInto: text(raw.mergeInto, 80),
     tables: cleanTables(raw.tables),
     productSlug: slug && slugs.has(slug) ? slug : null,
     minAmount,
@@ -332,6 +335,7 @@ export type PolicyDraft = {
 
 /** A flyer's scheme as a program entry: its own figures, so they are not blurred into the loan type's range. */
 const programName = (g: OfferTerms) => {
+  if (g.mergeInto) return g.mergeInto;
   if (!g.scheme) return g.productLine ?? null;
   return g.productLine && !squash(g.scheme).includes(squash(g.productLine)) ? `${g.productLine}: ${g.scheme}` : g.scheme;
 };
@@ -439,12 +443,12 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       minAnnualTurnover: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minTurnover), null), (g) => g.minTurnover),
       minBusinessVintageMonths: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minVintageMonths), null), (g) => g.minVintageMonths),
       foirPct: group.every((g) => g.foirPct === group[0]!.foirPct) ? group[0]!.foirPct : null,
-      programs: group.length >= 2 || group.some((g) => g.productLine || g.tables?.length) ? cleanPrograms(group.map(programOf).filter((p): p is Program => p !== null)) : [],
+      programs: group.length >= 2 || group.some((g) => g.productLine || g.mergeInto || g.tables?.length) ? cleanPrograms(group.map(programOf).filter((p): p is Program => p !== null)) : [],
       // Only what every scheme says, the same way, is said of the loan type; each scheme's own rules are kept in its program entry.
       conditions: commonConditions(group.map((g) => g.conditions ?? {})),
     };
   });
-  return { policies: policies.map((p) => (bySlug.get(p.productSlug)!.some((g) => g.productLine) ? ofVersion(p) : p)), skipped, empty };
+  return { policies: policies.map((p) => (bySlug.get(p.productSlug)!.some((g) => g.productLine || g.mergeInto) ? ofVersion(p) : p)), skipped, empty };
 }
 
 /** What a policy already holds, in the shapes this file works with. */
@@ -575,6 +579,23 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
     }
   }
   return { fields, changes, conflicts: progs.conflicts };
+}
+
+/**
+ * Lenders that may be the same company under another spelling ("Chola" and "Cholamandalam", "SBI" and "SBI Home Loans"):
+ * shown to a person before a new lender is made, never merged by itself.
+ */
+export function similarLenders<T extends { id: string; name: string; shortName?: string | null }>(name: string | null, lenders: T[]): T[] {
+  const target = words(name ?? "").filter((w) => !GENERIC.has(w));
+  if (!target.length) return [];
+  const a = compact(target);
+  return lenders.filter((l) => [l.name, l.shortName ?? ""].some((n) => {
+    const other = words(n).filter((w) => !GENERIC.has(w));
+    if (!other.length) return false;
+    const b = compact(other);
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return a === b || (short.length >= 5 && long.startsWith(short)) || (other[0] === target[0] && target[0]!.length >= 3 && (other.length === 1 || target.length === 1));
+  })).slice(0, 5);
 }
 
 /** Fills only the blanks of a contact already on file; says what it filled. */

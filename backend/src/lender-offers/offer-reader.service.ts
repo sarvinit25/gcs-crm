@@ -122,7 +122,11 @@ ${BOX_PASS}` } : c));
     if (a.status === "rejected" && b.status === "rejected") throw a.reason;
     const first = a.status === "fulfilled" ? a.value : (b as PromiseFulfilledResult<unknown>).value;
     const other = a.status === "fulfilled" && b.status === "fulfilled" ? b.value : null;
-    const clean = (raw: unknown) => dropFalseMinimums(normalizeExtraction(raw, slugs));
+    const clean = (raw: unknown) => {
+      const x = dropFalseMinimums(normalizeExtraction(raw, slugs));
+      // Which held program a scheme updates is a person's choice, never the reader's.
+      return { ...x, offers: x.offers.map((o) => ({ ...o, mergeInto: null })) };
+    };
     return verifyReadings(clean(first), other ? clean(other) : null, kind);
   }
 

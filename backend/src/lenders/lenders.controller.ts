@@ -2,6 +2,7 @@ import { Body, Controller, Get, Ip, Param, Patch, Post, Query } from "@nestjs/co
 import { Role } from "@prisma/client";
 import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
 import { LendersService } from "./lenders.service";
+import { LenderMergeService } from "./lender-merge.service";
 import { CreateLenderDto, UpdateLenderDto } from "./dto/lender.dto";
 import { ListBranchesQuery } from "./dto/lender-code.dto";
 
@@ -19,7 +20,23 @@ export class PublicLendersController {
 
 @Controller("lenders")
 export class LendersController {
-  constructor(private lenders: LendersService) {}
+  constructor(
+    private lenders: LendersService,
+    private merging: LenderMergeService,
+  ) {}
+
+  /** What merging this lender into another would move and change. Changes nothing. */
+  @Get(":id/merge-into/:intoId")
+  @Roles(Role.ADMIN)
+  mergePreview(@Param("id") id: string, @Param("intoId") intoId: string) {
+    return this.merging.preview(id, intoId);
+  }
+
+  @Post(":id/merge-into/:intoId")
+  @Roles(Role.ADMIN)
+  merge(@Param("id") id: string, @Param("intoId") intoId: string, @Body() body: { replace?: string[] }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.merging.merge(id, intoId, body?.replace, user, ip);
+  }
 
   /** Assignment dropdowns — any signed-in staff member. */
   @Get("assignable")

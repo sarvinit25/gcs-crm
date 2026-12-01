@@ -16,7 +16,7 @@ import { PolicySheetService } from "../lender-policies/policy-sheet.service";
 import { cleanSheet, SHEET_FIELDS, type SheetData } from "../lender-policies/policy-sheet-schema";
 import { cleanConditions, cleanPrograms } from "../lender-policies/policy-extras";
 import { sheetFromTerms } from "../lender-policies/policy-sheet-from-terms";
-import { bestLender, cleanPhone, fillContact, mergeIntoPolicy, mergeOffers, normalizedForHash, normalizeExtraction, offerEnded, type ExistingPolicy, type Extraction, type PolicyDraft } from "./offer-extraction";
+import { bestLender, cleanPhone, fillContact, mergeIntoPolicy, mergeOffers, normalizedForHash, normalizeExtraction, offerEnded, similarLenders, type ExistingPolicy, type Extraction, type PolicyDraft } from "./offer-extraction";
 
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -196,15 +196,16 @@ export class LenderOffersService {
     });
   }
 
-  async get(id: string) {
+  /** `lenderId` is the lender a person chose on the review screen ("new" for none); otherwise the one that matches the name. */
+  async get(id: string, lenderId?: string) {
     const row = await this.prisma.lenderOffer.findUnique({ where: { id }, omit: { objectKey: true } });
     if (!row) throw new NotFoundException("Offer not found");
     const extracted = row.extracted as unknown as Extraction;
     const [lenders, products] = await Promise.all([
-      this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, policies: { select: { loanProduct: { select: { slug: true } } } } } }),
+      this.prisma.lender.findMany({ where: { active: true }, select: { id: true, name: true, shortName: true, policies: { select: { loanProduct: { select: { slug: true } } } } } }),
       this.products(),
     ]);
-    const match = bestLender(extracted.lenderName, lenders);
+    const match = lenderId === "new" ? null : (lenders.find((l) => l.id === lenderId) ?? bestLender(extracted.lenderName, lenders));
     const merged = mergeOffers(extracted.offers);
     const { policies } = merged;
     const skipped = merged.skipped + merged.empty;
@@ -214,6 +215,9 @@ export class LenderOffersService {
       ...row,
       hasFile: Boolean(await this.prisma.lenderOffer.count({ where: { id, objectKey: { not: null } } })),
       lenderMatch: match ? { id: match.id, name: match.name } : null,
+      // the programs already held, by loan type, so a person can say which one a scheme updates
+      heldPrograms: Object.fromEntries(held.map((h) => [h.loanProduct.slug, cleanPrograms(h.programs).map((g) => g.name)])),
+      similar: similarLenders(extracted.lenderName, lenders).map((l) => ({ id: l.id, name: l.name })),
       // the one-pager details the page states, named in words for the review screen
       sheetFound: SHEET_FIELDS.filter((f) => (extracted.sheet ?? {})[f.key] !== undefined).map((f) => f.label),
       // everything this flyer would put on the lender's one-pager, so the review screen can show it in that format
@@ -273,7 +277,7 @@ export class LenderOffersService {
    * policy per loan type. Policies from a flyer are never marked verified: the matcher keeps sending those to a person until
    * someone checks them against the lender.
    */
-  async apply(id: string, body: { lenderId?: string; newLenderName?: string; replace?: unknown }, actor: AuthUser, ip?: string) {
+  async apply(id: string, body: { lenderId?: string; newLenderName?: string; replace?: unknown; confirmNew?: boolean }, actor: AuthUser, ip?: string) {
     const row = await this.draft(id);
     const x = row.extracted as unknown as Extraction;
     if (x.kind !== "LENDER_OFFER") throw new BadRequestException("This is not a lender's offer, so there is nothing to add to Lender match.");
@@ -388,7 +392,7 @@ export class LenderOffersService {
     return out;
   }
 
-  private async resolveLender(body: { lenderId?: string; newLenderName?: string }, x: Extraction): Promise<{ id: string; name: string; isNew: boolean }> {
+  private async resolveLender(body: { lenderId?: string; newLenderName?: string; confirmNew?: boolean }, x: Extraction): Promise<{ id: string; name: string; isNew: boolean }> {
     if (body.lenderId) {
       const l = await this.prisma.lender.findUnique({ where: { id: body.lenderId }, select: { id: true, name: true } });
       if (!l) throw new NotFoundException("That lender no longer exists");
@@ -396,9 +400,15 @@ export class LenderOffersService {
     }
     const name = (body.newLenderName ?? x.lenderName ?? "").trim().slice(0, 120);
     if (name.length < 2) throw new BadRequestException("Choose a lender, or give the new lender's name.");
-    const all = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true } });
+    const every = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, active: true } });
+    // A lender that was merged away or switched off is not brought back by a flyer.
+    const all = every.filter((l) => l.active !== false);
     const same = all.find((l) => l.name.toLowerCase() === name.toLowerCase()) ?? bestLender(name, all);
     if (same) return { id: same.id, name: same.name, isNew: false };
+    const near = similarLenders(name, all);
+    if (near.length && !body.confirmNew) throw new ConflictException(`This may already be in the CRM as ${near.map((l) => l.name).join(", ")}. Choose it under "Lender in the CRM", or tick that this is a different lender.`);
+    const switchedOff = every.find((l) => l.name.toLowerCase() === name.toLowerCase());
+    if (switchedOff) throw new ConflictException(`${switchedOff.name} is switched off in the CRM. Choose the lender it was merged into.`);
     const made = await this.prisma.lender.create({
       data: {
         name,

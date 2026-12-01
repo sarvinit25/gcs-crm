@@ -14,7 +14,7 @@ import { ProgramTables, type ProgramTable } from "../components/program-tables";
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 type Contact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
 type Terms = {
-  scheme: string | null; productSlug: string | null; productLine?: string | null; tables?: ProgramTable[];
+  scheme: string | null; productSlug: string | null; productLine?: string | null; mergeInto?: string | null; tables?: ProgramTable[];
   minAmount: number | null; maxAmount: number | null; minRate: number | null; maxRate: number | null;
   minTenureMonths: number | null; maxTenureMonths: number | null; rateType: "FLOATING" | "FIXED" | null;
   processingFee: string | null; employmentTypes: string[]; gstRequired: boolean | null; minCreditScore: number | null;
@@ -29,6 +29,7 @@ type Row = { id: string; source: string; fileName: string | null; kind: Kind; su
 type Detail = Row & {
   extracted: Extraction; hasFile: boolean; rawText: string | null; mimeType: string | null; lenderMatch: { id: string; name: string } | null;
   preview: { productSlug: string; productName: string; exists: boolean; schemes: number; changes: string[]; programs?: { name: string }[]; conditions?: Record<string, unknown>; conflicts?: Conflict[] }[]; skipped: number; sheetFound?: string[]; sheetPreview?: Record<string, string | number | string[] | null>;
+  heldPrograms?: Record<string, string[]>; similar?: { id: string; name: string }[];
   lenders: { id: string; name: string }[]; products: { slug: string; name: string }[];
   appliedSummary: Applied | null; duplicate?: boolean;
 };
@@ -99,7 +100,7 @@ function ProofList({ t }: { t: Terms }) {
   );
 }
 
-function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: Detail["products"]; onChange: (t: Terms) => void; onRemove: () => void }) {
+function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; products: Detail["products"]; held: string[]; onChange: (t: Terms) => void; onRemove: () => void }) {
   const set = <K extends keyof Terms>(k: K, v: Terms[K]) => onChange({ ...t, [k]: v });
   return (
     <div className="rounded-lg border border-line p-3">
@@ -143,6 +144,14 @@ function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: 
         </label>
         <label className={LABEL}>Charges<input className={FIELD} value={t.charges ?? ""} onChange={(e) => set("charges", e.target.value || null)} /></label>
         <label className={LABEL}>Turnaround<input className={FIELD} value={t.turnaround ?? ""} onChange={(e) => set("turnaround", e.target.value || null)} /></label>
+        {held.length > 0 && (
+          <label className={clsx(LABEL, "sm:col-span-3")}>Add to which program
+            <select className={FIELD} value={t.mergeInto ?? ""} onChange={(e) => set("mergeInto", e.target.value || null)}>
+              <option value="">Match by name (a new one is added only if none matches)</option>
+              {held.map((n) => <option key={n} value={n}>Update: {n}</option>)}
+            </select>
+          </label>
+        )}
         {(t.tables?.length ?? 0) > 0 && <div className="sm:col-span-3"><ProgramTables value={t.tables!} onChange={(v) => set("tables", v)} /></div>}
         <label className={clsx(LABEL, "sm:col-span-3")}>Documents asked for<input className={FIELD} placeholder="Separate with commas" value={t.documents.join(", ")} onChange={(e) => set("documents", csv(e.target.value))} /></label>
         <label className={clsx(LABEL, "sm:col-span-3")}>Notes<textarea className={clsx(FIELD, "min-h-[56px] resize-none")} value={t.notes ?? ""} onChange={(e) => set("notes", e.target.value || null)} /></label>
@@ -153,9 +162,15 @@ function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: 
 
 export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const q = useQuery({ queryKey: ["lender-offer", id], queryFn: () => api<Detail>(`/lender-offers/${id}`) });
   const [draft, setDraft] = useState<Extraction | null>(null);
   const [lenderId, setLenderId] = useState<string | null>(null); // null = follow the suggested match / new name
+  // The comparison is made against whichever lender is chosen.
+  const q = useQuery({
+    queryKey: ["lender-offer", id, lenderId],
+    queryFn: () => api<Detail>(`/lender-offers/${id}${lenderId === null ? "" : `?lenderId=${encodeURIComponent(lenderId || "new")}`}`),
+    placeholderData: (previous) => previous,
+  });
+  const [differentLender, setDifferentLender] = useState(false);
   const [done, setDone] = useState<Applied | null>(null);
   // Held figures the person chose to replace with the flyer's; everything else held stays.
   const [replace, setReplace] = useState<Set<string>>(new Set());
@@ -171,12 +186,12 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
 
   const save = useMutation({
     mutationFn: () => api<Detail>(`/lender-offers/${id}`, { method: "PATCH", body: JSON.stringify(draft) }),
-    onSuccess: (d) => { queryClient.setQueryData(["lender-offer", id], d); setDraft(null); refresh(); },
+    onSuccess: () => { setDraft(null); refresh(); },
   });
   const apply = useMutation({
     mutationFn: async () => {
       if (draft) await api(`/lender-offers/${id}`, { method: "PATCH", body: JSON.stringify(draft) });
-      return api<Applied>(`/lender-offers/${id}/apply`, { method: "POST", body: JSON.stringify({ ...(matchId ? { lenderId: matchId } : { newLenderName: x?.lenderName ?? "" }), replace: [...replace] }) });
+      return api<Applied>(`/lender-offers/${id}/apply`, { method: "POST", body: JSON.stringify({ ...(matchId ? { lenderId: matchId } : { newLenderName: x?.lenderName ?? "" }), replace: [...replace], ...(differentLender && { confirmNew: true }) }) });
     },
     onSuccess: (r) => { setDone(r); setDraft(null); refresh(); void queryClient.invalidateQueries({ queryKey: ["lender-policies"] }); },
   });
@@ -257,10 +272,17 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
                 <label className={LABEL}>Name on the flyer<input className={FIELD} disabled={!editable} value={x.lenderName ?? ""} placeholder="Lender's name" onChange={(e) => touch({ lenderName: e.target.value || null })} /></label>
               </div>
               {!matchId && <p className="-mt-2 text-[12px] text-muted">A new lender is created for our own use only. It will not appear on the website.</p>}
+              {editable && !matchId && (data.similar?.length ?? 0) > 0 && (
+                <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  <p className="font-semibold">This may already be in the CRM:</p>
+                  <div className="mt-1 flex flex-wrap gap-2">{data.similar!.map((l) => <button key={l.id} type="button" className="btn-ghost" onClick={() => setLenderId(l.id)}>Add to {l.name}</button>)}</div>
+                  <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={differentLender} onChange={(e) => setDifferentLender(e.target.checked)} /> It is a different lender: create it</label>
+                </div>
+              )}
 
               <div className="grid gap-3">
                 {x.offers.map((t, i) => (
-                  <TermsEditor key={i} t={t} products={data.products}
+                  <TermsEditor key={i} t={t} products={data.products} held={(t.productSlug && data.heldPrograms?.[t.productSlug]) || []}
                     onChange={(n) => touch({ offers: x.offers.map((o, j) => (j === i ? n : o)) })}
                     onRemove={() => touch({ offers: x.offers.filter((_, j) => j !== i) })} />
                 ))}

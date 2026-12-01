@@ -231,7 +231,7 @@ const blank = (v: unknown) =>
  * "Low LTV Program", "Networth" and "Net Worth". A product line in front ("HL Near Prime: ITR Program") stays part of it.
  */
 export const programKey = (name: string) =>
-  squash(name).split(" ").filter((w) => w !== "program" && w !== "programme").map((w) => (w.length > 3 && !w.endsWith("ss") ? w.replace(/s$/, "") : w)).join("");
+  squash(name).split(" ").filter((w) => !["program", "programme", "scheme", "surrogate"].includes(w)).map((w) => (w.length > 3 && !w.endsWith("ss") ? w.replace(/s$/, "") : w)).join("");
 
 const COMPARED: Partial<Record<keyof Program, string>> = {
   minAmount: "Loan from", maxAmount: "Loan up to", minRate: "Rate from", maxRate: "Rate up to", minTenureMonths: "Shortest tenure (months)",
@@ -258,7 +258,7 @@ export function mergePrograms(existing: Program[], incoming: Program[], replace:
   const conflicts: Conflict[] = [];
   for (const inc of incoming) {
     const exact = programs.findIndex((p) => squash(p.name) === squash(inc.name));
-    const at = exact >= 0 ? exact : programs.findIndex((p) => programKey(p.name) === programKey(inc.name));
+    const at = exact >= 0 ? exact : programs.findIndex((p, i) => i < existing.length && programKey(p.name) === programKey(inc.name));
     if (at < 0) {
       if (programs.length < MAX_PROGRAMS) { programs.push(inc); added.push(inc.name); }
       continue;
