@@ -85,6 +85,10 @@ export function verifyReadings(a: Extraction, b: Extraction | null, input: Check
         }
       }
       for (const [k, v] of Object.entries(other.evidence ?? {})) o.evidence![k] ??= v;
+      // A table is kept as first read (or from the second when the first missed it); any difference is pointed out.
+      const cells = (t: OfferTerms) => (t.tables ?? []).flatMap((x) => x.rows.map((r) => r.join(" | "))).join("; ");
+      if (squash(cells(o0)) !== squash(cells(other))) flags.push({ scheme, field: "tables", label: "Table", reason: "readings-differ", readingA: cells(o0) || null, readingB: cells(other) || null });
+      if (!o.tables?.length && other.tables?.length) o.tables = other.tables;
     }
     for (const [f, spec] of Object.entries(NUMERIC)) {
       const v = rec[f];

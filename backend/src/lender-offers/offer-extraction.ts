@@ -1,5 +1,5 @@
 import { cleanSheet, type SheetData } from "../lender-policies/policy-sheet-schema";
-import { cleanConditions, cleanPrograms, commonConditions, conditionsText, mergeConditions, mergePrograms, type Conditions, type Program } from "../lender-policies/policy-extras";
+import { cleanConditions, cleanPrograms, cleanTables, commonConditions, conditionsText, mergeConditions, mergePrograms, type Conditions, type Conflict, type Program, type ProgramTable } from "../lender-policies/policy-extras";
 
 // What a flyer, poster or forwarded message says about a lender, as plain data. The AI only reads; everything it returns
 // passes through `normalizeExtraction` here, so a bad or invented value is dropped before a person ever sees it.
@@ -13,6 +13,10 @@ import type { Checks, Flag } from "./offer-verify";
 export type OfferTerms = {
   /** The product's own name on the flyer (for example "Quasi" or "Property Power"). */
   scheme: string | null;
+  /** A named version of the product the page is about ("HL Prime", "HL Near Prime"), so its programs stay apart from another version's. */
+  productLine?: string | null;
+  /** The page's own tables for this scheme. */
+  tables?: ProgramTable[];
   /** One of our loan-product slugs, or null when the flyer's product is not one we offer. */
   productSlug: string | null;
   minAmount: number | null;
@@ -166,6 +170,8 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
   const rateType = String(raw.rateType ?? "").toUpperCase();
   return {
     scheme: text(raw.scheme, 80),
+    productLine: text(raw.productLine, 40),
+    tables: cleanTables(raw.tables),
     productSlug: slug && slugs.has(slug) ? slug : null,
     minAmount,
     maxAmount,
@@ -199,6 +205,26 @@ const isoDate = (v: unknown): string | null => {
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== t ? null : t;
 };
 
+/** "ASM :- Alok Gupta" is a title and a name printed together: they are kept apart. */
+function person(name: string | null, designation: string | null): { name: string | null; designation: string | null } {
+  const m = name?.match(/^(ASM|RSM|ZSM|TSM|BSM|SM|RM|BM|TL|DSM)\s*[:\-–—]+\s*(.+)$/i);
+  return m ? { name: m[2]!.trim(), designation: designation ?? m[1]!.toUpperCase() } : { name, designation };
+}
+
+/**
+ * For the AI's reading only: a box headed "₹3 Crore" states a ceiling, and "₹5 Crore audited / ₹1 Crore unaudited" states
+ * two ceilings. A smallest loan is kept only when the words quoted for it say it is one.
+ */
+export function dropFalseMinimums(x: Extraction): Extraction {
+  const offers = x.offers.map((o) => {
+    if (o.minAmount === null) return o;
+    const quote = o.evidence?.minAmount ?? "";
+    const saysMinimum = /\b(min(imum)?|from|above|onwards?|start\w*|between|to)\b|\d\s*[a-z.]*\s*[-–]|\+|>/i.test(quote) && !/net\s*worth|turnover/i.test(quote);
+    return saysMinimum && o.minAmount !== o.maxAmount ? o : { ...o, minAmount: null };
+  });
+  return { ...x, offers };
+}
+
 /** True when the page itself says the offer has ended before `today` (YYYY-MM-DD). */
 export const offerEnded = (validTill: string | null | undefined, today: string) => Boolean(validTill && validTill < today);
 
@@ -219,7 +245,7 @@ export function normalizeExtraction(raw: unknown, slugs: ReadonlySet<string>): E
   const contacts = (Array.isArray(r.contacts) ? r.contacts : [])
     .map((c): OfferContact => {
       const o = (c ?? {}) as Record<string, unknown>;
-      return { name: text(o.name, 120), designation: text(o.designation, 80), phone: cleanPhone(o.phone), email: email(o.email) };
+      return { ...person(text(o.name, 120), text(o.designation, 80)), phone: cleanPhone(o.phone), email: email(o.email) };
     })
     .filter((c) => c.phone || c.email)
     .slice(0, 10);
@@ -260,6 +286,10 @@ export function bestLender<T extends { id: string; name: string; shortName?: str
   const names = (l: T) => [l.name, ...(l.shortName ? [l.shortName] : [])].map(words).filter((w) => w.length);
   const exact = lenders.filter((l) => names(l).some((w) => compact(w) === compact(target)));
   if (exact.length) return exact.length === 1 ? exact[0]! : null;
+  // "Jio Credit Ltd. HL Near Prime" is Jio Credit with a product's name after it. Only a lender whose whole name (two words
+  // or more) opens the text counts, and not when what follows names another kind of business.
+  const opens = lenders.filter((l) => names(l).some((w) => w.length >= 2 && w.length < target.length && w.every((x, i) => target[i] === x) && !target.slice(w.length).some((x) => GENERIC.has(x) || x === "housing" || x === "home")));
+  if (opens.length === 1) return opens[0]!;
   const loose = (ws: string[]) => compact(ws.filter((w) => !GENERIC.has(w)));
   const key = loose(target);
   if (!key) return null;
@@ -299,9 +329,13 @@ export type PolicyDraft = {
 };
 
 /** A flyer's scheme as a program entry: its own figures, so they are not blurred into the loan type's range. */
+const programName = (g: OfferTerms) => {
+  if (!g.scheme) return g.productLine ?? null;
+  return g.productLine && !squash(g.scheme).includes(squash(g.productLine)) ? `${g.productLine}: ${g.scheme}` : g.scheme;
+};
 const programOf = (g: OfferTerms): Program | null =>
-  g.scheme
-    ? cleanPrograms([{ name: g.scheme, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.notes, conditionsText(g.conditions)].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
+  programName(g)
+    ? cleanPrograms([{ name: programName(g), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.notes, conditionsText(g.conditions)].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
     : null;
 
 /**
@@ -313,7 +347,7 @@ export const hasTerms = (o: OfferTerms) =>
   [o.minAmount, o.maxAmount, o.minRate, o.maxRate, o.minTenureMonths, o.maxTenureMonths, o.minCreditScore].some((n) => n !== null) ||
   Boolean(o.processingFee || o.ltv || o.charges || o.turnaround || o.notes || o.rateType) ||
   o.employmentTypes.length > 0 || o.documents.length > 0 || o.cities.length > 0 || o.gstRequired !== null || o.allIndia !== null ||
-  [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Object.keys(o.conditions).length > 0;
+  [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions).length > 0;
 
 export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; skipped: number; empty: number } {
   const bySlug = new Map<string, OfferTerms[]>();
@@ -363,15 +397,16 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       maxAmount: amountHigh,
       minRate: group.reduce<number | null>((a, g) => lo(a, g.minRate), null),
       maxRate: group.reduce<number | null>((a, g) => hi(a, g.maxRate), null),
-      minTenureMonths: group.reduce<number | null>((a, g) => lo(a, g.minTenureMonths), null),
-      maxTenureMonths: group.reduce<number | null>((a, g) => hi(a, g.maxTenureMonths), null),
+      // One program's tenure, FOIR or credit score is never said of the whole loan type.
+      minTenureMonths: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minTenureMonths), null), (g) => g.minTenureMonths),
+      maxTenureMonths: whenAllState(group.reduce<number | null>((a, g) => hi(a, g.maxTenureMonths), null), (g) => g.maxTenureMonths),
       rateType: group.every((g) => g.rateType === group[0]!.rateType) ? group[0]!.rateType : null,
       processingFee: [...new Set(group.map((g) => g.processingFee).filter(Boolean))].join("; ").slice(0, 200) || null,
       specialScheme: schemes.length ? [...new Set(schemes)].join(", ").slice(0, 200) : null,
       employmentTypes: [...new Set(group.flatMap((g) => g.employmentTypes))],
       // Needed only when every scheme on the flyer says so; a flyer that says "no GST needed" never sets it.
       gstRequired: group.every((g) => g.gstRequired === true),
-      minCreditScore: group.reduce<number | null>((a, g) => lo(a, g.minCreditScore), null),
+      minCreditScore: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minCreditScore), null), (g) => g.minCreditScore),
       allIndia: group.some((g) => g.allIndia === true),
       cities: [...new Set(group.flatMap((g) => g.cities))].slice(0, 40),
       notes: notes || null,
@@ -380,8 +415,8 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       maxAge: whenAllState(group.reduce<number | null>((a, g) => hi(a, g.maxAge), null), (g) => g.maxAge),
       minAnnualTurnover: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minTurnover), null), (g) => g.minTurnover),
       minBusinessVintageMonths: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minVintageMonths), null), (g) => g.minVintageMonths),
-      foirPct: group.reduce<number | null>((a, g) => hi(a, g.foirPct), null),
-      programs: group.length >= 2 ? cleanPrograms(group.map(programOf).filter((p): p is Program => p !== null)) : [],
+      foirPct: group.every((g) => g.foirPct === group[0]!.foirPct) ? group[0]!.foirPct : null,
+      programs: group.length >= 2 || group.some((g) => g.productLine || g.tables?.length) ? cleanPrograms(group.map(programOf).filter((p): p is Program => p !== null)) : [],
       // Only what every scheme says, the same way, is said of the loan type; each scheme's own rules are kept in its program entry.
       conditions: commonConditions(group.map((g) => g.conditions)),
     };
@@ -430,7 +465,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
  * widens, a list only gains the entries it lacked, a blank is filled, and a note already recorded is not written twice.
  * `changes` says in plain words what is new, and is empty when the flyer told us nothing we did not already hold.
  */
-export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, today: string): { fields: Record<string, unknown>; changes: string[] } {
+export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, today: string, replace: ReadonlySet<string> = new Set()): { fields: Record<string, unknown>; changes: string[]; conflicts: Conflict[] } {
   const fields: Record<string, unknown> = {};
   const changes: string[] = [];
   const range = (label: string, loKey: "minAmount" | "minRate" | "minTenureMonths", hiKey: "maxAmount" | "maxRate" | "maxTenureMonths", show: (n: number) => string) => {
@@ -494,11 +529,12 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
     fields.foirBands = [{ upTo: null, value: draft.foirPct }];
     changes.push(`FOIR up to ${draft.foirPct}%`);
   }
-  const progs = mergePrograms(existing.programs, draft.programs);
-  if (progs.added.length || progs.filled.length) {
+  const progs = mergePrograms(existing.programs, draft.programs, replace);
+  if (progs.added.length || progs.filled.length || progs.updated.length) {
     fields.programs = progs.programs;
     if (progs.added.length) changes.push(`programs added: ${progs.added.join(", ")}`);
     if (progs.filled.length) changes.push(`programs completed: ${progs.filled.join(", ")}`);
+    if (progs.updated.length) changes.push(`programs updated from the flyer: ${progs.updated.join(", ")}`);
   }
   const conds = mergeConditions(existing.conditions, draft.conditions);
   if (conds.filled.length) {
@@ -512,7 +548,7 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
       changes.push("new notes from the flyer (schemes, charges, documents)");
     }
   }
-  return { fields, changes };
+  return { fields, changes, conflicts: progs.conflicts };
 }
 
 /** Fills only the blanks of a contact already on file; says what it filled. */

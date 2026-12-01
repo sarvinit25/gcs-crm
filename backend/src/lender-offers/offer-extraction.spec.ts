@@ -109,7 +109,7 @@ const flyer = (over: Partial<PolicyDraft> = {}): PolicyDraft => ({
 describe("adding a new flyer to a policy that already exists", () => {
   it("changes nothing when the flyer only repeats what is already held", () => {
     const already = held({ notes: "From flyer 2026-11-09: turnaround 4 days" });
-    expect(mergeIntoPolicy(already, flyer(), "2026-11-10")).toEqual({ fields: {}, changes: [] });
+    expect(mergeIntoPolicy(already, flyer(), "2026-11-10")).toEqual({ fields: {}, changes: [], conflicts: [] });
   });
 
   it("widens a range and never narrows one", () => {

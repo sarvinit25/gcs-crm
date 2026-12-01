@@ -1,0 +1,65 @@
+import { cleanPrograms, mergePrograms } from "../lender-policies/policy-extras";
+import { bestLender, dropFalseMinimums, mergeOffers, normalizeExtraction } from "./offer-extraction";
+
+const slugs = new Set(["home-loan"]);
+const read = (offers: object[], contacts: object[] = []) => normalizeExtraction({ kind: "LENDER_OFFER", lenderName: "Jio Credit Ltd.", offers, contacts }, slugs);
+const box = (scheme: string, more: object = {}) => ({ scheme, productSlug: "home-loan", productLine: "HL Near Prime", ...more });
+const rtr = { title: null, columns: ["RTR (Months)", "Eligibility"], rows: [["12 - 17", "120%"], ["> 48", "160%"]] };
+
+describe("a flyer with several programs", () => {
+  it("reads a program's headline amount as its ceiling only", () => {
+    const x = dropFalseMinimums(read([
+      box("ITR Program", { minAmount: 10000000, maxAmount: 50000000, evidence: { minAmount: "₹1 Crore (with Unaudited ITR)" } }),
+      box("RTR Program", { minAmount: 30000000, maxAmount: 30000000 }),
+      box("Net Worth", { minAmount: 10000000, maxAmount: 100000000, evidence: { minAmount: "Minimum Net Worth ₹1 Crore" } }),
+      box("LAP", { minAmount: 1500000, maxAmount: 30000000, evidence: { minAmount: "₹15 Lakhs to ₹3 Crore" } }),
+    ]));
+    expect(x.offers.map((o) => o.minAmount)).toEqual([null, null, null, 1500000]);
+  });
+
+  it("keeps one program's FOIR, tenure and credit score inside that program", () => {
+    const [p] = mergeOffers(read([box("ITR Program", { foirPct: 80 }), box("Rental Income Program", { foirPct: 100, maxTenureMonths: 180 }), box("GST Program", { minCreditScore: 750 })]).offers).policies;
+    expect([p!.foirPct, p!.maxTenureMonths, p!.minCreditScore]).toEqual([null, null, null]);
+    expect(p!.programs.map((x) => [x.name, x.maxFoirPct, x.maxTenureMonths, x.minCreditScore])).toEqual([
+      ["HL Near Prime: ITR Program", 80, null, null],
+      ["HL Near Prime: Rental Income Program", 100, 180, null],
+      ["HL Near Prime: GST Program", null, null, 750],
+    ]);
+  });
+
+  it("keeps the lender's table with its own columns and rows", () => {
+    const [p] = mergeOffers(read([box("RTR Program", { tables: [rtr] })]).offers).policies;
+    expect(p!.programs[0]!.tables).toEqual([rtr]);
+  });
+
+  it("separates a title printed in front of a name", () => {
+    expect(read([], [{ name: "ASM :- Alok Gupta", phone: "8879522404" }]).contacts[0]).toMatchObject({ name: "Alok Gupta", designation: "ASM" });
+  });
+
+  it("finds the lender when a product's name follows it, but not another business", () => {
+    const l = [{ id: "1", name: "Jio Credit" }, { id: "2", name: "Tata Capital" }];
+    expect(bestLender("Jio Credit Ltd. HL Near Prime", l)?.id).toBe("1");
+    expect(bestLender("Tata Capital Housing Finance", l)).toBeNull();
+  });
+});
+
+describe("a newer flyer", () => {
+  const held = cleanPrograms([{ name: "Income Multiplier", maxAmount: 30000000 }, { name: "Gross Receipt Program" }]);
+  const flyer = cleanPrograms([{ name: "Income Multiplier Program", maxAmount: 20000000 }, { name: "Gross Receipts Program", maxAmount: 50000000 }]);
+
+  it("matches the same program however it is written and reports what differs", () => {
+    const r = mergePrograms(held, flyer);
+    expect(r.programs).toHaveLength(2);
+    expect(r.added).toEqual([]);
+    expect(r.conflicts).toMatchObject([{ program: "Income Multiplier", field: "maxAmount", held: "30000000", flyer: "20000000" }]);
+    expect(r.programs[0]!.maxAmount).toBe(30000000);
+  });
+
+  it("replaces only what was chosen", () => {
+    const key = mergePrograms(held, flyer).conflicts[0]!.key;
+    const r = mergePrograms(held, flyer, new Set([key]));
+    expect(r.programs[0]!.maxAmount).toBe(20000000);
+    expect(r.conflicts).toEqual([]);
+    expect(r.updated).toEqual(["Income Multiplier"]);
+  });
+});

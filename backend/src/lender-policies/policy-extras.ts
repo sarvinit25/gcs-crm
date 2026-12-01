@@ -34,6 +34,9 @@ export type ProgramCalc = {
 };
 export const CALC_METHODS: ProgramCalc["method"][] = ["income", "turnover-margin", "purchase", "abb-emi"];
 
+/** A table exactly as the lender printed it: their own column headings and rows. */
+export type ProgramTable = { title: string | null; columns: string[]; rows: string[][] };
+
 export type Program = {
   name: string;
   minAmount: number | null;
@@ -70,6 +73,7 @@ export type Program = {
   status: Partial<Record<CoreRule, RuleStatus>>;
   /** How the loan amount is worked out for this program, when the lender's method is known. */
   calc: ProgramCalc | null;
+  tables: ProgramTable[];
 };
 
 export type ConditionType = "text" | "longtext" | "number" | "percent";
@@ -118,6 +122,23 @@ export function cleanConditions(raw: unknown): Conditions {
     if (!f) continue;
     const v = f.type === "text" ? text(value, 200) : f.type === "longtext" ? text(value, 600) : f.type === "percent" ? num(value, 0, 100) : num(value, 0, 10000);
     if (v !== null) out[key] = v;
+  }
+  return out;
+}
+
+/** Keeps up to 6 tables of up to 8 columns and 40 rows; every row is made as wide as the headings. */
+export function cleanTables(raw: unknown): ProgramTable[] {
+  const out: ProgramTable[] = [];
+  for (const x of Array.isArray(raw) ? raw : []) {
+    const o = (x && typeof x === "object" && !Array.isArray(x) ? x : {}) as Record<string, unknown>;
+    const columns = (Array.isArray(o.columns) ? o.columns : []).slice(0, 8).map((c) => text(c, 80) ?? "");
+    if (!columns.some(Boolean)) continue;
+    const rows = (Array.isArray(o.rows) ? o.rows : [])
+      .filter((r): r is unknown[] => Array.isArray(r))
+      .map((r) => columns.map((_, i) => text(r[i], 160) ?? ""))
+      .filter((r) => r.some(Boolean))
+      .slice(0, 40);
+    if (rows.length && out.length < 6) out.push({ title: text(o.title, 80), columns, rows });
   }
   return out;
 }
@@ -180,10 +201,11 @@ export function cleanProgram(raw: unknown): Program | null {
     rules,
     status,
     calc,
+    tables: cleanTables(r.tables),
   };
 }
 
-export const MAX_PROGRAMS = 12;
+export const MAX_PROGRAMS = 40;
 export function cleanPrograms(raw: unknown): Program[] {
   const seen = new Set<string>();
   const out: Program[] = [];
@@ -202,26 +224,59 @@ const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
 const blank = (v: unknown) =>
   v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0) || (typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length === 0);
 
-/** Adds programs that are new and fills only the blanks of ones already held; nothing is replaced. */
-export function mergePrograms(existing: Program[], incoming: Program[]): { programs: Program[]; added: string[]; filled: string[] } {
+/**
+ * The name two flyers would use for the same program: "Gross Receipt Program" and "Gross Receipts Program", "Low LTV" and
+ * "Low LTV Program", "Networth" and "Net Worth". A product line in front ("HL Near Prime: ITR Program") stays part of it.
+ */
+export const programKey = (name: string) =>
+  squash(name).split(" ").filter((w) => w !== "program" && w !== "programme").map((w) => (w.length > 3 && !w.endsWith("ss") ? w.replace(/s$/, "") : w)).join("");
+
+const COMPARED: Partial<Record<keyof Program, string>> = {
+  minAmount: "Loan from", maxAmount: "Loan up to", minRate: "Rate from", maxRate: "Rate up to", minTenureMonths: "Shortest tenure (months)",
+  maxTenureMonths: "Longest tenure (months)", ltv: "LTV", minAge: "Minimum age", maxAge: "Maximum age", who: "Who it is for",
+  documents: "Documents", conditions: "Other terms", fee: "Processing fee", maxFoirPct: "Highest FOIR (%)", maxLtvPct: "Highest LTV (%)",
+  abbMultiple: "ABB multiple", minBusinessVintageMonths: "Business vintage (months)", minCreditScore: "Lowest credit score",
+  employmentTypes: "Applicant type", propertyTypes: "Property types", occupancy: "Occupancy", tables: "Table",
+};
+
+/** Something a newer flyer says differently from what is held. A person decides which stays. */
+export type Conflict = { key: string; program: string; field: string; label: string; held: string; flyer: string };
+
+const shownValue = (v: unknown): string =>
+  Array.isArray(v)
+    ? v.map((x) => (x && typeof x === "object" ? [(x as ProgramTable).columns.join(" | "), ...(x as ProgramTable).rows.map((r) => r.join(" | "))].join("; ") : String(x))).join(", ")
+    : String(v);
+
+/** Adds programs that are new and fills the blanks of ones already held. A held figure is replaced only when its key is in `replace`; otherwise the difference is reported. */
+export function mergePrograms(existing: Program[], incoming: Program[], replace: ReadonlySet<string> = new Set()): { programs: Program[]; added: string[]; filled: string[]; updated: string[]; conflicts: Conflict[] } {
   const programs = existing.map((p) => ({ ...p }));
   const added: string[] = [];
   const filled: string[] = [];
+  const updated: string[] = [];
+  const conflicts: Conflict[] = [];
   for (const inc of incoming) {
-    const at = programs.findIndex((p) => squash(p.name) === squash(inc.name));
+    const exact = programs.findIndex((p) => squash(p.name) === squash(inc.name));
+    const at = exact >= 0 ? exact : programs.findIndex((p) => programKey(p.name) === programKey(inc.name));
     if (at < 0) {
       if (programs.length < MAX_PROGRAMS) { programs.push(inc); added.push(inc.name); }
       continue;
     }
     const have = programs[at]!;
     let any = false;
+    let changed = false;
     for (const k of Object.keys(inc) as (keyof Program)[]) {
-      if (k === "name") continue;
-      if (blank(have[k]) && !blank(inc[k])) { (have as Record<string, unknown>)[k] = inc[k]; any = true; }
+      if (k === "name" || blank(inc[k])) continue;
+      if (blank(have[k])) { (have as Record<string, unknown>)[k] = inc[k]; any = true; continue; }
+      const label = COMPARED[k];
+      if (!label || squash(shownValue(have[k])) === squash(shownValue(inc[k]))) continue;
+      const key = `${programKey(have.name)}|${k}`;
+      if (replace.has(key)) { (have as Record<string, unknown>)[k] = inc[k]; changed = true; }
+      else conflicts.push({ key, program: have.name, field: k, label, held: shownValue(have[k]), flyer: shownValue(inc[k]) });
     }
     if (any) filled.push(have.name);
+    if (changed) updated.push(have.name);
   }
-  return { programs, added, filled };
+  return { programs, added, filled, updated, conflicts };
 }
 
 /** Fills only the blanks of the conditions already held. */

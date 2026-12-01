@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
+import { ProgramTables, type ProgramTable } from "./program-tables";
 
 // Programs and conditions on a lender policy. The condition list mirrors backend/src/lender-policies/policy-extras.ts.
 
@@ -29,6 +30,7 @@ export type Program = {
   status: Partial<Record<CoreRule, RuleStatus>>;
   /** How the loan amount is worked out for this program. Set by the developer for now; kept as it is when the program is edited. */
   calc?: { method: string; [k: string]: unknown } | null;
+  tables?: ProgramTable[];
 };
 export type RuleStatus = "CONFIRMED" | "PENDING" | "NOT_APPLICABLE";
 export type ProgramRule = { label: string; value: string; status: RuleStatus };
@@ -108,6 +110,7 @@ export function ProgramsEditor({ value, onChange }: { value: Program[]; onChange
             <label><span className={L}>Minimum age</span><input className="field mt-1" inputMode="numeric" value={p.minAge ?? ""} onChange={(e) => set(i, { minAge: num(e.target.value) })} /></label>
             <label><span className={L}>Maximum age</span><input className="field mt-1" inputMode="numeric" value={p.maxAge ?? ""} onChange={(e) => set(i, { maxAge: num(e.target.value) })} /></label>
           </div>
+          <ProgramTables value={p.tables ?? []} onChange={(tables) => set(i, { tables })} />
           <div className="rounded-md border border-line bg-white p-2.5">
             <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">This program's rules the CRM can test</p>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -146,7 +149,7 @@ export function ProgramsEditor({ value, onChange }: { value: Program[]; onChange
           <label className="block"><span className={L}>Anything else about this program</span><input className="field mt-1" maxLength={500} value={p.conditions ?? ""} onChange={(e) => set(i, { conditions: e.target.value || null })} /></label>
         </div>
       ))}
-      {value.length < 12 && <button type="button" className="btn-ghost" onClick={() => onChange([...value, { ...BLANK_PROGRAM }])}><Plus className="h-4 w-4" /> Add a program</button>}
+      {value.length < 40 && <button type="button" className="btn-ghost" onClick={() => onChange([...value, { ...BLANK_PROGRAM }])}><Plus className="h-4 w-4" /> Add a program</button>}
     </div>
   );
 }

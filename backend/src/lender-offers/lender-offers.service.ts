@@ -152,7 +152,8 @@ export class LenderOffersService {
       // Only a reading that was made twice, agreed with itself, and was not a picture is added without a person looking.
       if (!fullyVerified(x)) return;
       const match = bestLender(x.lenderName, lenders);
-      if (match) await this.apply(id, { lenderId: match.id }, actor);
+      // A flyer that disagrees with what is held waits for a person to choose.
+      if (match && !(await this.get(id))?.preview?.some((p) => p.conflicts.length)) await this.apply(id, { lenderId: match.id }, actor);
     } catch (err) {
       this.log.warn(`A reading was not added automatically, so it waits for review: ${(err as Error).message}`);
     }
@@ -219,7 +220,8 @@ export class LenderOffersService {
       sheetPreview: this.sheetOf(extracted),
       preview: policies.map((p) => {
         const have = held.find((h) => h.loanProduct.slug === p.productSlug);
-        return { ...p, productName: name.get(p.productSlug) ?? p.productSlug, exists: Boolean(have), changes: have ? mergeIntoPolicy(existingOf(have), p, TODAY()).changes : [] };
+        const merge = have ? mergeIntoPolicy(existingOf(have), p, TODAY()) : null;
+        return { ...p, productName: name.get(p.productSlug) ?? p.productSlug, exists: Boolean(have), changes: merge?.changes ?? [], conflicts: merge?.conflicts ?? [] };
       }),
       skipped,
       lenders: lenders.map((l) => ({ id: l.id, name: l.name })).sort((a, b) => a.name.localeCompare(b.name)),
@@ -271,7 +273,7 @@ export class LenderOffersService {
    * policy per loan type. Policies from a flyer are never marked verified: the matcher keeps sending those to a person until
    * someone checks them against the lender.
    */
-  async apply(id: string, body: { lenderId?: string; newLenderName?: string }, actor: AuthUser, ip?: string) {
+  async apply(id: string, body: { lenderId?: string; newLenderName?: string; replace?: unknown }, actor: AuthUser, ip?: string) {
     const row = await this.draft(id);
     const x = row.extracted as unknown as Extraction;
     if (x.kind !== "LENDER_OFFER") throw new BadRequestException("This is not a lender's offer, so there is nothing to add to Lender match.");
@@ -289,6 +291,9 @@ export class LenderOffersService {
     const updated: string[] = [];
     const unchanged: string[] = [];
     const changes: { product: string; items: string[] }[] = [];
+    // The held figures a person chose to replace with the flyer's ("<product slug>|<program>|<field>").
+    const chosen = (Array.isArray(body.replace) ? body.replace : []).filter((k): k is string => typeof k === "string").slice(0, 500);
+    const kept: { product: string; program: string; label: string; held: string; flyer: string }[] = [];
 
     for (const p of policies) {
       const product = idOf.get(p.productSlug)!;
@@ -296,7 +301,9 @@ export class LenderOffersService {
       if (existing) {
         // The lender already has this loan type: what the flyer says is added to it. Ranges only widen, lists only gain entries,
         // and nothing the flyer repeats is written twice.
-        const merged = mergeIntoPolicy(existingOf(existing), p, TODAY());
+        const replace = new Set(chosen.filter((k) => k.startsWith(`${p.productSlug}|`)).map((k) => k.slice(p.productSlug.length + 1)));
+        const merged = mergeIntoPolicy(existingOf(existing), p, TODAY(), replace);
+        kept.push(...merged.conflicts.map((c) => ({ product: product.name, program: c.program, label: c.label, held: c.held, flyer: c.flyer })));
         if (!merged.changes.length) { unchanged.push(product.name); continue; }
         const trail = existing.source && !existing.source.startsWith("Flyer reading") ? `${existing.source}; ${source}`.slice(0, 300) : source;
         await this.policies.update(existing.id, { ...merged.fields, source: trail, reason: `Added from ${source}` }, actor, ip);
@@ -313,7 +320,7 @@ export class LenderOffersService {
     // the standard policy one-pager: only blanks are filled, so nothing a person entered is overwritten
     const sheet = await this.sheets.fillFrom(lender.id, this.sheetOf(x), source, actor, ip);
     const contacts = await this.saveContacts(lender.id, x, policies.map((p) => idOf.get(p.productSlug)!.name));
-    const summary = { lender: { id: lender.id, name: lender.name, isNew: lender.isNew }, created, updated, unchanged, changes, contactsAdded: contacts.added, contactsUpdated: contacts.updated, lenderFilled, skippedProducts: skipped, sheetFilled: sheet.filled, sheetDiffers: sheet.differs };
+    const summary = { lender: { id: lender.id, name: lender.name, isNew: lender.isNew }, created, updated, unchanged, changes, contactsAdded: contacts.added, contactsUpdated: contacts.updated, lenderFilled, skippedProducts: skipped, sheetFilled: sheet.filled, sheetDiffers: sheet.differs, kept };
     await this.prisma.lenderOffer.update({ where: { id }, data: { status: "APPLIED", appliedLenderId: lender.id, appliedSummary: json(summary) } });
     await this.audit.record({ actor, action: AuditAction.UPDATE, entity: "LenderOffer", entityId: id, entityLabel: `Added to ${lender.name}`, ip });
     return summary;

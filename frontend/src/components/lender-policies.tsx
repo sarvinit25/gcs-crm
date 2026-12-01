@@ -1,3 +1,4 @@
+import { ProgramTables } from "./program-tables";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, History, Loader2, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
@@ -720,7 +721,20 @@ export function LenderPoliciesPage() {
                             <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-700" title={p.source}>OCR</span>
                           )}
                           {p.notes && <div className="mt-0.5 max-w-sm truncate text-[11px] text-muted" title={p.notes}>{p.notes}</div>}
-                          {(p.programs?.length ?? 0) > 0 && <div className="mt-0.5 max-w-sm truncate text-[11px] font-semibold text-navy" title={p.programs!.map(programLine).join("\n")}>{p.programs!.length} program{p.programs!.length === 1 ? "" : "s"}: {p.programs!.map((x) => x.name).join(", ")}</div>}
+                          {(p.programs?.length ?? 0) > 0 && (
+                            <details className="mt-0.5 max-w-md text-[11px]">
+                              <summary className="cursor-pointer font-semibold text-navy" title={p.programs!.map(programLine).join("\n")}>{p.programs!.length} program{p.programs!.length === 1 ? "" : "s"}: show details</summary>
+                              <ul className="mt-1 space-y-2">
+                                {p.programs!.map((x) => (
+                                  <li key={x.name}>
+                                    <p className="font-semibold text-navy">{programLine(x)}</p>
+                                    {x.conditions && <p className="text-muted">{x.conditions}</p>}
+                                    <div className="mt-1"><ProgramTables value={x.tables ?? []} /></div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
                         </td>
                         <td className="px-4 py-2.5">{p.minAmount || p.maxAmount ? `${formatAmount(p.minAmount)} – ${formatAmount(p.maxAmount)}` : "—"}</td>
                         <td className="px-4 py-2.5">{p.minRate || p.maxRate ? `${p.minRate ?? "?"}% – ${p.maxRate ?? "?"}%` : "—"}</td>

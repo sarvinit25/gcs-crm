@@ -1,7 +1,7 @@
 import { verifyReadings, type Checks } from "./offer-verify";
 import { BadGatewayException, BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { normalizeExtraction, type Extraction } from "./offer-extraction";
+import { dropFalseMinimums, normalizeExtraction, type Extraction } from "./offer-extraction";
 import { sheetPromptLines } from "../lender-policies/policy-sheet-schema";
 
 export type OfferInput = {
@@ -37,7 +37,7 @@ JSON shape:
 {
  "kind": "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER",
  "summary": one plain sentence on what this is,
- "lenderName": the company's name as printed, or null. Read it from the logo, a watermark, the signature block or the email domain too (an email at godrejcapital.com means Godrej Capital; a logo reading CLIX means CLIX). null only when nothing on the page names the company,
+ "lenderName": the company's name only, as printed, without any product's name, or null. Read it from the logo, a watermark, the signature block or the email domain too (an email at godrejcapital.com means Godrej Capital; a logo reading CLIX means CLIX). null only when nothing on the page names the company,
  "policySheet": an object holding ONLY the keys below that the page states (see "The policy one-pager" at the end); leave a key out when the page does not say it. Home Loan and LAP figures go under their own keys, never mixed.
  "validTill": the last day the offer holds as YYYY-MM-DD when the page prints one ("valid till 30th Sep'26" is 2026-09-30), else null,
  "lenderType": "BANK" | "NBFC" | null (null when unsure),
@@ -47,6 +47,8 @@ JSON shape:
  "contacts": [{"name": string|null, "designation": string|null, "phone": string|null, "email": string|null}],
  "offers": [ one entry per product or scheme on the page, only when kind is LENDER_OFFER:
    {"scheme": the product's printed name or null,
+    "productLine": when the whole page is about one named version of a product (a headline such as "HL Prime" or "HL Near Prime" above several programs), that name, the same on every entry; otherwise null,
+    "tables": every table printed for this scheme, as [{"title": string|null, "columns": [the printed headings], "rows": [[one string per column, as printed]]}]; [] when it has none,
     "productSlug": one slug from the list below, or null if none fits,
     "minAmount": rupees as a number, "maxAmount": rupees as a number,
     "minRate": percent, "maxRate": percent, "ratePeriod": "YEAR" | "MONTH",
@@ -67,6 +69,9 @@ JSON shape:
 }
 
 Rules:
+- A single loan amount shown on a program or product ("₹3 Crore" in its heading) is the MOST that can be lent: "maxAmount", with "minAmount" null. Two amounts for two cases ("₹5 Crore with audited ITR, ₹1 Crore with unaudited") are both upper limits: maxAmount is the larger, minAmount null, and both cases go in "notes". "minAmount" only when the words say minimum, from, above or give a range.
+- Copy every table into "tables" with the page's own headings, row by row. Never shorten, merge or reorder rows. A figure printed for one program (FOIR, tenure, CIBIL, LTV) belongs to that program only.
+- A contact's "designation" is only the title printed beside that person; do not give it to anyone else, and keep it out of "name".
 - Use only what is printed. If a figure is not there, use null. Never guess, never calculate, never fill in a typical value.
 - Amounts are rupees as plain numbers (10 Lacs = 1000000, 50 Crs = 500000000). Tenure is in months (7 years = 84). A rate quoted "per month" gets ratePeriod "MONTH".
 - When the page shows a range ("23% to 24%", "12 to 60 months"), give both ends.
@@ -117,7 +122,8 @@ ${BOX_PASS}` } : c));
     if (a.status === "rejected" && b.status === "rejected") throw a.reason;
     const first = a.status === "fulfilled" ? a.value : (b as PromiseFulfilledResult<unknown>).value;
     const other = a.status === "fulfilled" && b.status === "fulfilled" ? b.value : null;
-    return verifyReadings(normalizeExtraction(first, slugs), other ? normalizeExtraction(other, slugs) : null, kind);
+    const clean = (raw: unknown) => dropFalseMinimums(normalizeExtraction(raw, slugs));
+    return verifyReadings(clean(first), other ? clean(other) : null, kind);
   }
 
   private async call(content: Record<string, unknown>[]): Promise<unknown> {

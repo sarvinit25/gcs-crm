@@ -54,7 +54,7 @@ export class PolicyFieldsDto {
   @IsOptional() @IsArray() foirBands?: unknown[] | null;
   @IsOptional() @IsArray() ltvBands?: unknown[] | null;
   /** The lender's named programs under this loan type; cleaned on the way in. */
-  @IsOptional() @IsArray() @ArrayMaxSize(12) programs?: unknown[] | null;
+  @IsOptional() @IsArray() @ArrayMaxSize(40) programs?: unknown[] | null;
   /** Rules that are not amounts or rates; only known keys are kept. */
   @IsOptional() @IsObject() conditions?: Record<string, unknown> | null;
   /** Tests on staff-defined match fields; cleaned against the defined fields on the way in. */
