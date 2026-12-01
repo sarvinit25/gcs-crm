@@ -323,6 +323,8 @@ export type PolicyDraft = {
   minAnnualTurnover: number | null;
   minBusinessVintageMonths: number | null;
   foirPct: number | null;
+  /** The page is about a named version of the product ("HL Affordable"): its limits stay with its own programs. */
+  versioned?: boolean;
   /** One entry per named scheme, kept only when the flyer lists two or more under this loan type. */
   programs: Program[];
   conditions: Conditions;
@@ -333,9 +335,11 @@ const programName = (g: OfferTerms) => {
   if (!g.scheme) return g.productLine ?? null;
   return g.productLine && !squash(g.scheme).includes(squash(g.productLine)) ? `${g.productLine}: ${g.scheme}` : g.scheme;
 };
+/** Our four applicant types as the two a program records. */
+const programTypes = (types: string[] = []) => [...new Set(types.map((t) => (t === "Salaried" ? "SALARIED" : "SELF_EMPLOYED")))];
 const programOf = (g: OfferTerms): Program | null =>
   programName(g)
-    ? cleanPrograms([{ name: programName(g), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.notes, conditionsText(g.conditions ?? {})].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
+    ? cleanPrograms([{ name: programName(g), employmentTypes: programTypes(g.employmentTypes), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.minTurnover ? `Minimum turnover ₹${g.minTurnover.toLocaleString("en-IN")}` : null, g.notes, conditionsText(g.conditions ?? {})].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
     : null;
 
 /**
@@ -357,6 +361,16 @@ const NOT_STATED: Partial<OfferTerms> = {
   foirPct: null, who: null, conditions: {},
 };
 const complete = (o: OfferTerms): OfferTerms => ({ ...(NOT_STATED as OfferTerms), ...o });
+
+/**
+ * A flyer for one version of a product speaks for that version only. Nothing that would narrow who qualifies (FOIR, credit
+ * score, smallest loan, tenure, age, turnover, vintage, applicant type, GST, conditions) is said of the whole loan type,
+ * which other versions share. The version's programs hold those figures.
+ */
+const ofVersion = (p: PolicyDraft): PolicyDraft => ({
+  ...p, versioned: true, minAmount: null, minTenureMonths: null, maxTenureMonths: null, minCreditScore: null, foirPct: null, minAge: null, maxAge: null,
+  minAnnualTurnover: null, minBusinessVintageMonths: null, employmentTypes: [], gstRequired: false, conditions: {},
+});
 
 export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; skipped: number; empty: number } {
   const bySlug = new Map<string, OfferTerms[]>();
@@ -430,7 +444,7 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       conditions: commonConditions(group.map((g) => g.conditions ?? {})),
     };
   });
-  return { policies, skipped, empty };
+  return { policies: policies.map((p) => (bySlug.get(p.productSlug)!.some((g) => g.productLine) ? ofVersion(p) : p)), skipped, empty };
 }
 
 /** What a policy already holds, in the shapes this file works with. */
@@ -517,7 +531,7 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
     }
   }
   // A lender that asks for GST on one scheme but not on another does not need it on the product as a whole.
-  if (existing.gstRequired && !draft.gstRequired) {
+  if (existing.gstRequired && !draft.gstRequired && !draft.versioned) {
     fields.gstRequired = false;
     changes.push("GST no longer required");
   }

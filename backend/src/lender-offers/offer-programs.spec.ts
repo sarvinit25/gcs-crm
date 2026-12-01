@@ -82,3 +82,22 @@ describe("a second flyer on a policy that already has long notes", () => {
     expect(mergeIntoPolicy(held("y".repeat(11900)), draft, "2026-12-01").changes.join()).toContain("NOT ADDED");
   });
 });
+
+describe("a third version of a product", () => {
+  const same = { productSlug: "home-loan", productLine: "HL Affordable", foirPct: 60, minCreditScore: 650, minAmount: 500000, maxAmount: 3000000, maxTenureMonths: 240, employmentTypes: ["Salaried"], cities: [], documents: [] };
+  const draft = mergeOffers([{ ...same, scheme: "ITR Program" }, { ...same, scheme: "Banking Program", minTurnover: 5000000 }] as never).policies[0]!;
+
+  it("keeps its limits in its own programs, not on the whole loan", () => {
+    expect([draft.foirPct, draft.minCreditScore, draft.minAmount, draft.maxTenureMonths, draft.minAnnualTurnover]).toEqual([null, null, null, null, null]);
+    expect(draft.employmentTypes).toEqual([]);
+    expect(draft.maxAmount).toBe(3000000);
+    expect(draft.programs[0]).toMatchObject({ name: "HL Affordable: ITR Program", maxFoirPct: 60, minCreditScore: 650, minAmount: 500000, maxTenureMonths: 240, employmentTypes: ["SALARIED"] });
+    expect(draft.programs[1]!.conditions).toContain("Minimum turnover");
+  });
+
+  it("changes nothing about who qualifies for the versions already held", () => {
+    const held = { minAmount: null, maxAmount: 1000000000, minRate: null, maxRate: null, minTenureMonths: 180, maxTenureMonths: 240, rateType: null, processingFee: null, specialScheme: null, employmentTypes: [], cities: [], gstRequired: true, allIndia: true, minCreditScore: 730, notes: null, minAge: null, maxAgeAtMaturity: null, minAnnualTurnover: null, minBusinessVintageMonths: null, hasFoir: false, programs: [], conditions: {} };
+    const { fields } = mergeIntoPolicy(held, draft, "2026-12-01");
+    expect(Object.keys(fields).sort()).toEqual(["notes", "programs", "specialScheme"]);
+  });
+});
