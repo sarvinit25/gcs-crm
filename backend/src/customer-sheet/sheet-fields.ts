@@ -28,6 +28,11 @@ export const BUSINESS: SheetInput[] = [
   { key: "officialEmail", label: "Official email address" },
   { key: "currentExperience", label: "Experience in present job / business" },
   { key: "totalExperience", label: "Total work experience" },
+  { key: "annualTurnover", label: "Annual business turnover (Rs)" },
+  { key: "bank1Name", label: "Main bank: name" },
+  { key: "bank1Branch", label: "Main bank: branch" },
+  { key: "bank1Account", label: "Main bank: account number" },
+  { key: "bank1Type", label: "Main bank: account type", type: "choice", options: ["Savings", "Current", "Overdraft / CC"] },
 ];
 
 export const PROPERTY: SheetInput[] = [
@@ -35,9 +40,10 @@ export const PROPERTY: SheetInput[] = [
   { key: "propertyType", label: "Type of property", type: "choice", options: ["Residential", "Commercial", "Industrial", "Plot / land"] },
   { key: "propertyStatus", label: "Stage of property", type: "choice", options: ["Ready", "Under construction", "Resale"] },
   { key: "propertyOwner", label: "Name(s) of property owner(s)" },
-  { key: "propertyArea", label: "Area (sq. ft., carpet or built-up)" },
+  { key: "propertyArea", label: "Built-up area (sq. ft.)" },
   { key: "agreementValue", label: "Agreement value (Rs)" },
   { key: "marketValue", label: "Estimated market value (Rs)" },
+  { key: "propertyUse", label: "Present use of property", type: "choice", options: ["Self-occupied", "Rented", "Vacant"] },
 ];
 
 export const LOAN: SheetInput[] = [

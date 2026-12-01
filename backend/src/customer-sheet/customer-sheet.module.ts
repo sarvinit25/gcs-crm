@@ -10,6 +10,7 @@ import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
 import { CHOICES, CUSTOM_COLUMN, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
+import { applicationFormPdf } from "./application-form";
 import { formatDateIST } from "../common/date.util";
 
 class PersonDto {
@@ -147,10 +148,9 @@ export class CustomerSheetService {
     return { buffer, fileName: `Customer details ${name} ${app.applicationNo}.${format}` };
   }
 
-  private async draw(app: Awaited<ReturnType<CustomerSheetService["file"]>>, format: "pdf" | "xlsx", chosen: string[], title?: string) {
-    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+  private brand(app: { applicationNo: string; applicants: { name: string }[] }, title?: string) {
     const setting = (key: string) => this.settings.get<string>(key) || "";
-    const brand = {
+    return {
       title,
       company: setting("org.name") || "Growth Capital Services",
       contact: [setting("org.phone"), setting("org.email"), "growthcapitalservices.in"].filter(Boolean).join("  |  "),
@@ -159,12 +159,30 @@ export class CustomerSheetService {
       customer: app.applicants[0]?.name ?? "",
       date: formatDateIST(new Date()),
     };
-    return format === "pdf" ? sheetPdf(grids, brand) : sheetXlsx(grids, brand);
   }
 
-  /** The application form that goes to the banker with the file: the standard sheet, as a PDF. */
+  private async draw(app: Awaited<ReturnType<CustomerSheetService["file"]>>, format: "pdf" | "xlsx", chosen: string[]) {
+    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+    return format === "pdf" ? sheetPdf(grids, this.brand(app)) : sheetXlsx(grids, this.brand(app));
+  }
+
+  /** The application form that goes to the banker with the file, laid out like a lender's own form. */
   async applicationForm(id: string, user: AuthUser) {
-    return this.draw(await this.file(id, user), "pdf", STANDARD, "Loan Application Form");
+    const app = await this.file(id, user);
+    const [documents, owner] = await Promise.all([
+      this.prisma.document.findMany({ where: { applicationId: id }, orderBy: [{ category: "asc" }, { createdAt: "asc" }], select: { category: true, fileName: true } }),
+      app.ownerId ? this.prisma.user.findUnique({ where: { id: app.ownerId }, select: { name: true } }) : null,
+    ]);
+    return applicationFormPdf(app as unknown as SheetApplication, { advisor: owner?.name ?? null, documents }, this.brand(app));
+  }
+
+  /** The form on its own, for printing and signing. */
+  async downloadForm(id: string, user: AuthUser, ip?: string) {
+    const app = await this.file(id, user);
+    const buffer = await this.applicationForm(id, user);
+    await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "FileDownload", entityId: id, entityLabel: `${app.applicationNo} · application form downloaded`, ip });
+    const name = (app.applicants[0]?.name ?? "").replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim();
+    return { buffer, fileName: `Application form ${name} ${app.applicationNo}.pdf` };
   }
 
   async saveTemplate(dto: TemplateDto) {
@@ -203,6 +221,13 @@ export class CustomerSheetController {
   @Put("applications/:id/sheet/extras")
   saveExtras(@Param("id") id: string, @Body() dto: ExtrasDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.sheets.saveExtras(id, dto, user, ip);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Get("applications/:id/application-form.pdf")
+  async form(@Param("id") id: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    const f = await this.sheets.downloadForm(id, user, ip);
+    return new StreamableFile(f.buffer, { type: TYPES.pdf, length: f.buffer.length, disposition: `attachment; filename="${f.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(f.fileName)}` });
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })

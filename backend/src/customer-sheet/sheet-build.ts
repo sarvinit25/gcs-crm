@@ -145,6 +145,7 @@ export const CHOICES: Choice[] = [
   ...PROPERTY.map((f) => ({ key: f.key, label: f.label, group: "Property offered as security" })),
   ...LOAN_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Existing loans" })),
   { key: "declaration", label: "Declaration and signatures", group: "Declaration" },
+  { key: "photograph", label: "Photograph box", group: "Personal details" },
   ...EXTRA_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Extra loan columns (asked while exporting)" })),
 ];
 export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CHOICES.some((c) => c.key === key);
@@ -174,6 +175,7 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
   if (personRows.length) {
     heading("Personal details");
     who();
+    if (want.has("photograph")) perPerson("Photograph (sign across)", () => "\n\n\n\n\n");
     for (const r of personRows) perPerson(r.label, r.of);
   }
   const businessRows = BUSINESS_ROWS.filter((r) => want.has(r.key));

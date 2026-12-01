@@ -78,10 +78,11 @@ const FOOT = 40;
 const rgb = (hex: string) => [0, 2, 4].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
 const esc = (s: string) => s.replace(/[\\()]/g, "\\$&");
 
-type Logo = { data: Buffer; width: number; height: number } | null;
+export type Logo = { data: Buffer; width: number; height: number } | null;
+export type PdfPage = { w: number; h: number; ops: string[] };
 
 /** The logo as a JPEG, with its size read from the file. A sheet is still made if it cannot be read. */
-function readLogo(): Logo {
+export function readLogo(): Logo {
   try {
     const data = readFileSync(join(__dirname, "..", "..", "assets", "sheet-logo.jpg"));
     for (let at = 2; at + 9 < data.length; at += 2 + data.readUInt16BE(at + 2)) {
@@ -195,6 +196,11 @@ export function sheetPdf(grids: Grid[], brand: Brand = NO_BRAND): Buffer {
     if (address) wrap(address, 7, p.w - MARGIN * 2).slice(0, 1).forEach((line) => write(p.ops, line, MARGIN, 9, 7, false, MUTED));
   });
 
+  return assemblePdf(pages, logo);
+}
+
+/** The drawn pages as a PDF file, with Helvetica, Helvetica-Bold and the logo. */
+export function assemblePdf(pages: PdfPage[], logo: Logo): Buffer {
   const objects: Buffer[] = [];
   const add = (body: string | Buffer) => objects.push(Buffer.isBuffer(body) ? body : Buffer.from(body, "latin1"));
   const stream = (head: string, data: Buffer) => Buffer.concat([Buffer.from(`<< ${head} /Length ${data.length} >>\nstream\n`), data, Buffer.from("\nendstream")]);
