@@ -14,6 +14,8 @@ import {
 } from "../lib/customer-form";
 import type { SheetDefinitions } from "../lib/customer-sheet";
 import { SheetInputs, SheetLoans, SheetPeople } from "../components/sheet-inputs";
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "../components/other-input";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -588,25 +590,30 @@ function ProfileStep({ token }: { token: string }) {
     if (f.kind === "choice" || f.kind === "yesno") {
       const options = f.kind === "yesno" ? ["Yes", "No"] : (f.options ?? []);
       return (
-        <select className="field" value={v} onChange={(e) => send(f, e.target.value)} aria-label={f.ask}>
-          <option value="">Select…</option>
-          {options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <>
+          <select className="field" value={choiceOf(v)} onChange={(e) => send(f, e.target.value)} aria-label={f.ask}>
+            <option value="">Select…</option>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+          {offersOther(options) && <OtherInput value={v} onChange={(next) => send(f, next)} label={f.ask} onBlurOnly />}
+        </>
       );
     }
     if (f.kind === "multi") {
       const picked = v ? v.split(",").map((x) => x.trim()) : [];
+      const typed = picked.find((p) => choiceOf(p) === "Other");
       return (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={f.ask}>
           {(f.options ?? []).map((o) => {
-            const on = picked.includes(o);
+            const on = picked.some((p) => choiceOf(p) === o);
             return (
-              <button key={o} type="button" aria-pressed={on} onClick={() => send(f, (on ? picked.filter((x) => x !== o) : [...picked, o]).join(", "))}
+              <button key={o} type="button" aria-pressed={on} onClick={() => send(f, (on ? picked.filter((x) => choiceOf(x) !== o) : [...picked, o]).join(", "))}
                 className={clsx("rounded-full border px-3 py-1.5 text-[13px] font-semibold", on ? "border-navy bg-navy text-white" : "border-line bg-white text-navy")}>
                 {o}
               </button>
             );
           })}
+          {offersOther(f.options) && typed && <OtherInput value={typed} onChange={(next) => send(f, picked.map((p) => (p === typed ? next : p)).join(", "))} label={f.ask} onBlurOnly />}
         </div>
       );
     }

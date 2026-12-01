@@ -1,5 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { SheetInput, SheetValues } from "../lib/customer-sheet";
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "./other-input";
 
 /** A set of the banker's detail boxes, drawn from the list the server gives. */
 export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]; values: SheetValues; onChange: (next: SheetValues) => void }) {
@@ -11,10 +13,13 @@ export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]
           <label key={f.key} className={`block text-[12px] font-semibold text-navy ${f.type === "long" ? "sm:col-span-2" : ""}`}>
             {f.label}
             {f.type === "choice" ? (
-              <select className="field mt-1 font-normal" value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)}>
-                <option value="">Choose…</option>
-                {f.options?.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <>
+                <select className="field mt-1 font-normal" value={choiceOf(values[f.key])} onChange={(e) => set(e.target.value)}>
+                  <option value="">Choose…</option>
+                  {f.options?.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                {offersOther(f.options) && <OtherInput value={values[f.key] ?? ""} onChange={set} label={f.label} />}
+              </>
             ) : f.type === "long" ? (
               <textarea className="field mt-1 min-h-16 font-normal" maxLength={300} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
             ) : f.type === "date" ? (

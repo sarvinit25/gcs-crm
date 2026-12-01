@@ -1,3 +1,5 @@
+import { choiceOf } from "../lib/other";
+import { OtherInput } from "./other-input";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Copy, Download, Eye, EyeOff, Inbox, Link2, Loader2, MessageCircle, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
@@ -144,7 +146,7 @@ function EditModal({ initial, onDone, onClose }: { initial: Testimonial; onDone:
           <label className={clsx("flex items-start gap-2 text-[13px]", !t.consent?.given && "opacity-50")}><input type="checkbox" className="mt-0.5" disabled={!t.consent?.given} checked={Boolean(t.consent?.photoOk)} onChange={(e) => consent({ photoOk: e.target.checked })} /><span>The client also agreed to their photo being used.</span></label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block"><span className="text-[11px] font-bold tracking-wide text-muted uppercase">How was it given?</span>
-              <select className="field mt-1 w-full" value={t.consent?.how ?? ""} onChange={(e) => consent({ how: e.target.value })}><option value="">Select…</option>{HOW.map((h) => <option key={h}>{h}</option>)}</select></label>
+              <select className="field mt-1 w-full" value={choiceOf(t.consent?.how)} onChange={(e) => consent({ how: e.target.value })}><option value="">Select…</option>{HOW.map((h) => <option key={h}>{h}</option>)}</select><OtherInput value={t.consent?.how ?? ""} onChange={(how) => consent({ how })} label="How consent was given" /></label>
             <label className="block"><span className="text-[11px] font-bold tracking-wide text-muted uppercase">Date given</span><input type="date" className="field mt-1 w-full" value={t.consent?.date ?? ""} onChange={(e) => consent({ date: e.target.value })} /></label>
           </div>
           <label className="block"><span className="text-[11px] font-bold tracking-wide text-muted uppercase">Note (private, never shown on the site)</span><input className="field mt-1 w-full" maxLength={300} value={t.consent?.note ?? ""} placeholder="For example: form received on WhatsApp, saved in the client's file" onChange={(e) => consent({ note: e.target.value })} /></label>

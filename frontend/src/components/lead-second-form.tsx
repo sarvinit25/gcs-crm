@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, Loader2, Save } from "lucide-react";
 import { api } from "../lib/api";
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "./other-input";
 
 type Field = {
   key: string;
@@ -13,8 +15,6 @@ type Field = {
   help?: string;
 };
 type Questions = { loanSlug: string | null; title: string | null; fields: Field[]; values: Record<string, string> };
-
-const choiceOf = (v: string | undefined) => (v ?? "").replace(/^Other \(.*\)$/, "Other");
 
 /** Is this question showing, given the answers so far? Same rule as the website's second form. */
 function showing(fields: Field[], f: Field, values: Record<string, string>, depth = 0): boolean {
@@ -80,15 +80,18 @@ export function LeadSecondForm({ leadId }: { leadId: string }) {
               <label key={f.key} className="grid gap-1 text-[12px] font-semibold text-navy sm:[&:has(textarea)]:col-span-2">
                 <span>{f.label}</span>
                 {f.kind === "choice" ? (
-                  <select value={v} onChange={(e) => set(f.key, e.target.value)} className="field font-normal">
+                  <>
+                  <select value={offersOther(f.options) ? choiceOf(v) : v} onChange={(e) => set(f.key, e.target.value)} className="field font-normal">
                     <option value="">Not answered</option>
-                    {v && !(f.options ?? []).includes(v) && <option value={v}>{v}</option>}
+                    {v && !(f.options ?? []).includes(offersOther(f.options) ? choiceOf(v) : v) && <option value={v}>{v}</option>}
                     {(f.options ?? []).map((o) => (
                       <option key={o} value={o}>
                         {o}
                       </option>
                     ))}
                   </select>
+                  {offersOther(f.options) && <OtherInput value={v} onChange={(next) => set(f.key, next)} label={f.label} />}
+                  </>
                 ) : f.kind === "multi" ? (
                   <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-md border border-line px-3 py-2 font-normal">
                     {(f.options ?? []).map((o) => {
@@ -97,13 +100,18 @@ export function LeadSecondForm({ leadId }: { leadId: string }) {
                         <label key={o} className="inline-flex items-center gap-1.5 text-[13px]">
                           <input
                             type="checkbox"
-                            checked={picked.includes(o)}
-                            onChange={(e) => set(f.key, (e.target.checked ? [...picked, o] : picked.filter((p) => p !== o)).join(", "))}
+                            checked={picked.some((p) => choiceOf(p) === o)}
+                            onChange={(e) => set(f.key, (e.target.checked ? [...picked, o] : picked.filter((p) => choiceOf(p) !== o)).join(", "))}
                           />
                           {o}
                         </label>
                       );
                     })}
+                    {offersOther(f.options) && (() => {
+                      const picked = v.split(",").map((x) => x.trim()).filter(Boolean);
+                      const typed = picked.find((p) => choiceOf(p) === "Other");
+                      return typed ? <OtherInput value={typed} onChange={(next) => set(f.key, picked.map((p) => (p === typed ? next : p)).join(", "))} label={f.label} /> : null;
+                    })()}
                   </div>
                 ) : (
                   <input
