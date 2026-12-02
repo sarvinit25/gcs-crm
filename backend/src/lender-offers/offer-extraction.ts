@@ -30,6 +30,7 @@ export type OfferTerms = {
   maxTenureMonths: number | null;
   rateType: "FLOATING" | "FIXED" | null;
   processingFee: string | null;
+  loginFee?: string | null;
   employmentTypes: string[];
   gstRequired: boolean | null;
   minCreditScore: number | null;
@@ -184,6 +185,7 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
     maxTenureMonths,
     rateType: rateType === "FIXED" || rateType === "FLOATING" ? rateType : null,
     processingFee: text(raw.processingFee, 200),
+    loginFee: text(raw.loginFee, 200),
     employmentTypes: [...new Set(employment)],
     gstRequired: typeof raw.gstRequired === "boolean" ? raw.gstRequired : null,
     minCreditScore: whole(raw.minCreditScore, 300, 900),
@@ -313,6 +315,7 @@ export type PolicyDraft = {
   maxTenureMonths: number | null;
   rateType: "FLOATING" | "FIXED" | null;
   processingFee: string | null;
+  loginFee?: string | null;
   specialScheme: string | null;
   employmentTypes: string[];
   gstRequired: boolean;
@@ -353,14 +356,14 @@ const programOf = (g: OfferTerms): Program | null =>
 /** A scheme that carries nothing to record: just a name. Adding it would only make an empty policy. */
 export const hasTerms = (o: OfferTerms) =>
   [o.minAmount, o.maxAmount, o.minRate, o.maxRate, o.minTenureMonths, o.maxTenureMonths, o.minCreditScore].some((n) => n !== null) ||
-  Boolean(o.processingFee || o.ltv || o.charges || o.turnaround || o.notes || o.rateType) ||
+  Boolean(o.processingFee || o.loginFee || o.ltv || o.charges || o.turnaround || o.notes || o.rateType) ||
   o.employmentTypes.length > 0 || o.documents.length > 0 || o.cities.length > 0 || o.gstRequired !== null || o.allIndia !== null ||
   [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions ?? {}).length > 0;
 
 /** A reading stored before a field existed has no value for it: that is "not stated", not a missing value. */
 const NOT_STATED: Partial<OfferTerms> = {
   scheme: null, productSlug: null, minAmount: null, maxAmount: null, minRate: null, maxRate: null, minTenureMonths: null, maxTenureMonths: null,
-  rateType: null, processingFee: null, employmentTypes: [], gstRequired: null, minCreditScore: null, allIndia: null, cities: [], ltv: null,
+  rateType: null, processingFee: null, loginFee: null, employmentTypes: [], gstRequired: null, minCreditScore: null, allIndia: null, cities: [], ltv: null,
   documents: [], charges: null, turnaround: null, notes: null, minAge: null, maxAge: null, minTurnover: null, minVintageMonths: null,
   foirPct: null, who: null, conditions: {},
 };
@@ -429,6 +432,7 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       maxTenureMonths: whenAllState(group.reduce<number | null>((a, g) => hi(a, g.maxTenureMonths), null), (g) => g.maxTenureMonths),
       rateType: group.every((g) => g.rateType === group[0]!.rateType) ? group[0]!.rateType : null,
       processingFee: [...new Set(group.map((g) => g.processingFee).filter(Boolean))].join("; ").slice(0, 200) || null,
+      loginFee: [...new Set(group.map((g) => g.loginFee).filter(Boolean))].join("; ").slice(0, 200) || null,
       specialScheme: schemes.length ? [...new Set(schemes)].join(", ").slice(0, 200) : null,
       employmentTypes: [...new Set(group.flatMap((g) => g.employmentTypes))],
       // Needed only when every scheme on the flyer says so; a flyer that says "no GST needed" never sets it.
@@ -461,6 +465,7 @@ export type ExistingPolicy = {
   maxTenureMonths: number | null;
   rateType: string | null;
   processingFee: string | null;
+  loginFee?: string | null;
   specialScheme: string | null;
   employmentTypes: string[];
   cities: string[];
@@ -521,6 +526,10 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
   if (draft.processingFee && (!existing.processingFee || (!squash(existing.processingFee).includes(squash(draft.processingFee)) && existing.processingFee.length + draft.processingFee.length + 2 <= 200))) {
     fields.processingFee = existing.processingFee ? `${existing.processingFee}; ${draft.processingFee}` : draft.processingFee;
     changes.push(`processing fee: ${draft.processingFee}`);
+  }
+  if (draft.loginFee && !existing.loginFee) {
+    fields.loginFee = draft.loginFee;
+    changes.push(`login fee: ${draft.loginFee}`);
   }
   const schemes = union(splitList(existing.specialScheme), splitList(draft.specialScheme));
   if (schemes.length > splitList(existing.specialScheme).length && schemes.join(", ").length <= 200) {

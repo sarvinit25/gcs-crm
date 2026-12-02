@@ -1,8 +1,10 @@
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
+import { LenderMergeModal } from "../components/lender-merge";
 
 type LenderFull = {
   id: string;
@@ -46,6 +48,7 @@ function Field({ label, hint, className, children }: { label: string; hint?: str
 export function LenderFormPage() {
   const { lenderId } = useParams({ strict: false }) as { lenderId?: string };
   const editing = Boolean(lenderId);
+  const [merging, setMerging] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -82,6 +85,8 @@ export function LenderFormPage() {
           </Link>
         }
       />
+
+      {merging && lenderId && <LenderMergeModal from={{ id: lenderId, name: l?.name ?? "this lender" }} onClose={() => setMerging(false)} />}
 
       <div className="px-6 py-5">
         {query.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(query.error as Error).message}</p>}
@@ -169,6 +174,18 @@ export function LenderFormPage() {
             <p className="text-[12px] text-muted">
               Relationship managers and the loan types this lender offers are added on the lender's page, after it is saved.
             </p>
+
+            {editing && lenderId && (
+              <div className="rounded-lg border border-line bg-bg-light/60 p-4">
+                <p className="text-[13px] font-semibold text-navy">Is this the same lender as another one?</p>
+                <p className="mt-1 text-[12px] text-muted">
+                  Merge it into the other lender: its loan policies, contacts and files move across. You choose which details to keep, and nothing is merged until you confirm.
+                </p>
+                <button type="button" onClick={() => setMerging(true)} className="btn-ghost mt-2">
+                  Merge into another lender
+                </button>
+              </div>
+            )}
 
             <div className="flex justify-end gap-2">
               <Link to={editing && lenderId ? "/lenders/$lenderId" : "/lenders"} params={editing && lenderId ? { lenderId } : undefined} className="btn-ghost">

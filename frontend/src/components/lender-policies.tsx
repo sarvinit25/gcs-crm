@@ -284,7 +284,7 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input name="processingFee" defaultValue={policy?.processingFee ?? ""} placeholder="e.g. up to 1% + GST" className="field mt-1.5 font-normal" />
         </label>
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
-          Special scheme
+          Special features and conditions
           <input name="specialScheme" defaultValue={policy?.specialScheme ?? ""} className="field mt-1.5 font-normal" />
         </label>
 
@@ -391,7 +391,7 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
     ["Login fee", p.loginFee],
     ["Processing fee", p.processingFee],
     ["Longest tenure", p.maxTenureMonths ? `${+(p.maxTenureMonths / 12).toFixed(1)} years` : null],
-    ["Special scheme", p.specialScheme],
+    ["Special features and conditions", p.specialScheme],
     ["Who can apply", p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null],
     ["Business types", p.acceptedConstitutions.length ? p.acceptedConstitutions.join(", ") : null],
     ["Age", p.minAge || p.maxAgeAtApplication ? `${p.minAge ?? "?"} to ${p.maxAgeAtApplication ?? "?"} years at application` : null],

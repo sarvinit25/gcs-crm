@@ -55,6 +55,7 @@ JSON shape:
     "minTenureMonths": number, "maxTenureMonths": number,
     "rateType": "FIXED" | "FLOATING" | null,
     "processingFee": string | null,
+    "loginFee": string | null,
     "employmentTypes": any of "Salaried","Self-employed","Professional","Business",
     "gstRequired": true | false | null (false only when the page says GST is not required),
     "minCreditScore": number | null,
@@ -88,7 +89,7 @@ Rules:
 - A scheme with no figures or conditions at all, only a name, still goes in, but only when the page lists it as a product.
 - Several photos or screenshots can be pages of one document: read each page on its own and fill in what that page says.
 - Phone numbers and emails exactly as printed. Do not copy a fax number as a phone number.
-- "Login fees", "legal and valuation charges" and similar go in "charges". "4 days" or "24 to 48 hours" goes in "turnaround".
+- "Login fee", "Login fees" or "Initial login fee" (the fee paid when the file is logged in) go in "loginFee", never in "processingFee". "Processing fee" is the fee charged on the loan and stays in "processingFee". "Legal and valuation charges" and similar go in "charges". "4 days" or "24 to 48 hours" goes in "turnaround".
 - The policy one-pager: "policySheet" is for Home Loan and Loan Against Property policy details a lender states. Fill a key only from what is printed, as printed (amounts in rupees as numbers, percents as numbers, text as written). Do not copy a general statement into several keys, and do not turn a Home Loan figure into a LAP figure or the other way round. A rate quoted as "x% onwards" or as a range goes in the ROI text key as written. "productsOpen" lists only products the page says are open or available; a product the page says is NOT offered goes in none of the keys, and "productsOpenOther" is only for an extra product that IS open. Keys:
 ${sheetPromptLines()}
 - PROGRAMS: when a page lists several named programs or schemes under headline products (for example "Salaried Customer Program", "SAM", "Banking Program", "Low LTV Program", "PMP - LIP" and "ITR Program" under "Home Loan | Loan Against Property | Commercial Purchase"), every program is its own entry in "offers" with its own figures. Its "productSlug" is the FIRST headline product's slug ("home-loan" here). Never leave it null just because the program does not repeat the product name. Name the other headline products it applies to in "notes".

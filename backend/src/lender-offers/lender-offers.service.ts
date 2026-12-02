@@ -33,7 +33,7 @@ function existingOf(p: Prisma.LenderPolicyGetPayload<object>): ExistingPolicy {
   const n = (d: Prisma.Decimal | null) => (d === null ? null : d.toNumber());
   return {
     minAmount: n(p.minAmount), maxAmount: n(p.maxAmount), minRate: n(p.minRate), maxRate: n(p.maxRate),
-    minTenureMonths: p.minTenureMonths, maxTenureMonths: p.maxTenureMonths, rateType: p.rateType, processingFee: p.processingFee,
+    minTenureMonths: p.minTenureMonths, maxTenureMonths: p.maxTenureMonths, rateType: p.rateType, processingFee: p.processingFee, loginFee: p.loginFee,
     specialScheme: p.specialScheme, employmentTypes: p.employmentTypes, cities: p.cities, gstRequired: p.gstRequired,
     allIndia: p.allIndia, minCreditScore: p.minCreditScore, notes: p.notes,
     minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, minAnnualTurnover: n(p.minAnnualTurnover), minBusinessVintageMonths: p.minBusinessVintageMonths,
@@ -378,7 +378,7 @@ export class LenderOffersService {
   private fields(p: PolicyDraft) {
     const out: Record<string, unknown> = { gstRequired: p.gstRequired, allIndia: p.allIndia };
     const set = (k: string, v: unknown) => { if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) out[k] = v; };
-    for (const k of ["minAmount", "maxAmount", "minRate", "maxRate", "minTenureMonths", "maxTenureMonths", "rateType", "processingFee", "specialScheme", "minCreditScore"] as const) set(k, p[k]);
+    for (const k of ["minAmount", "maxAmount", "minRate", "maxRate", "minTenureMonths", "maxTenureMonths", "rateType", "processingFee", "loginFee", "specialScheme", "minCreditScore"] as const) set(k, p[k]);
     set("employmentTypes", p.employmentTypes);
     set("cities", p.cities);
     set("minAge", p.minAge);

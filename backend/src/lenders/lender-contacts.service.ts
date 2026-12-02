@@ -9,6 +9,8 @@ import { CreateLenderContactDto, ListLenderContactsQuery, UpdateLenderContactDto
 
 const WITH_LENDER = { lender: { select: { id: true, name: true, type: true } } } satisfies Prisma.LenderContactInclude;
 
+const UNTAGGED = "__untagged";
+
 @Injectable()
 export class LenderContactsService {
   constructor(
@@ -32,10 +34,10 @@ export class LenderContactsService {
     const where: Prisma.LenderContactWhereInput = {
       ...(query.includeInactive === "true" ? {} : { active: true }),
       ...(query.lenderId && { lenderId: query.lenderId }),
-      ...(query.segment && { segments: { has: query.segment } }),
+      ...(query.segment === UNTAGGED ? { segments: { isEmpty: true } } : query.segment && { segments: { has: query.segment } }),
       ...(query.kind && { kind: query.kind }),
-      ...(query.state && { state: query.state }),
-      ...(query.city && { city: query.city }),
+      ...(query.state === UNTAGGED ? { state: null } : query.state && { state: query.state }),
+      ...(query.city === UNTAGGED ? { city: null } : query.city && { city: { equals: query.city, mode: "insensitive" as const } }),
       ...(words.length && {
         AND: words.map((w) => ({
           OR: [
@@ -73,6 +75,14 @@ export class LenderContactsService {
     return { items, total, page, limit };
   }
 
+  /** "Agra 1", "Agra 2" are branches of Agra — the town is kept clean, the number moves to the branch. */
+  private tidyCity<T extends { city?: string | null; branch?: string | null }>(dto: T): T {
+    if (typeof dto.city !== "string") return dto;
+    const m = dto.city.trim().match(/^(.*\S)\s+\d+$/);
+    if (!m) return { ...dto, city: dto.city.trim() || null };
+    return { ...dto, city: m[1], branch: dto.branch || dto.city.trim() };
+  }
+
   /** The states and towns people are filed under, for the filter lists. */
   async places(lenderId?: string) {
     const where = { active: true, ...(lenderId && { lenderId }) };
@@ -80,7 +90,7 @@ export class LenderContactsService {
       this.prisma.lenderContact.findMany({ where: { ...where, state: { not: null } }, distinct: ["state"], select: { state: true }, orderBy: { state: "asc" } }),
       this.prisma.lenderContact.findMany({ where: { ...where, city: { not: null } }, distinct: ["city"], select: { city: true, state: true }, orderBy: { city: "asc" } }),
     ]);
-    return { states: states.map((s) => s.state as string), cities: cities.map((c) => ({ city: c.city as string, state: c.state })) };
+    return { states: states.map((s) => s.state as string), cities: [...new Map(cities.map((c) => [`${(c.city as string).toLowerCase()}|${c.state ?? ""}`, { city: c.city as string, state: c.state }])).values()] };
   }
 
   async create(dto: CreateLenderContactDto, actor: AuthUser, ip?: string) {
@@ -91,7 +101,7 @@ export class LenderContactsService {
       if (clash) throw new ConflictException(`${clash.name} at ${lender.name} already has this number`);
     }
     const contact = await this.prisma.lenderContact.create({
-      data: { ...dto, designation: dto.designation || null, segments: dto.segments ?? [] },
+      data: { ...this.tidyCity(dto), designation: dto.designation || null, segments: dto.segments ?? [] },
       include: WITH_LENDER,
     });
     await this.audit.record({
@@ -112,7 +122,7 @@ export class LenderContactsService {
       const clash = await this.prisma.lenderContact.findFirst({ where: { lenderId: before.lenderId, phone: dto.phone, id: { not: id } } });
       if (clash) throw new ConflictException(`${clash.name} at ${before.lender.name} already has this number`);
     }
-    const contact = await this.prisma.lenderContact.update({ where: { id }, data: { ...dto }, include: WITH_LENDER });
+    const contact = await this.prisma.lenderContact.update({ where: { id }, data: { ...this.tidyCity(dto) }, include: WITH_LENDER });
     await this.audit.recordUpdate({
       actor,
       entity: "LenderContact",
