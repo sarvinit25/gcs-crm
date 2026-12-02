@@ -40,7 +40,6 @@ const PAGES: { label: string; path: string; hash?: string; roles?: Role[]; keywo
   { label: "Commissions", path: "/commissions", roles: [Role.ADMIN, Role.MANAGER], keywords: "commission ledger payout split stakeholder partner share earnings" },
   { label: "Lenders", path: "/lenders", keywords: "banks nbfc lender directory partner banks broker code commission relationship manager portal branch bulk add product" },
   { label: "Sourcing Partners", path: "/partners", roles: [Role.ADMIN, Role.MANAGER], keywords: "bsa dsa referrers partner portal password commission rate" },
-  { label: "Lead sources", path: "/lead-sources", roles: [Role.ADMIN], keywords: "channels where leads come from walk-in referral source code colour icon marketing" },
   { label: "Loan types", path: "/loan-types", roles: [Role.ADMIN], keywords: "loan products types master list code icon colour secured amount range category" },
   { label: "Document types", path: "/document-types", roles: [Role.ADMIN], keywords: "documents required checklist kyc per loan type applicant profile category master list" },
   { label: "Teams", path: "/teams", roles: [Role.ADMIN], keywords: "team lead members auto assign round robin routing hide closed leads assign files" },

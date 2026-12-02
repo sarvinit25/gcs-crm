@@ -1,6 +1,6 @@
 # WhatsApp in the CRM
 
-Menu: **Messaging → WhatsApp Inbox, Notification templates, Notification logs, WhatsApp setup.**
+Menu: **Messaging → WhatsApp Inbox, WhatsApp setup.** (The Notification templates and Notification logs pages were removed; notices still go out as before.)
 
 ## What it does
 - **Inbox** — every customer thread, searchable, with "Needs me (human takeover)". Staff see only threads on their own leads and files; Admin and Manager see all. Replies are free-form for 24 hours after the customer's last message (WhatsApp's rule); after that, and to start a chat, only an approved template can be sent.

@@ -94,7 +94,7 @@ export const CONDITION_FIELDS: ConditionField[] = [
   { key: "sectors", label: "Sector or customer restriction", type: "text", hint: "For example manufacturing only" },
   { key: "profiles", label: "Customer profiles accepted", type: "longtext" },
   { key: "cibilPolicy", label: "If the credit score is low", type: "longtext" },
-  { key: "specialFeatures", label: "Special features", type: "longtext" },
+  { key: "specialFeatures", label: "Special conditions", type: "longtext" },
   { key: "payoutNote", label: "Payout note", type: "text" },
 ];
 export type Conditions = Record<string, string | number>;
