@@ -61,6 +61,7 @@ export class OutboundService {
       try {
         const r = await this.campaign.stream(`${batch.name} ${i / STREAM_LIMIT + 1}`, chunk.map((c) => ({ user_phone_number: `+91${c.phone}`, user_identifier: c.id, app_variables: appVariables({ name: c.name, city: c.city, product: c.loanInterest, amount: c.amount ? Number(c.amount) : null }, allowed) })));
         cohortId ??= r.cohortId;
+        if (r.withoutDetails) problem = "Sarvam did not accept the names and details for this list, so the numbers were sent without them (Ria will ask each person's name).";
         await this.prisma.outboundContact.updateMany({ where: { id: { in: chunk.map((c) => c.id) } }, data: { status: "SENT" } });
         sent += chunk.length;
       } catch (e) {

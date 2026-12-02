@@ -93,3 +93,39 @@ describe("sending a list to the dialler", () => {
     await expect(svc.recordResult({ contactId: "C0", phone: null, connectivity: null, connected: false, callId: null, leadId: null })).resolves.toBeUndefined();
   });
 });
+
+import { SarvamCampaign } from "./sarvam-campaign";
+
+describe("streaming to Sarvam", () => {
+  const config = (extra: Record<string, string> = {}) =>
+    ({ get: (k: string) => ({ SARVAM_API_KEY: "k", SARVAM_ORG_ID: "o", SARVAM_WORKSPACE_ID: "w", SARVAM_CAMPAIGN_ID: "c", ...extra })[k] }) as never;
+  const user = { user_phone_number: "+918928218139", user_identifier: "C0", app_variables: { customer_name: "Ravi", loan_amount: "2500000" } };
+  const reply = (status: number, body: unknown) => ({ ok: status < 300, status, text: async () => (typeof body === "string" ? body : JSON.stringify(body)) }) as Response;
+  afterEach(() => jest.restoreAllMocks());
+
+  it("sends only the three details the agent has by default", () => {
+    expect(new SarvamCampaign(config()).variables()).toEqual(["customer_name", "city", "loan_interest"]);
+    expect(new SarvamCampaign(config({ SARVAM_OUTBOUND_VARIABLES: "customer_name, city, loan_amount" })).variables()).toEqual(["customer_name", "city", "loan_amount"]);
+  });
+  it("says in words what Sarvam objected to", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(reply(422, { detail: [{ loc: ["body", "users", 0, "app_variables"], msg: "unknown variable loan_amount" }] }));
+    await expect(new SarvamCampaign(config()).stream("x", [{ ...user, app_variables: undefined }])).rejects.toThrow(/422.*unknown variable loan_amount.*app_variables/);
+  });
+  it("tries again with the numbers alone when the details are refused, and says so", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValueOnce(reply(422, "bad variables")).mockResolvedValueOnce(reply(200, { cohort_id: "COH1", status: "processing" }));
+    const r = await new SarvamCampaign(config()).stream("x", [user]);
+    expect(r).toMatchObject({ cohortId: "COH1", withoutDetails: true });
+    const second = JSON.parse((fetchMock.mock.calls[1]![1] as { body: string }).body) as { users: Record<string, unknown>[] };
+    expect(second.users[0]).toEqual({ user_phone_number: "+918928218139", user_identifier: "C0" });
+  });
+  it("gives up with both reasons when the numbers alone are refused too", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(reply(422, "bad everything"));
+    await expect(new SarvamCampaign(config()).stream("x", [user])).rejects.toThrow(/422.*bad everything.*again without details/);
+  });
+  it("sends the details when Sarvam takes them, with no second try", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(reply(200, { cohort_id: "COH2" }));
+    const r = await new SarvamCampaign(config()).stream("x", [user]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(r.withoutDetails).toBeUndefined();
+  });
+});
