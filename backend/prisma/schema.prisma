@@ -47,6 +47,8 @@ model User {
   commissionPercent Decimal?          @db.Decimal(5, 2)
   /// Fixed monthly salary, used to work out each month's payroll from attendance.
   monthlySalary     Decimal?          @db.Decimal(12, 2)
+  /// When this person last opened the Leads page: the bell counts leads that arrived after it.
+  leadsSeenAt       DateTime?
   reportsToId       String?
   reportsTo         User?             @relation("Reporting", fields: [reportsToId], references: [id], onDelete: SetNull)
   reports           User[]            @relation("Reporting")

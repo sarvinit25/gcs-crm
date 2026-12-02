@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "leadsSeenAt" TIMESTAMP(3);

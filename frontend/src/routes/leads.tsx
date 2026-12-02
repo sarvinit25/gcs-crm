@@ -1,5 +1,5 @@
 import { SelectWithOther } from "../components/select-with-other";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
@@ -743,6 +743,11 @@ function SortArrow({ label, column, sort, onSort }: { label: string; column: str
 
 /** The Leads page: the working list, and a separate Archived section for converted and lost leads moved out of it. */
 export function LeadsPage() {
+  // Opening the Leads page counts as having seen the new leads: the bell starts again from zero.
+  const seenClient = useQueryClient();
+  useEffect(() => {
+    void api("/notifications/leads-seen", { method: "POST" }).then(() => seenClient.invalidateQueries({ queryKey: ["notifications"] })).catch(() => undefined);
+  }, [seenClient]);
   const link = useSearch({ strict: false }) as LeadLinkFilter;
   const [view, setView] = useState<"active" | "archived">(link.view === "archived" ? "archived" : "active");
   return view === "archived" ? <ArchivedLeads onBack={() => setView("active")} /> : <ActiveLeadsPage onOpenArchive={() => setView("archived")} />;

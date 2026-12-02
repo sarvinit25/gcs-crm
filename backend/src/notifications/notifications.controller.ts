@@ -1,4 +1,4 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Post } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../auth/auth.decorators";
 import { NotificationsService } from "./notifications.service";
 
@@ -9,5 +9,10 @@ export class NotificationsController {
   @Get()
   list(@CurrentUser() user: AuthUser) {
     return this.notifications.list(user);
+  }
+
+  @Post("leads-seen")
+  leadsSeen(@CurrentUser() user: AuthUser) {
+    return this.notifications.markLeadsSeen(user);
   }
 }
