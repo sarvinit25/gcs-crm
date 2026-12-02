@@ -3,28 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, UserCheck } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
-import { formatAmount } from "../lib/format";
 import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/app-shell";
 import { PunchCard } from "../components/punch-card";
 import { MonthPicker } from "../components/date-picker";
 import { LeavePanel } from "../components/leave-panel";
+import { MyPayslips, PayrollPanel } from "../components/payroll-panel";
 import { nowParts, todayIST } from "../lib/date";
 import { AttendanceGrid, type MonthData, type Status } from "../components/attendance-grid";
-
-type PayrollRow = {
-  id: string;
-  name: string;
-  designation: string | null;
-  payroll: {
-    id: string;
-    baseSalary: string;
-    incentives: string;
-    deductions: string;
-    netPay: string;
-    status: "PENDING" | "PARTIAL" | "PAID";
-  } | null;
-};
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -52,12 +38,6 @@ export function AttendancePage() {
     enabled: activeTab === "attendance" && canGrid,
   });
 
-  const payroll = useQuery({
-    queryKey: ["payroll", month, year],
-    queryFn: () => api<PayrollRow[]>(`/payroll?${period}`),
-    enabled: activeTab === "payroll" && isAdmin,
-  });
-
   const mark = useMutation({
     mutationFn: (body: { userId: string; date: string; status: Status; note?: string }) =>
       api("/attendance", { method: "PUT", body: JSON.stringify(body) }),
@@ -70,19 +50,7 @@ export function AttendancePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attendance"] }),
   });
 
-  const savePayroll = useMutation({
-    mutationFn: (body: Record<string, unknown>) =>
-      api("/payroll", { method: "PUT", body: JSON.stringify({ ...body, month, year }) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["payroll"] }),
-  });
-
-  const setPaid = useMutation({
-    mutationFn: (id: string) =>
-      api(`/payroll/${id}/status`, { method: "PATCH", body: JSON.stringify({ status: "PAID" }) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["payroll"] }),
-  });
-
-  const error = [mark, bulkPresent, savePayroll, setPaid].find((m) => m.isError)?.error;
+  const error = [mark, bulkPresent].find((m) => m.isError)?.error;
   // Every year since the firm was founded, through next year — so old months stay reachable.
   const firstYear = Math.min(attendance.data?.firstYear ?? now.year - 1, year);
 
@@ -168,106 +136,9 @@ export function AttendancePage() {
             />
           ) : null
         ) : (
-          <div className="card overflow-x-auto">
-            {payroll.isPending ? (
-              <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-              </div>
-            ) : (
-              <table className="w-full text-left text-[13px]">
-                <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-                  <tr>
-                    <th className="px-4 py-2.5 font-bold">Staff</th>
-                    <th className="px-4 py-2.5 font-bold">Base</th>
-                    <th className="px-4 py-2.5 font-bold">Incentives</th>
-                    <th className="px-4 py-2.5 font-bold">Deductions</th>
-                    <th className="px-4 py-2.5 font-bold">Net</th>
-                    <th className="px-4 py-2.5 font-bold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payroll.data?.map((row) => (
-                    <tr key={row.id} className="border-b border-line/70 last:border-0">
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-navy">{row.name}</p>
-                        <p className="text-[12px] text-muted">{row.designation ?? "—"}</p>
-                      </td>
-                      <td colSpan={4} className="px-4 py-3">
-                        <form
-                          // Keyed on the saved record so the uncontrolled inputs
-                          // re-mount with fresh values after a save, rather than
-                          // keeping whatever was last typed.
-                          key={row.payroll?.id ?? "new"}
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const f = new FormData(e.currentTarget);
-                            savePayroll.mutate({
-                              userId: row.id,
-                              baseSalary: Number(f.get("baseSalary")),
-                              incentives: Number(f.get("incentives") || 0),
-                              deductions: Number(f.get("deductions") || 0),
-                            });
-                          }}
-                          className="flex flex-wrap items-center gap-2"
-                        >
-                          <input
-                            name="baseSalary"
-                            type="number"
-                            inputMode="numeric"
-                            min={0}
-                            step={1}
-                            required
-                            defaultValue={row.payroll?.baseSalary ?? ""}
-                            placeholder="Base"
-                            className="field w-28"
-                          />
-                          <input
-                            name="incentives"
-                            type="number"
-                            min={0}
-                            defaultValue={row.payroll?.incentives ?? ""}
-                            placeholder="Incentives"
-                            className="field w-28"
-                          />
-                          <input
-                            name="deductions"
-                            type="number"
-                            min={0}
-                            defaultValue={row.payroll?.deductions ?? ""}
-                            placeholder="Deductions"
-                            className="field w-28"
-                          />
-                          <span className="w-28 font-bold text-navy">
-                            {row.payroll ? formatAmount(row.payroll.netPay) : "—"}
-                          </span>
-                          <button type="submit" className="btn-ghost">
-                            Save
-                          </button>
-                        </form>
-                      </td>
-                      <td className="px-4 py-3">
-                        {row.payroll?.status === "PAID" ? (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                            Paid
-                          </span>
-                        ) : row.payroll ? (
-                          <button
-                            onClick={() => setPaid.mutate(row.payroll!.id)}
-                            className="text-[12px] font-semibold text-navy hover:text-gold-dark"
-                          >
-                            Mark paid
-                          </button>
-                        ) : (
-                          <span className="text-[12px] text-muted">Not set</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <PayrollPanel month={month} year={year} />
         )}
+        {activeTab === "leave" && <MyPayslips />}
       </div>
     </>
   );

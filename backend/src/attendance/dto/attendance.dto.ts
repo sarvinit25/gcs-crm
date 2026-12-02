@@ -28,16 +28,22 @@ export class BulkMarkDto {
   @IsEnum(AttendanceStatus) status: AttendanceStatus;
 }
 
-export class UpsertPayrollDto {
+export class SavePayrollDto {
   @IsString() userId: string;
 
   @Type(() => Number) @IsInt() @Min(1) @Max(12) month: number;
   @Type(() => Number) @IsInt() @Min(2000) @Max(2100) year: number;
 
-  @IsNumber() @Min(0) baseSalary: number;
-
   @IsOptional() @IsNumber() @Min(0) incentives?: number;
-  @IsOptional() @IsNumber() @Min(0) deductions?: number;
+  @IsOptional() @IsNumber() @Min(0) otherDeductions?: number;
+  @IsOptional() @IsString() @Length(0, 300) note?: string;
+}
+
+export class SalaryDto {
+  @IsString() userId: string;
+
+  /** Null clears it. */
+  @IsOptional() @IsNumber() @Min(0) monthlySalary?: number | null;
 }
 
 export class PayrollStatusDto {
