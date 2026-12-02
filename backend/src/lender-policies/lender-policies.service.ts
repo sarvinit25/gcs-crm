@@ -5,6 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { matchAll, type Band, type PolicyRule, type Profile } from "./policy-matcher";
+import { fillProfileFromQuestionnaire } from "./profile-from-questionnaire";
 import { fillProfileFromCam, profileFromLead } from "./profile-from-lead";
 import { rulesFromFlyers } from "./flyer-fill";
 import { profileFromApplication } from "./profile-from-application";
@@ -376,11 +377,11 @@ export class LenderPoliciesService {
   async profileForLead(leadId: string, actor: AuthUser): Promise<Profile> {
     const lead = await this.prisma.lead.findFirst({
       where: { id: leadId, ...(actor.role === Role.ADVISOR ? { assignedOfficerId: actor.id } : {}) },
-      select: { amount: true, city: true, employmentType: true, monthlyIncome: true, answers: { select: { key: true, label: true, value: true }, take: 150 } },
+      select: { amount: true, city: true, employmentType: true, monthlyIncome: true, questionnaire: true, answers: { select: { key: true, label: true, value: true }, take: 150 } },
     });
     if (!lead) throw new NotFoundException("Lead not found");
     const cam = await this.prisma.camCase.findUnique({ where: { leadId }, select: { data: true } });
-    const profile = fillProfileFromCam(profileFromLead(lead), cam?.data);
+    const profile = fillProfileFromCam(fillProfileFromQuestionnaire(profileFromLead(lead), lead.questionnaire), cam?.data);
     const defs = await this.defs(true);
     const values: Record<string, string | number | boolean> = {};
     const rows = await this.prisma.matchField.findMany({ where: { active: true, answerLabel: { not: null } }, select: { key: true, answerLabel: true } });

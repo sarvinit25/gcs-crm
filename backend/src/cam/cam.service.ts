@@ -1,5 +1,6 @@
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
+import { prefillFromQuestionnaire } from "./cam-from-questionnaire";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { AuditAction, AuditActorType, Prisma, Role } from "@prisma/client";
@@ -65,6 +66,7 @@ const LEAD_SELECT = {
   loanProduct: { select: { id: true, slug: true, name: true } },
   // what the customer said on WhatsApp or in the website's second form: lays out the CAM so nobody is asked twice
   answers: { select: { key: true, label: true, value: true }, take: 200 },
+  questionnaire: true,
 } satisfies Prisma.LeadSelect;
 type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
 
@@ -88,7 +90,7 @@ export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?
     },
   };
   // The lead's own details win; what the customer said in a chat or form fills only what is still blank.
-  return withPrefill(prefillFromAnswers(l.answers ?? []), own);
+  return withPrefill(withPrefill(prefillFromAnswers(l.answers ?? []), prefillFromQuestionnaire(l.questionnaire)), own);
 }
 
 /** Stored answers win; the lead's own details fill only what is still blank. */
