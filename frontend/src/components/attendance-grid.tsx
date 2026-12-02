@@ -49,9 +49,13 @@ type Pop = { kind: "cell"; userId: string; date: string; rect: DOMRect } | { kin
 /** A small panel that sits under whatever was clicked, closes on Escape or a click outside. */
 function Popover({ rect, onClose, children, label }: { rect: DOMRect; onClose: () => void; children: React.ReactNode; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The latest onClose, read at the time of the event. It is a new function on every render, so it must not be a dependency of the effect below:
+  // that would re-run it on every keystroke in the note box and pull the focus back to the first button.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && closeRef.current();
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     ref.current?.querySelector<HTMLElement>("button, input")?.focus();
@@ -59,7 +63,7 @@ function Popover({ rect, onClose, children, label }: { rect: DOMRect; onClose: (
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [onClose]);
+  }, []);
   const width = 260;
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
   const below = rect.bottom + 8 + 300 < window.innerHeight;

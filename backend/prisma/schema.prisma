@@ -45,6 +45,8 @@ model User {
   dateOfBirth       DateTime?         @db.Date
   joinedAt          DateTime?         @db.Date
   commissionPercent Decimal?          @db.Decimal(5, 2)
+  /// Fixed monthly salary, used to work out each month's payroll from attendance.
+  monthlySalary     Decimal?          @db.Decimal(12, 2)
   reportsToId       String?
   reportsTo         User?             @relation("Reporting", fields: [reportsToId], references: [id], onDelete: SetNull)
   reports           User[]            @relation("Reporting")
@@ -1199,6 +1201,12 @@ model PayrollRecord {
   netPay     Decimal      @db.Decimal(12, 2)
   status     PayoutStatus @default(PENDING)
   paidAt     DateTime?
+  /// Pay cut for days not worked, worked out from attendance (part of deductions).
+  lossOfPay        Decimal  @default(0) @db.Decimal(12, 2)
+  /// Days paid and days cut when the figure was last worked out, so a payslip can show how it was reached.
+  payableDays      Decimal? @db.Decimal(5, 1)
+  unpaidDays       Decimal? @db.Decimal(5, 1)
+  note             String?
 
   @@unique([userId, month, year])
 }

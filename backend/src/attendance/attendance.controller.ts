@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { AttendanceService } from "./attendance.service";
 import { LeaveService } from "./leave.service";
+import { PayrollService } from "./payroll.service";
 import {
   BulkMarkDto,
   BulkPresentDto,
@@ -11,7 +12,8 @@ import {
   MarkAttendanceDto,
   MonthQuery,
   PayrollStatusDto,
-  UpsertPayrollDto,
+  SalaryDto,
+  SavePayrollDto,
 } from "./dto/attendance.dto";
 
 /** Any signed-in staff member can punch their own attendance. */
@@ -64,26 +66,42 @@ export class AttendanceController {
 @Controller("payroll")
 @Roles(Role.ADMIN)
 export class PayrollController {
-  constructor(private attendance: AttendanceService) {}
+  constructor(private payroll: PayrollService) {}
 
   @Get()
   month(@Query() query: MonthQuery) {
-    return this.attendance.payrollMonth(query);
+    return this.payroll.month(query);
   }
 
   @Put()
-  upsert(@Body() dto: UpsertPayrollDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.attendance.upsertPayroll(dto, user, ip);
+  save(@Body() dto: SavePayrollDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.save(dto, user, ip);
+  }
+
+  @Put("salary")
+  salary(@Body() dto: SalaryDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.setSalary(dto.userId, dto.monthlySalary ?? null, user, ip);
+  }
+
+  @Post("generate")
+  generate(@Body() dto: MonthQuery, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.generate(dto, user, ip);
   }
 
   @Patch(":id/status")
-  setStatus(
-    @Param("id") id: string,
-    @Body() dto: PayrollStatusDto,
-    @CurrentUser() user: AuthUser,
-    @Ip() ip: string,
-  ) {
-    return this.attendance.setPayrollStatus(id, dto, user, ip);
+  setStatus(@Param("id") id: string, @Body() dto: PayrollStatusDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.setStatus(id, dto, user, ip);
+  }
+}
+
+/** Anyone signed in can read their own paid payslips. */
+@Controller("payroll/mine")
+export class MyPayslipController {
+  constructor(private payroll: PayrollService) {}
+
+  @Get()
+  mine(@CurrentUser() user: AuthUser) {
+    return this.payroll.mine(user);
   }
 }
 
