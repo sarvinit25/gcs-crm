@@ -1,10 +1,13 @@
-import { Body, Controller, Get, Ip, Param, Patch, Post, Put, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { AttendanceService } from "./attendance.service";
+import { LeaveService } from "./leave.service";
 import {
   BulkMarkDto,
   BulkPresentDto,
+  DecideLeaveDto,
+  LeaveRequestDto,
   MarkAttendanceDto,
   MonthQuery,
   PayrollStatusDto,
@@ -81,5 +84,48 @@ export class PayrollController {
     @Ip() ip: string,
   ) {
     return this.attendance.setPayrollStatus(id, dto, user, ip);
+  }
+}
+
+/** Any signed-in staff member can ask for leave and see their own requests. */
+@Controller("attendance/leave")
+export class MyLeaveController {
+  constructor(private leave: LeaveService) {}
+
+  @Get("mine")
+  mine(@CurrentUser() user: AuthUser) {
+    return this.leave.mine(user);
+  }
+
+  @Post()
+  request(@Body() dto: LeaveRequestDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leave.request(user, dto, ip);
+  }
+
+  @Delete(":id")
+  cancel(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leave.cancel(user, id);
+  }
+}
+
+/** The Super Admin decides on the requests. */
+@Controller("attendance/leave-requests")
+@Roles(Role.ADMIN)
+export class LeaveDecisionController {
+  constructor(private leave: LeaveService) {}
+
+  @Get()
+  queue() {
+    return this.leave.queue();
+  }
+
+  @Get("count")
+  async count() {
+    return { pending: await this.leave.pendingCount() };
+  }
+
+  @Patch(":id")
+  decide(@Param("id") id: string, @Body() dto: DecideLeaveDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leave.decide(user, id, dto.decision, dto.note, ip);
   }
 }
