@@ -8,6 +8,7 @@ import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
+import { mergeSeed, questionnaireFromAnswers } from "./questionnaire-from-answers";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -717,14 +718,16 @@ export class LeadsService implements OnApplicationBootstrap {
     const lead = await this.prisma.lead.findFirst({
       where: { id, ...this.scopeFor(user) },
       select: {
-        questionnaire: true, name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true }, take: 200 },
+        name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
         loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
       },
     });
     if (!lead) throw new NotFoundException("Lead not found");
-    const { questionnaire, ...seed } = lead;
+    const { questionnaire, answers, employmentType, monthlyIncome, employerName, designation, ...seed } = lead;
     return {
-      data: sanitiseQuestionnaire(questionnaire),
+      // what the customer said on the website or WhatsApp is already filled in; what staff saved here wins
+      data: mergeSeed(sanitiseQuestionnaire(questionnaire), questionnaireFromAnswers(answers, { employmentType, monthlyIncome, employerName, designation })),
       lead: { ...seed, amount: seed.amount === null ? null : seed.amount.toString(), loanProduct: seed.loanProduct?.name ?? null, officer: seed.assignedOfficer?.name ?? null, assignedOfficer: undefined },
     };
   }

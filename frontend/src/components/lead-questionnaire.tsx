@@ -238,7 +238,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
         <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left" aria-expanded={panelOpen}>
           <span>
             <span className="block text-sm font-bold text-navy">Customer questionnaire</span>
-            <span className="block text-[12px] text-muted">{done} of {all} answered. Open a segment, fill it while you talk, then go to the next.</span>
+            <span className="block text-[12px] text-muted">{done} of {all} answered. What the customer already told us on the website or WhatsApp is filled in. Open a segment, fill it while you talk, then go to the next.</span>
           </span>
           <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", panelOpen && "rotate-180")} />
         </button>
