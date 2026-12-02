@@ -53,7 +53,7 @@ export const CONDITION_FIELDS: { key: string; label: string; type: "text" | "lon
   { key: "sectors", label: "Sector or customer restriction", type: "text", hint: "For example manufacturing only" },
   { key: "profiles", label: "Customer profiles accepted", type: "longtext" },
   { key: "cibilPolicy", label: "If the credit score is low", type: "longtext" },
-  { key: "specialFeatures", label: "Special conditions", type: "longtext" },
+  { key: "specialFeatures", label: "Special conditions/features", type: "longtext" },
   { key: "payoutNote", label: "Payout note", type: "text" },
 ];
 
