@@ -115,7 +115,7 @@ const asList = (v: FormDataEntryValue | null) =>
     .filter(Boolean);
 
 /** A few rows of "for ... up to ₹X, the limit is Y%". A blank ceiling means "any amount". */
-function BandsField({ name, label, unit, hint, initial }: { name: string; label: string; unit: string; hint: string; initial: Band[] | null }) {
+function BandsField({ name, label, unit, hint, initial, limitLabel = "limit" }: { name: string; label: string; unit: string; hint: string; initial: Band[] | null; limitLabel?: string }) {
   const [rows, setRows] = useState<{ upTo: string; value: string }[]>(
     initial?.length ? initial.map((b) => ({ upTo: b.upTo === null ? "" : String(b.upTo), value: String(b.value) })) : [],
   );
@@ -129,7 +129,7 @@ function BandsField({ name, label, unit, hint, initial }: { name: string; label:
           <div key={i} className="flex items-center gap-2">
             <span className="text-[12px] text-muted">up to ₹</span>
             <input value={r.upTo} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, upTo: e.target.value } : x)))} placeholder="any" inputMode="numeric" className="field w-32 font-normal" />
-            <span className="text-[12px] text-muted">limit</span>
+            <span className="text-[12px] text-muted">{limitLabel}</span>
             <input value={r.value} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} inputMode="decimal" className="field w-20 font-normal" />
             <span className="text-[12px] text-muted">{unit}</span>
             <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="rounded p-1.5 text-muted hover:bg-bg-light hover:text-navy" aria-label="Remove row">
@@ -301,8 +301,8 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
         </label>
 
         <p className={section}>Money rules</p>
-        <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
-        <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
+        <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" limitLabel="FOIR limit" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
+        <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" limitLabel="LTV limit" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Property types accepted
           <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial" className="field mt-1.5 font-normal" />

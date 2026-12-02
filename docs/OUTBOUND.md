@@ -9,7 +9,7 @@ Upload a list in the CRM (**Telecaller**, then the **Outbound** switch at the to
 
 ## One-time set up
 1. **A separate outbound agent in Sarvam.** Create a new agent for outbound calls (do not reuse the inbound one) and paste `docs/SARVAM-OUTBOUND-PROMPT.txt` as its prompt. Add the post-call fields from `docs/SARVAM-POST-CALL-FIELDS.md`.
-2. **Agent variables.** Give the agent these variables (the names must match): `customer_name`, `city`, `loan_interest`, `loan_amount`. If you use different names, set `SARVAM_OUTBOUND_VARIABLES` (a comma list) on the server to the ones that exist: the CRM only sends those.
+2. **Agent variables.** Give the agent these variables (the names must match): `customer_name`, `city` and `loan_interest` (add `loan_amount` too if you want, and list it in `SARVAM_OUTBOUND_VARIABLES`). If you use different names, set `SARVAM_OUTBOUND_VARIABLES` (a comma list) on the server to the ones that exist: the CRM only sends those.
 3. **Create the campaign** in the Sarvam dashboard (Deploy → Campaigns): the outbound agent, your phone number, the calling days and hours, the retries (busy and no answer are worth a second try), and the webhook URL from `docs/VOICE.md`. Start it. It can start with no numbers; the CRM adds them.
 4. **Tell the CRM about the campaign.** Set these on the server (never paste them in chat): `SARVAM_API_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID` and `SARVAM_CAMPAIGN_ID`. Restart.
 5. **Test with your own numbers first.** Upload a list of two or three of your own numbers and check the calls, the transcript and the lead.
