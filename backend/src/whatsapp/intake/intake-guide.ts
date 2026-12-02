@@ -1887,17 +1887,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -1911,11 +1913,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -4585,17 +4589,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -4609,11 +4615,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -5741,6 +5749,40 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Rent you receive every month",
     "kind": "amount",
     "section": "About the property you would offer as security",
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "propertyUse",
      "values": [
@@ -7264,17 +7306,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -7288,11 +7332,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -8228,6 +8274,40 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Rent you receive every month",
     "kind": "amount",
     "section": "About the property you would offer as security",
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "propertyUse",
      "values": [
@@ -9659,17 +9739,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -9683,11 +9765,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -10594,13 +10678,24 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "rentMode",
-    "label": "How is the rent paid to you?",
+    "label": "How is that rent received?",
     "kind": "choice",
     "section": "About the let-out property and the lease",
     "options": [
-     "By bank transfer",
-     "By cheque",
-     "In cash"
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ]
+   },
+   {
+    "key": "rentAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "About the let-out property and the lease",
+    "options": [
+     "Yes",
+     "No"
     ]
    },
    {
@@ -11355,17 +11450,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -11379,11 +11476,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -12315,6 +12414,40 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Rent you receive every month",
     "kind": "amount",
     "section": "About the property you would offer as security",
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "propertyUse",
+     "values": [
+      "Rented out"
+     ]
+    }
+   },
+   {
+    "key": "rentAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "propertyUse",
      "values": [
@@ -13872,17 +14005,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -13896,11 +14031,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -15689,17 +15826,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -15713,11 +15852,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -18128,17 +18269,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -18152,11 +18295,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -21853,17 +21998,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -21877,11 +22024,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -23711,17 +23860,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -23735,11 +23886,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -25594,17 +25747,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -25618,11 +25773,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -27552,17 +27709,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -27576,11 +27735,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -29422,17 +29583,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -29446,11 +29609,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -31327,17 +31492,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -31351,11 +31518,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -33880,17 +34049,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -33904,11 +34075,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -35800,17 +35973,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -35824,11 +35999,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -37697,17 +37874,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -37721,11 +37900,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -39587,17 +39768,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -39611,11 +39794,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -42126,17 +42311,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -42150,11 +42337,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -45046,17 +45235,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -45070,11 +45261,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -47472,17 +47665,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -47496,11 +47691,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -49932,17 +50129,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -49956,11 +50155,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -52451,17 +52652,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -52475,11 +52678,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -54330,17 +54535,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -54354,11 +54561,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -56140,17 +56349,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -56164,11 +56375,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]
@@ -57992,17 +58205,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "creditConcern",
-    "label": "Is there anything on your credit report that worries you?",
-    "kind": "choice",
+    "label": "Is there anything on your credit report that worries you? (tick all that apply)",
+    "kind": "multi",
     "section": "Your existing loans and credit",
     "options": [
      "Nothing that I know of",
      "EMI delay",
+     "EMI bounce",
      "Overdue",
      "Loan settlement",
      "Write-off",
      "Cheque bounce",
      "Credit card overdue",
+     "CIBIL reporting issue",
      "A mistake in the credit report",
      "Other"
     ]
@@ -58016,11 +58231,13 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "key": "creditConcern",
      "values": [
       "EMI delay",
+      "EMI bounce",
       "Overdue",
       "Loan settlement",
       "Write-off",
       "Cheque bounce",
       "Credit card overdue",
+      "CIBIL reporting issue",
       "A mistake in the credit report",
       "Other"
      ]

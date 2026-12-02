@@ -23,6 +23,7 @@ function showing(fields: Field[], f: Field, values: Record<string, string>, dept
   if (depth > 8) return false;
   const controller = fields.find((x) => x.key === f.showWhen!.key);
   if (controller && !showing(fields, controller, values, depth + 1)) return false;
+  if (controller?.kind === "multi") return (values[f.showWhen.key] ?? "").split(",").some((x) => f.showWhen!.values.includes(x.trim()));
   return f.showWhen.values.includes(choiceOf(values[f.showWhen.key]));
 }
 

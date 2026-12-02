@@ -101,6 +101,8 @@ function showing(loan: IntakeLoan, field: IntakeField, answers: Answers, depth =
   if (depth > 8) return false;
   const controller = loan.fields.find((f) => f.key === field.showWhen!.key);
   if (controller && !showing(loan, controller, answers, depth + 1)) return false;
+  // A question that depends on a tick-all list shows when any one of the ticked items is listed.
+  if (controller?.kind === "multi") return (answers[field.showWhen.key] ?? "").split(",").some((x) => field.showWhen!.values.includes(x.trim()));
   return field.showWhen.values.includes(asChoice(answers[field.showWhen.key]) ?? "");
 }
 
