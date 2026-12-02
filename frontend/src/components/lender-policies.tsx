@@ -353,7 +353,11 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
 }
 
 const money = (v: string | null) => (v === null || v === "" ? null : formatAmount(v));
-const bandText = (b: Band[] | null) => (b && b.length ? b.map((x) => `${x.upTo === null ? "above the last limit" : `up to ${formatAmount(x.upTo)}`}: ${x.value}%`).join(", ") : null);
+/** "Monthly income up to ₹50,000: 60%": the amount is what the band is judged on, the percentage is what it allows. */
+const bandText = (b: Band[] | null, on: string) =>
+  b && b.length
+    ? [...b].sort((x, y) => (x.upTo ?? Infinity) - (y.upTo ?? Infinity)).map((x) => `${x.upTo === null ? `${on} above that` : `${on} up to ${formatAmount(x.upTo)}`}: ${x.value}%`).join(" · ")
+    : null;
 
 /** Everything a lender's policy says, in one place, opened by tapping the product name. */
 function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; onClose: () => void; onSameProduct: () => void }) {
@@ -373,8 +377,8 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
     ["Minimum yearly profit", money(p.minAnnualProfit)],
     ["Minimum CIBIL score", p.minCreditScore ? String(p.minCreditScore) : null],
     ["GST", p.gstRequired ? "Required" : null],
-    ["Share of income allowed for EMIs (FOIR)", bandText(p.foirBands)],
-    ["Share of the property value lent (LTV)", bandText(p.ltvBands)],
+    ["Share of monthly income allowed for EMIs (FOIR)", bandText(p.foirBands, "monthly income")],
+    ["Share of the property value lent (LTV)", bandText(p.ltvBands, "property value")],
     ["Property types", p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null],
     ["Where", p.allIndia ? "All India" : p.cities.length ? p.cities.join(", ") : null],
   ];
