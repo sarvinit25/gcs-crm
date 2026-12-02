@@ -352,6 +352,87 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   );
 }
 
+const money = (v: string | null) => (v === null || v === "" ? null : formatAmount(v));
+const bandText = (b: Band[] | null) => (b && b.length ? b.map((x) => `${x.upTo === null ? "above the last limit" : `up to ${formatAmount(x.upTo)}`}: ${x.value}%`).join(", ") : null);
+
+/** Everything a lender's policy says, in one place, opened by tapping the product name. */
+function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; onClose: () => void; onSameProduct: () => void }) {
+  const rows: [string, string | null][] = [
+    ["Loan amount", p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null],
+    ["Interest rate", p.minRate || p.maxRate ? `${p.minRate ?? "?"}% to ${p.maxRate ?? "?"}%` : null],
+    ["Processing fee", p.processingFee ? `${p.processingFee}%` : null],
+    ["Longest tenure", p.maxTenureMonths ? `${+(p.maxTenureMonths / 12).toFixed(1)} years` : null],
+    ["Special scheme", p.specialScheme],
+    ["Who can apply", p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null],
+    ["Business types", p.acceptedConstitutions.length ? p.acceptedConstitutions.join(", ") : null],
+    ["Age", p.minAge || p.maxAgeAtApplication ? `${p.minAge ?? "?"} to ${p.maxAgeAtApplication ?? "?"} years at application` : null],
+    ["Age at the end of the loan", p.maxAgeAtMaturity ? `up to ${p.maxAgeAtMaturity} years` : null],
+    ["Minimum monthly income", money(p.minMonthlyIncome)],
+    ["Minimum business age", p.minBusinessVintageMonths ? `${+(p.minBusinessVintageMonths / 12).toFixed(1)} years` : null],
+    ["Minimum yearly turnover", money(p.minAnnualTurnover)],
+    ["Minimum yearly profit", money(p.minAnnualProfit)],
+    ["Minimum CIBIL score", p.minCreditScore ? String(p.minCreditScore) : null],
+    ["GST", p.gstRequired ? "Required" : null],
+    ["Share of income allowed for EMIs (FOIR)", bandText(p.foirBands)],
+    ["Share of the property value lent (LTV)", bandText(p.ltvBands)],
+    ["Property types", p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null],
+    ["Where", p.allIndia ? "All India" : p.cities.length ? p.cities.join(", ") : null],
+  ];
+  const known = rows.filter(([, v]) => v);
+  const conditions = Object.entries(p.conditions ?? {}).filter(([, v]) => v !== "" && v !== null);
+  return (
+    <Modal title={`${p.lender.name}: ${p.loanProduct.name}`} subtitle={`Version ${p.version} · ${p.lastVerifiedAt ? `checked ${formatDate(p.lastVerifiedAt)}${p.verifiedByName ? ` by ${p.verifiedByName}` : ""}` : "never checked"}`} onClose={onClose} maxWidth="max-w-3xl">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <FreshnessBadge value={p.freshness} />
+          <button type="button" className="text-[12px] font-semibold text-navy underline" onClick={onSameProduct}>Show every lender for {p.loanProduct.name}</button>
+        </div>
+        {known.length > 0 ? (
+          <dl className="divide-y divide-line/70 rounded-lg border border-line">
+            {known.map(([k, v]) => (
+              <div key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 px-3 py-2 text-[13px]">
+                <dt className="text-muted">{k}</dt>
+                <dd className="max-w-[28rem] text-right font-medium text-navy">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-[13px] text-muted">No fixed limits are recorded for this policy yet. The notes and programs below hold what is known.</p>
+        )}
+        {conditions.length > 0 && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Conditions</h3>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px]">
+              {conditions.map(([k, v]) => <li key={k}><span className="text-muted">{humanize(k)}:</span> {String(v)}</li>)}
+            </ul>
+          </section>
+        )}
+        {p.notes && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Notes</h3>
+            <p className="mt-1.5 text-[13px] whitespace-pre-line">{p.notes}</p>
+          </section>
+        )}
+        {(p.programs?.length ?? 0) > 0 && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Programs ({p.programs!.length})</h3>
+            <ul className="mt-1.5 space-y-3">
+              {p.programs!.map((x) => (
+                <li key={x.name} className="rounded-lg border border-line p-3">
+                  <p className="text-[13px] font-semibold text-navy">{programLine(x)}</p>
+                  {x.conditions && <p className="mt-1 text-[12px] text-muted">{x.conditions}</p>}
+                  <div className="mt-1"><ProgramTables value={x.tables ?? []} /></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {p.source && <p className="text-[12px] text-muted">Source: {p.source}</p>}
+      </div>
+    </Modal>
+  );
+}
+
 /** Exceptions (what experienced staff know) and the version history for one policy. */
 function PolicyNotes({ id, canEdit, onClose }: { id: string; canEdit: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -605,6 +686,7 @@ export function LenderPoliciesPage() {
   const [productId, setProductId] = useState("");
   const [editing, setEditing] = useState<PolicyRow | "new" | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<PolicyRow | null>(null);
   const lenders = useLenders();
 
   const list = useQuery({
@@ -716,7 +798,7 @@ export function LenderPoliciesPage() {
                       <tr key={p.id} className={clsx("border-t border-line", !p.active && "opacity-50", picked.has(p.id) && "bg-emerald-50/50")}>
                         {canEdit && <td className="py-2.5 pl-4"><input type="checkbox" aria-label={`Select ${p.lender.name} ${p.loanProduct.name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} /></td>}
                         <td className="px-4 py-2.5 font-semibold text-navy">{p.lender.name}</td>
-                        <td className="px-4 py-2.5"><button type="button" className="font-medium hover:underline" title={`Show every lender for ${p.loanProduct.name}`} onClick={() => { setProductId(p.loanProductId); setPicked(new Set()); }}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
+                        <td className="px-4 py-2.5"><button type="button" className="font-medium text-navy hover:underline" title="Open the full policy" onClick={() => setViewing(p)}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
                           {p.source?.startsWith("Flyer reading") && (
                             <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-700" title={p.source}>OCR</span>
                           )}
@@ -767,6 +849,7 @@ export function LenderPoliciesPage() {
       </div>
       {editing && <PolicyEditor policy={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
       {notesFor && <PolicyNotes id={notesFor} canEdit={canEdit} onClose={() => setNotesFor(null)} />}
+      {viewing && <PolicyView policy={viewing} onClose={() => setViewing(null)} onSameProduct={() => { setProductId(viewing.loanProductId); setPicked(new Set()); setViewing(null); }} />}
     </>
   );
 }
