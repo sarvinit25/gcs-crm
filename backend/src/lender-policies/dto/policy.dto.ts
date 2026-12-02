@@ -33,6 +33,7 @@ export class PolicyFieldsDto {
   @IsOptional() @IsNumber() @Min(0) @Max(100) minRate?: number | null;
   @IsOptional() @IsNumber() @Min(0) @Max(100) maxRate?: number | null;
   @IsOptional() @IsString() @Length(0, 200) processingFee?: string | null;
+  @IsOptional() @IsString() @Length(0, 200) loginFee?: string | null;
   @IsOptional() @IsInt() @Min(1) @Max(600) minTenureMonths?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(600) maxTenureMonths?: number | null;
   @IsOptional() @IsIn(["FLOATING", "FIXED"]) rateType?: string | null;

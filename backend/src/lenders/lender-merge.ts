@@ -7,7 +7,7 @@ type Row = Record<string, unknown> & { programs?: unknown; conditions?: unknown;
 
 const SINGLE: [string, string][] = [
   ["minAmount", "Smallest loan"], ["maxAmount", "Largest loan"], ["minRate", "Rate from (%)"], ["maxRate", "Rate up to (%)"],
-  ["minTenureMonths", "Shortest tenure (months)"], ["maxTenureMonths", "Longest tenure (months)"], ["rateType", "Rate type"], ["processingFee", "Processing fee"],
+  ["minTenureMonths", "Shortest tenure (months)"], ["maxTenureMonths", "Longest tenure (months)"], ["rateType", "Rate type"], ["processingFee", "Processing fee"], ["loginFee", "Login fee"],
   ["commissionPercent", "Our commission (%)"], ["minAge", "Minimum age"], ["maxAgeAtApplication", "Maximum age at application"], ["maxAgeAtMaturity", "Maximum age at maturity"],
   ["minMonthlyIncome", "Minimum monthly income"], ["minBusinessVintageMonths", "Business vintage (months)"], ["minAnnualTurnover", "Minimum turnover"],
   ["minAnnualProfit", "Minimum profit"], ["minCreditScore", "Lowest credit score"], ["foirBands", "FOIR"], ["ltvBands", "LTV"],

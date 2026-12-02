@@ -1648,6 +1648,8 @@ model LenderPolicy {
   minRate           Decimal? @db.Decimal(5, 2)
   maxRate           Decimal? @db.Decimal(5, 2)
   processingFee     String?
+  // The fee paid when the file is logged in, as the lender states it (for example "₹4,130 + GST").
+  loginFee          String?
   minTenureMonths   Int?
   maxTenureMonths   Int?
   // FLOATING or FIXED.

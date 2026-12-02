@@ -33,6 +33,7 @@ export type PolicyRow = {
   minRate: string | null;
   maxRate: string | null;
   processingFee: string | null;
+  loginFee: string | null;
   maxTenureMonths: number | null;
   specialScheme: string | null;
   employmentTypes: string[];
@@ -155,6 +156,18 @@ function NumField({ name, label, value, hint }: { name: string; label: string; v
   );
 }
 
+/** A section of the policy form that opens and closes, so the long form is not one long scroll. Its fields stay in the form when it is closed. */
+function Fold({ title, open = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} className="group rounded-lg border border-line sm:col-span-2">
+      <summary className="cursor-pointer list-none rounded-lg px-3 py-2 text-[12px] font-bold tracking-wide text-muted uppercase hover:bg-bg-light group-open:border-b group-open:border-line">
+        {title}
+      </summary>
+      <div className="grid gap-3 p-3 sm:grid-cols-2">{children}</div>
+    </details>
+  );
+}
+
 /** Add or change one lender's rules for one loan product. Blank means "not recorded", never "no limit". */
 function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -194,6 +207,7 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       minRate: asNum(f.get("minRate")),
       maxRate: asNum(f.get("maxRate")),
       processingFee: text("processingFee") || null,
+      loginFee: text("loginFee") || null,
       maxTenureMonths: asNum(f.get("maxTenureMonths")),
       specialScheme: text("specialScheme") || null,
       employmentTypes: employment,
@@ -222,16 +236,22 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   };
 
   const toggleEmp = (v: string) => setEmployment((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]));
-  const section = "sm:col-span-2 mt-2 border-t border-line pt-3 text-[12px] font-bold tracking-wide text-muted uppercase";
 
   return (
     <Modal
       title={policy ? "Edit lender policy" : "Add a lender policy"}
       subtitle={policy ? `${policy.lender.name} · ${policy.loanProduct.name} · version ${policy.version}` : "One lender, one loan product"}
       onClose={onClose}
-      maxWidth="max-w-3xl"
+      maxWidth="max-w-4xl"
     >
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <div className="sticky -top-5 z-10 -mx-5 -mt-1 flex flex-wrap items-center gap-2 border-b border-line bg-white px-5 py-2.5 sm:col-span-2">
+          <button className="btn-primary" disabled={save.isPending}>
+            {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {policy ? "Save as a new version" : "Add policy"}
+          </button>
+          <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
+          {save.isError && <span className="text-[13px] font-medium text-red-700">{(save.error as Error).message}</span>}
+        </div>
         {!policy && (
           <>
             <label className="text-[13px] font-semibold text-navy">
@@ -255,23 +275,28 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input name="source" defaultValue={policy?.source ?? ""} placeholder="e.g. RM email 12 Oct, policy circular" className="field mt-1.5 font-normal" />
         </label>
         <NumField name="reviewEveryDays" label="Re-check every (days)" value={policy?.reviewEveryDays ?? 90} hint="After this long without a check, the matcher stops trusting these rules." />
-
-        <p className={section}>What the lender offers</p>
-        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
-        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
-        <NumField name="minRate" label="Rate from (% p.a.)" value={policy?.minRate} />
-        <NumField name="maxRate" label="Rate up to (% p.a.)" value={policy?.maxRate} />
+        <label className="text-[13px] font-semibold text-navy">
+          Login fee
+          <input name="loginFee" defaultValue={policy?.loginFee ?? ""} placeholder="e.g. ₹4,130 + GST" className="field mt-1.5 font-normal" />
+        </label>
         <label className="text-[13px] font-semibold text-navy">
           Processing fee
           <input name="processingFee" defaultValue={policy?.processingFee ?? ""} placeholder="e.g. up to 1% + GST" className="field mt-1.5 font-normal" />
         </label>
-        <NumField name="maxTenureMonths" label="Longest tenure (months)" value={policy?.maxTenureMonths} />
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Special scheme
           <input name="specialScheme" defaultValue={policy?.specialScheme ?? ""} className="field mt-1.5 font-normal" />
         </label>
 
-        <p className={section}>Who it is for</p>
+        <Fold title="What the lender offers" open>
+        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
+        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
+        <NumField name="minRate" label="Rate from (% p.a.)" value={policy?.minRate} />
+        <NumField name="maxRate" label="Rate up to (% p.a.)" value={policy?.maxRate} />
+        <NumField name="maxTenureMonths" label="Longest tenure (months)" value={policy?.maxTenureMonths} />
+        </Fold>
+
+        <Fold title="Who it is for" open>
         <fieldset className="sm:col-span-2">
           <legend className="text-[13px] font-semibold text-navy">Applicant types accepted (none ticked = not recorded)</legend>
           <div className="mt-1.5 flex gap-1.5">
@@ -299,16 +324,18 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input type="checkbox" name="gstRequired" defaultChecked={policy?.gstRequired} className="h-4 w-4" />
           GST registration needed
         </label>
+        </Fold>
 
-        <p className={section}>Money rules</p>
+        <Fold title="Money rules" open>
         <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" limitLabel="FOIR limit" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
         <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" limitLabel="LTV limit" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Property types accepted
           <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial" className="field mt-1.5 font-normal" />
         </label>
+        </Fold>
 
-        <p className={section}>Where it is available</p>
+        <Fold title="Where it is available" open>
         <label className="flex items-center gap-2 text-[13px] font-semibold text-navy sm:col-span-2">
           <input type="checkbox" checked={allIndia} onChange={(e) => setAllIndia(e.target.checked)} className="h-4 w-4" />
           Serves all of India
@@ -320,15 +347,19 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
             <span className="mt-0.5 block text-[11px] font-normal text-muted">Blank = not confirmed, so the matcher will ask a person.</span>
           </label>
         )}
+        </Fold>
 
-        <p className={section}>Programs</p>
-        <ProgramsEditor value={programs} onChange={setPrograms} />
+        <Fold title={`Programs${programs.length ? ` (${programs.length})` : ""}`} open={programs.length > 0}>
+          <ProgramsEditor value={programs} onChange={setPrograms} />
+        </Fold>
 
-        <p className={section}>Rules on your own match fields</p>
-        <CriteriaEditor value={criteria} onChange={setCriteria} />
+        <Fold title="Rules on your own match fields" open={Object.keys(criteria).length > 0}>
+          <CriteriaEditor value={criteria} onChange={setCriteria} />
+        </Fold>
 
-        <p className={section}>Other conditions</p>
-        <ConditionsEditor value={conditions} onChange={setConditions} />
+        <Fold title="Other conditions" open={Object.keys(conditions).length > 0}>
+          <ConditionsEditor value={conditions} onChange={setConditions} />
+        </Fold>
 
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Notes
@@ -340,13 +371,6 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
             <input name="reason" placeholder="e.g. new rate card from the bank" className="field mt-1.5 font-normal" />
           </label>
         )}
-        {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700 sm:col-span-2">{(save.error as Error).message}</p>}
-        <div className="flex items-center gap-2 sm:col-span-2">
-          <button className="btn-primary" disabled={save.isPending}>
-            {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {policy ? "Save as a new version" : "Add policy"}
-          </button>
-          <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
-        </div>
       </form>
     </Modal>
   );
@@ -364,7 +388,8 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
   const rows: [string, string | null][] = [
     ["Loan amount", p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null],
     ["Interest rate", p.minRate || p.maxRate ? `${p.minRate ?? "?"}% to ${p.maxRate ?? "?"}%` : null],
-    ["Processing fee", p.processingFee ? `${p.processingFee}%` : null],
+    ["Login fee", p.loginFee],
+    ["Processing fee", p.processingFee],
     ["Longest tenure", p.maxTenureMonths ? `${+(p.maxTenureMonths / 12).toFixed(1)} years` : null],
     ["Special scheme", p.specialScheme],
     ["Who can apply", p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null],
