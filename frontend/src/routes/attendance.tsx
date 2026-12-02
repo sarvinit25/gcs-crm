@@ -8,6 +8,7 @@ import { useAuth } from "../lib/auth";
 import { PageHeader } from "../components/app-shell";
 import { PunchCard } from "../components/punch-card";
 import { MonthPicker } from "../components/date-picker";
+import { LeavePanel } from "../components/leave-panel";
 import { nowParts, todayIST } from "../lib/date";
 import { AttendanceGrid, type MonthData, type Status } from "../components/attendance-grid";
 
@@ -36,21 +37,25 @@ export function AttendancePage() {
   const now = nowParts();
   const [month, setMonth] = useState(now.month);
   const [year, setYear] = useState(now.year);
-  const [tab, setTab] = useState<"attendance" | "payroll">("attendance");
+  const [tab, setTab] = useState<"attendance" | "leave" | "payroll">(user?.role === "ADMIN" || user?.role === "MANAGER" ? "attendance" : "leave");
 
   const isAdmin = user?.role === "ADMIN";
+  // Admin and Manager see the grid; everyone can ask for leave; only the Super Admin sees payroll and decides on leave.
+  const canGrid = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const activeTab = canGrid || tab === "leave" ? tab : "leave";
+  const pending = useQuery({ queryKey: ["leave-count"], queryFn: () => api<{ pending: number }>("/attendance/leave-requests/count"), enabled: isAdmin, refetchInterval: 60_000 });
   const period = `month=${month}&year=${year}`;
 
   const attendance = useQuery({
     queryKey: ["attendance", month, year],
     queryFn: () => api<MonthData>(`/attendance?${period}`),
-    enabled: tab === "attendance",
+    enabled: activeTab === "attendance" && canGrid,
   });
 
   const payroll = useQuery({
     queryKey: ["payroll", month, year],
     queryFn: () => api<PayrollRow[]>(`/payroll?${period}`),
-    enabled: tab === "payroll" && isAdmin,
+    enabled: activeTab === "payroll" && isAdmin,
   });
 
   const mark = useMutation({
@@ -84,10 +89,10 @@ export function AttendancePage() {
   return (
     <>
       <PageHeader
-        title="Attendance & Payroll"
-        subtitle={`${MONTHS[month - 1]} ${year}`}
+        title={isAdmin ? "Attendance, Leave & Payroll" : canGrid ? "Attendance & Leave" : "Leave"}
+        subtitle={activeTab === "leave" ? "Ask for leave and follow your requests" : `${MONTHS[month - 1]} ${year}`}
         actions={
-          tab === "attendance" && (
+          activeTab === "attendance" && (
             <button
               onClick={() => bulkPresent.mutate({ date: todayIST(), status: "PRESENT" })}
               disabled={bulkPresent.isPending}
@@ -109,6 +114,7 @@ export function AttendancePage() {
           <PunchCard />
         </div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
+          {activeTab !== "leave" && (
           <MonthPicker
             month={month}
             year={year}
@@ -119,18 +125,22 @@ export function AttendancePage() {
               setYear(y);
             }}
           />
+          )}
 
           <div className="ml-auto flex gap-1 rounded-md border border-line bg-white p-1">
-            {(["attendance", ...(isAdmin ? (["payroll"] as const) : [])] as const).map((t) => (
+            {([...(canGrid ? (["attendance"] as const) : []), "leave", ...(isAdmin ? (["payroll"] as const) : [])] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
                 className={clsx(
                   "rounded px-3 py-1.5 text-[13px] font-semibold capitalize transition",
-                  tab === t ? "bg-navy text-white" : "text-muted hover:text-navy",
+                  activeTab === t ? "bg-navy text-white" : "text-muted hover:text-navy",
                 )}
               >
                 {t}
+                {t === "leave" && isAdmin && (pending.data?.pending ?? 0) > 0 ? (
+                  <span className="ml-1.5 rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">{pending.data!.pending}</span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -142,7 +152,9 @@ export function AttendancePage() {
           </p>
         )}
 
-        {tab === "attendance" ? (
+        {activeTab === "leave" ? (
+          <LeavePanel isAdmin={isAdmin} />
+        ) : activeTab === "attendance" ? (
           attendance.isPending ? (
             <div className="card flex items-center justify-center gap-2 py-16 text-sm text-muted">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…

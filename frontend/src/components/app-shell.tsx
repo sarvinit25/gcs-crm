@@ -95,9 +95,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/attendance",
-        label: "Attendance & Payroll",
+        label: "Attendance & Leave",
         icon: Calendar,
-        roles: ["ADMIN", "MANAGER"],
       },
       { to: "/reports", label: "Reports", icon: BarChart3 },
       { to: "/audit", label: "Audit log", icon: History, roles: ["ADMIN"] },
