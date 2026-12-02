@@ -8,7 +8,7 @@ import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
-import { mergeSeed, questionnaireFromAnswers } from "./questionnaire-from-answers";
+import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -728,6 +728,7 @@ export class LeadsService implements OnApplicationBootstrap {
     return {
       // what the customer said on the website or WhatsApp is already filled in; what staff saved here wins
       data: mergeSeed(sanitiseQuestionnaire(questionnaire), questionnaireFromAnswers(answers, { employmentType, monthlyIncome, employerName, designation })),
+      other: otherAnswers(answers, { employmentType, monthlyIncome, employerName, designation }),
       lead: { ...seed, amount: seed.amount === null ? null : seed.amount.toString(), loanProduct: seed.loanProduct?.name ?? null, officer: seed.assignedOfficer?.name ?? null, assignedOfficer: undefined },
     };
   }

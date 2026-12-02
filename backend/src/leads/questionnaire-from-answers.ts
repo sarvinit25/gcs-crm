@@ -11,14 +11,15 @@ type LeadBits = { employmentType?: string | null; monthlyIncome?: unknown; emplo
 
 const NOT_GIVEN = /^Not (sure|given)/i;
 
-export function questionnaireFromAnswers(rows: Row[], lead: LeadBits = {}): QuestionnaireData {
+function build(rows: Row[], lead: LeadBits): { data: QuestionnaireData; used: Set<string> } {
+  const used = new Set<string>();
   const by = new Map<string, string>();
   for (const r of rows) {
     const v = (r.value ?? "").trim();
     if (v && !NOT_GIVEN.test(v)) for (const l of r.key ? labelsFor(r.key, r.label) : [r.label]) if (!by.has(l.trim().toLowerCase()) || l === r.label) by.set(l.trim().toLowerCase(), v);
   }
   const get = (...starts: string[]): string | undefined => {
-    for (const start of starts) for (const [k, v] of by) if (k.startsWith(start.toLowerCase())) return v;
+    for (const start of starts) for (const [k, v] of by) if (k.startsWith(start.toLowerCase())) { used.add(k); return v; }
     return undefined;
   };
   const money = (...starts: string[]) => {
@@ -75,7 +76,7 @@ export function questionnaireFromAnswers(rows: Row[], lead: LeadBits = {}): Ques
   const late = get("Any late or missed EMI or card payments");
   if (late) put("10.2", yn(late) ?? (/yes/i.test(late) ? "Yes" : undefined));
   const declined = [...by.entries()].find(([k]) => k.endsWith("application of yours been declined before?"));
-  if (declined) put("11.1", yn(declined[1]));
+  if (declined) { used.add(declined[0]); put("11.1", yn(declined[1])); }
 
   const tables: QuestionnaireData["tables"] = {};
   const turnover = money("Annual turnover");
@@ -83,7 +84,18 @@ export function questionnaireFromAnswers(rows: Row[], lead: LeadBits = {}): Ques
   if (turnover || profit) tables.itr = { cols: [], rows: [{ ...(turnover ? { to: turnover } : {}), ...(profit ? { np: profit } : {}) }] };
   const bank = get("Bank or NBFC of your biggest running loan");
   if (bank || emiTotal) tables.loans = { cols: [], rows: [{ ...(bank ? { bank } : {}), ...(money("Its monthly EMI") ?? emiTotal ? { emi: (money("Its monthly EMI") ?? emiTotal)! } : {}), ...(money("Amount still to be repaid") ? { out: money("Amount still to be repaid")! } : {}) }] };
-  return { v, tables };
+  return { data: { v, tables }, used };
+}
+
+export const questionnaireFromAnswers = (rows: Row[], lead: LeadBits = {}): QuestionnaireData => build(rows, lead).data;
+
+/** The customer's answers the questionnaire has no place for. They are shown with the enquiry instead, so nothing the customer said is lost. */
+export function otherAnswers(rows: Row[], lead: LeadBits = {}): { label: string; value: string }[] {
+  const { used } = build(rows, lead);
+  return rows
+    .filter((r) => (r.value ?? "").trim() && !NOT_GIVEN.test(r.value.trim()))
+    .filter((r) => !(r.key ? labelsFor(r.key, r.label) : [r.label]).some((l) => used.has(l.trim().toLowerCase())))
+    .map((r) => ({ label: r.label, value: r.value.trim() }));
 }
 
 /** What staff saved wins; the customer's own answers fill what is still blank, and a table is taken whole only when staff have none. */

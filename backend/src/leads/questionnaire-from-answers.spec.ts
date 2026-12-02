@@ -1,4 +1,4 @@
-import { mergeSeed, questionnaireFromAnswers } from "./questionnaire-from-answers";
+import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
 
 describe("questionnaireFromAnswers", () => {
   it("fills the call questionnaire from what the customer answered on the form", () => {
@@ -24,5 +24,9 @@ describe("questionnaireFromAnswers", () => {
   });
   it("gives nothing when nothing was answered", () => {
     expect(questionnaireFromAnswers([])).toEqual({ v: {}, tables: {} });
+  });
+  it("lists the answers the questionnaire has no place for", () => {
+    const rows = [{ label: "Is your business registered under GST?", value: "Yes" }, { label: "Do you have a CA?", value: "Yes, Mr Shah" }, { label: "Anything else?", value: "Not given" }];
+    expect(otherAnswers(rows)).toEqual([{ label: "Do you have a CA?", value: "Yes, Mr Shah" }]);
   });
 });

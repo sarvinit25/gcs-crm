@@ -11,7 +11,12 @@ import {
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
 
-type Resp = { data: QData; lead: LeadSeed };
+type Resp = { data: QData; lead: LeadSeed; other?: { label: string; value: string }[] };
+
+/** The customer's own answers the questionnaire has no question for. Same data the questionnaire loads, so no extra request. */
+export function useOtherAnswers(leadId: string) {
+  return useQuery({ queryKey: ["lead-questionnaire", leadId], queryFn: () => api<Resp>(`/leads/${leadId}/questionnaire`), select: (r) => r.other ?? [] });
+}
 const PRODUCTS = SEGMENTS[1]!.qs[0]!.options ?? [];
 
 /** One answer cell, whatever its kind: a dropdown, Yes or No buttons, a month, an amount… */

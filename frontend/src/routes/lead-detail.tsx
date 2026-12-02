@@ -29,7 +29,7 @@ import { NewApplicationWizard } from "../components/new-application-wizard";
 import { ChannelInput } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
-import { LeadQuestionnaire } from "../components/lead-questionnaire";
+import { LeadQuestionnaire, useOtherAnswers } from "../components/lead-questionnaire";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
 import clsx from "clsx";
@@ -306,6 +306,8 @@ export function LeadDetailPage() {
     queryKey: ["team-assignable"],
     queryFn: () => api<AssignableUser[]>("/team/assignable"),
   });
+
+  const otherAnswers = useOtherAnswers(leadId);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["lead", leadId] });
@@ -641,6 +643,11 @@ export function LeadDetailPage() {
                 {lead.workLocation && <Field label="Work location" value={lead.workLocation} />}
                 {lead.officialEmail && <Field label="Official email" value={lead.officialEmail} />}
               </Group>
+              {(otherAnswers.data?.length ?? 0) > 0 && (
+                <Group title="More the customer told us">
+                  {otherAnswers.data!.map((a) => <Field key={a.label} label={a.label} value={a.value} />)}
+                </Group>
+              )}
             </div>
 
             <h3 className="mt-6 border-t border-line pt-4 text-[12px] font-bold text-navy">Who is handling it</h3>
