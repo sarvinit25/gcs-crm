@@ -11,6 +11,12 @@ const WITH_LENDER = { lender: { select: { id: true, name: true, type: true } } }
 
 const UNTAGGED = "__untagged";
 
+/** "Mumbai - Bandra" → "Mumbai"; "Surat-3", "Agra 2" → "Surat", "Agra"; "Mumbai Head Office" → "Mumbai". */
+export function baseTown(city: string): string {
+  const first = city.split(/\s*[-–/]\s*/)[0] ?? city;
+  return first.replace(/\s+\d+$/, "").replace(/\s+head office$/i, "").trim();
+}
+
 @Injectable()
 export class LenderContactsService {
   constructor(
@@ -75,12 +81,13 @@ export class LenderContactsService {
     return { items, total, page, limit };
   }
 
-  /** "Agra 1", "Agra 2" are branches of Agra — the town is kept clean, the number moves to the branch. */
+  /** "Agra 1", "Mumbai - Bandra", "Surat-3" are branches of one town: the town is kept clean, the rest moves to the branch. */
   private tidyCity<T extends { city?: string | null; branch?: string | null }>(dto: T): T {
     if (typeof dto.city !== "string") return dto;
-    const m = dto.city.trim().match(/^(.*\S)\s+\d+$/);
-    if (!m) return { ...dto, city: dto.city.trim() || null };
-    return { ...dto, city: m[1], branch: dto.branch || dto.city.trim() };
+    const full = dto.city.trim();
+    const town = baseTown(full);
+    if (!town) return { ...dto, city: null };
+    return town === full ? { ...dto, city: town } : { ...dto, city: town, branch: dto.branch || full };
   }
 
   /** The states and towns people are filed under, for the filter lists. */
