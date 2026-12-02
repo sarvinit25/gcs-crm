@@ -9,7 +9,7 @@ export type Severity = "high" | "medium" | "info";
 
 export type Notification = {
   id: string;
-  kind: "newlead" | "partner" | "form" | "followup" | "stalled" | "sanction" | "login" | "unassigned" | "commission";
+  kind: "partner" | "chat" | "leave" | "form" | "followup" | "stalled" | "sanction" | "login" | "unassigned" | "commission";
   severity: Severity;
   title: string;
   detail: string;
@@ -52,21 +52,17 @@ export class NotificationsService {
     const person = (a: { applicants: { name: string }[] }) => a.applicants[0]?.name ?? "No applicant yet";
     const primary = { applicants: { where: { isPrimary: true }, take: 1, select: { name: true } } } as const;
 
-    const [newLeads, partnerApps, submittedForms, due, stalled, expiring, login, unassigned, unpaid] = await Promise.all([
-      // A website enquiry nobody has picked up yet. It clears as soon as its status moves on from New.
+    const me = await this.prisma.user.findUnique({ where: { id: user.id }, select: { leadsSeenAt: true } });
+    const seenSince = me?.leadsSeenAt ?? new Date(now.getTime() - 7 * DAY);
+    const newLeadCount = await this.prisma.lead.count({ where: { ...leadScope, importBatch: null, archivedAt: null, createdAt: { gt: seenSince } } });
+
+    const [newLeads, partnerApps, submittedForms, due, stalled, expiring, login, unassigned, unpaid, chats, leaves] = await Promise.all([
+      // Leads that arrived since this person last opened the Leads page (the last 7 days if they never have).
       this.prisma.lead.findMany({
-        where: {
-          ...leadScope,
-          importBatch: null, // imported legacy leads are a backlog to work through, not a fresh enquiry
-          status: LeadStatus.NEW,
-          archivedAt: null,
-          // Leads with no owner are listed separately below, for managers.
-          ...(staff ? {} : { assignedOfficerId: { not: null } }),
-          createdAt: { gte: new Date(now.getTime() - 14 * DAY) },
-        },
+        where: { ...leadScope, importBatch: null, archivedAt: null, createdAt: { gt: seenSince } },
         orderBy: { createdAt: "desc" },
-        take: PER_KIND,
-        select: { id: true, leadNo: true, name: true, phone: true, city: true, source: true, createdAt: true },
+        take: 3,
+        select: { id: true, leadNo: true, name: true, source: true, createdAt: true },
       }),
       // Someone asked on the website to become a partner. Managers and admins decide these.
       staff
@@ -159,6 +155,10 @@ export class NotificationsService {
               },
             },
           }),
+      // Customers on WhatsApp who asked for a person, or the assistant could not answer.
+      staff ? [] : this.prisma.whatsAppConversation.findMany({ where: { needsHuman: true }, orderBy: { lastMessageAt: "asc" }, take: PER_KIND, select: { id: true, name: true, phone: true, lastMessageAt: true } }),
+      // Leave requests waiting for the Super Admin.
+      user.role === Role.ADMIN ? this.prisma.leaveRequest.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: PER_KIND, select: { id: true, fromDate: true, toDate: true, createdAt: true, user: { select: { name: true } } } }) : [],
     ]);
 
     const daysAgo = (d: Date) => Math.floor((startToday.getTime() - istDayStart(istParts(d)).getTime()) / DAY);
@@ -170,17 +170,6 @@ export class NotificationsService {
       if (mins < 1440) return `${plural(Math.floor(mins / 60), "hour")} ago`;
       return `${plural(Math.floor(mins / 1440), "day")} ago`;
     };
-    for (const l of newLeads) {
-      items.push({
-        id: `newlead-${l.id}`,
-        kind: "newlead",
-        severity: "high",
-        title: `New enquiry from ${l.name}`,
-        detail: `#${l.leadNo} · ${l.source}${l.city ? ` · ${l.city}` : ""} · ${l.phone} · ${ago(l.createdAt)}`,
-        path: `/leads/${l.id}`,
-        since: l.createdAt.toISOString(),
-      });
-    }
     for (const p of partnerApps) {
       items.push({
         id: `partner-${p.id}`,
@@ -280,11 +269,26 @@ export class NotificationsService {
       });
     }
 
+    for (const c of chats) {
+      items.push({ id: `chat-${c.id}`, kind: "chat", severity: "high", title: `${c.name || c.phone} is waiting for a person on WhatsApp`, detail: `${c.phone} · last message ${ago(c.lastMessageAt)}`, path: "/whatsapp", since: c.lastMessageAt.toISOString() });
+    }
+    for (const l of leaves) {
+      const f = l.fromDate.toISOString().slice(0, 10);
+      const t = l.toDate.toISOString().slice(0, 10);
+      items.push({ id: `leave-${l.id}`, kind: "leave", severity: "medium", title: `${l.user.name} asked for leave`, detail: `${f === t ? f : `${f} to ${t}`} · waiting for your decision`, path: "/attendance", since: l.createdAt.toISOString() });
+    }
     items.sort((x, y) => ORDER[x.severity] - ORDER[y.severity] || (x.since ?? "").localeCompare(y.since ?? ""));
     return {
+      newLeads: { count: newLeadCount, since: seenSince.toISOString(), latest: newLeads.map((l) => ({ id: l.id, leadNo: l.leadNo, name: l.name, source: l.source, createdAt: l.createdAt.toISOString() })) },
       count: items.length,
       urgent: items.filter((i) => i.severity === "high").length,
       items,
     };
+  }
+
+  /** The person has opened the Leads page: leads that arrive from now on are the new ones. */
+  async markLeadsSeen(user: AuthUser) {
+    await this.prisma.user.update({ where: { id: user.id }, data: { leadsSeenAt: new Date() } });
+    return { ok: true };
   }
 }
