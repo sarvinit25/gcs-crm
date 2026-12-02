@@ -9,7 +9,7 @@ describe("numbers typed into the outbound page", () => {
     expect(parseTyped("Bhumi, 9326073629, Pune, Car Loan, 800000")).toEqual([{ phone: "9326073629", name: "Bhumi", city: "Pune", product: "Car Loan", amount: 800000 }]);
   });
   it("finds the number wherever it is, and the amount whichever place it sits", () => {
-    expect(parseTyped("Bhumi, Car Loan, 9326073629")).toEqual([{ phone: "9326073629", name: "Bhumi", city: "Car Loan" }]);
+    expect(parseTyped("Bhumi, Car Loan, 9326073629")).toEqual([{ phone: "9326073629", name: "Bhumi", product: "Car Loan" }]);
     expect(parseTyped("9326073629, Bhumi, 8,00,000")).toEqual([{ phone: "9326073629", name: "Bhumi", amount: 800000 }]);
   });
   it("reads a number with a space-separated name, and a +91 number", () => {
