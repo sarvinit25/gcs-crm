@@ -2,6 +2,8 @@ import { baseModel, classifyCall, estimateUsd, istMonthStart, tokensFrom } from 
 
 describe("classifyCall", () => {
   it("names the outside service and what the request was for", () => {
+    expect(classifyCall("https://api.sarvam.ai/v1/chat/completions", "POST")).toEqual({ service: "Sarvam", operation: "reading calls and documents" });
+    expect(classifyCall("https://apps.sarvam.ai/api/scheduling/v1/orgs/o/workspaces/w/campaigns/c/cohorts/stream", "POST")).toEqual({ service: "Sarvam", operation: "outbound calls sent" });
     expect(classifyCall("https://api.openai.com/v1/chat/completions", "POST")).toEqual({ service: "OpenAI", operation: "chat" });
     expect(classifyCall("https://api.openai.com/v1/responses", "POST")).toEqual({ service: "OpenAI", operation: "reading documents" });
     expect(classifyCall("https://api.plivo.com/v1/Account/X/Call/", "POST")).toEqual({ service: "Plivo", operation: "call placed" });

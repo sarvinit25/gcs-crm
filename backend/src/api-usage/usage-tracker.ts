@@ -18,6 +18,10 @@ export function classifyCall(rawUrl: string, method = "GET"): CallKind | null {
       return { service: "Plivo", operation: /\/call\/?$/.test(path) ? (method === "POST" ? "call placed" : "call records") : "account" };
     case "graph.facebook.com":
       return { service: "WhatsApp (Meta)", operation: /\/messages\/?$/.test(path) && method === "POST" ? "message sent" : "other" };
+    case "api.sarvam.ai":
+      return { service: "Sarvam", operation: path.includes("/chat/completions") ? "reading calls and documents" : "other" };
+    case "apps.sarvam.ai":
+      return { service: "Sarvam", operation: path.includes("/campaigns/") && method === "POST" ? "outbound calls sent" : path.includes("/campaigns") ? "campaign" : "other" };
     default:
       return null;
   }
