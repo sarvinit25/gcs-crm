@@ -694,14 +694,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -711,9 +728,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantCategory",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -724,13 +741,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantCategory",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -3441,14 +3457,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -3458,9 +3491,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -3471,13 +3504,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -6113,14 +6145,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantCategory",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -6130,9 +6179,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantCategory",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -6143,13 +6192,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantCategory",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -8615,14 +8663,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -8632,9 +8697,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -8645,13 +8710,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -12881,14 +12945,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -12898,9 +12979,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -12911,13 +12992,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -17087,14 +17167,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -17104,9 +17201,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -17117,13 +17214,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -19501,14 +19597,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -19518,9 +19631,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -19531,13 +19644,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -32925,14 +33037,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -32942,9 +33071,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -32955,13 +33084,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -41038,14 +41166,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -41055,9 +41200,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -41068,13 +41213,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -46506,14 +46650,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -46523,9 +46684,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -46536,13 +46697,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -48970,14 +49130,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -48987,9 +49164,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -49000,13 +49177,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -51528,14 +51704,31 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
-    "key": "previousEmployer",
-    "label": "Previous company, if under 2 years in the current one",
-    "kind": "text",
+    "key": "underTwoYears",
+    "label": "Working with the current company for less than 2 years?",
+    "kind": "choice",
     "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
     "showWhen": {
      "key": "applicantType",
      "values": [
       "Salaried"
+     ]
+    },
+    "help": "Most lenders want at least 2 years with the current company, or the previous employer's details."
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company name",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "underTwoYears",
+     "values": [
+      "Yes"
      ]
     }
    },
@@ -51545,9 +51738,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
@@ -51558,13 +51751,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your work and income",
     "options": [
      "Yes",
-     "No",
-     "Not applicable"
+     "No"
     ],
     "showWhen": {
-     "key": "applicantType",
+     "key": "underTwoYears",
      "values": [
-      "Salaried"
+      "Yes"
      ]
     }
    },
