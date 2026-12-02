@@ -21,6 +21,10 @@ class LaunchDto {
   @IsBoolean() confirmed: boolean;
 }
 
+class RowsDto {
+  @IsArray() @ArrayMaxSize(2000) @ValidateNested({ each: true }) @Type(() => RowDto) rows: RowDto[];
+}
+
 class DncDto {
   @IsString() phone: string;
   @IsOptional() @IsString() @Length(0, 200) reason?: string;
@@ -42,6 +46,17 @@ export class OutboundController {
   preview(@UploadedFile() file: Express.Multer.File) {
     if (!file) throw new BadRequestException("Choose a CSV or Excel file");
     return this.outbound.preview(file.buffer, file.originalname);
+  }
+
+  /** Numbers typed straight in: checked the same way as an uploaded file. */
+  @Post("preview-rows")
+  previewRows(@Body() dto: RowsDto) {
+    return this.outbound.previewRows(dto.rows.map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })));
+  }
+
+  @Delete("batches/:id")
+  removeBatch(@Param("id") id: string) {
+    return this.outbound.deleteBatch(id);
   }
 
   @Post("batches")

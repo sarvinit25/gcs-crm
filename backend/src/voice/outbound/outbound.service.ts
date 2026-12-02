@@ -4,7 +4,6 @@ import { parseLeadFile } from "../../leads/lead-import";
 import { appVariables, contactStatus, MAX_BATCH, screenNumbers, type Candidate } from "./outbound-screen";
 import { SarvamCampaign, STREAM_LIMIT } from "./sarvam-campaign";
 
-const RECENT_DAYS = 3;
 
 @Injectable()
 export class OutboundService {
@@ -21,7 +20,8 @@ export class OutboundService {
   private async lists() {
     const [dnc, recent] = await Promise.all([
       this.prisma.doNotCall.findMany({ select: { phone: true } }),
-      this.prisma.outboundContact.findMany({ where: { createdAt: { gte: new Date(Date.now() - RECENT_DAYS * 86_400_000) }, status: { not: "REJECTED" } }, select: { phone: true } }),
+      // only numbers still waiting to be called block a new list: once a call has been made (answered or not) the number is free again
+      this.prisma.outboundContact.findMany({ where: { status: { in: ["QUEUED", "SENT"] } }, select: { phone: true } }),
     ]);
     return { dnc: new Set(dnc.map((d) => d.phone)), recent: new Set(recent.map((r) => r.phone)) };
   }
@@ -29,9 +29,14 @@ export class OutboundService {
   /** Reads an uploaded list and says, number by number, whether it may be called. Nothing is saved or sent. */
   async preview(buffer: Buffer, fileName: string) {
     const { rows } = await parseLeadFile(buffer, fileName);
+    return this.previewRows(rows.map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })));
+  }
+
+  /** The same check for numbers typed straight in, with no file. */
+  async previewRows(rows: Candidate[]) {
     if (rows.length > MAX_BATCH) throw new BadRequestException(`A list can hold up to ${MAX_BATCH} numbers at a time`);
     const { dnc, recent } = await this.lists();
-    const screened = screenNumbers(rows.map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })), dnc, recent);
+    const screened = screenNumbers(rows, dnc, recent);
     const leads = await this.prisma.lead.findMany({ where: { phone: { in: screened.map((s) => s.digits).filter((d): d is string => Boolean(d)) } }, select: { phone: true } });
     const known = new Set(leads.map((l) => l.phone));
     const out = screened.map((s) => ({ ...s, alreadyALead: s.digits ? known.has(s.digits) : false }));
@@ -80,6 +85,14 @@ export class OutboundService {
       const by = (s: string) => b.contacts.filter((c) => c.status === s).length;
       return { id: b.id, name: b.name, createdAt: b.createdAt, total: b.total, sent: b.sent, note: b.note, waiting: by("SENT"), connected: by("CONNECTED"), noAnswer: by("NO_ANSWER"), busy: by("BUSY"), failed: by("FAILED") + by("REJECTED"), leads: b.contacts.filter((c) => c.leadId).length };
     });
+  }
+
+  /** Removes a list and its numbers from the CRM. Leads it made stay. A call already queued with the dialler is not recalled: pause the campaign there. */
+  async deleteBatch(id: string) {
+    const found = await this.prisma.outboundBatch.findUnique({ where: { id }, select: { id: true } });
+    if (!found) throw new BadRequestException("That list is already gone");
+    await this.prisma.outboundBatch.delete({ where: { id } });
+    return { ok: true };
   }
 
   async contacts(batchId: string) {

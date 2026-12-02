@@ -10,7 +10,7 @@ describe("screening a list of numbers", () => {
     { name: "Imran", phone: "9876543210" },
     { name: "Sneha", phone: "9123456780" },
   ];
-  it("marks each number ready, invalid, a repeat, on the do-not-call list, or called recently", () => {
+  it("marks each number ready, invalid, a repeat, on the do-not-call list, or still waiting from an earlier list", () => {
     const r = screenNumbers(rows, new Set(["9876543210"]), new Set(["9123456780"]));
     expect(r.map((x) => x.verdict)).toEqual(["READY", "DUPLICATE", "INVALID", "DO_NOT_CALL", "RECENT"]);
     expect(r[0]!.digits).toBe("9820592765");
@@ -46,7 +46,7 @@ function build(opts: { configured?: boolean } = {}) {
       updateMany: jest.fn(),
       findUnique: jest.fn(), findFirst: jest.fn(), update: jest.fn(),
     },
-    outboundBatch: { create: jest.fn().mockResolvedValue({ id: "B1", name: "Nov list" }), update: jest.fn() },
+    outboundBatch: { create: jest.fn().mockResolvedValue({ id: "B1", name: "Nov list" }), update: jest.fn(), findUnique: jest.fn().mockResolvedValue({ id: "B1" }), delete: jest.fn() },
     lead: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const campaign = {
@@ -127,5 +127,42 @@ describe("streaming to Sarvam", () => {
     const r = await new SarvamCampaign(config()).stream("x", [user]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(r.withoutDetails).toBeUndefined();
+  });
+});
+
+
+describe("numbers that were called before, typing numbers in, and deleting a list", () => {
+  it("only a number still waiting to be called blocks a new list: one already called, answered or not, is free again", async () => {
+    const { svc, prisma } = build();
+    await svc.previewRows([{ name: "A", phone: "9820592765" }]);
+    expect(prisma.outboundContact.findMany).toHaveBeenCalledWith({ where: { status: { in: ["QUEUED", "SENT"] } }, select: { phone: true } });
+  });
+  it("calls a number again once its earlier call is over", async () => {
+    const { svc, campaign } = build();
+    const r = await svc.launch("again", [{ name: "Ravi", phone: "9820592765" }], "U1", true);
+    expect(r.sent).toBe(1);
+    expect(campaign.stream).toHaveBeenCalled();
+  });
+  it("holds back a number that is still waiting in an earlier list", async () => {
+    const { svc, prisma } = build();
+    prisma.outboundContact.findMany.mockResolvedValue([{ phone: "9820592765" }]);
+    const r = await svc.previewRows([{ name: "Ravi", phone: "9820592765" }, { name: "Asha", phone: "9123456780" }]);
+    expect(r.rows.map((x) => x.verdict)).toEqual(["RECENT", "READY"]);
+    expect(r.recent).toBe(1);
+  });
+  it("checks numbers typed in the same way as a file", async () => {
+    const { svc } = build();
+    const r = await svc.previewRows([{ phone: "98205 92765" }, { phone: "123" }, { phone: "9876543210" }]);
+    expect(r.rows.map((x) => x.verdict)).toEqual(["READY", "INVALID", "DO_NOT_CALL"]);
+  });
+  it("deletes a list and its numbers", async () => {
+    const { svc, prisma } = build();
+    expect(await svc.deleteBatch("B1")).toEqual({ ok: true });
+    expect(prisma.outboundBatch.delete).toHaveBeenCalledWith({ where: { id: "B1" } });
+  });
+  it("says so when the list is already gone", async () => {
+    const { svc, prisma } = build();
+    prisma.outboundBatch.findUnique.mockResolvedValue(null);
+    await expect(svc.deleteBatch("nope")).rejects.toThrow(/already gone/);
   });
 });
