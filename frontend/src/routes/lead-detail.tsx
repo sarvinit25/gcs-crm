@@ -783,7 +783,6 @@ export function LeadDetailPage() {
 
           <LeadDocuments leadId={lead.id} files={lead.files ?? []} />
 
-          <LeadQuestionnaire leadId={lead.id} />
           <LeadCamCard leadId={lead.id} />
 
           <section className="card p-5">
@@ -854,27 +853,12 @@ export function LeadDetailPage() {
         </div>
 
         <div className="space-y-5">
-        <section id="answers" className="card p-5">
-          <h2 className="text-sm font-bold text-navy">
-            What the customer answered <span className="font-normal text-muted">({lead.answers?.length ?? 0})</span>
-          </h2>
-          {lead.answers && lead.answers.length > 0 ? (
-            <>
-              <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
-              <dl className="mt-3 max-h-[24rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
-                {lead.answers.map((a) => (
-                  <div key={a.key} className="min-w-0">
-                    <dt className="text-[11px] text-muted">{a.label}</dt>
-                    <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          ) : (
-            <p className="mt-1 text-[12px] text-muted">Nothing answered yet.</p>
-          )}
+        <div id="answers" className="space-y-5">
+          <LeadQuestionnaire leadId={lead.id} />
+        <section className="card p-5">
           <LeadQuestions leadId={leadId} onSaved={invalidate} />
         </section>
+        </div>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>
 
