@@ -1,10 +1,6 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { AuditAction, Prisma } from "@prisma/client";
+import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { AuditService, diff } from "../audit/audit.service";
-import type { AuthUser } from "../auth/auth.decorators";
 import { DEFAULT_CHANNELS } from "../marketing/channel.util";
-import { CreateLeadSourceDto, UpdateLeadSourceDto } from "./dto/lead-source.dto";
 
 // Icon and colour for the sources that come with the CRM; anything else starts grey with no icon.
 const STARTERS: Record<string, { code: string; icon: string; color: string; description: string }> = {
@@ -25,10 +21,7 @@ const clean = (v?: string | null, max = 200) => {
 
 @Injectable()
 export class LeadSourcesService {
-  constructor(
-    private prisma: PrismaService,
-    private audit: AuditService,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   /** The first time the list is asked for, it is filled with the channels the CRM has always offered. */
   private async seeded() {
@@ -54,83 +47,5 @@ export class LeadSourcesService {
   /** Just the names of the sources on offer, in order: what the lead forms suggest. */
   async activeNames() {
     return (await this.list()).map((r) => r.name);
-  }
-
-  private async nextOrder() {
-    const last = await this.prisma.leadSource.aggregate({ _max: { sortOrder: true } });
-    return (last._max.sortOrder ?? 0) + 1;
-  }
-
-  async create(dto: CreateLeadSourceDto, actor: AuthUser, ip?: string) {
-    await this.seeded();
-    try {
-      const row = await this.prisma.leadSource.create({
-        data: {
-          name: dto.name.trim(),
-          code: clean(dto.code, 20)?.toUpperCase() ?? null,
-          description: clean(dto.description),
-          icon: clean(dto.icon, 40),
-          color: dto.color ?? "#6B7280",
-          sortOrder: dto.sortOrder ?? (await this.nextOrder()),
-          active: dto.active ?? true,
-        },
-      });
-      await this.audit.record({ actor, action: AuditAction.CREATE, entity: "LeadSource", entityId: row.id, entityLabel: row.name, ip });
-      return row;
-    } catch (e) {
-      throw this.conflict(e);
-    }
-  }
-
-  async update(id: string, dto: UpdateLeadSourceDto, actor: AuthUser, ip?: string) {
-    const before = await this.prisma.leadSource.findUnique({ where: { id } });
-    if (!before) throw new NotFoundException("Lead source not found");
-    try {
-      const row = await this.prisma.leadSource.update({
-        where: { id },
-        data: {
-          ...(dto.name !== undefined && { name: dto.name.trim() }),
-          ...(dto.code !== undefined && { code: clean(dto.code, 20)?.toUpperCase() ?? null }),
-          ...(dto.description !== undefined && { description: clean(dto.description) }),
-          ...(dto.icon !== undefined && { icon: clean(dto.icon, 40) }),
-          ...(dto.color !== undefined && { color: dto.color }),
-          ...(dto.sortOrder !== undefined && { sortOrder: dto.sortOrder }),
-          ...(dto.active !== undefined && { active: dto.active }),
-        },
-      });
-      await this.audit.record({
-        actor,
-        action: AuditAction.UPDATE,
-        entity: "LeadSource",
-        entityId: row.id,
-        entityLabel: row.name,
-        changes: diff(before, row),
-        ip,
-      });
-      return row;
-    } catch (e) {
-      throw this.conflict(e);
-    }
-  }
-
-  /** A source that leads already carry is switched off instead of deleted, so reports keep their history. */
-  async remove(id: string, actor: AuthUser, ip?: string) {
-    const row = await this.prisma.leadSource.findUnique({ where: { id } });
-    if (!row) throw new NotFoundException("Lead source not found");
-    const used = await this.prisma.lead.count({ where: { channel: row.name } });
-    if (used > 0) {
-      throw new ConflictException(`${used} lead${used === 1 ? "" : "s"} came from "${row.name}". Switch it off instead of deleting it, so those leads keep their source.`);
-    }
-    await this.prisma.leadSource.delete({ where: { id } });
-    await this.audit.record({ actor, action: AuditAction.DELETE, entity: "LeadSource", entityId: id, entityLabel: row.name, ip });
-    return { ok: true };
-  }
-
-  private conflict(e: unknown) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      const field = String((e.meta as { target?: string[] } | undefined)?.target ?? "");
-      return new ConflictException(field.includes("code") ? "That code is already used by another lead source." : "A lead source with that name already exists.");
-    }
-    return e;
   }
 }

@@ -82,7 +82,7 @@ export function WhatsAppSetupPage() {
   });
   const brief = useMutation({
     mutationFn: (kind: "morning" | "evening") => api("/whatsapp/setup/briefs", { method: "POST", body: JSON.stringify({ kind }) }),
-    onSuccess: () => setNote({ tone: "ok", text: "Brief sent — see Notification logs for the result." }),
+    onSuccess: () => setNote({ tone: "ok", text: "Brief sent — the result is in the server log." }),
     onError: (e) => setNote({ tone: "error", text: (e as Error).message }),
   });
 
