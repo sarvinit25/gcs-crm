@@ -27,6 +27,8 @@ const STATUS_LABEL: Record<string, string> = { SENT: "Waiting to be called", CON
  * order, split by commas, tabs or dashes: "Bhumi, 9326073629, Car Loan" or "9326073629 Bhumi". The word that is a number of ten or more
  * digits is the phone; a plain number after it is the amount; the rest are the name, then the city, then the loan.
  */
+const LOAN_WORD = /\b(loan|loans|lap|mortgage|overdraft|finance|od|cc)\b|against property/i;
+
 export function parseTyped(text: string): { name?: string; phone: string; city?: string; product?: string; amount?: number }[] {
   const out: { name?: string; phone: string; city?: string; product?: string; amount?: number }[] = [];
   for (const line of text.split(/\r?\n/)) {
@@ -44,7 +46,12 @@ export function parseTyped(text: string): { name?: string; phone: string; city?:
     const ai = rest.findIndex((p) => /^\d[\d,]*$/.test(p) && Number(p.replace(/,/g, "")) >= 1000);
     const amount = ai >= 0 ? Number(rest[ai]!.replace(/,/g, "")) : undefined;
     const words = rest.filter((_, i) => i !== ai);
-    out.push({ phone: loose[pi]!, ...(words[0] && { name: words[0] }), ...(words[1] && { city: words[1] }), ...(words[2] && { product: words[2] }), ...(amount && { amount }) });
+    // a word that names a loan is the loan, wherever it is typed ("9326073629, Bhumi, car loan"); the others are the name, then the city
+    const pj = words.findIndex((w, i) => i > 0 && LOAN_WORD.test(w));
+    const product = pj >= 0 ? words[pj] : undefined;
+    const plain = words.filter((_, i) => i !== pj);
+    const city = plain[1];
+    out.push({ phone: loose[pi]!, ...(plain[0] && { name: plain[0] }), ...(city && { city }), ...(product ? { product } : plain[2] ? { product: plain[2] } : {}), ...(amount && { amount }) });
   }
   return out;
 }
@@ -122,6 +129,8 @@ export function OutboundPanel() {
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // rows the admin has unticked: ready people are all ticked to start with
+  const [off, setOff] = useState<Set<number>>(new Set());
   const [name, setName] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [dncPhone, setDncPhone] = useState("");
@@ -135,13 +144,14 @@ export function OutboundPanel() {
 
   const check = useMutation({
     mutationFn: () => api<Preview>("/outbound-calls/preview-rows", { method: "POST", body: JSON.stringify({ rows: parseTyped(typed) }) }),
-    onSuccess: (p) => { setPreview(p); setConfirmed(false); },
+    onSuccess: (p) => { setPreview(p); setOff(new Set()); setConfirmed(false); },
   });
-  const read = useMutation({ mutationFn: upload, onSuccess: (p) => { setPreview(p); setConfirmed(false); } });
+  const read = useMutation({ mutationFn: upload, onSuccess: (p) => { setPreview(p); setOff(new Set()); setConfirmed(false); } });
   const send = useMutation({
-    mutationFn: () => api<{ queued: number; sent: number; problem: string | null }>("/outbound-calls/batches", { method: "POST", body: JSON.stringify({ name, confirmed, rows: preview!.rows.map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })) }) }),
+    mutationFn: () => api<{ queued: number; sent: number; problem: string | null }>("/outbound-calls/batches", { method: "POST", body: JSON.stringify({ name, confirmed, rows: preview!.rows.filter((r, i) => r.verdict !== "READY" || !off.has(i)).map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })) }) }),
     onSuccess: () => {
       setPreview(null);
+      setOff(new Set());
       setName("");
       setConfirmed(false);
       void queryClient.invalidateQueries({ queryKey: ["outbound-batches"] });
@@ -149,6 +159,7 @@ export function OutboundPanel() {
   });
   const addDnc = useMutation({ mutationFn: () => api("/outbound-calls/do-not-call", { method: "POST", body: JSON.stringify({ phone: dncPhone }) }), onSuccess: () => { setDncPhone(""); void queryClient.invalidateQueries({ queryKey: ["outbound-dnc"] }); } });
   const removeDnc = useMutation({ mutationFn: (phone: string) => api(`/outbound-calls/do-not-call/${phone}`, { method: "DELETE" }), onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["outbound-dnc"] }) });
+  const selected = preview ? preview.rows.filter((r, i) => r.verdict === "READY" && !off.has(i)).length : 0;
   const error = (read.error ?? check.error ?? send.error ?? addDnc.error) as Error | null;
 
   return (
@@ -194,9 +205,9 @@ export function OutboundPanel() {
 
         {preview && (
           <section className="card p-5">
-            <h2 className="text-sm font-bold text-navy">2. Check the list</h2>
+            <h2 className="text-sm font-bold text-navy">2. Check the list <span className="font-normal text-muted">(untick anyone you do not want called)</span></h2>
             <div className="mt-2 flex flex-wrap gap-2 text-[12px]">
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{preview.ready} ready to call</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700">{selected} of {preview.ready} ready to call</span>
               {preview.invalid > 0 && <span className="rounded-full bg-red-50 px-2.5 py-1 font-bold text-red-700">{preview.invalid} not a mobile number</span>}
               {preview.duplicate > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600">{preview.duplicate} repeated</span>}
               {preview.doNotCall > 0 && <span className="rounded-full bg-red-50 px-2.5 py-1 font-bold text-red-700">{preview.doNotCall} on the do-not-call list</span>}
@@ -204,9 +215,23 @@ export function OutboundPanel() {
             </div>
             <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-line">
               <table className="w-full text-left text-[12px]">
+                <thead className="sticky top-0 bg-bg-light text-[11px] tracking-wide text-muted uppercase">
+                  <tr>
+                    <th className="w-9 px-3 py-1.5">
+                      <input type="checkbox" aria-label="Call everyone who is ready" checked={selected === preview.ready && preview.ready > 0} ref={(el) => { if (el) el.indeterminate = selected > 0 && selected < preview.ready; }} disabled={preview.ready === 0} onChange={(e) => setOff(e.target.checked ? new Set() : new Set(preview.rows.flatMap((r, i) => (r.verdict === "READY" ? [i] : []))))} />
+                    </th>
+                    <th className="px-3 py-1.5 font-bold">Name</th>
+                    <th className="px-3 py-1.5 font-bold">Number</th>
+                    <th className="px-3 py-1.5 font-bold">City · loan</th>
+                    <th className="px-3 py-1.5 font-bold">Check</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {preview.rows.map((r, i) => (
-                    <tr key={i} className="border-b border-line/60 last:border-0">
+                    <tr key={i} className={clsx("border-b border-line/60 last:border-0", r.verdict === "READY" && off.has(i) && "opacity-50")}>
+                      <td className="px-3 py-1.5">
+                        <input type="checkbox" aria-label={`Call ${r.name || r.digits || r.phone}`} disabled={r.verdict !== "READY"} checked={r.verdict === "READY" && !off.has(i)} onChange={(e) => setOff((prev) => { const next = new Set(prev); if (e.target.checked) next.delete(i); else next.add(i); return next; })} />
+                      </td>
                       <td className="px-3 py-1.5 font-semibold text-navy">{r.name || "—"}</td>
                       <td className="px-3 py-1.5 text-muted">{r.digits ?? r.phone}</td>
                       <td className="px-3 py-1.5 text-muted">{[r.city, r.product].filter(Boolean).join(" · ")}</td>
@@ -226,8 +251,8 @@ export function OutboundPanel() {
               <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1" />
               <span>These people may be called: they asked to hear from us, or they are not on the national do-not-call register. Calls go out only in the hours set on the campaign.</span>
             </label>
-            <button onClick={() => send.mutate()} disabled={!confirmed || !name.trim() || !preview.ready || send.isPending || status.data?.configured === false} className="btn-primary mt-3">
-              {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <PhoneOutgoing className="h-4 w-4" />} Send {preview.ready} numbers to be called
+            <button onClick={() => send.mutate()} disabled={!confirmed || !name.trim() || !selected || send.isPending || status.data?.configured === false} className="btn-primary mt-3">
+              {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <PhoneOutgoing className="h-4 w-4" />} Send {selected} {selected === 1 ? "number" : "numbers"} to be called
             </button>
           </section>
         )}
