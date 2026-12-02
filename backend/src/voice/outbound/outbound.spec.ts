@@ -10,7 +10,7 @@ describe("screening a list of numbers", () => {
     { name: "Imran", phone: "9876543210" },
     { name: "Sneha", phone: "9123456780" },
   ];
-  it("marks each number ready, invalid, a repeat, on the do-not-call list, or called recently", () => {
+  it("marks each number ready, invalid, a repeat, on the do-not-call list, or still waiting from an earlier list", () => {
     const r = screenNumbers(rows, new Set(["9876543210"]), new Set(["9123456780"]));
     expect(r.map((x) => x.verdict)).toEqual(["READY", "DUPLICATE", "INVALID", "DO_NOT_CALL", "RECENT"]);
     expect(r[0]!.digits).toBe("9820592765");
@@ -46,7 +46,7 @@ function build(opts: { configured?: boolean } = {}) {
       updateMany: jest.fn(),
       findUnique: jest.fn(), findFirst: jest.fn(), update: jest.fn(),
     },
-    outboundBatch: { create: jest.fn().mockResolvedValue({ id: "B1", name: "Nov list" }), update: jest.fn() },
+    outboundBatch: { create: jest.fn().mockResolvedValue({ id: "B1", name: "Nov list" }), update: jest.fn(), findUnique: jest.fn().mockResolvedValue({ id: "B1" }), delete: jest.fn() },
     lead: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const campaign = {
@@ -91,5 +91,78 @@ describe("sending a list to the dialler", () => {
     expect(prisma.outboundContact.update).toHaveBeenCalledWith({ where: { id: "C0" }, data: expect.objectContaining({ status: "CONNECTED", attempts: 2, callId: "call1", leadId: "L1" }) });
     prisma.outboundContact.findUnique.mockRejectedValue(new Error("db down"));
     await expect(svc.recordResult({ contactId: "C0", phone: null, connectivity: null, connected: false, callId: null, leadId: null })).resolves.toBeUndefined();
+  });
+});
+
+import { SarvamCampaign } from "./sarvam-campaign";
+
+describe("streaming to Sarvam", () => {
+  const config = (extra: Record<string, string> = {}) =>
+    ({ get: (k: string) => ({ SARVAM_API_KEY: "k", SARVAM_ORG_ID: "o", SARVAM_WORKSPACE_ID: "w", SARVAM_CAMPAIGN_ID: "c", ...extra })[k] }) as never;
+  const user = { user_phone_number: "+918928218139", user_identifier: "C0", app_variables: { customer_name: "Ravi", loan_amount: "2500000" } };
+  const reply = (status: number, body: unknown) => ({ ok: status < 300, status, text: async () => (typeof body === "string" ? body : JSON.stringify(body)) }) as Response;
+  afterEach(() => jest.restoreAllMocks());
+
+  it("sends only the three details the agent has by default", () => {
+    expect(new SarvamCampaign(config()).variables()).toEqual(["customer_name", "city", "loan_interest"]);
+    expect(new SarvamCampaign(config({ SARVAM_OUTBOUND_VARIABLES: "customer_name, city, loan_amount" })).variables()).toEqual(["customer_name", "city", "loan_amount"]);
+  });
+  it("says in words what Sarvam objected to", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(reply(422, { detail: [{ loc: ["body", "users", 0, "app_variables"], msg: "unknown variable loan_amount" }] }));
+    await expect(new SarvamCampaign(config()).stream("x", [{ ...user, app_variables: undefined }])).rejects.toThrow(/422.*unknown variable loan_amount.*app_variables/);
+  });
+  it("tries again with the numbers alone when the details are refused, and says so", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValueOnce(reply(422, "bad variables")).mockResolvedValueOnce(reply(200, { cohort_id: "COH1", status: "processing" }));
+    const r = await new SarvamCampaign(config()).stream("x", [user]);
+    expect(r).toMatchObject({ cohortId: "COH1", withoutDetails: true });
+    const second = JSON.parse((fetchMock.mock.calls[1]![1] as { body: string }).body) as { users: Record<string, unknown>[] };
+    expect(second.users[0]).toEqual({ user_phone_number: "+918928218139", user_identifier: "C0" });
+  });
+  it("gives up with both reasons when the numbers alone are refused too", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(reply(422, "bad everything"));
+    await expect(new SarvamCampaign(config()).stream("x", [user])).rejects.toThrow(/422.*bad everything.*again without details/);
+  });
+  it("sends the details when Sarvam takes them, with no second try", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(reply(200, { cohort_id: "COH2" }));
+    const r = await new SarvamCampaign(config()).stream("x", [user]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(r.withoutDetails).toBeUndefined();
+  });
+});
+
+
+describe("numbers that were called before, typing numbers in, and deleting a list", () => {
+  it("only a number still waiting to be called blocks a new list: one already called, answered or not, is free again", async () => {
+    const { svc, prisma } = build();
+    await svc.previewRows([{ name: "A", phone: "9820592765" }]);
+    expect(prisma.outboundContact.findMany).toHaveBeenCalledWith({ where: { status: { in: ["QUEUED", "SENT"] } }, select: { phone: true } });
+  });
+  it("calls a number again once its earlier call is over", async () => {
+    const { svc, campaign } = build();
+    const r = await svc.launch("again", [{ name: "Ravi", phone: "9820592765" }], "U1", true);
+    expect(r.sent).toBe(1);
+    expect(campaign.stream).toHaveBeenCalled();
+  });
+  it("holds back a number that is still waiting in an earlier list", async () => {
+    const { svc, prisma } = build();
+    prisma.outboundContact.findMany.mockResolvedValue([{ phone: "9820592765" }]);
+    const r = await svc.previewRows([{ name: "Ravi", phone: "9820592765" }, { name: "Asha", phone: "9123456780" }]);
+    expect(r.rows.map((x) => x.verdict)).toEqual(["RECENT", "READY"]);
+    expect(r.recent).toBe(1);
+  });
+  it("checks numbers typed in the same way as a file", async () => {
+    const { svc } = build();
+    const r = await svc.previewRows([{ phone: "98205 92765" }, { phone: "123" }, { phone: "9876543210" }]);
+    expect(r.rows.map((x) => x.verdict)).toEqual(["READY", "INVALID", "DO_NOT_CALL"]);
+  });
+  it("deletes a list and its numbers", async () => {
+    const { svc, prisma } = build();
+    expect(await svc.deleteBatch("B1")).toEqual({ ok: true });
+    expect(prisma.outboundBatch.delete).toHaveBeenCalledWith({ where: { id: "B1" } });
+  });
+  it("says so when the list is already gone", async () => {
+    const { svc, prisma } = build();
+    prisma.outboundBatch.findUnique.mockResolvedValue(null);
+    await expect(svc.deleteBatch("nope")).rejects.toThrow(/already gone/);
   });
 });

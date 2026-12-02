@@ -8,7 +8,7 @@ export const MAX_BATCH = 2000;
 
 /**
  * Each row gets one verdict: ready to call, not a mobile number, the same number twice in the list, on the do-not-call list, or
- * already sent to the dialler recently (so nobody is called twice in a few days by two lists).
+ * still waiting to be called in an earlier list (so nobody is queued twice at once). A number whose earlier call is over (answered, no answer, busy, failed) can go in a new list again.
  */
 export function screenNumbers(rows: Candidate[], doNotCall: Set<string>, recent: Set<string>): Screened[] {
   const seen = new Set<string>();
@@ -19,7 +19,7 @@ export function screenNumbers(rows: Candidate[], doNotCall: Set<string>, recent:
     if (seen.has(digits)) return { ...base, verdict: "DUPLICATE" as const, why: "The same number is already in this list" };
     seen.add(digits);
     if (doNotCall.has(digits)) return { ...base, verdict: "DO_NOT_CALL" as const, why: "On the do-not-call list" };
-    if (recent.has(digits)) return { ...base, verdict: "RECENT" as const, why: "Already sent to the dialler in the last few days" };
+    if (recent.has(digits)) return { ...base, verdict: "RECENT" as const, why: "Still waiting to be called in an earlier list (delete that list to free it)" };
     return { ...base, verdict: "READY" as const, why: "" };
   });
 }

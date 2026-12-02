@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, ChevronDown, Loader2, PhoneOutgoing, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Keyboard, Loader2, PhoneOutgoing, Trash2, Upload } from "lucide-react";
 import clsx from "clsx";
 import { api, tokenStore } from "../lib/api";
 import { formatDateTime } from "../lib/format";
@@ -16,11 +16,38 @@ const VERDICT: Record<Verdict, { label: string; tone: string }> = {
   INVALID: { label: "Not a mobile", tone: "bg-red-50 text-red-700" },
   DUPLICATE: { label: "Repeated", tone: "bg-slate-100 text-slate-600" },
   DO_NOT_CALL: { label: "Do not call", tone: "bg-red-50 text-red-700" },
-  RECENT: { label: "Sent recently", tone: "bg-amber-50 text-amber-700" },
+  RECENT: { label: "Still waiting", tone: "bg-amber-50 text-amber-700" },
 };
 
 const STATUS_TONE: Record<string, string> = { SENT: "bg-sky-50 text-sky-700", CONNECTED: "bg-emerald-50 text-emerald-700", NO_ANSWER: "bg-amber-50 text-amber-700", BUSY: "bg-amber-50 text-amber-700", FAILED: "bg-red-50 text-red-700", REJECTED: "bg-red-50 text-red-700", QUEUED: "bg-slate-100 text-slate-600" };
 const STATUS_LABEL: Record<string, string> = { SENT: "Waiting to be called", CONNECTED: "Spoke", NO_ANSWER: "No answer", BUSY: "Busy", FAILED: "Failed", REJECTED: "Not accepted", QUEUED: "Queued" };
+
+/**
+ * Numbers typed in, one person a line. Each line may be just a number, or a number with a name, a city, a loan and an amount in any
+ * order, split by commas, tabs or dashes: "Bhumi, 9326073629, Car Loan" or "9326073629 Bhumi". The word that is a number of ten or more
+ * digits is the phone; a plain number after it is the amount; the rest are the name, then the city, then the loan.
+ */
+export function parseTyped(text: string): { name?: string; phone: string; city?: string; product?: string; amount?: number }[] {
+  const out: { name?: string; phone: string; city?: string; product?: string; amount?: number }[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    // 8,00,000 and 800,000 are one amount, not three words
+    const raw = line.trim().replace(/\b\d{1,2}(?:,\d{2})+,\d{3}\b|\b\d{1,3}(?:,\d{3})+\b/g, (m) => m.replace(/,/g, ""));
+    if (!raw) continue;
+    const parts = raw.split(/\s*[,;\t|]\s*|\s+-\s+/).map((p) => p.trim()).filter(Boolean);
+    const loose = parts.length === 1 && /\s/.test(parts[0]!) ? parts[0]!.split(/\s+/) : parts;
+    const pi = loose.findIndex((p) => (p.replace(/\D/g, "").length >= 10 && /^[+\d\s()-]+$/.test(p)));
+    if (pi < 0) {
+      out.push({ phone: raw });
+      continue;
+    }
+    const rest = loose.filter((_, i) => i !== pi);
+    const ai = rest.findIndex((p) => /^\d[\d,]*$/.test(p) && Number(p.replace(/,/g, "")) >= 1000);
+    const amount = ai >= 0 ? Number(rest[ai]!.replace(/,/g, "")) : undefined;
+    const words = rest.filter((_, i) => i !== ai);
+    out.push({ phone: loose[pi]!, ...(words[0] && { name: words[0] }), ...(words[1] && { city: words[1] }), ...(words[2] && { product: words[2] }), ...(amount && { amount }) });
+  }
+  return out;
+}
 
 async function upload(file: File): Promise<Preview> {
   const body = new FormData();
@@ -31,13 +58,15 @@ async function upload(file: File): Promise<Preview> {
   return data as Preview;
 }
 
-function BatchRow({ b }: { b: Batch }) {
+function BatchRow({ b, onDeleted }: { b: Batch; onDeleted: () => void }) {
   const [open, setOpen] = useState(false);
+  const remove = useMutation({ mutationFn: () => api(`/outbound-calls/batches/${b.id}`, { method: "DELETE" }), onSuccess: onDeleted });
   const contacts = useQuery({ queryKey: ["outbound-contacts", b.id], queryFn: () => api<Contact[]>(`/outbound-calls/batches/${b.id}`), enabled: open, refetchInterval: open ? 15_000 : false });
   const chip = (n: number, label: string, tone: string) => (n ? <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", tone)}>{n} {label}</span> : null);
   return (
     <div className="border-b border-line/70 last:border-0">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-bg-light/70">
+      <div className="flex items-center">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? `Hide ${b.name}` : `Show ${b.name}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-bg-light/70">
         <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", open && "rotate-180")} />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-navy">{b.name}</p>
@@ -52,6 +81,18 @@ function BatchRow({ b }: { b: Batch }) {
           {chip(b.leads, "leads", "bg-navy/10 text-navy")}
         </div>
       </button>
+      <button
+        onClick={() => {
+          if (window.confirm(`Delete the list "${b.name}" (${b.total} numbers) from the CRM? Leads it made stay. A call already queued with the dialler is not recalled: pause the campaign in Sarvam to stop it.`)) remove.mutate();
+        }}
+        disabled={remove.isPending}
+        aria-label={`Delete ${b.name}`}
+        title="Delete this list"
+        className="mr-3 shrink-0 rounded-md p-2 text-muted hover:bg-red-50 hover:text-red-600"
+      >
+        {remove.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+      </button>
+      </div>
       {open && (
         <div className="bg-bg-light/50 px-4 pb-3">
           {contacts.isPending ? (
@@ -84,11 +125,18 @@ export function OutboundPanel() {
   const [name, setName] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [dncPhone, setDncPhone] = useState("");
+  const [mode, setMode] = useState<"file" | "type">("file");
+  const [typed, setTyped] = useState("");
+  const [listsOpen, setListsOpen] = useState(true);
 
   const status = useQuery({ queryKey: ["outbound-status"], queryFn: () => api<{ configured: boolean }>("/outbound-calls/status") });
   const batches = useQuery({ queryKey: ["outbound-batches"], queryFn: () => api<Batch[]>("/outbound-calls/batches"), refetchInterval: 20_000 });
   const dnc = useQuery({ queryKey: ["outbound-dnc"], queryFn: () => api<{ phone: string; reason: string | null; source: string }[]>("/outbound-calls/do-not-call") });
 
+  const check = useMutation({
+    mutationFn: () => api<Preview>("/outbound-calls/preview-rows", { method: "POST", body: JSON.stringify({ rows: parseTyped(typed) }) }),
+    onSuccess: (p) => { setPreview(p); setConfirmed(false); },
+  });
   const read = useMutation({ mutationFn: upload, onSuccess: (p) => { setPreview(p); setConfirmed(false); } });
   const send = useMutation({
     mutationFn: () => api<{ queued: number; sent: number; problem: string | null }>("/outbound-calls/batches", { method: "POST", body: JSON.stringify({ name, confirmed, rows: preview!.rows.map((r) => ({ name: r.name, phone: r.phone, city: r.city, product: r.product, amount: r.amount })) }) }),
@@ -101,7 +149,7 @@ export function OutboundPanel() {
   });
   const addDnc = useMutation({ mutationFn: () => api("/outbound-calls/do-not-call", { method: "POST", body: JSON.stringify({ phone: dncPhone }) }), onSuccess: () => { setDncPhone(""); void queryClient.invalidateQueries({ queryKey: ["outbound-dnc"] }); } });
   const removeDnc = useMutation({ mutationFn: (phone: string) => api(`/outbound-calls/do-not-call/${phone}`, { method: "DELETE" }), onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["outbound-dnc"] }) });
-  const error = (read.error ?? send.error ?? addDnc.error) as Error | null;
+  const error = (read.error ?? check.error ?? send.error ?? addDnc.error) as Error | null;
 
   return (
     <>
@@ -114,12 +162,33 @@ export function OutboundPanel() {
         )}
 
         <section className="card p-5">
-          <h2 className="text-sm font-bold text-navy">1. Upload a list</h2>
-          <p className="mt-0.5 text-[12px] text-muted">A CSV or Excel file with a <b>phone</b> column. Optional columns: name, city, product (the loan they may want) and amount. Up to 2,000 numbers.</p>
-          <input ref={input} type="file" accept=".csv,.xlsx" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) read.mutate(f); e.target.value = ""; }} />
-          <button onClick={() => input.current?.click()} disabled={read.isPending} className="btn-primary mt-3">
-            {read.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Choose a file
-          </button>
+          <h2 className="text-sm font-bold text-navy">1. Add the numbers</h2>
+          <div role="tablist" aria-label="How to add numbers" className="mt-2 inline-flex rounded-lg border border-line bg-white p-1">
+            {([["file", "Upload a file", Upload], ["type", "Type them in", Keyboard]] as const).map(([v, label, Icon]) => (
+              <button key={v} role="tab" aria-selected={mode === v} onClick={() => setMode(v)} className={clsx("inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold transition", mode === v ? "bg-navy text-white" : "text-muted hover:text-navy")}>
+                <Icon className="h-4 w-4" /> {label}
+              </button>
+            ))}
+          </div>
+          {mode === "file" ? (
+            <>
+              <p className="mt-2 text-[12px] text-muted">A CSV or Excel file with a <b>phone</b> column. Optional columns: name, city, product (the loan they may want) and amount. Up to 2,000 numbers.</p>
+              <input ref={input} type="file" accept=".csv,.xlsx" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) read.mutate(f); e.target.value = ""; }} />
+              <button onClick={() => input.current?.click()} disabled={read.isPending} className="btn-primary mt-3">
+                {read.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Choose a file
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-[12px] text-muted">One person a line. Just a number is enough, or add a name, city, loan and amount, split by commas. For example: <code>Bhumi, 9326073629, Pune, Car Loan, 800000</code> or <code>9326073629</code>.</p>
+              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={5} placeholder={"Bhumi, 9326073629, Car Loan\n8828001700"} className="field mt-2 w-full max-w-2xl font-mono text-[13px]" aria-label="Numbers to call" />
+              <div>
+                <button onClick={() => check.mutate()} disabled={!parseTyped(typed).length || check.isPending} className="btn-primary mt-2">
+                  {check.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Keyboard className="h-4 w-4" />} Check {parseTyped(typed).length || ""} {parseTyped(typed).length === 1 ? "number" : "numbers"}
+                </button>
+              </div>
+            </>
+          )}
           {error && <p className="mt-2 text-[12px] text-red-600">{error.message}</p>}
         </section>
 
@@ -131,7 +200,7 @@ export function OutboundPanel() {
               {preview.invalid > 0 && <span className="rounded-full bg-red-50 px-2.5 py-1 font-bold text-red-700">{preview.invalid} not a mobile number</span>}
               {preview.duplicate > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600">{preview.duplicate} repeated</span>}
               {preview.doNotCall > 0 && <span className="rounded-full bg-red-50 px-2.5 py-1 font-bold text-red-700">{preview.doNotCall} on the do-not-call list</span>}
-              {preview.recent > 0 && <span className="rounded-full bg-amber-50 px-2.5 py-1 font-bold text-amber-700">{preview.recent} sent in the last few days</span>}
+              {preview.recent > 0 && <span className="rounded-full bg-amber-50 px-2.5 py-1 font-bold text-amber-700">{preview.recent} still waiting from an earlier list</span>}
             </div>
             <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-line">
               <table className="w-full text-left text-[12px]">
@@ -164,8 +233,11 @@ export function OutboundPanel() {
         )}
 
         <section className="card overflow-hidden">
-          <h2 className="border-b border-line px-4 py-3 text-sm font-bold text-navy">Lists sent</h2>
-          {batches.isPending ? <p className="p-4 text-[13px] text-muted">Loading…</p> : !batches.data?.length ? <p className="p-4 text-[13px] text-muted">Nothing sent yet.</p> : batches.data.map((b) => <BatchRow key={b.id} b={b} />)}
+          <button onClick={() => setListsOpen(!listsOpen)} aria-expanded={listsOpen} className="flex w-full items-center justify-between border-b border-line px-4 py-3 text-left text-sm font-bold text-navy hover:bg-bg-light/70">
+            <span>Lists sent {batches.data ? <span className="font-normal text-muted">({batches.data.length})</span> : null}</span>
+            <ChevronDown className={clsx("h-4 w-4 text-muted transition", listsOpen && "rotate-180")} />
+          </button>
+          {listsOpen && (batches.isPending ? <p className="p-4 text-[13px] text-muted">Loading…</p> : !batches.data?.length ? <p className="p-4 text-[13px] text-muted">Nothing sent yet.</p> : batches.data.map((b) => <BatchRow key={b.id} b={b} onDeleted={() => void queryClient.invalidateQueries({ queryKey: ["outbound-batches"] })} />))}
         </section>
 
         <section className="card p-5">
