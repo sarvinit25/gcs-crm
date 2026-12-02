@@ -7,6 +7,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -709,6 +710,32 @@ export class LeadsService implements OnApplicationBootstrap {
     const loan = loanFor(slug);
     if (!loan) return { loanSlug: slug, title: null, kinds: [], fields: [], values: {} };
     return { loanSlug: slug, title: loan.title, kinds: loan.kinds, kindSeeds: loan.kindSeeds, fields: loan.fields, values: answersByKey(slug, lead.answers) };
+  }
+
+  /** The call questionnaire with what is already answered, and the lead's own details to start from. */
+  async questionnaire(id: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, ...this.scopeFor(user) },
+      select: {
+        questionnaire: true, name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
+      },
+    });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const { questionnaire, ...seed } = lead;
+    return {
+      data: sanitiseQuestionnaire(questionnaire),
+      lead: { ...seed, amount: seed.amount === null ? null : seed.amount.toString(), loanProduct: seed.loanProduct?.name ?? null, officer: seed.assignedOfficer?.name ?? null, assignedOfficer: undefined },
+    };
+  }
+
+  async saveQuestionnaire(id: string, data: unknown, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true, name: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const clean = sanitiseQuestionnaire(data);
+    await this.prisma.lead.update({ where: { id }, data: { questionnaire: clean as unknown as Prisma.InputJsonValue } });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { questionnaire: { from: null, to: Object.keys(clean.v).length } } });
+    return { data: clean };
   }
 
   /** Saves some of the second-form answers (any number, any time). A blank answer clears that question. */

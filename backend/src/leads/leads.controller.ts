@@ -155,6 +155,16 @@ export class LeadsController {
     return this.leads.formQuestions(id, user);
   }
 
+  @Get(":id/questionnaire")
+  questionnaire(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leads.questionnaire(id, user);
+  }
+
+  @Put(":id/questionnaire")
+  saveQuestionnaire(@Param("id") id: string, @Body() body: { data?: unknown }, @CurrentUser() user: AuthUser) {
+    return this.leads.saveQuestionnaire(id, body?.data, user);
+  }
+
   @Patch(":id/form-answers")
   saveFormAnswers(@Param("id") id: string, @Body() body: { values?: Record<string, string> }, @CurrentUser() user: AuthUser) {
     return this.leads.saveFormAnswers(id, body?.values ?? {}, user);

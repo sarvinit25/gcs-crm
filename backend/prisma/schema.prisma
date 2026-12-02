@@ -462,6 +462,8 @@ model Lead {
   officialEmail          String?
   meetingMode            String?
   meetingPlace           String?
+  // The segment-by-segment customer questionnaire filled on a call: answers by question number, plus the tables.
+  questionnaire          Json?
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt
 

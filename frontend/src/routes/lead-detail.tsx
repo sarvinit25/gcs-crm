@@ -30,6 +30,7 @@ import { ChannelInput } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { LeadSecondForm } from "../components/lead-second-form";
+import { LeadQuestionnaire } from "../components/lead-questionnaire";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
 import clsx from "clsx";
@@ -776,6 +777,7 @@ export function LeadDetailPage() {
 
           <LeadDocuments leadId={lead.id} files={lead.files ?? []} />
 
+          <LeadQuestionnaire leadId={lead.id} />
           <LeadSecondForm leadId={lead.id} />
           <LeadCamCard leadId={lead.id} />
 
