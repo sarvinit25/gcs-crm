@@ -4,12 +4,14 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
 import { istDayEnd, istDayStart, istParts } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
+import { PlivoClient } from "../telephony/plivo.client";
+import { extraNotifications } from "./notification-extras";
 
 export type Severity = "high" | "medium" | "info";
 
 export type Notification = {
   id: string;
-  kind: "partner" | "chat" | "leave" | "form" | "followup" | "stalled" | "sanction" | "login" | "unassigned" | "commission";
+  kind: "partner" | "chat" | "leave" | "balance" | "attendance" | "payroll" | "upload" | "outbound" | "voicecall" | "birthday" | "form" | "followup" | "stalled" | "sanction" | "login" | "unassigned" | "commission";
   severity: Severity;
   title: string;
   detail: string;
@@ -34,6 +36,7 @@ export class NotificationsService {
   constructor(
     private prisma: PrismaService,
     private settings: SettingsService,
+    private plivo: PlivoClient,
   ) {}
 
   async list(user: AuthUser) {
@@ -277,6 +280,7 @@ export class NotificationsService {
       const t = l.toDate.toISOString().slice(0, 10);
       items.push({ id: `leave-${l.id}`, kind: "leave", severity: "medium", title: `${l.user.name} asked for leave`, detail: `${f === t ? f : `${f} to ${t}`} · waiting for your decision`, path: "/attendance", since: l.createdAt.toISOString() });
     }
+    items.push(...(await extraNotifications({ prisma: this.prisma, settings: this.settings, plivo: this.plivo }, user, now, appScope)));
     items.sort((x, y) => ORDER[x.severity] - ORDER[y.severity] || (x.since ?? "").localeCompare(y.since ?? ""));
     return {
       newLeads: { count: newLeadCount, since: seenSince.toISOString(), latest: newLeads.map((l) => ({ id: l.id, leadNo: l.leadNo, name: l.name, source: l.source, createdAt: l.createdAt.toISOString() })) },
