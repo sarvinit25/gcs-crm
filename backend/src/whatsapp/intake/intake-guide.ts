@@ -272,6 +272,153 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "propertyConfig",
+    "label": "Configuration of the property",
+    "kind": "choice",
+    "section": "About the home you want to buy or build",
+    "options": [
+     "1 RK",
+     "1 BHK",
+     "2 BHK",
+     "3 BHK",
+     "4 BHK or more",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "areaSqft",
+    "label": "Area of the property (sq. ft.)",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "areaType",
+    "label": "Is that area carpet or built-up?",
+    "kind": "choice",
+    "section": "About the home you want to buy or build",
+    "options": [
+     "Carpet",
+     "Built-up"
+    ],
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "buildingName",
+    "label": "Name of the building",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "totalFloors",
+    "label": "Total floors in the building or tower",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "flatFloor",
+    "label": "On which floor is the flat?",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    }
+   },
+   {
+    "key": "tokenPaid",
+    "label": "Token amount paid",
+    "kind": "amount",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "homeLoanType",
+     "values": [
+      "Home Loan",
+      "NRI Home Loan",
+      "Resale Property Home Loan"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "presentOwner",
+    "label": "Present owner(s) of the property",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "purpose",
+     "values": [
+      "Resale property"
+     ]
+    }
+   },
+   {
+    "key": "possessionDate",
+    "label": "Expected possession date (month and year)",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "purpose",
+     "values": [
+      "Under-construction property (builder purchase)"
+     ]
+    }
+   },
+   {
+    "key": "constructionDone",
+    "label": "Construction completed up to (floor, stage or %)",
+    "kind": "text",
+    "section": "About the home you want to buy or build",
+    "showWhen": {
+     "key": "purpose",
+     "values": [
+      "Under-construction property (builder purchase)"
+     ]
+    }
+   },
+   {
     "key": "titleName",
     "label": "In whose name will the property be bought?",
     "kind": "choice",
@@ -414,6 +561,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "tenure",
     "label": "Loan tenure required",
     "kind": "text",
@@ -510,6 +670,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -575,6 +816,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -933,6 +1222,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "country",
     "label": "Country you live and work in",
     "kind": "text",
@@ -1209,6 +1556,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -1415,6 +2092,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -1442,6 +2179,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -1506,6 +2457,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -1544,6 +2720,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -1555,6 +2889,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -1736,6 +3081,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "odSanctioned",
@@ -2055,6 +3413,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -2124,6 +3563,62 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed",
+      "Partnership",
+      "Pvt Ltd Co"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -2494,6 +3989,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -2699,6 +4252,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Your approximate CIBIL score",
     "kind": "text",
     "section": "Your existing loans and credit"
+   },
+   {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
    },
    {
     "key": "creditConcern",
@@ -2907,6 +4790,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -2934,6 +4877,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -2998,6 +5155,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -3036,6 +5418,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -3047,6 +5587,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -3211,6 +5762,22 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "About the property you would offer as security"
    },
    {
+    "key": "areaSqft",
+    "label": "Area of the property (sq. ft.)",
+    "kind": "text",
+    "section": "About the property you would offer as security"
+   },
+   {
+    "key": "areaType",
+    "label": "Is that area carpet or built-up?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Carpet",
+     "Built-up"
+    ]
+   },
+   {
     "key": "propertyValue",
     "label": "Estimated market value of the property",
     "kind": "amount",
@@ -3359,6 +5926,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "tenure",
     "label": "Loan tenure required",
     "kind": "text",
@@ -3467,6 +6047,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -3532,6 +6193,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantCategory",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -3877,6 +6586,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "annualProfit",
     "label": "Net profit as per ITR (last financial year)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
     "kind": "amount",
     "section": "Your work and income",
     "showWhen": {
@@ -4166,6 +6933,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -4372,6 +7469,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -4399,6 +7556,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -4463,6 +7834,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -4474,6 +8070,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -4642,6 +8249,22 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "About the property you would offer as security"
    },
    {
+    "key": "areaSqft",
+    "label": "Area of the property (sq. ft.)",
+    "kind": "text",
+    "section": "About the property you would offer as security"
+   },
+   {
+    "key": "areaType",
+    "label": "Is that area carpet or built-up?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Carpet",
+     "Built-up"
+    ]
+   },
+   {
     "key": "propertyValue",
     "label": "Estimated market value of the property",
     "kind": "amount",
@@ -4790,6 +8413,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "tenure",
     "label": "Loan tenure required",
     "kind": "text",
@@ -4875,6 +8511,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -4940,6 +8657,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -5298,6 +9063,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -5503,6 +9326,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Your approximate CIBIL score",
     "kind": "text",
     "section": "Your existing loans and credit"
+   },
+   {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
    },
    {
     "key": "creditConcern",
@@ -5711,6 +9864,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -5738,6 +9951,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -5802,6 +10229,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -5813,6 +10465,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -6047,6 +10710,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "tenure",
@@ -6348,6 +11024,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -6554,6 +11560,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -6581,6 +11647,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -6645,6 +11925,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -6656,6 +12161,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -6820,6 +12336,22 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "About the property you would offer as security"
    },
    {
+    "key": "areaSqft",
+    "label": "Area of the property (sq. ft.)",
+    "kind": "text",
+    "section": "About the property you would offer as security"
+   },
+   {
+    "key": "areaType",
+    "label": "Is that area carpet or built-up?",
+    "kind": "choice",
+    "section": "About the property you would offer as security",
+    "options": [
+     "Carpet",
+     "Built-up"
+    ]
+   },
+   {
     "key": "propertyValue",
     "label": "Estimated market value of the property",
     "kind": "amount",
@@ -6949,6 +12481,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "requirement",
@@ -7179,6 +12724,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -7244,6 +12870,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -7602,6 +13276,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -7807,6 +13539,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Your approximate CIBIL score",
     "kind": "text",
     "section": "Your existing loans and credit"
+   },
+   {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
    },
    {
     "key": "creditConcern",
@@ -8015,6 +14077,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -8042,6 +14164,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -8106,6 +14442,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -8117,6 +14678,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -8309,6 +14881,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "projectCost",
@@ -8773,6 +15358,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -8979,6 +15894,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -9006,6 +15981,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -9070,6 +16259,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -9106,6 +16520,175 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
+   },
+   {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -9248,6 +16831,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "applicantType",
     "label": "Type of income (salaried or self-employed)",
     "kind": "choice",
@@ -9326,6 +16922,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -9391,6 +17068,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -9749,6 +17474,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -10014,6 +17797,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -10220,6 +18333,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -10247,6 +18420,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -10311,6 +18698,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -10349,10 +18961,179 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "employerName",
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -10460,6 +19241,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "applicantType",
     "label": "Type of income (salaried or self-employed)",
     "kind": "choice",
@@ -10538,6 +19332,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -10603,6 +19478,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -10948,6 +19871,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "annualProfit",
     "label": "Net profit as per ITR (last financial year)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
     "kind": "amount",
     "section": "Your work and income",
     "showWhen": {
@@ -11248,6 +20229,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -11275,6 +20316,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -11339,6 +20594,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -11377,10 +20857,179 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "employerName",
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -11535,6 +21184,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "gstRegistered",
@@ -11860,6 +21522,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -12066,6 +22058,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -12093,6 +22145,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -12157,6 +22423,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -12195,6 +22686,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -12206,6 +22855,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -12365,6 +23025,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "gstRegistered",
@@ -12707,6 +23380,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -12913,6 +23916,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -12940,6 +24003,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -13004,6 +24281,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -13042,10 +24544,179 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "employerName",
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -13231,6 +24902,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "structure",
@@ -13579,6 +25263,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -13785,6 +25799,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -13812,6 +25886,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -13876,6 +26164,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -13914,6 +26427,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -13925,6 +26596,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -14197,6 +26879,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "constitution",
@@ -14526,6 +27221,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -14732,6 +27757,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -14759,6 +27844,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -14823,6 +28122,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -14861,6 +28385,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -14872,6 +28554,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -15025,6 +28718,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "gapCause",
@@ -15385,6 +29091,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -15591,6 +29627,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -15618,6 +29714,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -15682,6 +29992,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -15720,6 +30255,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -15731,6 +30424,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -15873,6 +30577,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "avgStock",
@@ -16279,6 +30996,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -16485,6 +31532,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -16512,6 +31619,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -16576,6 +31897,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -16614,6 +32160,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -16625,6 +32329,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -16761,6 +32476,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "securityKind",
@@ -17004,6 +32732,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -17069,6 +32878,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -17427,6 +33284,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -17632,6 +33547,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Your approximate CIBIL score",
     "kind": "text",
     "section": "Your existing loans and credit"
+   },
+   {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
    },
    {
     "key": "creditConcern",
@@ -17840,6 +34085,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -17867,6 +34172,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -17931,6 +34450,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -17969,6 +34713,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -17980,6 +34882,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -18181,6 +35094,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "margin",
@@ -18543,6 +35469,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -18749,6 +36005,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -18776,6 +36092,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -18840,6 +36370,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -18878,6 +36633,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -18889,6 +36802,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -19061,6 +36985,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "hasLcLimit",
@@ -19429,6 +37366,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -19635,6 +37902,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -19662,6 +37989,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -19726,6 +38267,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -19764,6 +38530,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -19775,6 +38699,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -19921,6 +38856,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "invoiceVolume",
@@ -20308,6 +39256,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -20514,6 +39792,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -20541,6 +39879,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -20605,6 +40157,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -20643,6 +40420,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -20654,6 +40589,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -20785,6 +40731,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "primaryBank",
     "label": "Name of your main bank",
     "kind": "text",
@@ -20870,6 +40829,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -20935,6 +40975,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -21280,6 +41368,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "annualProfit",
     "label": "Net profit as per ITR (last financial year)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
     "kind": "amount",
     "section": "Your work and income",
     "showWhen": {
@@ -21649,6 +41795,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -21855,6 +42331,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -21882,6 +42418,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -21946,6 +42696,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -21984,6 +42959,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -21995,6 +43128,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -22208,6 +43352,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "totalCost",
     "label": "Total cost of the course, including living expenses",
     "kind": "amount",
@@ -22382,6 +43539,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -22414,6 +43796,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "More about your finances",
     "showWhen": {
      "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
      "values": [
       "Yes"
      ]
@@ -22516,6 +44056,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -22744,6 +44295,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "annualTurnover",
@@ -23151,6 +44715,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -23357,6 +45251,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -23384,6 +45338,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -23448,6 +45616,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -23484,6 +45877,175 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
+   },
+   {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -23636,6 +46198,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "applicantType",
     "label": "Type of income (salaried or self-employed)",
     "kind": "choice",
@@ -23714,6 +46289,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -23779,6 +46435,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -24137,6 +46841,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -24379,6 +47141,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -24585,6 +47677,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -24612,6 +47764,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -24676,6 +48042,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -24714,6 +48305,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -24725,6 +48474,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -24898,6 +48658,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "applicantType",
     "label": "Type of income (salaried or self-employed)",
     "kind": "choice",
@@ -24976,6 +48749,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -25041,6 +48895,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -25399,6 +49301,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -25641,6 +49601,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -25847,6 +50137,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -25874,6 +50224,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -25938,6 +50502,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -25976,6 +50765,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -25987,6 +50934,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -26211,6 +51169,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
+   },
+   {
     "key": "purpose",
     "label": "What is the money for?",
     "kind": "choice",
@@ -26332,6 +51303,87 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "grossSalary",
+    "label": "Monthly gross salary",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "workingSince",
+    "label": "Working with the current company since (month and year)",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousEmployer",
+    "label": "Previous company, if under 2 years in the current one",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "previousPeriod",
+    "label": "Period worked in the previous company",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "relievingLetter",
+    "label": "Do you have the relieving or experience letter?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
+    "key": "form16",
+    "label": "Do you have Form 16?",
+    "kind": "choice",
+    "section": "Your work and income",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Salaried"
+     ]
+    }
+   },
+   {
     "key": "salaryMode",
     "label": "How is the salary paid?",
     "kind": "choice",
@@ -26397,6 +51449,54 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "businessType",
     "label": "What the business or profession does, in a few words",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "officeLocation",
+    "label": "Business or office location",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "factoryLocation",
+    "label": "Factory or unit location, if any",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "staffCount",
+    "label": "Number of staff or workers",
+    "kind": "text",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "applicantType",
+     "values": [
+      "Self-Employed"
+     ]
+    }
+   },
+   {
+    "key": "businessBanks",
+    "label": "Business bank accounts (current, CC or OD) and how many",
     "kind": "text",
     "section": "Your work and income",
     "showWhen": {
@@ -26755,6 +51855,64 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "allowZero": true
    },
    {
+    "key": "previousTurnover",
+    "label": "Turnover of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "previousProfit",
+    "label": "Net profit of the year before (as per ITR)",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    }
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "bankInterest",
+    "label": "Bank interest paid, as shown in the latest ITR",
+    "kind": "amount",
+    "section": "Your work and income",
+    "showWhen": {
+     "key": "itrYears",
+     "values": [
+      "1 year",
+      "2 years",
+      "3 years or more"
+     ]
+    },
+    "allowZero": true
+   },
+   {
     "key": "otherIncome",
     "label": "Other regular monthly income (rent, interest, etc.)",
     "kind": "amount",
@@ -26960,6 +52118,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Your approximate CIBIL score",
     "kind": "text",
     "section": "Your existing loans and credit"
+   },
+   {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
    },
    {
     "key": "creditConcern",
@@ -27168,6 +52656,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -27195,6 +52743,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -27259,6 +53021,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -27297,6 +53284,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -27308,6 +53453,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -27494,6 +53650,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "constitution",
@@ -27830,6 +53999,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -28036,6 +54535,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -28063,6 +54622,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -28127,6 +54900,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -28165,6 +55163,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -28176,6 +55332,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -28361,6 +55528,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "purpose",
@@ -28629,6 +55809,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -28835,6 +56345,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -28862,6 +56432,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -28926,6 +56710,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -28964,6 +56973,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -28975,6 +57142,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -29153,6 +57331,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "receipts",
@@ -29470,6 +57661,336 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your existing loans and credit"
    },
    {
+    "key": "hasLoan3",
+    "label": "Is there a third running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Bank",
+    "label": "Loan 3: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Type",
+    "label": "Loan 3: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Original",
+    "label": "Loan 3: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Outstanding",
+    "label": "Loan 3: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Emi",
+    "label": "Loan 3: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan3Roi",
+    "label": "Loan 3: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan3Left",
+    "label": "Loan 3: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan4",
+    "label": "Is there a fourth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Bank",
+    "label": "Loan 4: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Type",
+    "label": "Loan 4: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Original",
+    "label": "Loan 4: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Outstanding",
+    "label": "Loan 4: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Emi",
+    "label": "Loan 4: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan4Roi",
+    "label": "Loan 4: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan4Left",
+    "label": "Loan 4: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasLoan5",
+    "label": "Is there a fifth running loan?",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasLoan4",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Bank",
+    "label": "Loan 5: bank or NBFC",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Type",
+    "label": "Loan 5: type of loan",
+    "kind": "choice",
+    "section": "Your existing loans and credit",
+    "options": [
+     "Home Loan",
+     "Loan Against Property",
+     "Business Loan",
+     "Personal Loan",
+     "Vehicle Loan",
+     "Overdraft or Cash Credit",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Original",
+    "label": "Loan 5: original sanctioned amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Outstanding",
+    "label": "Loan 5: present outstanding amount",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Emi",
+    "label": "Loan 5: monthly EMI",
+    "kind": "amount",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "loan5Roi",
+    "label": "Loan 5: rate of interest (%)",
+    "kind": "percent",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "loan5Left",
+    "label": "Loan 5: balance tenure, and the date it started",
+    "kind": "text",
+    "section": "Your existing loans and credit",
+    "showWhen": {
+     "key": "hasLoan5",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "creditConcern",
     "label": "Is there anything on your credit report that worries you?",
     "kind": "choice",
@@ -29676,6 +58197,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -29703,6 +58284,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -29767,6 +58562,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -29805,6 +58825,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -29816,6 +58994,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
@@ -29974,6 +59163,19 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
+   },
+   {
+    "key": "expectedRate",
+    "label": "The interest rate you expect (%)",
+    "kind": "percent",
+    "section": "Your loan requirement",
+    "help": "Leave blank if you have no figure in mind."
+   },
+   {
+    "key": "endUse",
+    "label": "A line about what the money is for",
+    "kind": "text",
+    "section": "Your loan requirement"
    },
    {
     "key": "annualTurnover",
@@ -30274,6 +59476,66 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "coApplicantAge",
+    "label": "Co-applicant's age (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantCompany",
+    "label": "Co-applicant's company, or business name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantDesignation",
+    "label": "Co-applicant's designation, if salaried",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantSince",
+    "label": "Working, or in business, since (month and year)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicantGross",
+    "label": "Co-applicant's monthly gross salary, if salaried",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "coApplicantIncome",
     "label": "Co-applicant's monthly income (take-home salary, or business income)",
     "kind": "amount",
@@ -30301,6 +59563,220 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Runs a business",
       "Practises a profession",
       "Retired, with a pension"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant2",
+    "label": "Is there a second co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "coApplicant",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Name",
+    "label": "Second co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Relation",
+    "label": "Relationship of the second co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Age",
+    "label": "Age of the second co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Work",
+    "label": "Occupation of the second co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Company",
+    "label": "Company, or business name of the second co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant2Income",
+    "label": "Monthly income of the second co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    },
+    "allowZero": true
+   },
+   {
+    "key": "hasCoApplicant3",
+    "label": "Is there a third co-applicant or earning member?",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Name",
+    "label": "Third co-applicant's full name",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Relation",
+    "label": "Relationship of the third co-applicant with you",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Spouse",
+     "Father",
+     "Mother",
+     "Brother",
+     "Sister",
+     "Son",
+     "Daughter",
+     "Business partner",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Age",
+    "label": "Age of the third co-applicant (years)",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Work",
+    "label": "Occupation of the third co-applicant",
+    "kind": "choice",
+    "section": "Anyone applying with you?",
+    "options": [
+     "Salaried",
+     "Runs a business",
+     "Practises a profession",
+     "Retired, with a pension",
+     "Not earning"
+    ],
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Company",
+    "label": "Company, or business name of the third co-applicant",
+    "kind": "text",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "coApplicant3Income",
+    "label": "Monthly income of the third co-applicant",
+    "kind": "amount",
+    "section": "Anyone applying with you?",
+    "showWhen": {
+     "key": "hasCoApplicant3",
+     "values": [
+      "Yes"
      ]
     },
     "allowZero": true
@@ -30365,6 +59841,231 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "otherPropertyOwner",
+    "label": "In whose name is that property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherPropertyValue",
+    "label": "Approximate market value of that property",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty2",
+    "label": "Do you own a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "ownsOtherProperty",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Type",
+    "label": "Property 2: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Location",
+    "label": "Property 2: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Use",
+    "label": "Property 2: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Owner",
+    "label": "Property 2: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty2Value",
+    "label": "Property 2: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasOtherProperty3",
+    "label": "Do you own a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Type",
+    "label": "Property 3: type",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Residential flat",
+     "Shop",
+     "Office",
+     "Commercial",
+     "Industrial",
+     "Plot or land",
+     "Other"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Location",
+    "label": "Property 3: location",
+    "kind": "text",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Use",
+    "label": "Property 3: present use",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "I live in it",
+     "It is rented out",
+     "It is empty"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Owner",
+    "label": "Property 3: in whose name",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Self",
+     "Spouse",
+     "Jointly with family",
+     "Parent or family member",
+     "My firm or company"
+    ],
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "otherProperty3Value",
+    "label": "Property 3: approximate market value",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasOtherProperty3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "hasRentalIncome",
     "label": "Do you receive any rent?",
     "kind": "choice",
@@ -30403,6 +60104,164 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     }
    },
    {
+    "key": "rentalMode",
+    "label": "How is that rent received?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rentalAgreement",
+    "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental2",
+    "label": "Is there rent from a second property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRentalIncome",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Monthly",
+    "label": "Rent 2: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Mode",
+    "label": "Rent 2: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental2Agreement",
+    "label": "Rent 2: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "hasRental3",
+    "label": "Is there rent from a third property?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental2",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Monthly",
+    "label": "Rent 3: received every month",
+    "kind": "amount",
+    "section": "More about your finances",
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Mode",
+    "label": "Rent 3: how it is received",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Bank transfer",
+     "Cheque",
+     "Cash",
+     "Part in cash"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
+    "key": "rental3Agreement",
+    "label": "Rent 3: is there a rent agreement?",
+    "kind": "choice",
+    "section": "More about your finances",
+    "options": [
+     "Yes",
+     "No"
+    ],
+    "showWhen": {
+     "key": "hasRental3",
+     "values": [
+      "Yes"
+     ]
+    }
+   },
+   {
     "key": "age",
     "label": "Your age (years)",
     "kind": "text",
@@ -30414,6 +60273,17 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Name of employer or business",
     "kind": "text",
     "section": "A few last details"
+   },
+   {
+    "key": "consent",
+    "label": "Do you confirm the details and consent to sharing and a credit check?",
+    "kind": "choice",
+    "section": "A few last details",
+    "options": [
+     "Yes, I confirm and consent",
+     "No"
+    ],
+    "help": "The details given are true, and may be shared with banks and NBFCs, who may check the credit report."
    },
    {
     "key": "callTime",
