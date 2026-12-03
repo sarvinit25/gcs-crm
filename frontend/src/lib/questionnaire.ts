@@ -41,7 +41,7 @@ export const TABLES: TableDef[] = [
       { key: "profile", label: "Income profile", kind: "choice", options: ["Salaried", "Proprietor", "Partner", "Director", "Professional", "Other"] },
       { key: "company", label: "Company or business name", kind: "text" },
       { key: "desig", label: "Designation (if salaried)", kind: "text" },
-      { key: "since", label: "Working since or business vintage (month and year)", kind: "month" },
+      { key: "since", label: "Working since or business vintage", kind: "month" },
       { key: "gross", label: "Gross monthly salary (₹)", kind: "amount" },
       { key: "net", label: "Net monthly salary (₹)", kind: "amount" },
       { key: "to", label: "Annual turnover (₹) (if self-employed)", kind: "amount" },
