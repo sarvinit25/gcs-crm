@@ -240,7 +240,6 @@ export function questionShows(q: QDef, v: Record<string, string>): boolean {
     case "9.2": case "9.3": return is(v, "9.1", "Yes");
     case "10.3": case "10.4": return is(v, "10.2", "Yes");
     case "11.2": case "11.3": case "11.4": return is(v, "11.1", "Yes");
-    case "13.2": case "13.3": return is(v, "13.1", "Yes");
     default: return true;
   }
 }

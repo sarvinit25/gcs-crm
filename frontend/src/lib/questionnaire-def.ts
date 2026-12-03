@@ -2285,39 +2285,5 @@ export const SEGMENTS: SegDef[] = [
     "sub": "12AB"
    }
   ]
- },
- {
-  "no": 13,
-  "title": "Declaration and consent",
-  "subs": [],
-  "qs": [
-   {
-    "no": "13.1",
-    "label": "Customer has confirmed the details are true and consented to sharing them with banks and NBFCs and to a credit report check?",
-    "type": "yesno"
-   },
-   {
-    "no": "13.2",
-    "label": "Date of consent",
-    "type": "month"
-   },
-   {
-    "no": "13.3",
-    "label": "How the consent was given",
-    "type": "choice",
-    "options": [
-     "Website enquiry form",
-     "Website second form",
-     "Application form",
-     "CAM form",
-     "In person",
-     "Phone call",
-     "Email",
-     "WhatsApp",
-     "Recorded by staff",
-     "Other"
-    ]
-   }
-  ]
  }
 ];

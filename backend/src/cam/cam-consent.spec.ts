@@ -19,8 +19,8 @@ describe("consent on the CAM", () => {
     expect(sectionsFor("HOME", true).find((s) => s.id === "consent")!.fields.map((f) => f.key)).toEqual(["given"]);
     expect(sectionsFor("HOME").find((s) => s.id === "consent")!.fields.map((f) => f.key)).toEqual(["given", "date", "how"]);
   });
-  it("fills section 13 of the questionnaire", () => {
-    expect(questionnaireFromAnswers([tick]).v).toEqual({ "13.1": "Yes", "13.2": "2026-12-04", "13.3": "Website enquiry form" });
+  it("stays out of the questionnaire", () => {
+    expect(questionnaireFromAnswers([tick]).v).toEqual({});
     expect(otherAnswers([tick])).toEqual([]);
   });
 });

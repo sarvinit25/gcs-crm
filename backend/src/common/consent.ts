@@ -1,9 +1,8 @@
 // The customer's consent to share their details with banks and NBFCs and to check their credit report: whether it was
-// given, when, and on which form. Read from one place so the lead page, the questionnaire and the CAM always agree.
+// given, when, and on which form. Read from one place so the lead page and the CAM always agree.
 // "Consent to be contacted" (WhatsApp) is not this consent and is never counted.
 
 import { slug } from "../leads/lead-answers";
-import { sanitiseQuestionnaire } from "../leads/questionnaire-data";
 
 export const CONSENT_LABEL = "Consent to share details and check credit report";
 /** The question as the website's second form words it. */
@@ -46,14 +45,6 @@ export function consentFrom(rows: ConsentRow[]): Consent | null {
     if (!latest || at >= latest.at) latest = { given, date: istDay(when), how, at };
   }
   return latest ? { given: latest.given, date: latest.date, how: latest.how } : null;
-}
-
-/** What staff saved on the questionnaire (section 13) wins; otherwise what the customer's forms say. */
-export function consentOf(rows: ConsentRow[], questionnaire?: unknown): Consent | null {
-  const v = sanitiseQuestionnaire(questionnaire).v;
-  const given = v["13.1"];
-  if (given === "Yes" || given === "No") return { given, date: v["13.2"] || null, how: v["13.3"] || null };
-  return consentFrom(rows);
 }
 
 type AnswerStore = { leadAnswer: { upsert(args: unknown): Promise<unknown> } };

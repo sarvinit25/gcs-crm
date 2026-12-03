@@ -1,7 +1,7 @@
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
 import { camFromFollowUp } from "./cam-from-followup";
-import { consentOf, istDay, recordConsent } from "../common/consent";
+import { consentFrom, istDay, recordConsent } from "../common/consent";
 import { prefillFromQuestionnaire } from "./cam-from-questionnaire";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
@@ -91,7 +91,7 @@ export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?
       totalExperience: l.experienceYears ? Number(l.experienceYears) : null,
     },
   };
-  const consent = consentOf(l.answers ?? [], l.questionnaire);
+  const consent = consentFrom(l.answers ?? []);
   if (consent) own.consent = { ...consent };
   // The lead's own details win; then what staff took on the call, then what the customer said in a form, then in a chat.
   const customer = withPrefill(prefillFromAnswers(l.answers ?? []), camFromFollowUp(l.loanProduct?.slug, l.answers ?? []));
@@ -326,7 +326,7 @@ export class CamService {
     const b = (body && typeof body === "object" ? body : {}) as { family?: unknown; data?: unknown };
     const stored = (c.data ?? {}) as CamData;
     let next = mergePatch(stored, b.data, this.allSections());
-    const live = consentOf(lead.answers ?? [], lead.questionnaire);
+    const live = consentFrom(lead.answers ?? []);
     if (live && next.consent && next.consent.given === live.given && (next.consent.date ?? null) === live.date && (next.consent.how ?? null) === live.how) delete next.consent;
     if (typeof b.family === "string" && (FAMILIES as string[]).includes(b.family)) next = { ...next, _meta: { ...(next._meta ?? {}), family: b.family } };
     await this.prisma.camCase.update({ where: { id: c.id }, data: { data: next as Prisma.InputJsonValue, updatedByName: user.name } });

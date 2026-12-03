@@ -9,7 +9,7 @@ import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
-import { consentOf } from "../common/consent";
+import { consentFrom } from "../common/consent";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -938,7 +938,7 @@ export class LeadsService implements OnApplicationBootstrap {
       files: files.map((f) => ({ ...f, category: classifyDocument(f.fileName, f.caption) })),
       missingForMeeting: missingForMeeting(lead),
       // the customer's consent to share their details and check their credit report: given or not, when, and where
-      consent: consentOf(lead.answers, lead.questionnaire),
+      consent: consentFrom(lead.answers),
       whatsappChat: whatsAppConversations?.[0] ?? null,
       // shown only for leads the WhatsApp assistant collected answers on
       teamSummary: lead.answers.some((a) => a.stage === "whatsapp")

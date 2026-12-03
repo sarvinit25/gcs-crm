@@ -1,4 +1,4 @@
-import { CONSENT_LABEL, SECOND_FORM_CONSENT, consentFrom, consentOf, isConsentRow } from "./consent";
+import { CONSENT_LABEL, SECOND_FORM_CONSENT, consentFrom, isConsentRow } from "./consent";
 
 const row = (label: string, value: string, stage?: string, updatedAt?: string) => ({ label, value, stage, updatedAt });
 const TICK = "yes (wording consent-2026-11-v1, 2026-12-03T20:00:00.000Z)";
@@ -16,14 +16,5 @@ describe("consentFrom", () => {
   it("never counts consent to be contacted", () => {
     expect(consentFrom([row("Consent to be contacted", "Given on WhatsApp by continuing the chat"), row("Agreed to answer more questions", "Yes"), row("Consent given", "yes")])).toBeNull();
     expect(isConsentRow(row("Consent to be contacted", "Yes"))).toBe(false);
-  });
-});
-
-describe("consentOf", () => {
-  it("lets what staff saved on the questionnaire win", () => {
-    const rows = [row("Consent given", TICK)];
-    expect(consentOf(rows, { v: { "13.1": "No", "13.2": "2026-12-07", "13.3": "In person" } })).toEqual({ given: "No", date: "2026-12-07", how: "In person" });
-    expect(consentOf(rows, { v: {} })?.given).toBe("Yes");
-    expect(consentOf([], null)).toBeNull();
   });
 });
