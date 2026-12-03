@@ -6,17 +6,12 @@ import type { RawBodyRequest } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Role } from "@prisma/client";
 import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
-import { PrismaService } from "../prisma/prisma.service";
-import { SettingsService } from "../settings/settings.service";
 import { ChatInsightService } from "./chat-insight.service";
 import { ConversationsService } from "./conversations.service";
 import { InboundService } from "./inbound.service";
-import { TemplatesService } from "./templates.service";
 import { BriefsService } from "./briefs.service";
-import { ProviderError, WHATSAPP_PROVIDER, type WhatsAppProvider } from "./whatsapp.provider";
+import { WHATSAPP_PROVIDER, type WhatsAppProvider } from "./whatsapp.provider";
 import { Inject } from "@nestjs/common";
-import { TRIGGERS, examplesFor, orderedValues } from "./templates.util";
-import { toWaId, contactKey } from "./phone";
 
 // ── Meta's webhook (public; every call is signature-checked) ─────────────────
 
@@ -129,25 +124,7 @@ export class ConversationsController {
   }
 }
 
-// ── Templates (admin) ────────────────────────────────────────────────────────
-
-/** Only the list is left: the WhatsApp setup page uses it for the test message. Managing templates and the log screens were removed. */
-@Controller("notifications/templates")
-@Roles(Role.ADMIN)
-export class TemplatesController {
-  constructor(private templates: TemplatesService) {}
-
-  @Get() list() {
-    return this.templates.list();
-  }
-}
-
 // ── Setup (admin) ────────────────────────────────────────────────────────────
-
-class TestDto {
-  @IsString() @Length(6, 20) to: string;
-  @IsString() templateId: string;
-}
 
 class BriefDto {
   @IsIn(["morning", "evening"]) kind: "morning" | "evening";
@@ -157,18 +134,13 @@ class BriefDto {
 @Roles(Role.ADMIN)
 export class WhatsAppSetupController {
   constructor(
-    private prisma: PrismaService,
-    private settings: SettingsService,
     private briefs: BriefsService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
   ) {}
 
   @Get("status")
   async status() {
-    const [connection, templates] = await Promise.all([
-      this.provider.connection(),
-      this.prisma.notificationTemplate.groupBy({ by: ["metaStatus"], orderBy: { metaStatus: "asc" }, _count: { _all: true } }),
-    ]);
+    const connection = await this.provider.connection();
     const has = (key: string) => Boolean(process.env[key]?.trim());
     return {
       connection,
@@ -181,29 +153,7 @@ export class WhatsAppSetupController {
         verifyToken: has("WHATSAPP_VERIFY_TOKEN"),
       },
       webhookPath: "/crm/api/public/whatsapp/webhook",
-      templates: Object.fromEntries(templates.map((t) => [t.metaStatus, t._count._all])),
-      requiresApproval: this.provider.requiresApproval,
     };
-  }
-
-  /** Sends one template to a number, to prove the connection works end to end. */
-  @Post("test")
-  async test(@Body() dto: TestDto) {
-    const template = await this.prisma.notificationTemplate.findUnique({ where: { id: dto.templateId } });
-    if (!template) throw new BadRequestException("Choose a template");
-    if (this.provider.requiresApproval && template.metaStatus !== "APPROVED") {
-      throw new BadRequestException("That template hasn't been approved by Meta yet, so WhatsApp won't deliver it");
-    }
-    const info = TRIGGERS[template.trigger];
-    const values = Object.fromEntries(info.variables.map((v) => [v.key, v.example]));
-    values.company = this.settings.get<string>("org.name") || values.company;
-    try {
-      await this.provider.sendTemplate(toWaId(contactKey(dto.to)), template.code, template.language, orderedValues(template.body, values));
-    } catch (err) {
-      if (err instanceof ProviderError) throw new BadRequestException(err.message);
-      throw err;
-    }
-    return { sent: true, examples: examplesFor(template.body, template.trigger) };
   }
 
   @Post("briefs")

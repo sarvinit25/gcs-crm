@@ -17,7 +17,6 @@ import { NotificationEngine } from "./notification-engine.service";
 import { TemplatesService } from "./templates.service";
 import {
   ConversationsController,
-  TemplatesController,
   WhatsAppSetupController,
   WhatsAppWebhookController,
 } from "./whatsapp.controller";
@@ -28,7 +27,6 @@ import { WHATSAPP_PROVIDER, createWhatsAppProvider } from "./whatsapp.provider";
   controllers: [
     WhatsAppWebhookController,
     ConversationsController,
-    TemplatesController,
       WhatsAppSetupController,
   ],
   providers: [

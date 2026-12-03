@@ -16,7 +16,7 @@ const minutesOf = (hhmm: string) => {
   return h * 60 + m;
 };
 
-/** The morning and evening summaries sent to the admin's phone. */
+/** The morning and evening summaries emailed to the admins. */
 @Injectable()
 export class BriefsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger("Briefs");
@@ -38,12 +38,12 @@ export class BriefsService implements OnModuleInit, OnModuleDestroy {
     if (this.timer) clearInterval(this.timer);
   }
 
-  /** Who gets a brief: the numbers listed in setup, or every active admin who has a phone. */
+  /** Who gets a brief: the addresses listed in setup, or every active admin. */
   private async recipients() {
-    const listed = this.settings.get<string[]>("whatsapp.briefRecipients").map((p) => p.trim()).filter(Boolean);
-    if (listed.length) return listed.map((phone) => ({ phone, name: null as string | null }));
-    const admins = await this.prisma.user.findMany({ where: { role: Role.ADMIN, active: true, phone: { not: null } }, select: { name: true, phone: true } });
-    return admins.map((a) => ({ phone: a.phone, name: a.name }));
+    const listed = this.settings.get<string[]>("whatsapp.briefRecipients").map((e) => e.trim()).filter((e) => e.includes("@"));
+    if (listed.length) return listed.map((email) => ({ email, name: null as string | null }));
+    const admins = await this.prisma.user.findMany({ where: { role: Role.ADMIN, active: true }, select: { name: true, email: true } });
+    return admins.map((a) => ({ email: a.email, name: a.name }));
   }
 
   private async values(kind: "morning" | "evening", now: Date): Promise<Record<string, string>> {
