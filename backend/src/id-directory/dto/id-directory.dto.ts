@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { IsEnum, IsInt, IsOptional, IsString, Length, Max, Min } from "class-validator";
 
-export const DIRECTORY_TYPES = ["leads", "applications", "partners"] as const;
+export const DIRECTORY_TYPES = ["leads", "applications", "partners", "staff"] as const;
 export type DirectoryType = (typeof DIRECTORY_TYPES)[number];
 
 export class DirectoryQuery {

@@ -4,6 +4,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService, diff } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { CreateLoanTypeDto, UpdateLoanTypeDto } from "./dto/loan-type.dto";
+import { slug } from "../leads/lead-answers";
 
 const clean = (v?: string | null, max = 200) => {
   const t = (v ?? "").trim();
@@ -100,6 +101,7 @@ export class LoanTypesService {
           ...(dto.active !== undefined && { active: dto.active }),
         },
       });
+      if (row.name !== before.name) await this.carryRename(id, before.name, row.name);
       await this.audit.record({
         actor,
         action: AuditAction.UPDATE,
@@ -112,6 +114,24 @@ export class LoanTypesService {
       return row;
     } catch (e) {
       throw this.conflict(e);
+    }
+  }
+
+  /**
+   * Leads keep a copy of the loan type's name (each loan they asked for, and its "Loan wanted" line in the answers). A rename
+   * is carried to those copies so the old name does not linger on leads. A lead that already has a line under the new name keeps both.
+   */
+  private async carryRename(id: string, from: string, to: string) {
+    const reqs = await this.prisma.leadRequirement.findMany({ where: { loanProductId: id }, select: { id: true, leadId: true } });
+    for (const r of reqs) {
+      try {
+        await this.prisma.leadRequirement.update({ where: { id: r.id }, data: { productName: to.slice(0, 80) } });
+        const oldLabel = `Loan wanted: ${from}`.slice(0, 80);
+        const newLabel = `Loan wanted: ${to}`.slice(0, 80);
+        await this.prisma.leadAnswer.updateMany({ where: { leadId: r.leadId, key: slug(oldLabel) }, data: { key: slug(newLabel), label: newLabel } });
+      } catch {
+        /* the lead already has a line under the new name; leave this one as it is */
+      }
     }
   }
 

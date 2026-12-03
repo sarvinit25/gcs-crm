@@ -10,10 +10,10 @@ import { PageHeader } from "../components/app-shell";
 import { ApplicationStatusBadge, LeadStatusBadge } from "../components/status-badge";
 import { TableSkeleton } from "../components/skeleton";
 
-type Kind = "applications" | "leads" | "partners";
+type Kind = "applications" | "leads" | "partners" | "staff";
 
 type Row = {
-  kind: "lead" | "application" | "partner";
+  kind: "lead" | "application" | "partner" | "staff";
   id: string;
   gcsId: string;
   name: string;
@@ -25,10 +25,11 @@ type Row = {
   createdAt: string;
 };
 
-const TABS: { kind: Kind; label: string; hint: string; countKey: "applications" | "leads" | "partners" }[] = [
+const TABS: { kind: Kind; label: string; hint: string; countKey: "applications" | "leads" | "partners" | "staff" }[] = [
   { kind: "applications", label: "Clients", hint: "Application numbers and the codes clients track with", countKey: "applications" },
   { kind: "leads", label: "Leads", hint: "Every enquiry, by lead number", countKey: "leads" },
   { kind: "partners", label: "Partners", hint: "Sourcing partner codes", countKey: "partners" },
+  { kind: "staff", label: "Staff", hint: "Employee codes, the same people as the Team page", countKey: "staff" },
 ];
 
 /** A small button that copies a value and says so for a moment. */
@@ -104,8 +105,14 @@ function OpenLink({ row }: { row: Row }) {
         Open
       </Link>
     );
+  if (row.kind === "staff")
+    return (
+      <Link to="/team" hash={`row-${row.id}`} className={cls}>
+        Open
+      </Link>
+    );
   return (
-    <Link to="/partners" className={cls}>
+    <Link to="/partners" hash={`row-${row.id}`} className={cls}>
       Open
     </Link>
   );
@@ -137,7 +144,7 @@ export function IdDirectoryPage() {
     <>
       <PageHeader
         title="GCS IDs"
-        subtitle="Every client file, lead and partner reference in one place. Visible to the main admin only."
+        subtitle="Every client file, lead, partner and staff reference in one place. Visible to the main admin only."
       />
 
       <div className="px-6 py-5">
@@ -174,7 +181,9 @@ export function IdDirectoryPage() {
                   ? "GCS number, access code, name or phone"
                   : kind === "leads"
                     ? "Lead number, name or phone"
-                    : "Partner code, name, firm or phone"
+                    : kind === "staff"
+                      ? "Employee code, name, phone or email"
+                      : "Partner code, name, firm or phone"
               }
               className="field w-full pl-9"
             />
@@ -193,10 +202,10 @@ export function IdDirectoryPage() {
               <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
                 <tr>
                   <th className="px-4 py-2.5 font-bold">GCS ID</th>
-                  <th className="px-4 py-2.5 font-bold">{kind === "partners" ? "Partner" : kind === "leads" ? "Lead" : "Client"}</th>
+                  <th className="px-4 py-2.5 font-bold">{kind === "partners" ? "Partner" : kind === "staff" ? "Staff member" : kind === "leads" ? "Lead" : "Client"}</th>
                   <th className="px-4 py-2.5 font-bold">Status</th>
-                  <th className="px-4 py-2.5 font-bold">{kind === "partners" ? "Manager" : "Owner"}</th>
-                  {kind !== "partners" && <th className="px-4 py-2.5 font-bold">Partner</th>}
+                  <th className="px-4 py-2.5 font-bold">{kind === "partners" ? "Manager" : kind === "staff" ? "Reports to" : "Owner"}</th>
+                  {kind !== "partners" && kind !== "staff" && <th className="px-4 py-2.5 font-bold">Partner</th>}
                   {kind === "applications" && <th className="px-4 py-2.5 font-bold">Tracking code</th>}
                   <th className="px-4 py-2.5 font-bold">Created</th>
                   <th className="px-4 py-2.5 font-bold" />
@@ -221,7 +230,7 @@ export function IdDirectoryPage() {
                     <td className="px-4 py-3 text-muted">
                       {row.owner ?? <span className="text-amber-600">Unassigned</span>}
                     </td>
-                    {kind !== "partners" && <td className="px-4 py-3 text-muted">{row.partner ?? "—"}</td>}
+                    {kind !== "partners" && kind !== "staff" && <td className="px-4 py-3 text-muted">{row.partner ?? "—"}</td>}
                     {kind === "applications" && (
                       <td className="px-4 py-3">
                         <AccessCode code={row.accessCode} />

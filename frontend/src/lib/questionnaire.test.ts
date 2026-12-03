@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SEGMENTS } from "./questionnaire-def";
-import { TABLES, questionShows, segmentApplies, subApplies, autoValue, yearsReadout, progress, type QData } from "./questionnaire";
+import { TABLES, questionShows, segmentApplies, segmentTitle, shownNo, subApplies, autoValue, yearsReadout, progress, type QData } from "./questionnaire";
 
 const q = (no: string) => SEGMENTS.flatMap((s) => s.qs).find((x) => x.no === no)!;
 const empty: QData = { v: {}, tables: {} };
 
 describe("questionnaire", () => {
-  it("has its segments (12 is retired, 13 keeps its number) in the sheet's order and no slash in any wording", () => {
-    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]);
+  it("has segments 1 to 11 and the product questions as 12, and no slash in any wording", () => {
+    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     for (const s of SEGMENTS) for (const x of s.qs) expect(x.label).not.toMatch(/ \/ |\//);
   });
   it("shows the property segment only for property loans", () => {
@@ -15,6 +15,16 @@ describe("questionnaire", () => {
     expect(segmentApplies(seg3, {})).toBe(true);
     expect(segmentApplies(seg3, { "2.1": "Home Loan (HL)" })).toBe(true);
     expect(segmentApplies(seg3, { "2.1": "Personal Loan (PL)" })).toBe(false);
+  });
+  it("shows only the chosen product's own questions", () => {
+    const seg12 = SEGMENTS.find((s) => s.no === 12)!;
+    expect(segmentApplies(seg12, {})).toBe(false);
+    expect(segmentTitle(seg12, { "2.1": "Loan Against Property (LAP)" })).toBe("Loan against property: specific questions");
+    expect(shownNo("12AB.3")).toBe("12.3");
+    const options = SEGMENTS[1]!.qs.find((x) => x.no === "2.1")!.options!;
+    for (const s of seg12.subs) expect(options.filter((o) => subApplies(s.id, { "2.1": o }))).toHaveLength(1);
+    expect(questionShows(q("12P.2"), { "2.1": "Working Capital" })).toBe(true);
+    expect(questionShows(q("12P.2"), { "2.1": "CC" })).toBe(false);
   });
   it("picks 3A, 3B or 3C by transaction type and 4A or 4B by profile", () => {
     expect(subApplies("3B", { "3.1": "Builder Purchase" })).toBe(true);

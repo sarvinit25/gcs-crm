@@ -509,7 +509,7 @@ export function CommissionBlock({
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
-                  {x.source === "OTHER" && <input value={x.sourceOther ?? ""} maxLength={120} aria-label="Please specify the source" placeholder="Please specify the source" className="field col-span-3 text-[12px]" onChange={(e) => setExtras((xs) => xs.map((r, idx) => (idx === i ? { ...r, sourceOther: e.target.value } : r)))} />}
+                  {x.source === "OTHER" && <input required data-specify value={x.sourceOther ?? ""} maxLength={120} aria-label="Please specify the source" placeholder="Please specify the source" className="field col-span-3 text-[12px]" onChange={(e) => setExtras((xs) => xs.map((r, idx) => (idx === i ? { ...r, sourceOther: e.target.value } : r)))} />}
                 </div>
               ))}
               <button

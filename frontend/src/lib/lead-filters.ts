@@ -13,6 +13,10 @@ export type LeadLinkFilter = {
   dueOnly?: boolean;
   /** A staff member's id, or "none" for leads nobody owns. */
   owner?: string;
+  /** A loan type's id (from the Loan types page). */
+  loan?: string;
+  /** A sourcing partner's id, or "none" for leads we got ourselves (from the Sourcing Partners page). */
+  partner?: string;
   /** "archived" opens the Archived leads section instead of the working list. */
   view?: "archived";
 };
@@ -29,6 +33,10 @@ export function parseLeadSearch(s: Record<string, unknown>): LeadLinkFilter {
   if (s.dueOnly === "true" || s.dueOnly === true) out.dueOnly = true;
   const owner = word(s.owner, 40);
   if (owner) out.owner = owner;
+  const loan = word(s.loan, 40);
+  if (loan) out.loan = loan;
+  const partner = word(s.partner, 40);
+  if (partner) out.partner = partner;
   if (s.view === "archived") out.view = "archived";
   return out;
 }

@@ -773,6 +773,45 @@ export class LeadsService implements OnApplicationBootstrap {
     return this.formQuestions(id, user);
   }
 
+  /** A partner sends a document for a case credited to them. They can add; they cannot see, change or remove anything else. */
+  async partnerUpload(partnerId: string, id: string, file: { originalname: string; size: number; buffer: Buffer } | undefined, caption: string | undefined) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, sourcingPartnerId: partnerId, archivedAt: null }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Case not found");
+    if (!file) throw new BadRequestException("Choose a file to upload");
+    const detected = detectFile(file.buffer);
+    if (!detected) throw new BadRequestException("Only PDF, JPG, PNG, WebP or HEIC files can be uploaded");
+    const maxMb = this.settings.get<number>("documents.maxUploadMb");
+    if (file.size > maxMb * 1024 * 1024) throw new BadRequestException(`File is larger than ${maxMb}MB`);
+    if ((await this.prisma.leadFile.count({ where: { leadId: id, source: "partner" } })) >= 40) {
+      throw new BadRequestException("This case already has many files from you. Please contact your relationship manager.");
+    }
+    const fileName = safeFileName(file.originalname, detected.extension);
+    const objectKey = `leads/${id}/${randomUUID()}${detected.extension}`;
+    const stored = await this.storage.put(objectKey, file.buffer, detected.mime);
+    const created = await this.prisma.leadFile.create({
+      data: { leadId: id, fileName, objectKey, mimeType: detected.mime, sizeBytes: stored?.size ?? file.size, source: "partner", caption: caption?.trim().slice(0, 500) || null },
+      select: { id: true, fileName: true, createdAt: true },
+    });
+    const moved = await this.prisma.lead.updateMany({ where: { id, documentsStatus: "NONE" }, data: { documentsStatus: "PARTIAL" } });
+    if (moved.count) await this.refreshSegment(id);
+    this.events?.emit("LEAD_FILE_ADDED", { leadId: id, fileId: created.id });
+    this.events?.emit("FOLLOW_UP_NEEDED", { leadId: id, why: "partner-info", note: `The partner uploaded a document: ${fileName}`, by: "Partner" });
+    return created;
+  }
+
+  /** A partner's note about their case. It is kept with the lead's answers and the team is emailed. */
+  async partnerNote(partnerId: string, id: string, text: string) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, sourcingPartnerId: partnerId, archivedAt: null }, select: { id: true } });
+    if (!lead) throw new NotFoundException("Case not found");
+    const value = String(text ?? "").trim().slice(0, 1000);
+    if (!value) throw new BadRequestException("Write the information first");
+    const now = new Date();
+    const label = `Note from partner, ${now.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" })}`;
+    await this.prisma.leadAnswer.create({ data: { leadId: id, stage: "partner", key: `partner_note_${now.getTime()}`, label, value } });
+    this.events?.emit("FOLLOW_UP_NEEDED", { leadId: id, why: "partner-info", note: value, by: "Partner" });
+    return { ok: true };
+  }
+
   /** Staff upload a document to a lead (a customer's PDF from email or the office, say). Same checks as every other upload. */
   async uploadFile(id: string, file: { originalname: string; size: number; buffer: Buffer } | undefined, caption: string | undefined, user: AuthUser) {
     const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true, name: true } });

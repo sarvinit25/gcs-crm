@@ -1,3 +1,4 @@
+import { missingSpecify } from "../lib/specify";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -114,7 +115,7 @@ export function LeadCamPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {dirty && <span className="text-[12px] font-semibold text-amber-700">Unsaved changes</span>}
-            <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save</button>
+            <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => { if (!missingSpecify()) save.mutate(undefined); }}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save</button>
             <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><FileSpreadsheet className="h-4 w-4" /> Master CAM</button>
             <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
           </div>
@@ -183,7 +184,7 @@ export function LeadCamPage() {
       <CamForm sections={cam.sections} data={draft} onChange={(s, k, v) => { setDraft((d) => ({ ...(d ?? {}), [s]: { ...((d ?? {})[s] ?? {}), [k]: v } })); setDirty(true); }} />
 
       <div className="flex justify-end gap-2 pb-6">
-        <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => save.mutate(undefined)}><Save className="h-4 w-4" /> Save</button>
+        <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => { if (!missingSpecify()) save.mutate(undefined); }}><Save className="h-4 w-4" /> Save</button>
         <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><Download className="h-4 w-4" /> Master CAM</button>
         <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}><Download className="h-4 w-4" /> Download Excel CAM</button>
       </div>

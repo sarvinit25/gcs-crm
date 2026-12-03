@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Loader2, Pencil, UserPlus } from "lucide-react";
 import clsx from "clsx";
@@ -12,6 +13,8 @@ import { todayIST } from "../lib/date";
 import { DatePicker } from "../components/date-picker";
 import { TableSkeleton } from "../components/skeleton";
 import { ask } from "../components/confirm";
+import { leadsLink } from "../lib/lead-filters";
+import { refreshLinked } from "../lib/linked-data";
 
 type Staff = {
   id: string;
@@ -29,7 +32,11 @@ type Staff = {
   reportsToId: string | null;
   reportsTo: { id: string; name: string } | null;
   totpEnabledAt: string | null;
+  team: { id: string; name: string } | null;
+  workload: { openLeads: number; openApplications: number; partners: number; teamsLed: number };
 };
+
+const holds = (s: Staff) => s.workload.openLeads + s.workload.openApplications + s.workload.partners + s.workload.teamsLed;
 
 const ROLES: Role[] = ["ADMIN", "MANAGER", "ADVISOR"];
 
@@ -45,13 +52,14 @@ export function TeamPage() {
   const [editing, setEditing] = useState<Staff | "new" | null>(null);
   const [includeInactive, setIncludeInactive] = useState(false);
   const [resetting, setResetting] = useState<Staff | null>(null);
+  const [leaving, setLeaving] = useState<Staff | null>(null);
 
   const query = useQuery({
     queryKey: ["team", { includeInactive }],
     queryFn: () => api<Staff[]>(`/team?includeInactive=${includeInactive}`),
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["team"] });
+  const invalidate = () => refreshLinked(queryClient);
 
   const create = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
@@ -71,6 +79,18 @@ export function TeamPage() {
     },
   });
 
+  // Hands everything a person holds to someone else, then switches their account off.
+  const handOver = useMutation({
+    mutationFn: async ({ id, toUserId }: { id: string; toUserId: string | null }) => {
+      if (toUserId) await api(`/team/${id}/handover`, { method: "POST", body: JSON.stringify({ toUserId }) });
+      await api(`/team/${id}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
+    },
+    onSuccess: () => {
+      setLeaving(null);
+      void invalidate();
+    },
+  });
+
   const resetTwoFactor = useMutation({
     mutationFn: (id: string) => api(`/team/${id}/reset-2fa`, { method: "POST" }),
     onSuccess: () => void invalidate(),
@@ -82,7 +102,7 @@ export function TeamPage() {
     onSuccess: () => setResetting(null),
   });
 
-  const error = [create, update, resetPassword, resetTwoFactor].find((m) => m.isError)?.error;
+  const error = [create, update, resetPassword, resetTwoFactor, handOver].find((m) => m.isError)?.error;
 
   return (
     <>
@@ -125,6 +145,8 @@ export function TeamPage() {
                   <th className="px-4 py-2.5 font-bold">Contact</th>
                   <th className="px-4 py-2.5 font-bold">DOB</th>
                   <th className="px-4 py-2.5 font-bold">Joined</th>
+                  <th className="px-4 py-2.5 font-bold">Team</th>
+                  <th className="px-4 py-2.5 font-bold">Holding now</th>
                   <th className="px-4 py-2.5 font-bold">Reports to</th>
                   <th className="px-4 py-2.5 font-bold">Comm. %</th>
                   <th className="px-4 py-2.5 font-bold">Actions</th>
@@ -185,6 +207,25 @@ export function TeamPage() {
                     </td>
                     <td className="px-4 py-3 text-muted">{s.dateOfBirth ? formatDate(s.dateOfBirth) : "—"}</td>
                     <td className="px-4 py-3 text-muted">{formatDate(s.joinedAt ?? s.createdAt)}</td>
+                    <td className="px-4 py-3 text-muted">{s.team?.name ?? "—"}</td>
+                    <td className="px-4 py-3 text-[12px]">
+                      {holds(s) === 0 ? (
+                        <span className="text-muted">Nothing</span>
+                      ) : (
+                        <div className="space-y-0.5">
+                          {s.workload.openLeads > 0 && (
+                            <p>
+                              <Link {...leadsLink({ owner: s.id })} className="font-semibold text-navy underline-offset-2 hover:text-gold-dark hover:underline">
+                                {s.workload.openLeads} {s.workload.openLeads === 1 ? "lead" : "leads"}
+                              </Link>
+                            </p>
+                          )}
+                          {s.workload.openApplications > 0 && <p className="text-muted">{s.workload.openApplications} {s.workload.openApplications === 1 ? "file" : "files"}</p>}
+                          {s.workload.partners > 0 && <p className="text-muted">{s.workload.partners} {s.workload.partners === 1 ? "partner" : "partners"}</p>}
+                          {s.workload.teamsLed > 0 && <p className="text-muted">leads {s.workload.teamsLed} {s.workload.teamsLed === 1 ? "team" : "teams"}</p>}
+                        </div>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-muted">{s.reportsTo?.name ?? "Top level"}</td>
                     <td className="px-4 py-3 font-semibold text-navy">
                       {s.commissionPercent != null ? `${Number(s.commissionPercent)}%` : "—"}
@@ -217,7 +258,7 @@ export function TeamPage() {
                         </button>
                         {s.id !== user?.id && (
                           <button
-                            onClick={() => update.mutate({ id: s.id, active: !s.active })}
+                            onClick={() => (s.active && holds(s) > 0 ? setLeaving(s) : update.mutate({ id: s.id, active: !s.active }))}
                             className="text-[12px] font-semibold text-muted hover:text-red-600"
                           >
                             {s.active ? "Deactivate" : "Reactivate"}
@@ -242,6 +283,16 @@ export function TeamPage() {
             onSubmit={(body) =>
               editing === "new" ? create.mutate(body) : update.mutate({ id: editing.id, ...body })
             }
+          />
+        )}
+
+        {leaving && (
+          <HandOverDialog
+            staff={leaving}
+            others={(query.data ?? []).filter((x) => x.active && x.id !== leaving.id)}
+            pending={handOver.isPending}
+            onClose={() => setLeaving(null)}
+            onConfirm={(toUserId) => handOver.mutate({ id: leaving.id, toUserId })}
           />
         )}
 
@@ -284,6 +335,33 @@ export function TeamPage() {
         )}
       </div>
     </>
+  );
+}
+
+/** Before someone is switched off: what they hold, and who takes it over. */
+function HandOverDialog({ staff, others, pending, onClose, onConfirm }: { staff: Staff; others: Staff[]; pending: boolean; onClose: () => void; onConfirm: (toUserId: string | null) => void }) {
+  const [to, setTo] = useState("");
+  const w = staff.workload;
+  const parts = [w.openLeads && `${w.openLeads} open ${w.openLeads === 1 ? "lead" : "leads"}`, w.openApplications && `${w.openApplications} open ${w.openApplications === 1 ? "file" : "files"}`, w.partners && `${w.partners} ${w.partners === 1 ? "partner" : "partners"} they look after`, w.teamsLed && `${w.teamsLed} ${w.teamsLed === 1 ? "team" : "teams"} they lead`].filter(Boolean);
+  return (
+    <Modal title={`Deactivate ${staff.name}`} subtitle="They are holding work. Pass it on so nothing waits on an account nobody opens." onClose={onClose}>
+      <p className="text-[13px] text-ink">{staff.name} has {parts.join(", ")}.</p>
+      <label className="mt-3 block text-[11px] font-bold tracking-wide text-muted uppercase">
+        Hand it all to
+        <select value={to} onChange={(e) => setTo(e.target.value)} className="field mt-1 w-full font-normal normal-case">
+          <option value="">Choose a person…</option>
+          {others.map((o) => (
+            <option key={o.id} value={o.id}>{o.name} ({ROLE_LABEL[o.role]})</option>
+          ))}
+        </select>
+      </label>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button onClick={() => onConfirm(to)} disabled={!to || pending} className="btn-primary">
+          {pending && <Loader2 className="h-4 w-4 animate-spin" />} Hand over and deactivate
+        </button>
+        <button onClick={() => onConfirm(null)} disabled={pending} className="btn-ghost text-muted">Deactivate without handing over</button>
+      </div>
+    </Modal>
   );
 }
 

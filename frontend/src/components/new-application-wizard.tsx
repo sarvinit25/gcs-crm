@@ -1,3 +1,4 @@
+import { missingSpecify } from "../lib/specify";
 import { RelationField } from "./relation-field";
 import { SelectWithOther } from "./select-with-other";
 import { useState } from "react";
@@ -411,7 +412,7 @@ export function NewApplicationWizard({
           ) : (
             <button
               type="button"
-              onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+              onClick={() => { if (!missingSpecify()) setStep((s) => Math.min(STEPS.length - 1, s + 1)); }}
               className="btn-primary"
             >
               Next <ArrowRight className="h-4 w-4" />

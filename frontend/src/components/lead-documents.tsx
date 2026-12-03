@@ -11,7 +11,7 @@ type LeadFile = { id: string; fileName: string; mimeType: string; sizeBytes: num
 const CATEGORY_ORDER = ["KYC", "Income proof", "Bank statement", "Business proof", "Property papers", "Sanction letter", "Asset proof", "Other"];
 
 const size = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
-const from = (s: string) => (s === "whatsapp" ? "Sent on WhatsApp" : s === "staff" ? "Uploaded by team" : humanize(s));
+const from = (s: string) => (s === "whatsapp" ? "Sent on WhatsApp" : s === "staff" ? "Uploaded by team" : s === "partner" ? "Sent by partner" : humanize(s));
 
 /**
  * Everything the customer has sent, and anything the team uploads, on one lead. Files are kept in the private

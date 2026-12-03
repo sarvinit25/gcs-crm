@@ -1,3 +1,4 @@
+import { missingSpecify } from "../lib/specify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { CheckCircle2, Loader2, Lock, Phone, ShieldCheck } from "lucide-react";
@@ -129,6 +130,7 @@ export function CamPublicPage() {
   };
 
   const submit = async () => {
+    if (missingSpecify()) return;
     setSubmitting(true);
     setSubmitError(null);
     if (timer.current) clearTimeout(timer.current);

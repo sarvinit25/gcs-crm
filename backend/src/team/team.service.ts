@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { AuditAction, Prisma, Role } from "@prisma/client";
+import { ApplicationStatus, AuditAction, LeadStatus, Prisma, Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { LoginLockService } from "../security/login-lock.service";
 import { AuthService } from "../auth/auth.service";
@@ -26,6 +26,7 @@ const PUBLIC_FIELDS = {
   commissionPercent: true,
   reportsToId: true,
   reportsTo: { select: { id: true, name: true } },
+  team: { select: { id: true, name: true } },
   totpEnabledAt: true,
 } satisfies Prisma.UserSelect;
 
@@ -55,12 +56,64 @@ export class TeamService {
     });
   }
 
-  findAll(includeInactive: boolean) {
-    return this.prisma.user.findMany({
-      where: includeInactive ? {} : { active: true },
-      select: PUBLIC_FIELDS,
-      orderBy: [{ active: "desc" }, { name: "asc" }],
+  /** Leads and files still being worked: a converted or lost lead, a disbursed, rejected or withdrawn file, and anything archived is finished. */
+  private static readonly OPEN_LEAD = { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] }, archivedAt: null } satisfies Prisma.LeadWhereInput;
+  private static readonly OPEN_APP = { status: { notIn: [ApplicationStatus.DISBURSED, ApplicationStatus.REJECTED, ApplicationStatus.WITHDRAWN] }, archivedAt: null } satisfies Prisma.ApplicationWhereInput;
+
+  /** What each person is holding right now: open leads, open files, active partners they look after, teams they lead. */
+  private async workloads() {
+    const [leads, apps, partners, teams] = await Promise.all([
+      this.prisma.lead.groupBy({ by: ["assignedOfficerId"], where: { ...TeamService.OPEN_LEAD, assignedOfficerId: { not: null } }, _count: { _all: true }, orderBy: { assignedOfficerId: "asc" } }),
+      this.prisma.application.groupBy({ by: ["ownerId"], where: { ...TeamService.OPEN_APP, ownerId: { not: null } }, _count: { _all: true }, orderBy: { ownerId: "asc" } }),
+      this.prisma.sourcingPartner.groupBy({ by: ["managerId"], where: { active: true, managerId: { not: null } }, _count: { _all: true }, orderBy: { managerId: "asc" } }),
+      this.prisma.team.groupBy({ by: ["leadId"], where: { active: true, leadId: { not: null } }, _count: { _all: true }, orderBy: { leadId: "asc" } }),
+    ]);
+    const m = (rows: { _count: { _all: number } }[], key: string) => new Map(rows.map((r) => [(r as unknown as Record<string, string>)[key], r._count._all]));
+    return { leads: m(leads, "assignedOfficerId"), apps: m(apps, "ownerId"), partners: m(partners, "managerId"), teams: m(teams, "leadId") };
+  }
+
+  async findAll(includeInactive: boolean) {
+    const [rows, w] = await Promise.all([
+      this.prisma.user.findMany({
+        where: includeInactive ? {} : { active: true },
+        select: PUBLIC_FIELDS,
+        orderBy: [{ active: "desc" }, { name: "asc" }],
+      }),
+      this.workloads(),
+    ]);
+    return rows.map((u) => ({ ...u, workload: { openLeads: w.leads.get(u.id) ?? 0, openApplications: w.apps.get(u.id) ?? 0, partners: w.partners.get(u.id) ?? 0, teamsLed: w.teams.get(u.id) ?? 0 } }));
+  }
+
+  /**
+   * Moves everything a person is holding to someone else: open leads, open files, the partners they look after and the teams
+   * they lead. Used before deactivating them, so nothing is left waiting on an account that no one opens.
+   */
+  async handover(id: string, toUserId: string, actor: AuthUser, ip?: string) {
+    if (id === toUserId) throw new BadRequestException("Choose someone else to take over");
+    const [from, to] = await Promise.all([
+      this.prisma.user.findUnique({ where: { id }, select: { id: true, name: true } }),
+      this.prisma.user.findUnique({ where: { id: toUserId }, select: { id: true, name: true, active: true } }),
+    ]);
+    if (!from) throw new NotFoundException("Staff member not found");
+    if (!to || !to.active) throw new BadRequestException("The person taking over must be an active staff member");
+
+    const [leads, applications, partners, teams] = await this.prisma.$transaction([
+      this.prisma.lead.updateMany({ where: { ...TeamService.OPEN_LEAD, assignedOfficerId: id }, data: { assignedOfficerId: toUserId } }),
+      this.prisma.application.updateMany({ where: { ...TeamService.OPEN_APP, ownerId: id }, data: { ownerId: toUserId } }),
+      this.prisma.sourcingPartner.updateMany({ where: { managerId: id }, data: { managerId: toUserId } }),
+      this.prisma.team.updateMany({ where: { leadId: id }, data: { leadId: toUserId } }),
+    ]);
+    const moved = { leads: leads.count, applications: applications.count, partners: partners.count, teams: teams.count };
+    await this.audit.record({
+      actor,
+      action: AuditAction.UPDATE,
+      entity: "User",
+      entityId: id,
+      entityLabel: `${from.name} → ${to.name}`,
+      changes: { handover: { from: from.name, to: `${to.name}: ${moved.leads} leads, ${moved.applications} files, ${moved.partners} partners, ${moved.teams} teams` } },
+      ip,
     });
+    return moved;
   }
 
   private async nextEmployeeCode() {

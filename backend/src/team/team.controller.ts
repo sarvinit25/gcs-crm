@@ -2,7 +2,7 @@ import { Body, Controller, Get, Ip, Param, Patch, Post, Query } from "@nestjs/co
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { TeamService } from "./team.service";
-import { CreateUserDto, ResetPasswordDto, UpdateUserDto } from "./dto/team.dto";
+import { CreateUserDto, HandoverDto, ResetPasswordDto, UpdateUserDto } from "./dto/team.dto";
 
 @Controller("team")
 export class TeamController {
@@ -35,6 +35,12 @@ export class TeamController {
     @Ip() ip: string,
   ) {
     return this.team.update(id, dto, user, ip);
+  }
+
+  @Post(":id/handover")
+  @Roles(Role.ADMIN)
+  handover(@Param("id") id: string, @Body() dto: HandoverDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.team.handover(id, dto.toUserId, user, ip);
   }
 
   @Post(":id/reset-2fa")
