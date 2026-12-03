@@ -6,8 +6,8 @@ const q = (no: string) => SEGMENTS.flatMap((s) => s.qs).find((x) => x.no === no)
 const empty: QData = { v: {}, tables: {} };
 
 describe("questionnaire", () => {
-  it("has all 13 segments in the sheet's order and no slash in any wording", () => {
-    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  it("has its segments (12 is retired, 13 keeps its number) in the sheet's order and no slash in any wording", () => {
+    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]);
     for (const s of SEGMENTS) for (const x of s.qs) expect(x.label).not.toMatch(/ \/ |\//);
   });
   it("shows the property segment only for property loans", () => {

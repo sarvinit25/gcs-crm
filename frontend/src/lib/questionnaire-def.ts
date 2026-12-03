@@ -872,24 +872,6 @@ export const SEGMENTS: SegDef[] = [
   ]
  },
  {
-  "no": 12,
-  "title": "Declaration and consent",
-  "subs": [],
-  "qs": [
-   {
-    "no": "12.1",
-    "label": "Customer has confirmed the details are true and given consent to share them with banks or NBFCs and to check the credit report?",
-    "type": "yesno"
-   },
-   {
-    "no": "12.2",
-    "label": "Date of consent",
-    "type": "month",
-    "eg": "02 Dec 2026"
-   }
-  ]
- },
- {
   "no": 13,
   "title": "For office use only (RM)",
   "subs": [],

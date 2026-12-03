@@ -212,7 +212,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
 }
 
 /**
- * What the customer tells you on a call, laid out like the GCS customer questionnaire: 13 segments in order, each opening on its own,
+ * What the customer tells you on a call, laid out like the GCS customer questionnaire: 12 segments in order, each opening on its own,
  * the right sub-segment appearing from the answers, and tables (ITR, co-applicants, properties, rent, loans) that take more rows and columns.
  */
 export function LeadQuestionnaire({ leadId }: { leadId: string }) {
