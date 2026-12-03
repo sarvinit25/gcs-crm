@@ -84,3 +84,15 @@ describe("rent follow-ups", () => {
     expect(questionShows(q("4B.8b"), { ...base, "4B.8": "Bhiwandi", "4B.8a": "Owned" })).toBe(false);
   });
 });
+
+import { cellApplies } from "./questionnaire";
+describe("co-applicant columns", () => {
+  it("hides salary boxes for business owners and turnover boxes for salaried", () => {
+    expect(cellApplies("co", "gross", { profile: "Salaried" })).toBe(true);
+    expect(cellApplies("co", "to", { profile: "Salaried" })).toBe(false);
+    expect(cellApplies("co", "gross", { profile: "Proprietor" })).toBe(false);
+    expect(cellApplies("co", "np", { profile: "Director" })).toBe(true);
+    expect(cellApplies("co", "gross", {})).toBe(true);
+    expect(cellApplies("itr", "to", { profile: "Salaried" })).toBe(true);
+  });
+});

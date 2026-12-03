@@ -5,7 +5,7 @@ export type QData = { v: Record<string, string>; tables: Record<string, TableDat
 export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; loanProduct: string | null; officer: string | null };
 
 export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "date" | "yesno" | "choice";
-export type ColDef = { key: string; label: string; kind: ColKind; options?: string[] };
+export type ColDef = { key: string; label: string; kind: ColKind; options?: string[]; /** Faint hint shown in an empty cell, gone once something is typed. */ ph?: string };
 export type TableDef = {
   id: string;
   title: string;
@@ -19,13 +19,24 @@ export type TableDef = {
   totals?: { col: string; into?: string }[];
 };
 
+const SALARIED_ONLY = new Set(["desig", "gross", "net"]);
+const SELF_EMPLOYED_ONLY = new Set(["to", "np"]);
+/** In the co-applicant table, salary boxes make no sense for a business owner and turnover boxes none for a salaried person. An unchosen or "Other" profile keeps everything. */
+export function cellApplies(tableId: string, key: string, row: Record<string, string>): boolean {
+  if (tableId !== "co") return true;
+  const profile = (row.profile ?? "").trim();
+  if (profile === "Salaried") return !SELF_EMPLOYED_ONLY.has(key);
+  if (["Proprietor", "Partner", "Director", "Professional"].includes(profile)) return !SALARIED_ONLY.has(key);
+  return true;
+}
+
 const yn = ["Yes", "No"];
 export const TABLES: TableDef[] = [
   {
     id: "itr", title: "ITR financials (last 2 years)", gate: null, segment: 5, startRows: 2,
-    rowName: (i) => ["Latest year (for example 2026-27)", "Previous year (for example 2025-26)"][i] ?? `Year ${i + 1}`,
+    rowName: (i) => ["Latest year", "Previous year"][i] ?? `Year ${i + 1}`,
     cols: [
-      { key: "year", label: "Financial or assessment year", kind: "text" },
+      { key: "year", label: "Financial or assessment year", kind: "text", ph: "AY / FY" },
       { key: "to", label: "Turnover (T/O) (₹)", kind: "amount" },
       { key: "np", label: "Net profit (NP) (₹)", kind: "amount" },
       { key: "dep", label: "Depreciation (₹)", kind: "amount" },

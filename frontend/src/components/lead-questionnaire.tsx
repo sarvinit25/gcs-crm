@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, cellApplies, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -112,7 +112,7 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
   if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   if (col.kind === "date") return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
-  if (!numeric && col.kind !== "choice") return <div className="min-w-36"><GrowText value={value} onChange={onChange} /></div>;
+  if (!numeric && col.kind !== "choice") return <div className="min-w-36"><GrowText value={value} onChange={onChange} placeholder={col.ph} /></div>;
   return (
     <>
       <input value={value} onChange={(e) => onChange(e.target.value)}
@@ -127,8 +127,9 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
 /** A table of repeat items (loans, co-applicants…): rows and columns can both be added. */
 function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: (d: QData) => void }) {
   const [newCol, setNewCol] = useState("");
-  const cols = colsOf(t, data);
   const rows = rowsOf(t, data);
+  // A column drops out when no row needs it (for example salary boxes once every co-applicant is a business owner).
+  const cols = colsOf(t, data).filter((c) => rows.some((r) => cellApplies(t.id, c.key, r)));
   const store = (nextRows: Record<string, string>[], nextCols = data.tables[t.id]?.cols ?? []) => setData({ ...data, tables: { ...data.tables, [t.id]: { cols: nextCols, rows: nextRows } } });
   const setCell = (i: number, key: string, v: string) => store(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
   const addCol = () => {
@@ -169,7 +170,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
               <tr key={i} className="border-t border-line/70 align-top">
                 <td className="px-2 py-1.5 text-muted">{t.rowName(i)}</td>
                 {cols.map((c) => (
-                  <td key={c.key} className="px-1 py-1"><Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /></td>
+                  <td key={c.key} className="px-1 py-1">{cellApplies(t.id, c.key, r) ? <Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /> : <span className="block px-3 text-muted/50">—</span>}</td>
                 ))}
                 {t.id === "itr" && (
                   <>
