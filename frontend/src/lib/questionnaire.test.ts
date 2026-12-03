@@ -59,3 +59,14 @@ describe("amount shorthand", () => {
     expect(numOf("5L")).toBe(500000);
   });
 });
+
+import { loanTimes } from "./questionnaire";
+describe("loan times", () => {
+  const now = new Date(2026, 11, 3);
+  it("works out running and remaining from start date and tenure", () => {
+    expect(loanTimes("2024-09-03", "5", now)).toEqual({ ran: "2 yr 3 mo", left: "2 yr 9 mo" });
+    expect(loanTimes("2024-09-20", "5", now)).toEqual({ ran: "2 yr 2 mo", left: "2 yr 10 mo" });
+    expect(loanTimes("2020-01-01", "3", now).left).toBe("Completed");
+    expect(loanTimes("", "5", now)).toEqual({ ran: "", left: "" });
+  });
+});

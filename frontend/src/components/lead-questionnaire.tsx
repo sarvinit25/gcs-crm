@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, colsOf, inr, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -110,6 +110,7 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
     );
   }
   if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
+  if (col.kind === "date") return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
   return (
     <>
@@ -158,7 +159,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                 </th>
               ))}
               {t.id === "itr" && <><th className="px-2 py-2 font-semibold">Net profit % (auto)</th><th className="px-2 py-2 font-semibold">Turnover growth % (auto)</th></>}
-              {t.id === "loans" && <th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th>}
+              {t.id === "loans" && <><th className="px-2 py-2 font-semibold">Running for (auto)</th><th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th></>}
               <th className="w-8" />
             </tr>
           </thead>
@@ -175,7 +176,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                     <td className="px-2 py-1.5 text-muted">{i < rows.length - 1 && num(rows[i + 1]!.to) > 0 && num(r.to) > 0 ? `${((num(r.to) / num(rows[i + 1]!.to) - 1) * 100).toFixed(1)}%` : ""}</td>
                   </>
                 )}
-                {t.id === "loans" && <td className="px-2 py-1.5 text-muted">{yearsReadout(r.rem)}</td>}
+                {t.id === "loans" && (() => { const lt = loanTimes(r.start, r.orig); return <><td className="px-2 py-1.5 text-muted">{lt.ran}</td><td className="px-2 py-1.5 text-muted">{lt.left}</td></>; })()}
                 <td className="px-1 py-1">
                   {rows.length > 1 && (
                     <button type="button" aria-label="Remove this row" title="Remove this row" className="text-muted hover:text-red-700" onClick={() => store(rows.filter((_, j) => j !== i))}>
@@ -189,7 +190,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
               <tr className="border-t border-line bg-bg-light font-semibold text-navy">
                 <td className="px-2 py-1.5">Total</td>
                 {cols.map((c) => <td key={c.key} className="px-2 py-1.5">{t.totals!.some((x) => x.col === c.key) ? inr(totalOf(t, data, c.key)) : ""}</td>)}
-                {t.id === "loans" && <td />}
+                {t.id === "loans" && <><td /><td /></>}
                 <td />
               </tr>
             )}

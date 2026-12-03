@@ -4,7 +4,7 @@ export type TableData = { cols: { key: string; label: string }[]; rows: Record<s
 export type QData = { v: Record<string, string>; tables: Record<string, TableData> };
 export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; loanProduct: string | null; officer: string | null };
 
-export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "yesno" | "choice";
+export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "date" | "yesno" | "choice";
 export type ColDef = { key: string; label: string; kind: ColKind; options?: string[] };
 export type TableDef = {
   id: string;
@@ -79,9 +79,8 @@ export const TABLES: TableDef[] = [
       { key: "out", label: "Current outstanding (₹)", kind: "amount" },
       { key: "emi", label: "Monthly EMI (₹)", kind: "amount" },
       { key: "roi", label: "Current ROI (%)", kind: "percent" },
-      { key: "orig", label: "Original tenure (years)", kind: "years" },
-      { key: "rem", label: "Remaining tenure (years, decimals allowed, for example 2.5)", kind: "years" },
-      { key: "since", label: "Loan running since (month and year)", kind: "month" },
+      { key: "start", label: "Starting date of loan", kind: "date" },
+      { key: "orig", label: "Tenure (years, decimals allowed, for example 2.5)", kind: "years" },
       { key: "remarks", label: "Remarks", kind: "text" },
     ],
     totals: [{ col: "init" }, { col: "out", into: "9.3" }, { col: "emi", into: "9.2" }],
@@ -108,6 +107,18 @@ export function yearsReadout(s: string | undefined | null): string {
   const months = Math.round(num(s) * 12);
   if (!Number.isFinite(months) || months <= 0) return "";
   return `${Math.floor(months / 12)} yr ${months % 12} mo`;
+}
+/** Whole months as "2 yr 3 mo" ("0 mo" when under a month). */
+const monthsText = (m: number) => (m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`);
+/** From the loan's start date ("YYYY-MM-DD") and tenure in years: how long it has run, and how long is left. Empty when either is missing. */
+export function loanTimes(start: string | undefined | null, tenureYears: string | undefined | null, now = new Date()): { ran: string; left: string } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start ?? "").trim());
+  const total = Math.round(num(tenureYears) * 12);
+  if (!m) return { ran: "", left: "" };
+  let ran = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2]));
+  if (now.getDate() < Number(m[3])) ran--;
+  if (ran < 0) return { ran: "Not started yet", left: total > 0 ? monthsText(total) : "" };
+  return { ran: monthsText(ran), left: total > 0 ? (ran >= total ? "Completed" : monthsText(total - ran)) : "" };
 }
 export const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "");
 
