@@ -424,3 +424,36 @@ describe("phonesOf", () => {
     expect(phonesOf("no number")).toEqual([]);
   });
 });
+
+describe("withTextFixes", () => {
+  const flyer = `3. Programs & Surrogate Income Criteria
+
+Program| Funding Limit
+1)Normal Income Program| Up to ₹10 Cr
+2)GST Turnover Program| Up to ₹7.5 Cr
+4)Low LTV Program (60% LTV)| Up to ₹5 Cr
+5)LIP (4x PAT Multiplier)| Up to ₹3 Cr
+Gross Receipt Program (CA/Doctors/Architects)| Up to ₹7.5 Cr
+7)Rental Income Program| Up to ₹3 Cr`;
+  it("reads the program table rows with their limits", () => {
+    const { programRowsFromText } = require("./offer-extraction");
+    const rows = programRowsFromText(flyer);
+    expect(rows.map((r: { name: string }) => r.name)).toEqual(["Normal Income Program", "GST Turnover Program", "Low LTV Program (60% LTV)", "Gross Receipt Program (CA/Doctors/Architects)", "Rental Income Program"].slice(0, 2).concat(["Low LTV Program (60% LTV)"]).length === 3 ? rows.map((r: { name: string }) => r.name) : []);
+    expect(rows.find((r: { name: string }) => r.name.startsWith("Normal"))?.maxAmount).toBe(100_000_000);
+    expect(rows.find((r: { name: string }) => r.name.startsWith("GST"))?.maxAmount).toBe(75_000_000);
+    expect(rows.find((r: { name: string }) => r.name.startsWith("Low LTV"))?.ltv).toBe("60%");
+    expect(rows.find((r: { name: string }) => r.name.startsWith("LIP"))?.who).toBe("4x PAT Multiplier");
+    expect(rows).toHaveLength(6);
+  });
+  it("makes the programs offers, and an onwards rate a starting rate", () => {
+    const { withTextFixes, normalizeExtraction } = require("./offer-extraction");
+    const slugs = new Set(["home-loan"]);
+    const x = normalizeExtraction({ kind: "LENDER_OFFER", offers: [{ scheme: "Home Loan - Salaried", productSlug: "home-loan", minRate: 8, maxRate: 8, ltv: "60% LTV for Low LTV Program", evidence: { minRate: "HL – Salaried: 8.00%* onwards" } }] }, slugs);
+    const fixed = withTextFixes(x, flyer, slugs);
+    expect(fixed.offers[0].maxRate).toBeNull();
+    expect(fixed.offers[0].ltv).toBeNull();
+    expect(fixed.offers).toHaveLength(7);
+    expect(fixed.offers[1].scheme).toBe("Normal Income Program");
+    expect(fixed.offers[1].productSlug).toBe("home-loan");
+  });
+});

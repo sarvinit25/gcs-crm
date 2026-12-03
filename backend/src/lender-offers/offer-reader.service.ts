@@ -1,7 +1,7 @@
 import { verifyReadings, type Checks } from "./offer-verify";
 import { BadGatewayException, BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { dropFalseMinimums, normalizeExtraction, type Extraction } from "./offer-extraction";
+import { dropFalseMinimums, normalizeExtraction, withTextFixes, type Extraction } from "./offer-extraction";
 import { sheetPromptLines } from "../lender-policies/policy-sheet-schema";
 
 export type OfferInput = {
@@ -129,7 +129,7 @@ ${BOX_PASS}` } : c));
     const first = a.status === "fulfilled" ? a.value : (b as PromiseFulfilledResult<unknown>).value;
     const other = a.status === "fulfilled" && b.status === "fulfilled" ? b.value : null;
     const clean = (raw: unknown) => {
-      const x = dropFalseMinimums(normalizeExtraction(raw, slugs));
+      const x = withTextFixes(dropFalseMinimums(normalizeExtraction(raw, slugs)), input.text, slugs);
       // Which held program a scheme updates is a person's choice, never the reader's.
       return { ...x, offers: x.offers.map((o) => ({ ...o, mergeInto: null })) };
     };

@@ -242,6 +242,47 @@ export function dropFalseMinimums(x: Extraction): Extraction {
   return { ...x, offers };
 }
 
+/** "Normal Income Program| Up to ₹10 Cr" rows of a pasted message, as program names with their funding limit in rupees. */
+export function programRowsFromText(input: string): { name: string; maxAmount: number; ltv: string | null; who: string | null }[] {
+  const rows: { name: string; maxAmount: number; ltv: string | null; who: string | null }[] = [];
+  let inTable = false;
+  for (const line of input.split(/\n/)) {
+    if (/^\s*programs?\s*\|/i.test(line)) { inTable = true; continue; }
+    if (!line.trim()) inTable = false;
+    const m = /^\s*(?:\d+\s*[).]\s*)?(.{3,90}?)\s*\|\s*(?:up\s*to\s*)?(?:₹|rs\.?)?\s*([\d.]+)\s*(crores?|crs?|lakhs?|lacs?|l)\b/i.exec(line);
+    if (!m || !(inTable || /program|scheme/i.test(m[1]!))) continue;
+    const n = Number(m[2]);
+    if (!Number.isFinite(n) || n <= 0) continue;
+    const unit = /^c/i.test(m[3]!) ? 10_000_000 : 100_000;
+    const name = m[1]!.replace(/\s+/g, " ").trim();
+    const ltv = /\((\d{2,3})\s*%\s*ltv\)/i.exec(name)?.[1];
+    const who = /\(([^)]*\d\s*x[^)]*)\)/i.exec(name)?.[1]?.trim();
+    rows.push({ name, maxAmount: Math.round(n * unit), ltv: ltv ? `${ltv}%` : null, who: who ?? null });
+  }
+  return rows;
+}
+
+/**
+ * Two things a reading gets wrong however it is asked, mended from the page itself: "8.00% onwards" is a starting rate and
+ * not a range of 8 to 8, and a "Program | Funding Limit" table is a list of programs, not notes.
+ */
+export function withTextFixes(x: Extraction, pasted: string | undefined, slugs: ReadonlySet<string>): Extraction {
+  let offers = x.offers.map((o) => {
+    const quote = o.evidence?.minRate ?? "";
+    return o.minRate !== null && o.maxRate === o.minRate && /onwards?|upwards|starting|\+/i.test(quote) ? { ...o, maxRate: null } : o;
+  });
+  const rows = pasted ? programRowsFromText(pasted) : [];
+  const first = offers.find((o) => o.productSlug);
+  if (rows.length >= 2 && first?.productSlug) {
+    const have = new Set(offers.map((o) => (o.scheme ?? "").toLowerCase()));
+    const fresh = rows.filter((r) => !have.has(r.name.toLowerCase())).map((r) => terms({ scheme: r.name, productSlug: first.productSlug, maxAmount: r.maxAmount, ltv: r.ltv, who: r.who }, slugs));
+    // a loan-to-value that belongs to one program must not become the product's
+    offers = offers.map((o) => (o.ltv && /program|scheme/i.test(o.ltv) ? { ...o, ltv: null } : o));
+    offers = [...offers, ...fresh].slice(0, 20);
+  }
+  return { ...x, offers };
+}
+
 /** True when the page itself says the offer has ended before `today` (YYYY-MM-DD). */
 export const offerEnded = (validTill: string | null | undefined, today: string) => Boolean(validTill && validTill < today);
 
