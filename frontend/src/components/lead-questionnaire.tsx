@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, cellApplies, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -96,6 +96,7 @@ function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange
         {q.type === "percent" && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted">%</span>}
       </div>
       {q.type === "amount" && num(value) > 0 && <span className="text-[11px] font-normal text-muted">{inr(num(value))}</span>}
+      {q.no === "10.1" && cibilBand(value) && <span className="text-[11px] font-normal text-muted">{cibilBand(value)}</span>}
       {q.type === "years" && yearsReadout(value) && <span className="text-[11px] font-normal text-muted">{yearsReadout(value)}</span>}
     </>
   );

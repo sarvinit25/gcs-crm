@@ -71,7 +71,7 @@ function build(rows: Row[], lead: LeadBits): { data: QuestionnaireData; used: Se
   const cibil = get("Roughly what is your CIBIL", "Your approximate CIBIL");
   if (cibil) {
     const n = /^\s*(\d{3})\s*$/.test(cibil) ? Number(cibil) : undefined;
-    put("10.1", n ? (n >= 750 ? "750+" : n >= 700 ? "700–749" : n >= 650 ? "650–699" : "Below 650") : /750/.test(cibil) ? "750+" : /700/.test(cibil) ? "700–749" : /below 650/i.test(cibil) ? "Below 650" : /650/.test(cibil) ? "650–699" : /not sure|don.?t/i.test(cibil) ? "Don't Know" : undefined);
+    put("10.1", n && n >= 300 && n <= 900 ? String(n) : n ? (n >= 750 ? "750+" : n >= 700 ? "700–749" : n >= 650 ? "650–699" : "Below 650") : /750/.test(cibil) ? "750+" : /700/.test(cibil) ? "700–749" : /below 650/i.test(cibil) ? "Below 650" : /650/.test(cibil) ? "650–699" : /not sure|don.?t/i.test(cibil) ? "Don't Know" : undefined);
   }
   const late = get("Any late or missed EMI or card payments");
   if (late) put("10.2", yn(late) ?? (/yes/i.test(late) ? "Yes" : undefined));

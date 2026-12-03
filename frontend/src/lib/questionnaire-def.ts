@@ -793,15 +793,9 @@ export const SEGMENTS: SegDef[] = [
   "qs": [
    {
     "no": "10.1",
-    "label": "Approx. CIBIL score",
-    "type": "choice",
-    "options": [
-     "750+",
-     "700–749",
-     "650–699",
-     "Below 650",
-     "Don't Know"
-    ]
+    "label": "CIBIL score (exact, 300 to 900)",
+    "type": "number",
+    "eg": "742"
    },
    {
     "no": "10.2",

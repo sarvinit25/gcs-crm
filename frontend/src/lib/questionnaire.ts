@@ -131,6 +131,14 @@ export function loanTimes(start: string | undefined | null, tenureYears: string 
   if (ran < 0) return { ran: "Not started yet", left: total > 0 ? monthsText(total) : "" };
   return { ran: monthsText(ran), left: total > 0 ? (ran >= total ? "Completed" : monthsText(total - ran)) : "" };
 }
+/** Which lender band an exact CIBIL score falls in. Empty for anything that is not a score from 300 to 900. */
+export function cibilBand(s: string | undefined | null): string {
+  const t = String(s ?? "").trim();
+  if (!/^\d{3}$/.test(t)) return "";
+  const n = Number(t);
+  if (n < 300 || n > 900) return "";
+  return n >= 750 ? "750 and above: strong" : n >= 700 ? "700 to 749: good" : n >= 650 ? "650 to 699: fair" : "Below 650: weak";
+}
 export const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "");
 
 const text = (v: Record<string, string>, no: string) => (v[no] ?? "").trim();

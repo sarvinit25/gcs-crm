@@ -96,3 +96,14 @@ describe("co-applicant columns", () => {
     expect(cellApplies("itr", "to", { profile: "Salaried" })).toBe(true);
   });
 });
+
+import { cibilBand } from "./questionnaire";
+describe("cibil band", () => {
+  it("names the range for an exact score", () => {
+    expect(cibilBand("742")).toMatch(/^700 to 749/);
+    expect(cibilBand("812")).toMatch(/^750/);
+    expect(cibilBand("640")).toMatch(/^Below 650/);
+    expect(cibilBand("12")).toBe("");
+    expect(cibilBand("1200")).toBe("");
+  });
+});
