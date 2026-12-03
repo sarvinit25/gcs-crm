@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, PhoneCall, X } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
+import { refreshLinked } from "../lib/linked-data";
 
 type Application = {
   id: string;
@@ -43,7 +44,7 @@ export function PartnerApplications() {
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["partner-applications"] });
-    void queryClient.invalidateQueries({ queryKey: ["partners"] });
+    refreshLinked(queryClient);
   };
 
   const setStatus = useMutation({

@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { KeyRound, Loader2, Pencil, UserPlus } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
+import { refreshLinked } from "../lib/linked-data";
+import { leadsLink } from "../lib/lead-filters";
 import { TableSkeleton } from "../components/skeleton";
 import { PartnerForm } from "../components/partner-form";
 import { PartnerApplications } from "../components/partner-applications";
@@ -45,7 +48,7 @@ export function PartnersPage() {
     queryFn: () => api<{ id: string; name: string }[]>("/team/assignable"),
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["partners"] });
+  const invalidate = () => refreshLinked(queryClient);
 
   const create = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
@@ -160,9 +163,23 @@ export function PartnersPage() {
                         <span className="text-amber-700">Not added</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">{p.leadCount}</td>
                     <td className="px-4 py-3">
-                      {p.convertedCount}
+                      {p.leadCount > 0 ? (
+                        <Link {...leadsLink({ partner: p.id })} title={`Open the leads ${p.name} sent`} className="font-semibold text-navy underline-offset-2 hover:text-gold-dark hover:underline">
+                          {p.leadCount}
+                        </Link>
+                      ) : (
+                        0
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {p.convertedCount > 0 ? (
+                        <Link {...leadsLink({ partner: p.id, status: "CONVERTED" })} title={`Open the leads of ${p.name} that became files`} className="font-semibold text-navy underline-offset-2 hover:text-gold-dark hover:underline">
+                          {p.convertedCount}
+                        </Link>
+                      ) : (
+                        p.convertedCount
+                      )}
                       {p.leadCount > 0 && (
                         <span className="ml-1 text-[12px] text-muted">
                           ({Math.round((p.convertedCount / p.leadCount) * 100)}%)

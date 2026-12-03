@@ -8,6 +8,7 @@ import { Modal } from "../components/modal";
 import { TableSkeleton } from "../components/skeleton";
 import { CHECKLIST_APPLICANT_TYPE_LABEL, type ChecklistApplicantType } from "../lib/types";
 import { ask } from "../components/confirm";
+import { refreshLinked } from "../lib/linked-data";
 
 type DocumentType = {
   id: string;
@@ -72,9 +73,7 @@ export function DocumentTypesPage() {
   });
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["document-types"] });
-    void queryClient.invalidateQueries({ queryKey: ["loan-types"] });
-    void queryClient.invalidateQueries({ queryKey: ["checklist"] });
+    refreshLinked(queryClient);
   };
 
   const save = useMutation({
