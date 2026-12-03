@@ -555,12 +555,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -3093,12 +3087,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -5994,12 +5982,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -8535,12 +8517,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -10865,12 +10841,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -12670,12 +12640,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -15094,12 +15058,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -17042,12 +17000,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -19476,12 +19428,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -21437,12 +21383,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -23278,12 +23218,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -25159,12 +25093,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -27144,12 +27072,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -28983,12 +28905,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -30846,12 +30762,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -32749,12 +32659,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -35391,12 +35295,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -37286,12 +37184,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -39157,12 +39049,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -41034,12 +40920,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -43679,12 +43559,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -44620,12 +44494,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -46525,12 +46393,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -49005,12 +48867,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -51540,12 +51396,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -54043,12 +53893,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -55925,12 +55769,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "Your personal details"
    },
    {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
     "key": "expectedRate",
     "label": "The interest rate you expect (%)",
     "kind": "percent",
@@ -57728,12 +57566,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
@@ -59564,12 +59396,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "yearsAtResidence",
     "label": "Years at the present address",
-    "kind": "text",
-    "section": "Your personal details"
-   },
-   {
-    "key": "existingCustomer",
-    "label": "Do you already have a loan or an account with the lender you prefer?",
     "kind": "text",
     "section": "Your personal details"
    },
