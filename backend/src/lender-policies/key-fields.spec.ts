@@ -21,6 +21,10 @@ describe("propertyTypesFromText", () => {
     expect(propertyTypesFromText("Residential 75%, Commercial 65%")).toEqual(["Residential", "Commercial"]);
     expect(propertyTypesFromText("Eligible properties: Residential and Commercial")).toEqual(["Residential", "Commercial"]);
   });
+  it("never leaves out a kind the page mentions, or says land only", () => {
+    expect(propertyTypesFromText("Property: Plots\nResidential self occupied and commercial also done")).toEqual(["Residential", "Commercial", "Plot / land"]);
+    expect(propertyTypesFromText("Property types accepted: Plots")).toEqual([]);
+  });
   it("says nothing from a passing mention or a refusal", () => {
     expect(propertyTypesFromText("Commercial purchase up to 70%\nLoans to Non-Residential Indians")).toEqual([]);
     expect(propertyTypesFromText("Property types not accepted: Industrial, Hotel")).toEqual([]);

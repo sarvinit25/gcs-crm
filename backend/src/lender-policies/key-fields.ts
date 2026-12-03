@@ -137,6 +137,9 @@ const KINDS: [string, RegExp][] = [
   ["Industrial", /\bindustrial\b/i],
   ["Plot / land", /\b(plots?|na land|land)\b/i],
 ];
+const MENTIONS: [string, RegExp][] = [
+  ["Residential", /\bresidential\b/i], ["Commercial", /\bcommercial\b/i], ["Industrial", /\bindustrial\b/i], ["Plot / land", /\b(plots?|na land)\b/i],
+];
 const kindsIn = (s: string) => KINDS.filter(([, re]) => re.test(s)).map(([k]) => k);
 
 /**
@@ -155,5 +158,11 @@ export function propertyTypesFromText(text: string): string[] {
     for (const bit of line.split(/,(?!\d)|;|\//)) if (/\d{2}\s?%/.test(bit) && !/purchase/i.test(bit)) priced.push(...kindsIn(bit));
   }
   if (new Set(priced).size >= 2) for (const k of priced) found.add(k);
+  if (!found.size) return [];
+  // A list that leaves a kind out would rule customers out, so once a page clearly lists property, every kind it
+  // mentions anywhere is taken as accepted. Land alone is never enough to say that nothing else is.
+  const page = lines.join("\n").replace(/non[- ]residential/gi, "");
+  for (const [k, re] of MENTIONS) if (re.test(page)) found.add(k);
+  if (found.size === 1 && found.has("Plot / land")) return [];
   return KINDS.map(([k]) => k).filter((k) => found.has(k));
 }
