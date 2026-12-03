@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Length, Max, Min } from "class-validator";
+import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Max, Min } from "class-validator";
 import { AttendanceStatus, PayoutStatus } from "@prisma/client";
 import { DateInput } from "../../common/date-input.decorator";
 
@@ -9,6 +9,24 @@ export class MarkAttendanceDto {
   @DateInput() date: string;
 
   @IsEnum(AttendanceStatus) status: AttendanceStatus;
+
+  @IsOptional() @IsString() @Length(0, 200) note?: string;
+}
+
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Corrects the clock times on one day. A time left out is kept, null clears it. */
+export class TimesDto {
+  @IsString() userId: string;
+
+  @DateInput() date: string;
+
+  /** India time, HH:MM. */
+  @IsOptional() @Matches(CLOCK, { message: "Check-in must be a time like 09:30" }) checkIn?: string | null;
+
+  @IsOptional() @Matches(CLOCK, { message: "Check-out must be a time like 18:30" }) checkOut?: string | null;
+
+  @IsOptional() @IsEnum(AttendanceStatus) status?: AttendanceStatus;
 
   @IsOptional() @IsString() @Length(0, 200) note?: string;
 }

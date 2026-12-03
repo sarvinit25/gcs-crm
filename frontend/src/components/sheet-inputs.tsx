@@ -4,13 +4,13 @@ import { choiceOf, offersOther } from "../lib/other";
 import { OtherInput } from "./other-input";
 
 /** A set of the banker's detail boxes, drawn from the list the server gives. */
-export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]; values: SheetValues; onChange: (next: SheetValues) => void }) {
+export function SheetInputs({ fields, values, onChange, single }: { fields: SheetInput[]; values: SheetValues; onChange: (next: SheetValues) => void; single?: boolean }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className={single ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
       {fields.map((f) => {
         const set = (v: string) => onChange({ ...values, [f.key]: v });
         return (
-          <label key={f.key} className={`block text-[12px] font-semibold text-navy ${f.type === "long" ? "sm:col-span-2" : ""}`}>
+          <label key={f.key} className={`block font-semibold text-navy ${single ? "text-[13px]" : "text-[12px]"} ${f.type === "long" && !single ? "sm:col-span-2" : ""}`}>
             {f.label}
             {f.type === "choice" ? (
               <>

@@ -90,3 +90,31 @@ describe("adding a reading to the lender automatically", () => {
     await expect(service.create([], "Manba micro LAP flyer text", actor)).resolves.toHaveLength(1);
   });
 });
+
+describe("the flyer shown beside a policy", () => {
+  const make = (row: Record<string, unknown>, bytes: () => Promise<Buffer>) => {
+    const prisma = { lenderOffer: { findUnique: jest.fn().mockResolvedValue(row) } };
+    const storage = { get: jest.fn(bytes) };
+    const service = new LenderOffersService(prisma as never, {} as never, storage as never, {} as never, {} as never, {} as never, {} as never);
+    return { service, storage };
+  };
+
+  it("gives a pasted message as it was typed, without touching file storage", async () => {
+    const { service, storage } = make({ id: "o1", fileName: null, mimeType: null, objectKey: null, rawText: "ROI 8.40%" }, async () => Buffer.alloc(0));
+    expect(await service.original("o1")).toEqual({ id: "o1", fileName: null, mimeType: null, rawText: "ROI 8.40%", hasFile: false, text: null, images: [] });
+    expect(storage.get).not.toHaveBeenCalled();
+  });
+
+  it("leaves a picture to be fetched as a file, and never sends out where it is stored", async () => {
+    const { service, storage } = make({ id: "o2", fileName: "f.jpg", mimeType: "image/jpeg", objectKey: "secret/key", rawText: null }, async () => Buffer.alloc(0));
+    const out = await service.original("o2");
+    expect(out).toMatchObject({ hasFile: true, text: null, images: [] });
+    expect(out).not.toHaveProperty("objectKey");
+    expect(storage.get).not.toHaveBeenCalled();
+  });
+
+  it("still offers a Word file for download when it cannot be fetched", async () => {
+    const { service } = make({ id: "o3", fileName: "p.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", objectKey: "k", rawText: null }, async () => { throw new Error("bucket down"); });
+    expect(await service.original("o3")).toMatchObject({ hasFile: true, text: null, images: [] });
+  });
+});

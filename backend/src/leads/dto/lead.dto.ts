@@ -141,7 +141,7 @@ export class LeadFollowUpDto {
   @IsString() @Length(10, 400) token: string;
   // A long second form can run past 2,000 characters once every question is answered.
   @IsString() @Length(2, 6000) detail: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(80) @ValidateNested({ each: true }) @Type(() => AnswerDto) answers?: AnswerDto[];
+  @IsOptional() @IsArray() @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => AnswerDto) answers?: AnswerDto[];
   @IsOptional() @IsIn(["SALARIED", "SELF_EMPLOYED"]) employmentType?: "SALARIED" | "SELF_EMPLOYED";
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
 }

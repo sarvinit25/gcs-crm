@@ -1,5 +1,6 @@
 import { ApplicantConstitution, EmploymentType } from "@prisma/client";
 import type { FormSheet } from "../customer-sheet/sheet-fields";
+import { essentialKey, type Essential } from "./essentials";
 
 export type FormReference = { name: string; phone: string; relation?: string | null; address?: string | null; kind?: string | null };
 
@@ -24,7 +25,7 @@ export type FormData = {
   tenureMonths?: number | null;
   purpose?: string | null;
   references?: FormReference[] | null;
-  /** The further details bankers ask for: personal, business, property and running loans. All optional. */
+  /** The further details bankers ask for: personal, business, property and running loans. The ones the CAM needs are listed in essentials.ts. */
   sheet?: FormSheet | null;
 };
 
@@ -59,7 +60,7 @@ export function yearsBefore(today: string, years: number) {
  * What is still missing or wrong before the form can be sent in, keyed by field.
  * Empty when it is complete. `today` is the India calendar day (YYYY-MM-DD).
  */
-export function formProblems(form: FormData, opts: { referencesRequired: number; today: string }): Record<string, string> {
+export function formProblems(form: FormData, opts: { referencesRequired: number; today: string; essentials?: Essential[] }): Record<string, string> {
   const problems: Record<string, string> = {};
   const need = (field: keyof FormData, label: string) => {
     if (blank(form[field])) problems[field] = `${label} is required`;
@@ -74,6 +75,8 @@ export function formProblems(form: FormData, opts: { referencesRequired: number;
   need("employmentType", "What you do for work");
   need("monthlyIncome", "Monthly income");
   need("requestedAmount", "Loan amount");
+  need("tenureMonths", "Repayment period");
+  need("purpose", "What the loan is for");
 
   if (!problems.dateOfBirth) {
     const dob = String(form.dateOfBirth);
@@ -90,6 +93,11 @@ export function formProblems(form: FormData, opts: { referencesRequired: number;
   }
   const business = form.employmentType === EmploymentType.SELF_EMPLOYED || form.employmentType === EmploymentType.BUSINESS;
   if (business && !form.isNRI && blank(form.constitution)) problems.constitution = "Please choose how your business is set up";
+
+  for (const e of opts.essentials ?? []) {
+    if (e.who === "business" && !business) continue;
+    if (blank(form.sheet?.[e.bag]?.[e.key])) problems[essentialKey(e)] = "Please fill this in";
+  }
 
   if (completeReferences(form.references).length < opts.referencesRequired) {
     problems.references =

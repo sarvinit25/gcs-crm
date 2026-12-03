@@ -94,10 +94,11 @@ export const BUSINESS: SheetInput[] = [
 
 export const PROPERTY: SheetInput[] = [
   { key: "propertyAddress", label: "Property address", type: "long" },
+  { key: "propertyCity", label: "City where the property is" },
   { key: "propertyLandmark", label: "Landmark near the property" },
   { key: "builderName", label: "Name of builder or project" },
   { key: "propertyType", label: "Nature of property", type: "choice", options: ["Residential", "Commercial", "Mixed use", "Industrial", "Plot or land", "Other"] },
-  { key: "propertyStatus", label: "Stage of property", type: "choice", options: ["Ready", "Under construction", "Resale"] },
+  { key: "propertyStatus", label: "Stage of property", type: "choice", options: ["Ready", "Under construction", "Resale", "Not decided yet"] },
   { key: "completionStage", label: "If under construction, completion stage (%)" },
   { key: "propertyOwner", label: "Title of the property is in the name of" },
   { key: "propertyAge", label: "Age of the property (years)" },
@@ -131,7 +132,21 @@ export const REQUIREMENT_INPUTS: SheetInput[] = [
   { key: "lifeInsurance", label: "Life insurance (loan cover protection)", type: "choice", options: ["Interested", "Not interested"] },
   { key: "propertyInsurance", label: "Property insurance", type: "choice", options: ["Interested", "Not interested"] },
   { key: "howKnown", label: "How did you get to know about us?", type: "choice", options: ["Newspaper", "Television", "Radio", "Internet", "Executive", "Friend or family", "DSA or channel partner", "Other"] },
+  { key: "missedPayments", label: "Any loan EMI or card payment missed or delayed in the last 12 months?", type: "choice", options: YES_NO },
 ];
+
+/** The course an education loan is for. Kept with the file, like the property. */
+export const COURSE: SheetInput[] = [
+  { key: "studentName", label: "Student's full name" },
+  { key: "courseLevel", label: "Level of the course", type: "choice", options: ["Undergraduate", "Postgraduate", "Doctorate", "Diploma or certificate", "Other"] },
+  { key: "courseName", label: "Name of the course" },
+  { key: "institute", label: "College or university" },
+  { key: "studyCountry", label: "Country of study" },
+  { key: "courseCost", label: "Total cost of the course, including living expenses (Rs)" },
+];
+
+/** Every box that belongs to the file rather than to a person. */
+export const FILE_INPUTS: SheetInput[] = [...PROPERTY, ...REQUIREMENT_INPUTS, ...COURSE];
 
 export const LOAN: SheetInput[] = [
   { key: "security", label: "Property or asset financed" },
@@ -181,7 +196,7 @@ export function cleanParties(input: unknown): Party[] {
     .filter((p) => p.name);
 }
 
-export const SHEET_DEFINITIONS = { personal: PERSONAL, business: BUSINESS, property: PROPERTY, loan: LOAN, coApplicant: CO_APPLICANT, requirement: REQUIREMENT_INPUTS, party: PARTY_FIELDS };
+export const SHEET_DEFINITIONS = { personal: PERSONAL, business: BUSINESS, property: PROPERTY, loan: LOAN, coApplicant: CO_APPLICANT, requirement: REQUIREMENT_INPUTS, course: COURSE, party: PARTY_FIELDS };
 
 export type Details = Record<string, string>;
 
@@ -208,7 +223,7 @@ export function cleanFormSheet(input: unknown): FormSheet {
   const loanKeys: SheetInput[] = [{ key: "lender", label: "" }, { key: "type", label: "" }, { key: "emi", label: "" }, ...LOAN];
   return {
     applicant: cleanDetails(s.applicant, APPLICANT_DETAILS),
-    property: cleanDetails(s.property, [...PROPERTY, ...REQUIREMENT_INPUTS]),
+    property: cleanDetails(s.property, FILE_INPUTS),
     loans: (Array.isArray(s.loans) ? s.loans.slice(0, 15) : []).map((l) => cleanDetails(l, loanKeys)),
     coApplicants: (Array.isArray(s.coApplicants) ? s.coApplicants.slice(0, 3) : []).map((c) => cleanDetails(c, [...CO_APPLICANT, ...APPLICANT_DETAILS])),
     parties: cleanParties((s as { parties?: unknown }).parties),

@@ -1,11 +1,15 @@
 import type { EmploymentType, ApplicantConstitution } from "./types";
-import { emptySheet, type FormSheet } from "./customer-sheet";
+import { emptySheet, type FormSheet, type SheetInput } from "./customer-sheet";
 
 const PAN = /^[A-Z]{5}\d{4}[A-Z]$/;
 const PHONE = /^[6-9]\d{9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export type FormReference = { name: string; phone: string; relation: string; address: string; kind?: string };
+
+/** A box the CAM needs for this loan; the server says which (backend customer-form/essentials.ts). */
+export type Essential = SheetInput & { bag: "applicant" | "property"; step: 0 | 1 | 2; who?: "business"; hint?: string };
+export const essentialKey = (e: Pick<Essential, "step" | "bag" | "key">) => `need.${e.step}.${e.bag}.${e.key}`;
 
 /** Everything as the customer types it — numbers stay text until they are sent. */
 export type FormValues = {
@@ -94,6 +98,9 @@ export const yearsBefore = (today: string, years: number) => `${String(Number(to
 
 export const isBusiness = (v: Pick<FormValues, "employmentType">) => v.employmentType === "SELF_EMPLOYED" || v.employmentType === "BUSINESS";
 
+/** The boxes that apply to the way this person earns. */
+export const neededFrom = (essentials: Essential[], v: Pick<FormValues, "employmentType">) => essentials.filter((e) => e.who !== "business" || isBusiness(v));
+
 const validReference = (r: FormReference) => r.name.trim().length >= 2 && PHONE.test(r.phone);
 
 /** Which step each field is on, so a problem can take the customer back to it. */
@@ -104,8 +111,10 @@ export const STEP_OF: Record<string, StepIndex> = {
   references: 3,
 };
 
+export const stepOf = (key: string): StepIndex => (key.startsWith("need.") ? (Number(key.split(".")[1]) as StepIndex) : (STEP_OF[key] ?? 0));
+
 /** Mirrors the server's rules so mistakes show as the customer types; the server still has the final say. */
-export function fieldErrors(v: FormValues, opts: { referencesRequired: number; today: string }): Record<string, string> {
+export function fieldErrors(v: FormValues, opts: { referencesRequired: number; today: string; essentials?: Essential[] }): Record<string, string> {
   const e: Record<string, string> = {};
   if (v.name.trim().length < 2) e.name = "Please enter your full name";
   if (blank(v.dateOfBirth)) e.dateOfBirth = "Date of birth is required";
@@ -132,7 +141,11 @@ export function fieldErrors(v: FormValues, opts: { referencesRequired: number; t
   if (blank(v.monthlyIncome) || Number(v.monthlyIncome) <= 0) e.monthlyIncome = "Monthly income is required";
 
   if (blank(v.requestedAmount) || Number(v.requestedAmount) <= 0) e.requestedAmount = "Loan amount is required";
-  if (!blank(v.tenureMonths) && !(Number(v.tenureMonths) >= 1 && Number(v.tenureMonths) <= 600)) e.tenureMonths = "Enter months between 1 and 600";
+  if (blank(v.tenureMonths)) e.tenureMonths = "Repayment period is required";
+  else if (!(Number(v.tenureMonths) >= 1 && Number(v.tenureMonths) <= 600)) e.tenureMonths = "Enter months between 1 and 600";
+  if (blank(v.purpose)) e.purpose = "Please say what the loan is for";
+
+  for (const need of neededFrom(opts.essentials ?? [], v)) if (blank(v.sheet[need.bag][need.key] ?? "")) e[essentialKey(need)] = "Please fill this in";
 
   if (v.references.filter(validReference).length < opts.referencesRequired) {
     e.references =
@@ -143,7 +156,7 @@ export function fieldErrors(v: FormValues, opts: { referencesRequired: number; t
 
 /** The first step that still has something to fix, or null when the form is ready to send. */
 export function firstStepWithProblem(errors: Record<string, string>): StepIndex | null {
-  const steps = Object.keys(errors).map((k) => STEP_OF[k] ?? 0);
+  const steps = Object.keys(errors).map(stepOf);
   return steps.length ? (Math.min(...steps) as StepIndex) : null;
 }
 

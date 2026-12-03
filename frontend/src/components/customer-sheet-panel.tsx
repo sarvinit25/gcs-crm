@@ -303,7 +303,9 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
     },
   });
   const title = "text-[12px] font-bold tracking-wide text-gold-dark uppercase";
-  const { personal, business, property, loan, requirement, party } = sheet.definitions;
+  const { personal, business, property, loan, requirement, course, party } = sheet.definitions;
+  // the course boxes are shown when an education loan's form has filled them
+  const hasCourse = course.some((f) => v.property[f.key]);
   // The long lists are split the way the banks' forms split them, and folded away until needed.
   const FINANCIAL = ["savingsDeposits", "otherProperties", "pfBalance", "insurancePolicies", "sharesValue", "vehicles", "creditCards", "firstProperty"];
   const BANK = /^bank\d/;
@@ -343,6 +345,7 @@ function Editor({ applicationId, sheet, onClose }: { applicationId: string; shee
         <div className="space-y-2">
           <p className={title}>Loan requirement, in the banks' words</p>
           <SheetInputs fields={requirement} values={v.property} onChange={(p) => setV({ ...v, property: p })} />
+          {hasCourse && <SheetInputs fields={course} values={v.property} onChange={(p) => setV({ ...v, property: p })} />}
         </div>
         <div className="space-y-2">
           <p className={title}>Partners and directors (firm or company)</p>

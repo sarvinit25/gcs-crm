@@ -12,6 +12,7 @@ import { Modal } from "./modal";
 import { PageHeader } from "./app-shell";
 import { TableSkeleton } from "./skeleton";
 import { ask } from "./confirm";
+import { PolicyFlyers, useLenderFlyers } from "./policy-flyers";
 
 type Freshness = "OK" | "DUE" | "STALE" | "NEVER";
 type Band = { upTo: number | null; value: number };
@@ -178,6 +179,13 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   const [programs, setPrograms] = useState<Program[]>(policy?.programs ?? []);
   const [conditions, setConditions] = useState<Conditions>(policy?.conditions ?? {});
   const [criteria, setCriteria] = useState<Criteria>(policy?.criteria ?? {});
+  // For a new policy these follow what is picked in the form, so the right flyer comes up beside it.
+  const [lenderId, setLenderId] = useState(policy?.lenderId ?? "");
+  const [productId, setProductId] = useState(policy?.loanProductId ?? "");
+  const flyers = useLenderFlyers(lenderId);
+  const rows = flyers.data ?? [];
+  const beside = rows.length > 0;
+  const productName = policy?.loanProduct.name ?? products.data?.find((p) => p.id === productId)?.name ?? null;
 
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
@@ -242,28 +250,30 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       title={policy ? "Edit lender policy" : "Add a lender policy"}
       subtitle={policy ? `${policy.lender.name} · ${policy.loanProduct.name} · version ${policy.version}` : "One lender, one loan product"}
       onClose={onClose}
-      maxWidth="max-w-4xl"
+      maxWidth={beside ? "max-w-[110rem]" : "max-w-4xl"}
     >
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <div className="sticky -top-5 z-10 -mx-5 -mt-1 flex flex-wrap items-center gap-2 border-b border-line bg-white px-5 py-2.5 sm:col-span-2">
+      <div className={clsx(beside && "grid items-start gap-4 lg:grid-cols-2")}>
+      <form onSubmit={submit} className="grid content-start gap-3 sm:grid-cols-2">
+        <div className={clsx(beside ? "-ml-5" : "-mx-5", "sticky -top-5 z-10 -mt-1 flex flex-wrap items-center gap-2 border-b border-line bg-white px-5 py-2.5 sm:col-span-2")}>
           <button className="btn-primary" disabled={save.isPending}>
             {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {policy ? "Save as a new version" : "Add policy"}
           </button>
           <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
           {save.isError && <span className="text-[13px] font-medium text-red-700">{(save.error as Error).message}</span>}
+          {lenderId && flyers.data && !beside && <span className="text-[12px] text-muted">No flyer or message is held for this lender.</span>}
         </div>
         {!policy && (
           <>
             <label className="text-[13px] font-semibold text-navy">
               Bank / NBFC
-              <select name="lenderId" required defaultValue="" className="field mt-1.5 font-normal">
+              <select name="lenderId" required defaultValue="" onChange={(e) => setLenderId(e.target.value)} className="field mt-1.5 font-normal">
                 <option value="" disabled>Choose…</option>
                 {(lenders.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
             </label>
             <label className="text-[13px] font-semibold text-navy">
               Loan product
-              <select name="loanProductId" required defaultValue="" className="field mt-1.5 font-normal">
+              <select name="loanProductId" required defaultValue="" onChange={(e) => setProductId(e.target.value)} className="field mt-1.5 font-normal">
                 <option value="" disabled>Choose…</option>
                 {(products.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
@@ -372,6 +382,13 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           </label>
         )}
       </form>
+      {beside && (
+        // On a narrow screen there is no room for two columns: the flyer sits above the form.
+        <aside className="order-first min-w-0 lg:sticky lg:top-0 lg:order-none" aria-label="Flyer or message">
+          <PolicyFlyers key={lenderId} rows={rows} product={productName} source={policy?.source ?? null} />
+        </aside>
+      )}
+      </div>
     </Modal>
   );
 }

@@ -2,11 +2,12 @@
 // see one form: what the customer already said is filled in, and they ask only what is left. Staff answers saved on the
 // questionnaire win over these (see mergeSeed).
 
+import { isConsentRow } from "../common/consent";
 import { labelsFor } from "../common/legacy-labels";
 import { parseMoney } from "../whatsapp/intake/intake.engine";
 import type { QuestionnaireData } from "./questionnaire-data";
 
-type Row = { key?: string; label: string; value: string };
+type Row = { key?: string; label: string; value: string; stage?: string; createdAt?: Date; updatedAt?: Date };
 type LeadBits = { employmentType?: string | null; monthlyIncome?: unknown; employerName?: string | null; designation?: string | null };
 
 const NOT_GIVEN = /^Not (sure|given)/i;
@@ -77,6 +78,10 @@ function build(rows: Row[], lead: LeadBits): { data: QuestionnaireData; used: Se
   if (late) put("10.2", yn(late) ?? (/yes/i.test(late) ? "Yes" : undefined));
   const declined = [...by.entries()].find(([k]) => k.endsWith("application of yours been declined before?"));
   if (declined) { used.add(declined[0]); put("11.1", yn(declined[1])); }
+
+  put("1.7", get("Best time for our expert to call you"));
+  // consent is shown on the lead and the CAM, not as a question to ask on the call
+  for (const r of rows) if (isConsentRow(r)) used.add(r.label.trim().toLowerCase());
 
   const tables: QuestionnaireData["tables"] = {};
   const turnover = money("Annual turnover");

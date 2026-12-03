@@ -14,6 +14,7 @@ import {
   PayrollStatusDto,
   SalaryDto,
   SavePayrollDto,
+  TimesDto,
 } from "./dto/attendance.dto";
 
 /** Any signed-in staff member can punch their own attendance. */
@@ -24,6 +25,11 @@ export class MyAttendanceController {
   @Get("today")
   today(@CurrentUser() user: AuthUser) {
     return this.attendance.today(user);
+  }
+
+  @Get("leave-balance")
+  leaveBalance(@CurrentUser() user: AuthUser) {
+    return this.attendance.leaveBalance(user);
   }
 
   @Post("check-in")
@@ -45,6 +51,11 @@ export class AttendanceController {
   @Get()
   month(@Query() query: MonthQuery) {
     return this.attendance.month(query);
+  }
+
+  @Put("times")
+  times(@Body() dto: TimesDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.attendance.setTimes(dto, user, ip);
   }
 
   @Put()

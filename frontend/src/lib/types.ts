@@ -148,6 +148,8 @@ export type LeadDetail = Lead & {
   /** The WhatsApp enquiry at a glance, with what to confirm on the call; null for other leads. */
   whatsappChat?: ({ id: string } & import("./whatsapp").ChatNote) | null;
   teamSummary?: { rows: [string, string][]; confirm: string[] } | null;
+  /** Consent to share the customer's details and check their credit report; null when none is recorded. */
+  consent?: { given: "Yes" | "No"; date: string | null; how: string | null } | null;
   followUps: FollowUp[];
   application: { id: string; applicationNo: string; status: string } | null;
   /** What the visitor answered on the website forms, one row per question. */

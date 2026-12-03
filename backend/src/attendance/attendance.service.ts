@@ -5,9 +5,11 @@ import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { istParts, ymd } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
+import { analyseDay, hhmm, istMinuteOfDay, istTimeToDate, type Rules } from "./attendance-analysis";
 import {
   MarkAttendanceDto,
   MonthQuery,
+  TimesDto,
 } from "./dto/attendance.dto";
 
 /** Today's India date (YYYY-MM-DD) and minutes since local midnight. */
@@ -38,6 +40,16 @@ export class AttendanceService {
     private audit: AuditService,
     private settings: SettingsService,
   ) {}
+
+  /** The working-day rules from Settings, for the timing analysis. */
+  rules(): Rules {
+    return {
+      workStart: this.settings.get<string>("attendance.workStart"),
+      workEnd: this.settings.get<string>("attendance.workEnd"),
+      graceMinutes: this.settings.get<number>("attendance.graceMinutes"),
+      fullDayHours: this.settings.get<number>("attendance.fullDayHours"),
+    };
+  }
 
   /** The signed-in user's record for today, plus the rules the punch card needs. */
   async today(user: AuthUser) {
@@ -85,7 +97,7 @@ export class AttendanceService {
       entity: "Attendance",
       entityId: record.id,
       entityLabel: `${user.name} · ${dateStr}`,
-      changes: { status: { from: existing?.status ?? null, to: status }, checkIn: { from: null, to: "self" } },
+      changes: { status: { from: existing?.status ?? null, to: status }, checkIn: { from: null, to: `${hhmm(minutes)} (self)` } },
       ip,
     });
     return this.today(user);
@@ -110,7 +122,7 @@ export class AttendanceService {
       entity: "Attendance",
       entityId: existing.id,
       entityLabel: `${user.name} · ${dateStr}`,
-      changes: { checkOut: { from: null, to: "self" } },
+      changes: { checkOut: { from: null, to: `${hhmm(istMinuteOfDay(new Date()))} (self)` } },
       ip,
     });
     return this.today(user);
@@ -119,6 +131,8 @@ export class AttendanceService {
   /** Every active staff member with their marks for the month, for the grid. */
   async month(query: MonthQuery) {
     const { from, to } = monthRange(query);
+    const rules = this.rules();
+    const paidLeavesPerMonth = this.settings.get<number>("attendance.paidLeavesPerMonth");
 
     const [staff, marks] = await this.prisma.$transaction([
       this.prisma.user.findMany({
@@ -145,17 +159,39 @@ export class AttendanceService {
       // Earliest year worth offering in the picker — the year the firm was founded.
       firstYear: Math.min(this.settings.get<number>("org.establishedYear") || query.year, query.year),
       daysInMonth: new Date(Date.UTC(query.year, query.month, 0)).getUTCDate(),
+      paidLeavesPerMonth,
+      rules,
       staff: staff.map((s) => {
         const own = byUser.get(s.id) ?? [];
+        const days = own.map((m) => ({ m, a: analyseDay(m, rules) }));
+        const timed = days.filter((d) => d.a.inMin !== null);
+        const withOut = days.filter((d) => d.a.outMin !== null);
+        const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((t, x) => t + x, 0) / xs.length) : null);
+        const leave = own.filter((m) => m.status === AttendanceStatus.LEAVE).length;
         return {
           ...s,
-          days: own.map((m) => ({
+          days: days.map(({ m, a }) => ({
             date: m.date.toISOString().slice(0, 10),
             status: m.status,
             note: m.note,
             checkInAt: m.checkInAt,
             checkOutAt: m.checkOutAt,
+            workedMin: a.workedMin,
+            lateMin: a.lateMin,
+            earlyOutMin: a.earlyOutMin,
+            short: a.short,
           })),
+          timing: {
+            lateDays: days.filter((d) => d.a.lateMin > 0).length,
+            earlyOutDays: days.filter((d) => d.a.earlyOutMin > 0).length,
+            shortDays: days.filter((d) => d.a.short).length,
+            totalMin: days.reduce((t, d) => t + (d.a.workedMin ?? 0), 0),
+            avgInMin: avg(timed.map((d) => d.a.inMin!)),
+            avgOutMin: avg(withOut.map((d) => d.a.outMin!)),
+            noCheckOutDays: days.filter((d) => d.m.checkInAt && !d.m.checkOutAt).length,
+          },
+          paidLeaveUsed: Math.min(leave, paidLeavesPerMonth),
+          unpaidLeave: Math.max(0, leave - paidLeavesPerMonth),
           present: own.filter((m) => m.status === AttendanceStatus.PRESENT).length,
           halfDays: own.filter((m) => m.status === AttendanceStatus.HALF_DAY).length,
           leave: own.filter((m) => m.status === AttendanceStatus.LEAVE).length,
@@ -257,5 +293,57 @@ export class AttendanceService {
     }
 
     return { marked: missing.length, skipped: marked.size };
+  }
+
+  /**
+   * Corrects the clock times on one day: a check-out entered too early, a forgotten check-in, a wrong time.
+   * A time left out is kept, and null clears it (clearing the check-out lets the person check out again).
+   * The status follows the check-in time (late is a half day) unless a status is given or the day was marked by hand as something else.
+   */
+  async setTimes(dto: TimesDto, actor: AuthUser, ip?: string) {
+    const dateStr = new Date(dto.date).toISOString().slice(0, 10);
+    if (Number.isNaN(new Date(dateStr).getTime())) throw new BadRequestException("Invalid date");
+    if (dateStr > istNow().dateStr) throw new BadRequestException("Times cannot be set for a future date");
+    const user = await this.prisma.user.findUnique({ where: { id: dto.userId }, select: { id: true, name: true } });
+    if (!user) throw new NotFoundException("Staff member not found");
+    const day = new Date(dateStr);
+    const before = await this.prisma.attendance.findUnique({ where: { userId_date: { userId: dto.userId, date: day } } });
+
+    const pick = (given: string | null | undefined, current: Date | null | undefined) => (given === undefined ? (current ?? null) : given === null ? null : istTimeToDate(dateStr, given));
+    const checkInAt = pick(dto.checkIn, before?.checkInAt);
+    const checkOutAt = pick(dto.checkOut, before?.checkOutAt);
+    if (checkOutAt && !checkInAt) throw new BadRequestException("Set a check-in time before a check-out time");
+    if (checkInAt && checkOutAt && checkOutAt <= checkInAt) throw new BadRequestException("The check-out time must be after the check-in time");
+
+    const cutoff = this.settings.get<string>("attendance.halfDayCutoff");
+    const derived = checkInAt && istMinuteOfDay(checkInAt) > toMinutes(cutoff) ? AttendanceStatus.HALF_DAY : AttendanceStatus.PRESENT;
+    const inChanged = dto.checkIn !== undefined && checkInAt?.getTime() !== before?.checkInAt?.getTime();
+    const status = dto.status ?? (!before ? derived : checkInAt && inChanged && (before.status === AttendanceStatus.PRESENT || before.status === AttendanceStatus.HALF_DAY) ? derived : before.status);
+    const note = dto.note !== undefined ? dto.note || null : (before?.note ?? null);
+
+    const record = await this.prisma.attendance.upsert({
+      where: { userId_date: { userId: dto.userId, date: day } },
+      create: { userId: dto.userId, date: day, status, note, checkInAt, checkOutAt },
+      update: { status, note, checkInAt, checkOutAt },
+    });
+
+    const t = (d: Date | null | undefined) => (d ? hhmm(istMinuteOfDay(d)) : null);
+    const changes: Record<string, { from: unknown; to: unknown }> = {};
+    if (t(before?.checkInAt) !== t(checkInAt)) changes.checkIn = { from: t(before?.checkInAt), to: t(checkInAt) };
+    if (t(before?.checkOutAt) !== t(checkOutAt)) changes.checkOut = { from: t(before?.checkOutAt), to: t(checkOutAt) };
+    if (before?.status !== status) changes.status = { from: before?.status ?? null, to: status };
+    if (Object.keys(changes).length) {
+      await this.audit.record({ actor, action: before ? AuditAction.UPDATE : AuditAction.CREATE, entity: "Attendance", entityId: record.id, entityLabel: `${user.name} · ${dateStr} (times edited)`, changes, ip });
+    }
+    return { ...record, ...analyseDay(record, this.rules()) };
+  }
+
+  /** Paid leave used and left this month, for the person asking. Leave in excess of the allowance is unpaid. */
+  async leaveBalance(user: AuthUser) {
+    const { dateStr } = istNow();
+    const [y, m] = dateStr.split("-").map(Number) as [number, number];
+    const allowance = this.settings.get<number>("attendance.paidLeavesPerMonth");
+    const used = await this.prisma.attendance.count({ where: { userId: user.id, status: AttendanceStatus.LEAVE, date: { gte: new Date(Date.UTC(y, m - 1, 1)), lte: new Date(Date.UTC(y, m, 0)) } } });
+    return { month: m, year: y, allowance, used, left: Math.max(0, allowance - used), unpaid: Math.max(0, used - allowance) };
   }
 }

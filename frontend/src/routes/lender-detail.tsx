@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatCompact } from "../lib/format";
-import { percent } from "../lib/lenders";
+import { percent, retentionBadge, type Retention } from "../lib/lenders";
 import type { LenderContact } from "../lib/lender-contacts";
 import { PageHeader } from "../components/app-shell";
 import { LenderAvatar } from "../components/lender-avatar";
@@ -37,6 +37,7 @@ type LenderDetail = {
   shortName: string | null;
   type: "BANK" | "NBFC";
   active: boolean;
+  retention: Retention | null;
   isPublic: boolean;
   brokerCode: string | null;
   defaultCommission: string | null;
@@ -113,7 +114,7 @@ export function LenderDetailPage() {
             <Link to="/lenders" className="btn-ghost">
               <ArrowLeft className="h-4 w-4" /> Lenders
             </Link>
-            {isAdmin && l.active && (
+            {isAdmin && (
               <button type="button" className="btn-ghost" onClick={() => setMerging(true)}>
                 <Merge className="h-4 w-4" /> Merge into another lender
               </button>
@@ -139,6 +140,11 @@ export function LenderDetailPage() {
                 <span className={clsx("rounded-full px-2.5 py-0.5 text-[11px] font-bold", l.active ? "bg-green-50 text-green-700" : "bg-bg-light text-muted")}>
                   {l.active ? "Active" : "Inactive"}
                 </span>
+                {l.retention && (
+                  <span className={clsx("rounded-full px-2.5 py-0.5 text-[11px] font-bold", retentionBadge(l.retention).tone)}>
+                    {retentionBadge(l.retention).days} · {retentionBadge(l.retention).note}
+                  </span>
+                )}
               </div>
               <p className="text-[13px] text-muted">{l.isPublic ? "Shown on the website" : "Not shown on the website"}</p>
             </div>

@@ -7,7 +7,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
-import { APPLICANT_DETAILS, LOAN, PROPERTY, REQUIREMENT_INPUTS, SHEET_DEFINITIONS, cleanDetails, cleanParties, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
+import { APPLICANT_DETAILS, FILE_INPUTS, LOAN, SHEET_DEFINITIONS, cleanDetails, cleanParties, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
 import { CHOICES, CUSTOM_COLUMN, CUSTOM_FILE, CUSTOM_PERSON, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 import { formatDateIST } from "../common/date.util";
@@ -121,7 +121,7 @@ export class CustomerSheetService {
     const person = (v?: string) => (v && people.has(v) ? v : null);
     await this.prisma.$transaction(async (tx) => {
       for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: { ...typedExtras(app.applicants.find((a) => a.id === p.id)?.details), ...cleanDetails(p.details, APPLICANT_DETAILS) } } });
-      await tx.application.update({ where: { id }, data: { sheetProperty: { ...typedExtras(app.sheetProperty), ...cleanDetails(dto.property, [...PROPERTY, ...REQUIREMENT_INPUTS]) }, ...(dto.parties ? { sheetParties: cleanParties(dto.parties) } : {}) } });
+      await tx.application.update({ where: { id }, data: { sheetProperty: { ...typedExtras(app.sheetProperty), ...cleanDetails(dto.property, FILE_INPUTS) }, ...(dto.parties ? { sheetParties: cleanParties(dto.parties) } : {}) } });
       for (const l of dto.loans) {
         const emi = rupeeNumber(l.emi);
         if (emi === null) throw new BadRequestException(`Enter the EMI of the ${l.lenderName} loan as a number`);

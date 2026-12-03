@@ -58,6 +58,17 @@ export const SEGMENTS: SegDef[] = [
     "label": "Age of applicant (years)",
     "type": "number",
     "eg": "38"
+   },
+   {
+    "no": "1.7",
+    "label": "Best time to call the customer",
+    "type": "choice",
+    "options": [
+     "Morning (9 am to 12 noon)",
+     "Afternoon (12 noon to 4 pm)",
+     "Evening (4 pm to 8 pm)",
+     "Any time"
+    ]
    }
   ]
  },

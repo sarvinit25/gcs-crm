@@ -177,7 +177,7 @@ export class SearchService {
           has("dsaChannel", t),
           has("purpose", t),
           { portalAccessCode: { equals: t, mode: "insensitive" } },
-          { lender: has("name", t) },
+          { lender: { ...has("name", t), hiddenAt: null } },
           { loanProduct: has("name", t) },
           { owner: has("name", t) },
           { applicants: { some: { OR: [has("name", t), has("phone", t), has("email", t), has("pan", t), has("city", t), has("employerName", t)] } } },
@@ -350,10 +350,13 @@ export class SearchService {
 
   private async lenders(tokens: string[], limit: number, admin: boolean): Promise<SearchGroup> {
     // Typing "bank" or "nbfc" lists that kind of lender, as well as matching names.
-    const where: Prisma.LenderWhereInput = this.allTokens<Prisma.LenderWhereInput>(tokens, (t) => [
-      this.has("name", t),
-      ...(/^bank$/i.test(t) ? [{ type: "BANK" as const }] : /^nbfc$/i.test(t) ? [{ type: "NBFC" as const }] : []),
-    ]);
+    const where: Prisma.LenderWhereInput = {
+      hiddenAt: null,
+      ...this.allTokens<Prisma.LenderWhereInput>(tokens, (t) => [
+        this.has("name", t),
+        ...(/^bank$/i.test(t) ? [{ type: "BANK" as const }] : /^nbfc$/i.test(t) ? [{ type: "NBFC" as const }] : []),
+      ]),
+    };
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.lender.findMany({ where, orderBy: { name: "asc" }, take: limit * 3 }),
       this.prisma.lender.count({ where }),
@@ -378,6 +381,7 @@ export class SearchService {
   private async lenderContacts(tokens: string[], limit: number, admin: boolean): Promise<SearchGroup> {
     const where: Prisma.LenderContactWhereInput = {
       active: true,
+      lender: { hiddenAt: null },
       ...this.allTokens<Prisma.LenderContactWhereInput>(tokens, (t) => [
         this.has("name", t),
         this.has("phone", t),

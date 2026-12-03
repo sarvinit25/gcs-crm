@@ -146,7 +146,7 @@ function referenceFromForm(f: FormData, prefix: string) {
   };
 }
 
-/** The optional boxes the banker's sheet needs, folded so the quick path stays quick. */
+/** The further boxes the banker's sheet needs, folded so the quick path stays quick. */
 function BankerBoxes({ title, fields, values, onChange }: { title: string; fields: SheetDefinitions["personal"]; values: SheetValues; onChange: (v: SheetValues) => void }) {
   return (
     <details className="mt-3 rounded-lg border border-line p-3">
@@ -299,16 +299,16 @@ export function NewApplicationWizard({
             Primary Applicant
           </p>
           <ApplicantFields prefix="" defaults={prefill} />
-          {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={primaryDetails} onChange={setPrimaryDetails} />}
+          {sheet.data && <BankerBoxes title="Personal and company details for the banker" fields={[...sheet.data.personal, ...sheet.data.business]} values={primaryDetails} onChange={setPrimaryDetails} />}
         </div>
 
         <div className={step === 1 ? "" : "hidden"}>
           <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
-            Co-Applicant (optional)
+            Co-Applicant
           </p>
           <div className="mb-2.5"><RelationField name="coApplicantRelation" label="Relation to the primary applicant" /></div>
           <ApplicantFields prefix="coApplicant" />
-          {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={coDetails} onChange={setCoDetails} />}
+          {sheet.data && <BankerBoxes title="Personal and company details for the banker" fields={[...sheet.data.personal, ...sheet.data.business]} values={coDetails} onChange={setCoDetails} />}
         </div>
 
         <div className={step === 2 ? "" : "hidden"}>
@@ -344,7 +344,7 @@ export function NewApplicationWizard({
             {hint && <p className="-mt-1 text-[12px] text-muted sm:col-span-2">{hint}</p>}
             <input name="tenureMonths" type="number" placeholder="Tenure (months)" className="field" />
             <select name="lenderId" defaultValue="" className="field">
-              <option value="">Lender (optional)</option>
+              <option value="">Lender</option>
               {lenders.data?.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name} ({l.type})
@@ -352,7 +352,7 @@ export function NewApplicationWizard({
               ))}
             </select>
             <select name="ownerId" defaultValue="" className="field">
-              <option value="">Owner (optional)</option>
+              <option value="">Owner</option>
               {staff.data?.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -365,12 +365,12 @@ export function NewApplicationWizard({
               className="field min-h-[70px] resize-none sm:col-span-2"
             />
           </div>
-          {sheet.data && <BankerBoxes title="Mortgage property, for the banker (optional)" fields={sheet.data.property} values={property} onChange={setProperty} />}
+          {sheet.data && <BankerBoxes title="Mortgage property, for the banker" fields={sheet.data.property} values={property} onChange={setProperty} />}
         </div>
 
         <div className={step === 3 ? "" : "hidden"}>
           <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
-            References (optional)
+            References
           </p>
           <div className="space-y-3">
             {[1, 2].map((i) => (
@@ -382,7 +382,7 @@ export function NewApplicationWizard({
               </div>
             ))}
           </div>
-          <p className="mt-4 mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">Trade references (self-employed, optional)</p>
+          <p className="mt-4 mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">Trade references (self-employed)</p>
           <div className="space-y-3">
             {[1, 2].map((i) => (
               <div key={i} className="grid gap-2 sm:grid-cols-2">

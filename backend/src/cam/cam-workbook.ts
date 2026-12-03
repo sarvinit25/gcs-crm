@@ -299,6 +299,9 @@ export async function buildCamWorkbook(b: CamBookInput): Promise<Buffer> {
       r = heading(ws, r, "References", 2);
       refs.forEach((x, i) => { r = pairs(ws, r, [[`Reference ${i + 1}`, [x.name, x.relation, x.phone, x.city].filter(Boolean).join(" · ")]]); });
     }
+    r += 1;
+    r = heading(ws, r, "Declaration and consent");
+    sectionPairs(ws, r, sec("consent")!, data);
   }
 
   // ── 3. Income ──

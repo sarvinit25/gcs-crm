@@ -1,3 +1,4 @@
+import { CONSENT_HOW } from "../common/consent";
 import { choiceOf, isTypedOther } from "../common/other-choice";
 // The detailed credit appraisal memo (CAM): every question, in sections, for every loan family. One definition drives the
 // customer's link form, the staff screen and the Excel workbook, so a question can never exist in one and not the others.
@@ -28,6 +29,8 @@ export type Field = {
   /** Needed for a usable CAM: an empty one is listed under "information still missing". */
   core?: boolean;
   show?: Cond;
+  /** Never shown to, or changed by, the customer. */
+  staffOnly?: boolean;
 };
 
 export type ColumnType = "text" | "money" | "number" | "percent" | "select" | "yesno" | "date";
@@ -67,6 +70,7 @@ export const SECTIONS: Section[] = [
       { key: "mobile", label: "Mobile number", type: "phone", core: true },
       { key: "altMobile", label: "Alternate mobile number", type: "phone" },
       { key: "email", label: "Email", type: "email" },
+      { key: "callTime", label: "Best time to call", type: "select", options: ["Morning (9 am to 12 noon)", "Afternoon (12 noon to 4 pm)", "Evening (4 pm to 8 pm)", "Any time"] },
       { key: "education", label: "Education", type: "select", options: ["Below 10th", "10th / 12th", "Graduate", "Post-graduate", "Professional (CA / doctor / engineer etc.)"] },
       { key: "dependents", label: "Number of dependents", type: "number" },
       { key: "spouseName", label: "Spouse's name", type: "text", show: { path: "applicant.maritalStatus", in: ["Married"] } },
@@ -405,6 +409,18 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "consent",
+    title: "Declaration and consent",
+    customer: true,
+    families: "all",
+    fields: [
+      { key: "given", label: "I confirm these details are true, and I consent to them being shared with banks and NBFCs, who may check my credit report", type: "yesno", core: true },
+      { key: "date", label: "Date of consent", type: "date", staffOnly: true },
+      { key: "how", label: "How the consent was given", type: "select", options: CONSENT_HOW, staffOnly: true },
+    ],
+    tables: [],
+  },
+  {
     id: "valuation",
     title: "Valuation (staff)",
     intro: "From the lender's valuer reports. The lower of the two valuations is the market value that counts.",
@@ -599,7 +615,8 @@ export const visible = (cond: Cond | undefined, data: CamData): boolean => {
 
 /** The sections that apply to a loan family. `forCustomer` leaves out the staff-only ones. */
 export function sectionsFor(family: Family, forCustomer = false): Section[] {
-  return SECTIONS.filter((s) => (s.families === "all" || s.families.includes(family)) && (!forCustomer || s.customer));
+  const own = SECTIONS.filter((s) => (s.families === "all" || s.families.includes(family)) && (!forCustomer || s.customer));
+  return forCustomer ? own.map((s) => (s.fields.some((f) => f.staffOnly) ? { ...s, fields: s.fields.filter((f) => !f.staffOnly) } : s)) : own;
 }
 
 // ─── cleaning what comes in ────────────────────────────────────────────────

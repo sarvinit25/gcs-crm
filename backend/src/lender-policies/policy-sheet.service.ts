@@ -14,9 +14,9 @@ export class PolicySheetService {
   ) {}
 
   private async lender(id: string) {
-    const l = await this.prisma.lender.findUnique({ where: { id }, select: { id: true, name: true } });
-    if (!l) throw new NotFoundException("Lender not found");
-    return l;
+    const l = await this.prisma.lender.findUnique({ where: { id }, select: { id: true, name: true, hiddenAt: true } });
+    if (!l || l.hiddenAt) throw new NotFoundException("Lender not found");
+    return { id: l.id, name: l.name };
   }
 
   async get(lenderId: string) {

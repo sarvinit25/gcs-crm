@@ -6,6 +6,7 @@ import type { AuthUser } from "../auth/auth.decorators";
 import { CreateLenderDto, UpdateLenderDto } from "./dto/lender.dto";
 import { ListBranchesQuery } from "./dto/lender-code.dto";
 import { shapeCode } from "./lender-codes.service";
+import { daysLeft, lendersWithRecords, removalDate } from "./lender-retention";
 
 /** Text fields left empty on the form are stored as "nothing", not as an empty string. */
 const TEXT = ["shortName", "brokerCode", "portalUrl", "branchName", "branchCity", "branchAddress", "notes"] as const;
@@ -16,6 +17,13 @@ function blanks(dto: object) {
     if (typeof v === "string") out[k] = v.trim() || null;
   }
   return out;
+}
+
+/** For a switched-off lender: how long it has left in the Inactive list, and whether it will be kept (hidden) or deleted. */
+function retention(l: { id: string; active: boolean; inactiveSince: Date | null }, kept: Set<string>) {
+  if (l.active) return null;
+  const since = l.inactiveSince ?? new Date();
+  return { daysLeft: daysLeft(since), removesOn: removalDate(since), hasRecords: kept.has(l.id) };
 }
 
 @Injectable()
@@ -50,7 +58,7 @@ export class LendersService {
   /** The full directory with each lender's live caseload. */
   async findAll(includeInactive: boolean) {
     const lenders = await this.prisma.lender.findMany({
-      where: includeInactive ? {} : { active: true },
+      where: { hiddenAt: null, ...(includeInactive ? {} : { active: true }) },
       orderBy: [{ active: "desc" }, { sortOrder: "asc" }],
     });
 
@@ -93,8 +101,11 @@ export class LendersService {
     const manager = new Map<string, (typeof people)[number]>();
     for (const c of people) if (!manager.has(c.lenderId)) manager.set(c.lenderId, c);
 
+    const kept = await lendersWithRecords(this.prisma, lenders.filter((l) => !l.active).map((l) => l.id));
+
     return lenders.map((l) => ({
       ...l,
+      retention: retention(l, kept),
       applicationCount: byLender.get(l.id) ?? 0,
       contactCount: contactsBy.get(l.id) ?? 0,
       codeCount: codeCounts.get(l.id) ?? 0,
@@ -119,10 +130,11 @@ export class LendersService {
         _count: { select: { applications: true, branches: true } },
       },
     });
-    if (!lender) throw new NotFoundException("Lender not found");
+    if (!lender || lender.hiddenAt) throw new NotFoundException("Lender not found");
+    const kept = await lendersWithRecords(this.prisma, lender.active ? [] : [id]);
     const contactCount = await this.prisma.lenderContact.count({ where: { lenderId: id, active: true } });
     const { _count, codes, ...rest } = lender;
-    return { ...rest, codes: codes.map((c) => shapeCode(c, user)), applicationCount: _count.applications, branchCount: _count.branches, contactCount };
+    return { ...rest, retention: retention(lender, kept), codes: codes.map((c) => shapeCode(c, user)), applicationCount: _count.applications, branchCount: _count.branches, contactCount };
   }
 
   /** A lender's branches / offices, searchable and paged. */
@@ -147,11 +159,16 @@ export class LendersService {
   }
 
   async create(dto: CreateLenderDto, actor: AuthUser, ip?: string) {
-    if (await this.prisma.lender.findUnique({ where: { name: dto.name } })) {
+    const existing = await this.prisma.lender.findUnique({ where: { name: dto.name } });
+    if (existing && !existing.hiddenAt) {
       throw new ConflictException("A lender with this name already exists");
     }
 
-    const lender = await this.prisma.lender.create({ data: { ...dto, ...blanks(dto) } });
+    const data = { ...dto, ...blanks(dto), inactiveSince: null, hiddenAt: null };
+    // Adding a lender that was removed earlier (kept for its old files) brings that same record back.
+    const lender = existing
+      ? await this.prisma.lender.update({ where: { id: existing.id }, data: { active: true, ...data } })
+      : await this.prisma.lender.create({ data });
 
     await this.audit.record({
       actor,
@@ -168,15 +185,18 @@ export class LendersService {
 
   async update(id: string, dto: UpdateLenderDto, actor: AuthUser, ip?: string) {
     const before = await this.prisma.lender.findUnique({ where: { id } });
-    if (!before) throw new NotFoundException("Lender not found");
+    if (!before || before.hiddenAt) throw new NotFoundException("Lender not found");
 
     if (dto.name && dto.name !== before.name) {
-      if (await this.prisma.lender.findUnique({ where: { name: dto.name } })) {
-        throw new ConflictException("A lender with this name already exists");
+      const other = await this.prisma.lender.findUnique({ where: { name: dto.name } });
+      if (other) {
+        throw new ConflictException(other.hiddenAt ? "A removed lender already has this name. Add it as a new lender to bring it back." : "A lender with this name already exists");
       }
     }
 
-    const lender = await this.prisma.lender.update({ where: { id }, data: { ...dto, ...blanks(dto) } });
+    // Switching off starts the 15 days; switching back on cancels them.
+    const switched = dto.active === undefined || dto.active === before.active ? {} : { inactiveSince: dto.active ? null : new Date() };
+    const lender = await this.prisma.lender.update({ where: { id }, data: { ...dto, ...blanks(dto), ...switched } });
 
     await this.audit.recordUpdate({
       actor,

@@ -22,6 +22,16 @@ describe("payrollFigures", () => {
     expect(f.lossOfPay).toBe(2500);
   });
 
+  it("pays leave up to the allowance and cuts the rest", () => {
+    const m = marks({ "2026-11-02": "LEAVE", "2026-11-03": "LEAVE", "2026-11-04": "LEAVE", "2026-11-05": "LEAVE" });
+    const f = payrollFigures(30000, 2026, 11, m, "2026-11-05", 2);
+    expect(f.leave).toBe(4);
+    expect(f.paidLeave).toBe(2);
+    expect(f.unpaidLeave).toBe(2);
+    expect(f.lossOfPay).toBe(2000);
+    expect(payrollFigures(30000, 2026, 11, m, "2026-11-05", 4).lossOfPay).toBe(0);
+  });
+
   it("does not count days that have not happened yet, or Sundays", () => {
     const f = payrollFigures(31000, 2026, 12, marks({}), "2026-12-02");
     expect(f.unmarked).toBe(2); // 1 and 2 Dec, both weekdays

@@ -3,6 +3,7 @@
 // twice. What a person has already written in the CAM is never replaced.
 
 import type { CamData } from "./cam-schema";
+import { camFromSheet } from "./cam-from-sheet";
 import { whoseCard } from "../document-reader/id-parse";
 
 type D = Date | null | undefined;
@@ -23,6 +24,8 @@ export type CamApplicant = {
   monthlyIncome?: unknown;
   cibilScore?: number | null;
   cibilScoreDate?: D;
+  /** The further boxes of the application form and the banker's sheet. */
+  details?: unknown;
 };
 export type CamApplication = {
   tenureMonths?: number | null;
@@ -32,6 +35,7 @@ export type CamApplication = {
   references: { name: string; phone: string; relation?: string | null }[];
   documents: { category: string; fileName: string }[];
   sanction?: { interestRate?: unknown; tenureMonths?: number | null } | null;
+  sheetProperty?: unknown;
 };
 
 type Row = Record<string, unknown>;
@@ -86,7 +90,7 @@ export function checklistName(category: string, fileName: string): string {
   return rules.find(([r]) => r.test(n))?.[1] ?? "Other";
 }
 
-export function camFromApplication(data: CamData, app: CamApplication): CamData {
+export function camFromApplication(data: CamData, app: CamApplication, slug?: string | null): CamData {
   const out: CamData = { ...data };
   const section = (id: string, values: Row) => {
     out[id] = fill(out[id] ?? {}, values);
@@ -96,7 +100,9 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
 
   if (main) {
     section("applicant", { dob: day(main.dateOfBirth), pan: main.pan, address: main.address, city: main.city, pincode: main.pincode, email: main.email });
-    const profile = main.employmentType ? PROFILE[main.employmentType] : undefined;
+    const mapped = main.employmentType ? PROFILE[main.employmentType] : undefined;
+    const practising = (main.details as Row | null | undefined)?.occupationType === "Self-employed: professional";
+    const profile = practising && mapped === "Self-employed business" ? "Self-employed professional" : mapped;
     section("income", { profile });
     const isSalaried = out.income?.profile === "Salaried";
     section("income", isSalaried
@@ -104,6 +110,9 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
       : { businessName: main.employerName, constitution: main.constitution ? FIRM[main.constitution] : undefined, declaredMonthly: num(main.monthlyIncome) });
     section("obligations", { cibilScore: main.cibilScore ?? undefined, cibilDate: day(main.cibilScoreDate) });
   }
+
+  // What was typed into the form's own boxes fills whatever is still blank.
+  for (const [id, values] of Object.entries(camFromSheet(main?.details, app.sheetProperty, slug))) section(id, values);
 
   section("loanRequest", {
     tenureYears: num(app.sanction?.tenureMonths ?? app.tenureMonths) ? Math.round(((app.sanction?.tenureMonths ?? app.tenureMonths) as number) / 1.2) / 10 : undefined,
@@ -122,7 +131,10 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
         monthlyIncome: num(a.monthlyIncome),
         cibil: a.cibilScore ?? undefined,
       };
-      const i = rows.findIndex((r) => key(r.name) === key(a.name));
+      const first = (v: unknown) => key(String(v ?? "").trim().split(/\s+/)[0]);
+      let i = rows.findIndex((r) => key(r.name) === key(a.name));
+      // "Priya S" on the enquiry and "Priya Shah" on the application, with no different relation, are one person.
+      if (i < 0) i = rows.findIndex((r) => first(r.name) === first(a.name) && (blank(r.relation) || !a.relation || key(r.relation) === key(a.relation)));
       if (i >= 0) rows[i] = fill(rows[i]!, row);
       else rows.push(fill({}, row));
     }
@@ -136,7 +148,9 @@ export function camFromApplication(data: CamData, app: CamApplication): CamData 
       const type = loanType(l.loanType);
       const row: Row = { lender: l.lenderName, type, outstanding: num(l.outstanding), emi: num(l.emi), monthsLeft: l.monthsLeft ?? undefined, foir: l.counted ? "Yes" : "No", status: "Live" };
       // The same loan: same lender, and neither the EMI nor the type says otherwise.
-      const same = (r: Row, i: number) => !taken.has(i) && key(r.lender) === key(l.lenderName) && (num(r.emi) === undefined || num(r.emi) === num(l.emi)) && (blank(r.type) || !type || r.type === type);
+      // "HDFC" and "HDFC Bank" with the same instalment are one lender.
+      const lender = (r: Row) => key(r.lender) === key(l.lenderName) || (Boolean(key(r.lender)) && num(r.emi) === num(l.emi) && (key(l.lenderName).startsWith(key(r.lender)) || key(r.lender).startsWith(key(l.lenderName))));
+      const same = (r: Row, i: number) => !taken.has(i) && lender(r) && (num(r.emi) === undefined || num(r.emi) === num(l.emi)) && (blank(r.type) || !type || r.type === type);
       // A row guessed from a bank statement with this instalment is this loan: the application's name for the lender replaces it.
       const guess = rows.findIndex((r, i) => !taken.has(i) && /from bank statement/i.test(String(r.lender)) && num(r.emi) === num(l.emi));
       if (guess >= 0) rows[guess] = { ...rows[guess]!, lender: l.lenderName };
