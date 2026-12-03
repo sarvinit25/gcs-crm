@@ -4,8 +4,8 @@ export type TableData = { cols: { key: string; label: string }[]; rows: Record<s
 export type QData = { v: Record<string, string>; tables: Record<string, TableData> };
 export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; loanProduct: string | null; officer: string | null };
 
-export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "yesno" | "choice";
-export type ColDef = { key: string; label: string; kind: ColKind; options?: string[] };
+export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "date" | "yesno" | "choice";
+export type ColDef = { key: string; label: string; kind: ColKind; options?: string[]; /** Faint hint shown in an empty cell, gone once something is typed. */ ph?: string };
 export type TableDef = {
   id: string;
   title: string;
@@ -19,13 +19,24 @@ export type TableDef = {
   totals?: { col: string; into?: string }[];
 };
 
+const SALARIED_ONLY = new Set(["desig", "gross", "net"]);
+const SELF_EMPLOYED_ONLY = new Set(["to", "np"]);
+/** In the co-applicant table, salary boxes make no sense for a business owner and turnover boxes none for a salaried person. An unchosen or "Other" profile keeps everything. */
+export function cellApplies(tableId: string, key: string, row: Record<string, string>): boolean {
+  if (tableId !== "co") return true;
+  const profile = (row.profile ?? "").trim();
+  if (profile === "Salaried") return !SELF_EMPLOYED_ONLY.has(key);
+  if (["Proprietor", "Partner", "Director", "Professional"].includes(profile)) return !SALARIED_ONLY.has(key);
+  return true;
+}
+
 const yn = ["Yes", "No"];
 export const TABLES: TableDef[] = [
   {
     id: "itr", title: "ITR financials (last 2 years)", gate: null, segment: 5, startRows: 2,
-    rowName: (i) => ["Latest year (for example 2026-27)", "Previous year (for example 2025-26)"][i] ?? `Year ${i + 1}`,
+    rowName: (i) => ["Latest year", "Previous year"][i] ?? `Year ${i + 1}`,
     cols: [
-      { key: "year", label: "Financial or assessment year", kind: "text" },
+      { key: "year", label: "Financial or assessment year", kind: "text", ph: "AY / FY" },
       { key: "to", label: "Turnover (T/O) (₹)", kind: "amount" },
       { key: "np", label: "Net profit (NP) (₹)", kind: "amount" },
       { key: "dep", label: "Depreciation (₹)", kind: "amount" },
@@ -41,7 +52,7 @@ export const TABLES: TableDef[] = [
       { key: "profile", label: "Income profile", kind: "choice", options: ["Salaried", "Proprietor", "Partner", "Director", "Professional", "Other"] },
       { key: "company", label: "Company or business name", kind: "text" },
       { key: "desig", label: "Designation (if salaried)", kind: "text" },
-      { key: "since", label: "Working since or business vintage (month and year)", kind: "month" },
+      { key: "since", label: "Working since or business vintage", kind: "month" },
       { key: "gross", label: "Gross monthly salary (₹)", kind: "amount" },
       { key: "net", label: "Net monthly salary (₹)", kind: "amount" },
       { key: "to", label: "Annual turnover (₹) (if self-employed)", kind: "amount" },
@@ -79,9 +90,8 @@ export const TABLES: TableDef[] = [
       { key: "out", label: "Current outstanding (₹)", kind: "amount" },
       { key: "emi", label: "Monthly EMI (₹)", kind: "amount" },
       { key: "roi", label: "Current ROI (%)", kind: "percent" },
-      { key: "orig", label: "Original tenure (years)", kind: "years" },
-      { key: "rem", label: "Remaining tenure (years, decimals allowed, for example 2.5)", kind: "years" },
-      { key: "since", label: "Loan running since (month and year)", kind: "month" },
+      { key: "start", label: "Starting date of loan", kind: "date" },
+      { key: "orig", label: "Tenure (years, decimals allowed, for example 2.5)", kind: "years" },
       { key: "remarks", label: "Remarks", kind: "text" },
     ],
     totals: [{ col: "init" }, { col: "out", into: "9.3" }, { col: "emi", into: "9.2" }],
@@ -109,10 +119,31 @@ export function yearsReadout(s: string | undefined | null): string {
   if (!Number.isFinite(months) || months <= 0) return "";
   return `${Math.floor(months / 12)} yr ${months % 12} mo`;
 }
+/** Whole months as "2 yr 3 mo" ("0 mo" when under a month). */
+const monthsText = (m: number) => (m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`);
+/** From the loan's start date ("YYYY-MM-DD") and tenure in years: how long it has run, and how long is left. Empty when either is missing. */
+export function loanTimes(start: string | undefined | null, tenureYears: string | undefined | null, now = new Date()): { ran: string; left: string } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start ?? "").trim());
+  const total = Math.round(num(tenureYears) * 12);
+  if (!m) return { ran: "", left: "" };
+  let ran = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2]));
+  if (now.getDate() < Number(m[3])) ran--;
+  if (ran < 0) return { ran: "Not started yet", left: total > 0 ? monthsText(total) : "" };
+  return { ran: monthsText(ran), left: total > 0 ? (ran >= total ? "Completed" : monthsText(total - ran)) : "" };
+}
+/** Which lender band an exact CIBIL score falls in. Empty for anything that is not a score from 300 to 900. */
+export function cibilBand(s: string | undefined | null): string {
+  const t = String(s ?? "").trim();
+  if (!/^\d{3}$/.test(t)) return "";
+  const n = Number(t);
+  if (n < 300 || n > 900) return "";
+  return n >= 750 ? "750 and above: strong" : n >= 700 ? "700 to 749: good" : n >= 650 ? "650 to 699: fair" : "Below 650: weak";
+}
 export const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "");
 
 const text = (v: Record<string, string>, no: string) => (v[no] ?? "").trim();
-const is = (v: Record<string, string>, no: string, ...of: string[]) => of.includes(text(v, no).replace(/ \(.*\)$/, ""));
+const bare = (x: string) => x.replace(/ \(.*\)$/, "");
+const is = (v: Record<string, string>, no: string, ...of: string[]) => of.map(bare).includes(bare(text(v, no)));
 
 /** What the lead already knows, shown as the answer until staff change it. */
 export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): Record<string, string> {
@@ -195,6 +226,10 @@ export function questionShows(q: QDef, v: Record<string, string>): boolean {
   switch (q.no) {
     case "3B.2": case "3B.3": return is(v, "3B.1", "Under Construction");
     case "4A.9": case "4A.10": case "4A.11": return is(v, "4A.8", "Yes");
+    case "3C.5a": return is(v, "3C.5", "Rented");
+    case "4B.6a": return is(v, "4B.6", "Rented");
+    case "4B.8a": return text(v, "4B.8").length > 0;
+    case "4B.8b": return text(v, "4B.8").length > 0 && is(v, "4B.8a", "Rented");
     case "4B.4": return is(v, "4B.3", "Professional");
     case "5.2": return is(v, "5.1", "Yes");
     case "5.4": return is(v, "5.3", "Yes");

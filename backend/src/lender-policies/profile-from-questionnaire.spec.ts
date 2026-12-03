@@ -9,6 +9,11 @@ describe("fillProfileFromQuestionnaire", () => {
     }, today);
     expect(p).toMatchObject({ city: "Thane", employmentType: "SELF_EMPLOYED", age: 41, amount: 7500000, tenureMonths: 240, propertyType: "Residential", propertyValue: 9500000, constitution: "Pvt Ltd", businessVintageMonths: 138, industry: "Trading", gstRegistered: true, annualTurnover: 12000000, annualProfit: 1200000, rentalIncome: 35000, existingEmi: 62000, creditScore: 700 });
   });
+  it("uses an exact CIBIL score as it is, and still reads the old bands", () => {
+    expect(fillProfileFromQuestionnaire({}, { v: { "10.1": "742" }, tables: {} }, today)).toMatchObject({ creditScore: 742 });
+    expect(fillProfileFromQuestionnaire({}, { v: { "10.1": "1200" }, tables: {} }, today)).not.toHaveProperty("creditScore");
+    expect(fillProfileFromQuestionnaire({}, { v: { "10.1": "650–699" }, tables: {} }, today)).toMatchObject({ creditScore: 650 });
+  });
   it("leaves the profile alone when nothing is filled", () => {
     expect(fillProfileFromQuestionnaire({ amount: 5 }, null, today)).toEqual({ amount: 5 });
   });

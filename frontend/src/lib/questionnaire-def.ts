@@ -198,6 +198,7 @@ export const SEGMENTS: SegDef[] = [
      "1 BHK",
      "2 BHK",
      "3 BHK",
+     "4 BHK",
      "Other"
     ],
     "sub": "3A"
@@ -434,6 +435,13 @@ export const SEGMENTS: SegDef[] = [
     "sub": "3C"
    },
    {
+    "no": "3C.5a",
+    "label": "If Rented: monthly rent received (₹)",
+    "type": "amount",
+    "eg": "25000",
+    "sub": "3C"
+   },
+   {
     "no": "3C.6",
     "label": "Approx. Market Value (MV) (₹)",
     "type": "amount",
@@ -625,6 +633,13 @@ export const SEGMENTS: SegDef[] = [
     "sub": "4B"
    },
    {
+    "no": "4B.6a",
+    "label": "If Rented: monthly rent paid for the business premises (₹)",
+    "type": "amount",
+    "eg": "30000",
+    "sub": "4B"
+   },
+   {
     "no": "4B.7",
     "label": "Business or office location",
     "type": "text",
@@ -636,6 +651,23 @@ export const SEGMENTS: SegDef[] = [
     "label": "Factory or unit location (if any)",
     "type": "text",
     "eg": "Bhiwandi",
+    "sub": "4B"
+   },
+   {
+    "no": "4B.8a",
+    "label": "Factory or unit premises",
+    "type": "choice",
+    "options": [
+     "Owned",
+     "Rented"
+    ],
+    "sub": "4B"
+   },
+   {
+    "no": "4B.8b",
+    "label": "If Rented: monthly rent paid for the factory or unit (₹)",
+    "type": "amount",
+    "eg": "40000",
     "sub": "4B"
    },
    {
@@ -779,15 +811,9 @@ export const SEGMENTS: SegDef[] = [
   "qs": [
    {
     "no": "10.1",
-    "label": "Approx. CIBIL score",
-    "type": "choice",
-    "options": [
-     "750+",
-     "700–749",
-     "650–699",
-     "Below 650",
-     "Don't Know"
-    ]
+    "label": "CIBIL score (exact, 300 to 900)",
+    "type": "number",
+    "eg": "742"
    },
    {
     "no": "10.2",

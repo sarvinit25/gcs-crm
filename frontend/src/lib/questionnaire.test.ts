@@ -32,6 +32,7 @@ describe("questionnaire", () => {
     expect(subApplies("4A", { "1.5": "Salaried" })).toBe(true);
     expect(subApplies("4B", { "1.5": "Salaried" })).toBe(false);
     expect(subApplies("4B", { "1.5": "Director" })).toBe(true);
+    expect(subApplies("3C", { "3.1": "Self-Owned Property (LAP)" })).toBe(true);
   });
   it("shows follow-up questions only after the Yes", () => {
     expect(questionShows(q("5.2"), {})).toBe(false);
@@ -67,5 +68,52 @@ describe("amount shorthand", () => {
     expect(shorthand("₹ 7,50,000")).toBe(750000);
     expect(shorthand("abc")).toBeNull();
     expect(numOf("5L")).toBe(500000);
+  });
+});
+
+import { loanTimes } from "./questionnaire";
+describe("loan times", () => {
+  const now = new Date(2026, 11, 3);
+  it("works out running and remaining from start date and tenure", () => {
+    expect(loanTimes("2024-09-03", "5", now)).toEqual({ ran: "2 yr 3 mo", left: "2 yr 9 mo" });
+    expect(loanTimes("2024-09-20", "5", now)).toEqual({ ran: "2 yr 2 mo", left: "2 yr 10 mo" });
+    expect(loanTimes("2020-01-01", "3", now).left).toBe("Completed");
+    expect(loanTimes("", "5", now)).toEqual({ ran: "", left: "" });
+  });
+});
+
+describe("rent follow-ups", () => {
+  it("shows rent boxes only when rented, and factory questions only when a factory is entered", () => {
+    const base = { "1.5": "Proprietor" };
+    expect(questionShows(q("4B.6a"), { ...base, "4B.6": "Owned" })).toBe(false);
+    expect(questionShows(q("4B.6a"), { ...base, "4B.6": "Rented" })).toBe(true);
+    expect(questionShows(q("3C.5a"), { "3C.5": "Rented", "3.1": "Self-Owned Property (LAP)" })).toBe(true);
+    expect(questionShows(q("4B.8a"), base)).toBe(false);
+    expect(questionShows(q("4B.8a"), { ...base, "4B.8": "Bhiwandi" })).toBe(true);
+    expect(questionShows(q("4B.8b"), { ...base, "4B.8": "Bhiwandi", "4B.8a": "Rented" })).toBe(true);
+    expect(questionShows(q("4B.8b"), { ...base, "4B.8": "Bhiwandi", "4B.8a": "Owned" })).toBe(false);
+  });
+});
+
+import { cellApplies } from "./questionnaire";
+describe("co-applicant columns", () => {
+  it("hides salary boxes for business owners and turnover boxes for salaried", () => {
+    expect(cellApplies("co", "gross", { profile: "Salaried" })).toBe(true);
+    expect(cellApplies("co", "to", { profile: "Salaried" })).toBe(false);
+    expect(cellApplies("co", "gross", { profile: "Proprietor" })).toBe(false);
+    expect(cellApplies("co", "np", { profile: "Director" })).toBe(true);
+    expect(cellApplies("co", "gross", {})).toBe(true);
+    expect(cellApplies("itr", "to", { profile: "Salaried" })).toBe(true);
+  });
+});
+
+import { cibilBand } from "./questionnaire";
+describe("cibil band", () => {
+  it("names the range for an exact score", () => {
+    expect(cibilBand("742")).toMatch(/^700 to 749/);
+    expect(cibilBand("812")).toMatch(/^750/);
+    expect(cibilBand("640")).toMatch(/^Below 650/);
+    expect(cibilBand("12")).toBe("");
+    expect(cibilBand("1200")).toBe("");
   });
 });

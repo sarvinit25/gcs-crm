@@ -1,5 +1,5 @@
 import { missingSpecify } from "../lib/specify";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import clsx from "clsx";
@@ -7,7 +7,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, colsOf, inr, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -19,6 +19,21 @@ export function useOtherAnswers(leadId: string) {
   return useQuery({ queryKey: ["lead-questionnaire", leadId], queryFn: () => api<Resp>(`/leads/${leadId}/questionnaire`), select: (r) => r.other ?? [] });
 }
 const PRODUCTS = SEGMENTS[1]!.qs[0]!.options ?? [];
+
+/** A text answer that grows to show everything typed (and the whole example), instead of scrolling inside one line. */
+function GrowText({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, placeholder]);
+  return (
+    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug focus:min-h-24"
+      onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+  );
+}
 
 /** One answer cell, whatever its kind: a dropdown, Yes or No buttons, a month, an amount… */
 function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange: (v: string) => void; auto?: string }) {
@@ -66,18 +81,23 @@ function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange
       </div>
     );
   }
-  if (q.type === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
   if (q.label.startsWith("Date")) return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
+  if (q.type === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
   const numeric = q.type === "amount" || q.type === "percent" || q.type === "years" || q.type === "number";
   return (
     <>
       <div className="relative">
         {q.type === "amount" && <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-muted">₹</span>}
-        <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={numeric ? "decimal" : undefined} maxLength={300} placeholder={hint}
-          className={clsx("field font-normal", q.type === "amount" && "pl-7", q.type === "percent" && "pr-8")} />
+        {numeric ? (
+          <input value={value} onChange={(e) => onChange(e.target.value)} inputMode="decimal" maxLength={300} placeholder={hint}
+            className={clsx("field font-normal", q.type === "amount" && "pl-7", q.type === "percent" && "pr-8")} />
+        ) : (
+          <GrowText value={value} onChange={onChange} placeholder={hint} />
+        )}
         {q.type === "percent" && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted">%</span>}
       </div>
       {q.type === "amount" && num(value) > 0 && <span className="text-[11px] font-normal text-muted">{inr(num(value))}</span>}
+      {q.no === "10.1" && cibilBand(value) && <span className="text-[11px] font-normal text-muted">{cibilBand(value)}</span>}
       {q.type === "years" && yearsReadout(value) && <span className="text-[11px] font-normal text-muted">{yearsReadout(value)}</span>}
     </>
   );
@@ -92,7 +112,9 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
     );
   }
   if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
+  if (col.kind === "date") return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
+  if (!numeric && col.kind !== "choice") return <div className="min-w-36"><GrowText value={value} onChange={onChange} placeholder={col.ph} /></div>;
   return (
     <>
       <input value={value} onChange={(e) => onChange(e.target.value)}
@@ -107,8 +129,9 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
 /** A table of repeat items (loans, co-applicants…): rows and columns can both be added. */
 function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: (d: QData) => void }) {
   const [newCol, setNewCol] = useState("");
-  const cols = colsOf(t, data);
   const rows = rowsOf(t, data);
+  // A column drops out when no row needs it (for example salary boxes once every co-applicant is a business owner).
+  const cols = colsOf(t, data).filter((c) => rows.some((r) => cellApplies(t.id, c.key, r)));
   const store = (nextRows: Record<string, string>[], nextCols = data.tables[t.id]?.cols ?? []) => setData({ ...data, tables: { ...data.tables, [t.id]: { cols: nextCols, rows: nextRows } } });
   const setCell = (i: number, key: string, v: string) => store(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
   const addCol = () => {
@@ -140,7 +163,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                 </th>
               ))}
               {t.id === "itr" && <><th className="px-2 py-2 font-semibold">Net profit % (auto)</th><th className="px-2 py-2 font-semibold">Turnover growth % (auto)</th></>}
-              {t.id === "loans" && <th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th>}
+              {t.id === "loans" && <><th className="px-2 py-2 font-semibold">Running for (auto)</th><th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th></>}
               <th className="w-8" />
             </tr>
           </thead>
@@ -149,7 +172,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
               <tr key={i} className="border-t border-line/70 align-top">
                 <td className="px-2 py-1.5 text-muted">{t.rowName(i)}</td>
                 {cols.map((c) => (
-                  <td key={c.key} className="px-1 py-1"><Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /></td>
+                  <td key={c.key} className="px-1 py-1">{cellApplies(t.id, c.key, r) ? <Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /> : <span className="block px-3 text-muted/50">—</span>}</td>
                 ))}
                 {t.id === "itr" && (
                   <>
@@ -157,7 +180,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                     <td className="px-2 py-1.5 text-muted">{i < rows.length - 1 && num(rows[i + 1]!.to) > 0 && num(r.to) > 0 ? `${((num(r.to) / num(rows[i + 1]!.to) - 1) * 100).toFixed(1)}%` : ""}</td>
                   </>
                 )}
-                {t.id === "loans" && <td className="px-2 py-1.5 text-muted">{yearsReadout(r.rem)}</td>}
+                {t.id === "loans" && (() => { const lt = loanTimes(r.start, r.orig); return <><td className="px-2 py-1.5 text-muted">{lt.ran}</td><td className="px-2 py-1.5 text-muted">{lt.left}</td></>; })()}
                 <td className="px-1 py-1">
                   {rows.length > 1 && (
                     <button type="button" aria-label="Remove this row" title="Remove this row" className="text-muted hover:text-red-700" onClick={() => store(rows.filter((_, j) => j !== i))}>
@@ -171,7 +194,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
               <tr className="border-t border-line bg-bg-light font-semibold text-navy">
                 <td className="px-2 py-1.5">Total</td>
                 {cols.map((c) => <td key={c.key} className="px-2 py-1.5">{t.totals!.some((x) => x.col === c.key) ? inr(totalOf(t, data, c.key)) : ""}</td>)}
-                {t.id === "loans" && <td />}
+                {t.id === "loans" && <><td /><td /></>}
                 <td />
               </tr>
             )}
@@ -180,16 +203,18 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn-ghost" onClick={() => store([...rows, {}])}><Plus className="h-4 w-4" /> Add a row</button>
-        <input className="field w-52" placeholder="New column name" aria-label="New column name" maxLength={50} value={newCol} onChange={(e) => setNewCol(e.target.value)}
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+        <input className="field min-w-0 flex-1 sm:w-52 sm:flex-none" placeholder="New column name" aria-label="New column name" maxLength={50} value={newCol} onChange={(e) => setNewCol(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCol(); } }} />
-        <button type="button" className="btn-ghost" disabled={newCol.trim().length < 2} onClick={addCol}><Plus className="h-4 w-4" /> Add a column</button>
+        <button type="button" className="btn-ghost shrink-0 whitespace-nowrap" disabled={newCol.trim().length < 2} onClick={addCol}><Plus className="h-4 w-4" /> Add a column</button>
+        </div>
       </div>
     </div>
   );
 }
 
 /**
- * What the customer tells you on a call, laid out like the GCS customer questionnaire: 13 segments in order, each opening on its own,
+ * What the customer tells you on a call, laid out like the GCS customer questionnaire: 12 segments in order, each opening on its own,
  * the right sub-segment appearing from the answers, and tables (ITR, co-applicants, properties, rent, loans) that take more rows and columns.
  */
 export function LeadQuestionnaire({ leadId }: { leadId: string }) {
@@ -217,7 +242,12 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
   const values = { ...seed, ...data.v };
   const segments = SEGMENTS.filter((s) => segmentApplies(s, values));
   const setData = (d: QData) => { setDataState(d); setDirty(true); };
-  const setValue = (no: string, v: string) => setData({ ...data, v: { ...data.v, [no]: v } });
+  const setValue = (no: string, v: string) => {
+    const next = { ...data.v, [no]: v };
+    // A proprietor's business is a proprietorship: pre-fill it once, and leave every other option open.
+    if (no === "1.5" && v === "Proprietor" && !(data.v["4B.2"] ?? "").trim()) next["4B.2"] = "Proprietorship";
+    setData({ ...data, v: next });
+  };
 
   if (!q.data) return null;
 

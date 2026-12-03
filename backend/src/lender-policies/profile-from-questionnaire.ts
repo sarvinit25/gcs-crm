@@ -62,7 +62,8 @@ export function fillProfileFromQuestionnaire(profile: Profile, raw: unknown, tod
   else if (text("9.1") === "No") set("existingEmi", 0 as number);
 
   const score = text("10.1");
-  if (/^750/.test(score)) set("creditScore", 750);
+  if (/^\d{3}$/.test(score) && Number(score) >= 300 && Number(score) <= 900) set("creditScore", Number(score));
+  else if (/^750/.test(score)) set("creditScore", 750);
   else if (/^700/.test(score)) set("creditScore", 700);
   else if (/^650/.test(score)) set("creditScore", 650);
   else if (/^below 650/i.test(score)) set("creditScore", 600);
