@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, colsOf, inr, num, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, colsOf, inr, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -94,7 +94,9 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
   return (
     <>
-      <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={numeric ? "decimal" : undefined} list={col.kind === "choice" ? listId : undefined} maxLength={200}
+      <input value={value} onChange={(e) => onChange(e.target.value)}
+        onBlur={col.kind === "amount" ? () => { const v = parseAmountShorthand(value); if (v !== null && String(v) !== value.trim()) onChange(String(v)); } : undefined}
+        inputMode={numeric && col.kind !== "amount" ? "decimal" : undefined} list={col.kind === "choice" ? listId : undefined} maxLength={200}
         aria-label={col.label} className={clsx("field font-normal", numeric ? "min-w-28" : "min-w-36")} />
       {col.kind === "choice" && <datalist id={listId}>{(col.options ?? []).map((o) => <option key={o} value={o} />)}</datalist>}
     </>

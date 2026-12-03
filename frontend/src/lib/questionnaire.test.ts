@@ -46,3 +46,16 @@ describe("questionnaire", () => {
     expect(TABLES.map((t) => t.id)).toEqual(["itr", "co", "props", "rent", "loans"]);
   });
 });
+
+import { parseAmountShorthand as shorthand, num as numOf } from "./questionnaire";
+describe("amount shorthand", () => {
+  it("reads lakh, crore and thousand", () => {
+    expect(shorthand("5L")).toBe(500000);
+    expect(shorthand("2.5 lakh")).toBe(250000);
+    expect(shorthand("1.2cr")).toBe(12000000);
+    expect(shorthand("50k")).toBe(50000);
+    expect(shorthand("₹ 7,50,000")).toBe(750000);
+    expect(shorthand("abc")).toBeNull();
+    expect(numOf("5L")).toBe(500000);
+  });
+});
