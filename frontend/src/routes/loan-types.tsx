@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
@@ -9,6 +10,8 @@ import { Modal } from "../components/modal";
 import { TableSkeleton } from "../components/skeleton";
 import { LOAN_TYPE_ICONS, loanTypeIcon } from "../lib/loan-type-icons";
 import { ask } from "../components/confirm";
+import { leadsLink } from "../lib/lead-filters";
+import { refreshLinked } from "../lib/linked-data";
 
 type LoanType = {
   id: string;
@@ -55,9 +58,7 @@ export function LoanTypesPage() {
   });
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["loan-types"] });
-    void queryClient.invalidateQueries({ queryKey: ["loan-products"] });
-    void queryClient.invalidateQueries({ queryKey: ["document-types"] });
+    refreshLinked(queryClient);
   };
 
   const save = useMutation({
@@ -140,6 +141,7 @@ export function LoanTypesPage() {
                   <th className="px-4 py-2.5 font-bold">Colour</th>
                   <th className="px-4 py-2.5 font-bold">Type</th>
                   <th className="px-4 py-2.5 font-bold">Usual amount</th>
+                  <th className="px-4 py-2.5 font-bold">Leads</th>
                   <th className="px-4 py-2.5 font-bold">Files</th>
                   <th className="px-4 py-2.5 font-bold">Documents</th>
                   <th className="px-4 py-2.5 font-bold">Status</th>
@@ -190,9 +192,16 @@ export function LoanTypesPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-muted">{range(t)}</td>
-                      <td className="px-4 py-3 text-muted" title={`${t.leadCount} leads`}>
-                        {t.applicationCount}
+                      <td className="px-4 py-3">
+                        {t.leadCount > 0 ? (
+                          <Link {...leadsLink({ loan: t.id })} title={`Open the ${t.leadCount} ${t.name} leads`} className="font-semibold text-navy underline-offset-2 hover:text-gold-dark hover:underline">
+                            {t.leadCount}
+                          </Link>
+                        ) : (
+                          <span className="text-muted">0</span>
+                        )}
                       </td>
+                      <td className="px-4 py-3 text-muted">{t.applicationCount}</td>
                       <td className="px-4 py-3 text-muted">{t.documentTypeCount}</td>
                       <td className="px-4 py-3">
                         <button

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import clsx from "clsx";
@@ -7,6 +8,8 @@ import { PageHeader } from "../components/app-shell";
 import { Modal } from "../components/modal";
 import { TableSkeleton } from "../components/skeleton";
 import { ask } from "../components/confirm";
+import { refreshLinked } from "../lib/linked-data";
+import { leadsLink } from "../lib/lead-filters";
 
 type Team = {
   id: string;
@@ -86,7 +89,7 @@ export function TeamsPage() {
     queryFn: () => api<{ settings: Setting[] }>("/settings"),
   });
 
-  const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["teams"] });
+  const invalidate = () => refreshLinked(queryClient);
 
   const flip = useMutation({
     mutationFn: ({ key, value }: { key: string; value: boolean }) =>
@@ -211,7 +214,12 @@ export function TeamsPage() {
                           {t.members.length} {t.members.length === 1 ? "member" : "members"}
                           {t.members.length > 0 && (
                             <span className="ml-2 text-[12px]">
-                              {t.members.slice(0, 3).map((m) => m.name.split(" ")[0]).join(", ")}
+                              {t.members.slice(0, 3).map((m, i) => (
+                                <span key={m.id}>
+                                  {i > 0 && ", "}
+                                  <Link {...leadsLink({ owner: m.id })} title={`Open ${m.name}'s leads`} className="underline-offset-2 hover:text-navy hover:underline">{m.name.split(" ")[0]}</Link>
+                                </span>
+                              ))}
                               {t.members.length > 3 && ` +${t.members.length - 3}`}
                             </span>
                           )}

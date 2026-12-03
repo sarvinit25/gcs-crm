@@ -41,3 +41,7 @@ export class UpdateUserDto {
 export class ResetPasswordDto {
   @IsString() @Length(10, 128) password: string;
 }
+
+export class HandoverDto {
+  @IsString() toUserId: string;
+}

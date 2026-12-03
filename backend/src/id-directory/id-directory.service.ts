@@ -6,7 +6,7 @@ import type { DirectoryQuery, DirectoryType } from "./dto/id-directory.dto";
 
 /** One line of the directory, whatever kind of record it is. */
 export type DirectoryRow = {
-  kind: "lead" | "application" | "partner";
+  kind: "lead" | "application" | "partner" | "staff";
   /** The record's own id, for opening its page. */
   id: string;
   /** The reference people quote: a lead number, an application number or a partner code. */
@@ -35,12 +35,13 @@ export class IdDirectoryService {
   ) {}
 
   async summary() {
-    const [leads, applications, partners] = await this.prisma.$transaction([
+    const [leads, applications, partners, staff] = await this.prisma.$transaction([
       this.prisma.lead.count(),
       this.prisma.application.count(),
       this.prisma.sourcingPartner.count(),
+      this.prisma.user.count(),
     ]);
-    return { leads, applications, partners };
+    return { leads, applications, partners, staff };
   }
 
   async list(query: DirectoryQuery) {
@@ -52,6 +53,7 @@ export class IdDirectoryService {
 
     if (type === "leads") return this.leads(search, page, pageSize, paging);
     if (type === "partners") return this.partners(search, page, pageSize, paging);
+    if (type === "staff") return this.staff(search, page, pageSize, paging);
     return this.applications(search, page, pageSize, paging);
   }
 
@@ -146,6 +148,35 @@ export class IdDirectoryService {
       partner: a.lead?.sourcingPartner?.name ?? null,
       accessCode: a.portalAccessCode,
       createdAt: a.createdAt,
+    }));
+    return { items: rows, total, page, pageSize };
+  }
+
+  /** Staff by employee code: the same people as the Team page, so a code quoted anywhere can be traced to a person. */
+  private async staff(search: string, page: number, pageSize: number, paging: { skip: number; take: number }) {
+    const where: Prisma.UserWhereInput = search
+      ? { OR: [{ employeeCode: { contains: search, mode: "insensitive" } }, { name: { contains: search, mode: "insensitive" } }, { phone: { contains: search } }, { email: { contains: search, mode: "insensitive" } }] }
+      : {};
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        orderBy: [{ active: "desc" }, { name: "asc" }],
+        ...paging,
+        select: { id: true, employeeCode: true, name: true, designation: true, phone: true, active: true, createdAt: true, reportsTo: { select: { name: true } } },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    const rows: DirectoryRow[] = items.map((u) => ({
+      kind: "staff",
+      id: u.id,
+      gcsId: u.employeeCode ?? "Not set",
+      name: u.designation ? `${u.name} (${u.designation})` : u.name,
+      phone: u.phone,
+      status: u.active ? "Active" : "Inactive",
+      owner: u.reportsTo?.name ?? null,
+      partner: null,
+      accessCode: null,
+      createdAt: u.createdAt,
     }));
     return { items: rows, total, page, pageSize };
   }
