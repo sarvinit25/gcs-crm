@@ -29,7 +29,7 @@ function GrowText({ value, onChange, placeholder }: { value: string; onChange: (
     el.style.height = `${el.scrollHeight}px`;
   }, [value, placeholder]);
   return (
-    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug"
+    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug focus:min-h-24"
       onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
   );
 }
@@ -112,6 +112,7 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
   if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   if (col.kind === "date") return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
+  if (!numeric && col.kind !== "choice") return <div className="min-w-36"><GrowText value={value} onChange={onChange} /></div>;
   return (
     <>
       <input value={value} onChange={(e) => onChange(e.target.value)}
@@ -238,7 +239,12 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
   const values = { ...seed, ...data.v };
   const segments = SEGMENTS.filter((s) => segmentApplies(s, values));
   const setData = (d: QData) => { setDataState(d); setDirty(true); };
-  const setValue = (no: string, v: string) => setData({ ...data, v: { ...data.v, [no]: v } });
+  const setValue = (no: string, v: string) => {
+    const next = { ...data.v, [no]: v };
+    // A proprietor's business is a proprietorship: pre-fill it once, and leave every other option open.
+    if (no === "1.5" && v === "Proprietor" && !(data.v["4B.2"] ?? "").trim()) next["4B.2"] = "Proprietorship";
+    setData({ ...data, v: next });
+  };
 
   if (!q.data) return null;
 
