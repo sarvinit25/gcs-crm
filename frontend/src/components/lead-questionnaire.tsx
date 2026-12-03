@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import clsx from "clsx";
@@ -18,6 +18,21 @@ export function useOtherAnswers(leadId: string) {
   return useQuery({ queryKey: ["lead-questionnaire", leadId], queryFn: () => api<Resp>(`/leads/${leadId}/questionnaire`), select: (r) => r.other ?? [] });
 }
 const PRODUCTS = SEGMENTS[1]!.qs[0]!.options ?? [];
+
+/** A text answer that grows to show everything typed (and the whole example), instead of scrolling inside one line. */
+function GrowText({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, placeholder]);
+  return (
+    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug"
+      onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+  );
+}
 
 /** One answer cell, whatever its kind: a dropdown, Yes or No buttons, a month, an amount… */
 function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange: (v: string) => void; auto?: string }) {
@@ -72,8 +87,12 @@ function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange
     <>
       <div className="relative">
         {q.type === "amount" && <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-muted">₹</span>}
-        <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={numeric ? "decimal" : undefined} maxLength={300} placeholder={hint}
-          className={clsx("field font-normal", q.type === "amount" && "pl-7", q.type === "percent" && "pr-8")} />
+        {numeric ? (
+          <input value={value} onChange={(e) => onChange(e.target.value)} inputMode="decimal" maxLength={300} placeholder={hint}
+            className={clsx("field font-normal", q.type === "amount" && "pl-7", q.type === "percent" && "pr-8")} />
+        ) : (
+          <GrowText value={value} onChange={onChange} placeholder={hint} />
+        )}
         {q.type === "percent" && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted">%</span>}
       </div>
       {q.type === "amount" && num(value) > 0 && <span className="text-[11px] font-normal text-muted">{inr(num(value))}</span>}
