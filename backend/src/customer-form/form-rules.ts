@@ -82,6 +82,7 @@ export function formProblems(form: FormData, opts: { referencesRequired: number;
     else if (dob < yearsBefore(opts.today, 100)) problems.dateOfBirth = "Please check the date of birth";
   }
 
+  if (form.employmentType === EmploymentType.OTHER && blank(form.employmentOther)) problems.employmentOther = "Please say what you do";
   const works = form.employmentType && form.employmentType !== EmploymentType.OTHER;
   if (works && blank(form.employerName)) {
     problems.employerName =
