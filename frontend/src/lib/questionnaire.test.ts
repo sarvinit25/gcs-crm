@@ -22,6 +22,7 @@ describe("questionnaire", () => {
     expect(subApplies("4A", { "1.5": "Salaried" })).toBe(true);
     expect(subApplies("4B", { "1.5": "Salaried" })).toBe(false);
     expect(subApplies("4B", { "1.5": "Director" })).toBe(true);
+    expect(subApplies("3C", { "3.1": "Self-Owned Property (LAP)" })).toBe(true);
   });
   it("shows follow-up questions only after the Yes", () => {
     expect(questionShows(q("5.2"), {})).toBe(false);
@@ -68,5 +69,18 @@ describe("loan times", () => {
     expect(loanTimes("2024-09-20", "5", now)).toEqual({ ran: "2 yr 2 mo", left: "2 yr 10 mo" });
     expect(loanTimes("2020-01-01", "3", now).left).toBe("Completed");
     expect(loanTimes("", "5", now)).toEqual({ ran: "", left: "" });
+  });
+});
+
+describe("rent follow-ups", () => {
+  it("shows rent boxes only when rented, and factory questions only when a factory is entered", () => {
+    const base = { "1.5": "Proprietor" };
+    expect(questionShows(q("4B.6a"), { ...base, "4B.6": "Owned" })).toBe(false);
+    expect(questionShows(q("4B.6a"), { ...base, "4B.6": "Rented" })).toBe(true);
+    expect(questionShows(q("3C.5a"), { "3C.5": "Rented", "3.1": "Self-Owned Property (LAP)" })).toBe(true);
+    expect(questionShows(q("4B.8a"), base)).toBe(false);
+    expect(questionShows(q("4B.8a"), { ...base, "4B.8": "Bhiwandi" })).toBe(true);
+    expect(questionShows(q("4B.8b"), { ...base, "4B.8": "Bhiwandi", "4B.8a": "Rented" })).toBe(true);
+    expect(questionShows(q("4B.8b"), { ...base, "4B.8": "Bhiwandi", "4B.8a": "Owned" })).toBe(false);
   });
 });

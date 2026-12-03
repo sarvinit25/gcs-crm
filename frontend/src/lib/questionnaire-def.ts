@@ -417,6 +417,13 @@ export const SEGMENTS: SegDef[] = [
     "sub": "3C"
    },
    {
+    "no": "3C.5a",
+    "label": "If Rented: monthly rent received (₹)",
+    "type": "amount",
+    "eg": "25000",
+    "sub": "3C"
+   },
+   {
     "no": "3C.6",
     "label": "Approx. Market Value (MV) (₹)",
     "type": "amount",
@@ -608,6 +615,13 @@ export const SEGMENTS: SegDef[] = [
     "sub": "4B"
    },
    {
+    "no": "4B.6a",
+    "label": "If Rented: monthly rent paid for the business premises (₹)",
+    "type": "amount",
+    "eg": "30000",
+    "sub": "4B"
+   },
+   {
     "no": "4B.7",
     "label": "Business or office location",
     "type": "text",
@@ -619,6 +633,23 @@ export const SEGMENTS: SegDef[] = [
     "label": "Factory or unit location (if any)",
     "type": "text",
     "eg": "Bhiwandi",
+    "sub": "4B"
+   },
+   {
+    "no": "4B.8a",
+    "label": "Factory or unit premises",
+    "type": "choice",
+    "options": [
+     "Owned",
+     "Rented"
+    ],
+    "sub": "4B"
+   },
+   {
+    "no": "4B.8b",
+    "label": "If Rented: monthly rent paid for the factory or unit (₹)",
+    "type": "amount",
+    "eg": "40000",
     "sub": "4B"
    },
    {

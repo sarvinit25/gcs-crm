@@ -123,7 +123,8 @@ export function loanTimes(start: string | undefined | null, tenureYears: string 
 export const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "");
 
 const text = (v: Record<string, string>, no: string) => (v[no] ?? "").trim();
-const is = (v: Record<string, string>, no: string, ...of: string[]) => of.includes(text(v, no).replace(/ \(.*\)$/, ""));
+const bare = (x: string) => x.replace(/ \(.*\)$/, "");
+const is = (v: Record<string, string>, no: string, ...of: string[]) => of.map(bare).includes(bare(text(v, no)));
 
 /** What the lead already knows, shown as the answer until staff change it. */
 export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): Record<string, string> {
@@ -166,6 +167,10 @@ export function questionShows(q: QDef, v: Record<string, string>): boolean {
   switch (q.no) {
     case "3B.2": case "3B.3": return is(v, "3B.1", "Under Construction");
     case "4A.9": case "4A.10": case "4A.11": return is(v, "4A.8", "Yes");
+    case "3C.5a": return is(v, "3C.5", "Rented");
+    case "4B.6a": return is(v, "4B.6", "Rented");
+    case "4B.8a": return text(v, "4B.8").length > 0;
+    case "4B.8b": return text(v, "4B.8").length > 0 && is(v, "4B.8a", "Rented");
     case "4B.4": return is(v, "4B.3", "Professional");
     case "5.2": return is(v, "5.1", "Yes");
     case "5.4": return is(v, "5.3", "Yes");
