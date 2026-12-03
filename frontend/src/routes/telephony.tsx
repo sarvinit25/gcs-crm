@@ -24,6 +24,7 @@ import { OutboundPanel } from "./outbound-calls";
 import { usePeriods } from "../components/period-select";
 import { ChartCard, ColumnChart, DonutChart, HBarChart } from "../components/charts";
 import { PlivoBalanceCard } from "../components/plivo-balance";
+import { PlivoRecordings } from "../components/plivo-recordings";
 import { SERIES } from "../lib/charts";
 
 function Tile({ icon: Icon, label, value, hint }: { icon: typeof Phone; label: string; value: string; hint?: string }) {
@@ -411,6 +412,7 @@ function InboundCalls({ toggle }: { toggle: React.ReactNode }) {
             )}
           </>
         )}
+        <PlivoRecordings />
       </div>
     </>
   );

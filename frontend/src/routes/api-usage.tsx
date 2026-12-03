@@ -25,12 +25,14 @@ const WHAT: Record<string, string> = {
   Plivo: "Calling and phone numbers",
   "WhatsApp (Meta)": "Messages the CRM sends on WhatsApp, including sign-in codes for people with no email",
 };
-const WHERE: Record<string, string> = {
-  Plivo: "Live here",
-  OpenAI: "platform.openai.com → Settings → Billing",
-  "WhatsApp (Meta)": "Meta Business settings → Payments",
-  "Sarvam (voice)": "Sarvam dashboard → Billing",
+/** Where to look up each service's balance or bill: a page of this CRM, or the provider's own billing page in a new tab. */
+const WHERE: Record<string, { text: string; href: string; external: boolean; also?: { text: string; href: string } }> = {
+  Plivo: { text: "Live here (Telecaller)", href: "/crm/telephony", external: false, also: { text: "Plivo console → Add credits", href: "https://console.plivo.com/" } },
+  OpenAI: { text: "platform.openai.com → Settings → Billing", href: "https://platform.openai.com/settings/organization/billing/overview", external: true },
+  "WhatsApp (Meta)": { text: "Meta Business settings → Payments", href: "https://business.facebook.com/billing_hub/accounts", external: true },
+  "Sarvam (voice)": { text: "Sarvam dashboard → Billing", href: "https://dashboard.sarvam.ai/", external: true },
 };
+const LINK = "font-medium text-navy underline underline-offset-2 hover:text-gold-dark";
 const n = (v: number) => v.toLocaleString("en-IN");
 const monthName = (iso: string) => new Date(iso).toLocaleString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const usd = (v: number | null) => (v === null ? "—" : `$${v < 1 ? v.toFixed(3) : v.toFixed(2)}`);
@@ -126,7 +128,23 @@ export function ApiUsagePage() {
                         <td className="px-4 py-3 font-bold">{b.balance ?? <span className="font-normal text-muted">In provider</span>}</td>
                         <td className="px-4 py-3">{b.usedThisMonth ?? "—"}</td>
                         <td className="px-4 py-3 text-muted">{b.usedLastMonth ?? "—"}</td>
-                        <td className="px-4 py-3 text-[12px] text-muted">{WHERE[b.service] ?? ""}</td>
+                        <td className="px-4 py-3 text-[12px] text-muted">
+                          {WHERE[b.service] ? (
+                            <>
+                              <a href={WHERE[b.service]!.href} className={LINK} {...(WHERE[b.service]!.external ? { target: "_blank", rel: "noreferrer noopener" } : {})}>
+                                {WHERE[b.service]!.text}
+                                {WHERE[b.service]!.external ? " ↗" : ""}
+                              </a>
+                              {WHERE[b.service]!.also && (
+                                <a href={WHERE[b.service]!.also!.href} target="_blank" rel="noreferrer noopener" className={`${LINK} mt-1 block`}>
+                                  {WHERE[b.service]!.also!.text} ↗
+                                </a>
+                              )}
+                            </>
+                          ) : (
+                            ""
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

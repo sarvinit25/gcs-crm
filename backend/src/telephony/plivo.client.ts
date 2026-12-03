@@ -1,4 +1,4 @@
-import { Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { formatDateIST } from "../common/date.util";
 import type { CallRecord } from "./telephony-stats";
 
@@ -7,6 +7,7 @@ const MAX_PAGES = 150; // 3,000 calls per look; more than that is flagged as par
 const IST = "+05:30";
 
 type PlivoCdr = {
+  call_uuid?: string;
   call_direction?: string;
   from_number?: string;
   to_number?: string;
@@ -17,6 +18,31 @@ type PlivoCdr = {
   initiation_time?: string;
   end_time?: string;
 };
+
+type PlivoRecordingRow = {
+  recording_id?: string;
+  call_uuid?: string;
+  add_time?: string;
+  recording_duration_ms?: string | number;
+  recording_format?: string;
+};
+
+/** One call recording as Plivo lists it. The audio itself is fetched on demand, never stored. */
+export type PlivoRecording = { id: string; callUuid: string; at: Date | null; seconds: number; format: string };
+
+/** Plivo's own ids are letters, digits and dashes; anything else is never put into a web address. */
+export const isPlivoId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v);
+
+export function toRecording(row: PlivoRecordingRow): PlivoRecording | null {
+  if (!isPlivoId(row.recording_id)) return null;
+  return {
+    id: row.recording_id,
+    callUuid: isPlivoId(row.call_uuid) ? row.call_uuid : "",
+    at: parsePlivoTime(row.add_time),
+    seconds: Math.max(0, Math.round(num(row.recording_duration_ms) / 1000)),
+    format: String(row.recording_format ?? "mp3").toLowerCase(),
+  };
+}
 
 const num = (v: unknown) => {
   const n = Number(v);
@@ -48,6 +74,7 @@ export function toCallRecord(row: PlivoCdr): CallRecord | null {
     seconds: Math.max(0, Math.round(num(row.call_duration ?? row.bill_duration))),
     hangupCause: String(row.hangup_cause_name ?? ""),
     cost: num(row.total_amount),
+    uuid: isPlivoId(row.call_uuid) ? row.call_uuid : undefined,
   };
 }
 
@@ -157,6 +184,83 @@ export class PlivoClient {
       if (!body.meta?.next || !(body.objects?.length)) break;
     }
     return { calls, partial };
+  }
+
+  private authHeader() {
+    const id = process.env.PLIVO_AUTH_ID!.trim();
+    return { id, authorization: `Basic ${Buffer.from(`${id}:${process.env.PLIVO_AUTH_TOKEN!.trim()}`).toString("base64")}` };
+  }
+
+  private async getJson(url: URL, authorization: string, what: string) {
+    let res: Response;
+    try {
+      res = await fetch(url, { headers: { authorization }, signal: AbortSignal.timeout(20_000) });
+    } catch (e) {
+      this.log.warn(`Plivo unreachable (${what}): ${(e as Error).message}`);
+      throw new ServiceUnavailableException("Couldn't reach Plivo. Try again in a moment.");
+    }
+    if (res.status === 401) throw new ServiceUnavailableException("Plivo refused the Auth ID / Auth Token. Check them on the server.");
+    if (!res.ok) {
+      this.log.warn(`Plivo answered ${res.status} for ${what}`);
+      throw new ServiceUnavailableException(`Plivo answered with an error (${res.status}).`);
+    }
+    return (await res.json()) as { objects?: unknown[]; meta?: { next?: string | null } } & Record<string, unknown>;
+  }
+
+  /**
+   * The call recordings Plivo holds for a period, newest first. A call is only recorded when recording was switched on for it
+   * (in the Plivo application or the call's own settings), so this can legitimately be empty. `partial` is true when the cap cut it short.
+   */
+  async recordings(from: Date, to: Date): Promise<{ recordings: PlivoRecording[]; partial: boolean }> {
+    if (!this.configured) throw new ServiceUnavailableException("Plivo isn't connected yet. Add PLIVO_AUTH_ID and PLIVO_AUTH_TOKEN on the server.");
+    const { id, authorization } = this.authHeader();
+    const out: PlivoRecording[] = [];
+    let partial = false;
+    for (let page = 0; ; page++) {
+      if (page >= 25) {
+        partial = true;
+        break;
+      }
+      const url = new URL(`https://api.plivo.com/v1/Account/${encodeURIComponent(id)}/Recording/`);
+      url.searchParams.set("limit", String(PAGE));
+      url.searchParams.set("offset", String(page * PAGE));
+      url.searchParams.set("add_time__gte", plivoStamp(from));
+      url.searchParams.set("add_time__lte", plivoStamp(to));
+      const body = await this.getJson(url, authorization, "the recording list");
+      for (const row of (body.objects ?? []) as PlivoRecordingRow[]) {
+        const rec = toRecording(row);
+        if (rec) out.push(rec);
+      }
+      if (!body.meta?.next || !body.objects?.length) break;
+    }
+    out.sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+    return { recordings: out, partial };
+  }
+
+  /** The audio of one recording, fetched from Plivo for playing in the CRM. Not stored. */
+  async recordingAudio(recordingId: string): Promise<{ body: ReadableStream<Uint8Array>; type: string; length: string | null }> {
+    if (!this.configured) throw new ServiceUnavailableException("Plivo isn't connected yet.");
+    if (!isPlivoId(recordingId)) throw new BadRequestException("That is not a recording id.");
+    const { id, authorization } = this.authHeader();
+    const detail = await this.getJson(new URL(`https://api.plivo.com/v1/Account/${encodeURIComponent(id)}/Recording/${recordingId}/`), authorization, "one recording");
+    const link = typeof detail.recording_url === "string" ? detail.recording_url : "";
+    let file: URL;
+    try {
+      file = new URL(link);
+    } catch {
+      throw new NotFoundException("Plivo has no audio for this recording.");
+    }
+    if (file.protocol !== "https:") throw new NotFoundException("Plivo has no audio for this recording.");
+    let res: Response;
+    try {
+      // The file link is Plivo's own, so the account login is only sent to Plivo's own address.
+      res = await fetch(file, { headers: /(^|\.)plivo\.com$/i.test(file.hostname) ? { authorization } : {}, signal: AbortSignal.timeout(60_000) });
+    } catch {
+      throw new ServiceUnavailableException("Couldn't download the recording from Plivo.");
+    }
+    if (res.status === 404) throw new NotFoundException("Plivo no longer has this recording (it may have been deleted).");
+    if (!res.ok || !res.body) throw new ServiceUnavailableException(`Plivo would not give the recording (${res.status}).`);
+    return { body: res.body, type: res.headers.get("content-type") ?? "audio/mpeg", length: res.headers.get("content-length") };
   }
 }
 
