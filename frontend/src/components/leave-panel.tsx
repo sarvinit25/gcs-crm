@@ -80,8 +80,9 @@ export function LeavePanel({ isAdmin }: { isAdmin: boolean }) {
 
   const mine = useQuery({ queryKey: ["leave-mine"], queryFn: () => api<Leave[]>("/attendance/leave/mine") });
   const queue = useQuery({ queryKey: ["leave-queue"], queryFn: () => api<{ pending: QueueItem[]; recent: QueueItem[] }>("/attendance/leave-requests"), enabled: isAdmin, refetchInterval: 60_000 });
+  const balance = useQuery({ queryKey: ["leave-balance"], queryFn: () => api<{ allowance: number; used: number; left: number; unpaid: number }>("/attendance/me/leave-balance") });
   const refresh = () => {
-    for (const k of ["leave-mine", "leave-queue", "leave-count", "attendance"]) void queryClient.invalidateQueries({ queryKey: [k] });
+    for (const k of ["leave-mine", "leave-queue", "leave-count", "leave-balance", "attendance"]) void queryClient.invalidateQueries({ queryKey: [k] });
   };
 
   const ask = useMutation({
@@ -99,6 +100,17 @@ export function LeavePanel({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="space-y-5">
+      {balance.data && (
+        <section className="card flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-4">
+          <div>
+            <p className="text-2xl font-bold text-navy">{balance.data.left} <span className="text-sm font-semibold text-muted">of {balance.data.allowance} paid leaves left this month</span></p>
+            <p className="text-[12px] text-muted">
+              {balance.data.used} taken so far.{" "}
+              {balance.data.unpaid > 0 ? <span className="font-semibold text-red-700">{balance.data.unpaid} {balance.data.unpaid === 1 ? "day" : "days"} beyond the paid leaves will be cut from pay.</span> : "Leave beyond the paid ones in a month is cut from pay."}
+            </p>
+          </div>
+        </section>
+      )}
       {isAdmin && (
         <section className="card p-5">
           <h2 className="flex items-center gap-2 text-sm font-bold text-navy">

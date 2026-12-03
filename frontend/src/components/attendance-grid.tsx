@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Download, Loader2, Search, X } from "lucide-react";
 import clsx from "clsx";
 import { formatTimeIST, isFutureDay, todayIST } from "../lib/date";
+import { clock, hours, TimesEditor, type SaveTimes } from "./attendance-timings";
 
 export type Status = "PRESENT" | "ABSENT" | "LEAVE" | "HALF_DAY" | "HOLIDAY";
 
@@ -9,7 +10,11 @@ export type StaffMonth = {
   id: string;
   name: string;
   designation: string | null;
-  days: { date: string; status: Status; note: string | null; checkInAt?: string | null; checkOutAt?: string | null }[];
+  days: { date: string; status: Status; note: string | null; checkInAt?: string | null; checkOutAt?: string | null; workedMin: number | null; lateMin: number; earlyOutMin: number; short: boolean }[];
+  timing: { lateDays: number; earlyOutDays: number; shortDays: number; totalMin: number; avgInMin: number | null; avgOutMin: number | null; noCheckOutDays: number };
+  /** Leave days up to the monthly allowance are paid; the rest are cut from the pay. */
+  paidLeaveUsed: number;
+  unpaidLeave: number;
   present: number;
   halfDays: number;
   leave: number;
@@ -17,7 +22,7 @@ export type StaffMonth = {
   worked: number;
 };
 
-export type MonthData = { month: number; year: number; firstYear: number; daysInMonth: number; staff: StaffMonth[] };
+export type MonthData = { month: number; year: number; firstYear: number; daysInMonth: number; paidLeavesPerMonth: number; rules: { workStart: string; workEnd: string; graceMinutes: number; fullDayHours: number }; staff: StaffMonth[] };
 
 export const STATUSES: { status: Status; label: string; letter: string; cell: string; dot: string; tile: string }[] = [
   { status: "PRESENT", label: "Present", letter: "P", cell: "bg-emerald-100 text-emerald-800", dot: "bg-emerald-500", tile: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
@@ -64,9 +69,9 @@ function Popover({ rect, onClose, children, label }: { rect: DOMRect; onClose: (
       document.removeEventListener("mousedown", onDown);
     };
   }, []);
-  const width = 260;
+  const width = 320;
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
-  const below = rect.bottom + 8 + 300 < window.innerHeight;
+  const below = rect.bottom + 8 + 430 < window.innerHeight;
   return (
     <div
       ref={ref}
@@ -83,11 +88,13 @@ function Popover({ rect, onClose, children, label }: { rect: DOMRect; onClose: (
 export function AttendanceGrid({
   data,
   onMark,
+  onTimes,
   onBulk,
   busy,
 }: {
   data: MonthData;
   onMark: (body: { userId: string; date: string; status: Status; note?: string }) => void;
+  onTimes: SaveTimes;
   onBulk: (body: { date: string; status: Status }) => void;
   busy: boolean;
 }) {
@@ -133,8 +140,8 @@ export function AttendanceGrid({
   const perDay = (date: string) => data.staff.filter((s) => { const m = markOf(s, date); return m?.status === "PRESENT" || m?.status === "HALF_DAY"; }).length;
 
   const exportCsv = () => {
-    const head = ["Name", "Designation", ...days.map((d) => `${WEEKDAYS[weekdayOf(ymd(d))]} ${d}`), "Present", "Half days", "Leave", "Absent", "Worked days"];
-    const rows = data.staff.map((s) => [s.name, s.designation ?? "", ...days.map((d) => BY_STATUS[markOf(s, ymd(d))?.status as Status]?.letter ?? ""), s.present, s.halfDays, s.leave, s.absent, s.worked]);
+    const head = ["Name", "Designation", ...days.map((d) => `${WEEKDAYS[weekdayOf(ymd(d))]} ${d}`), "Present", "Half days", "Leave", "Paid leave", "Unpaid leave", "Absent", "Worked days", "Hours worked", "Late days", "Left early", "Usually in", "Usually out"];
+    const rows = data.staff.map((s) => [s.name, s.designation ?? "", ...days.map((d) => BY_STATUS[markOf(s, ymd(d))?.status as Status]?.letter ?? ""), s.present, s.halfDays, s.leave, s.paidLeaveUsed, s.unpaidLeave, s.absent, s.worked, hours(s.timing.totalMin), s.timing.lateDays, s.timing.earlyOutDays, clock(s.timing.avgInMin), clock(s.timing.avgOutMin)]);
     const csv = [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -267,7 +274,7 @@ export function AttendanceGrid({
                           disabled={future || busy}
                           onClick={(e) => openCell(e, s, date)}
                           aria-label={`${s.name}, ${prettyDay(date)}: ${spec ? spec.label : "not marked"}${entry?.note ? `, note: ${entry.note}` : ""}`}
-                          title={entry?.note ?? undefined}
+                          title={[entry?.note, entry?.checkInAt && `In ${timeOf(entry.checkInAt)}${entry.checkOutAt ? ` · Out ${timeOf(entry.checkOutAt)}` : " · not out"}`, entry && entry.lateMin > 0 && `${entry.lateMin} min late`, entry && entry.earlyOutMin > 0 && `${entry.earlyOutMin} min early`].filter(Boolean).join(" · ") || undefined}
                           className={clsx(
                             "relative h-7 w-8 rounded text-[10px] font-bold transition focus-visible:outline-2 focus-visible:outline-navy",
                             spec ? spec.cell : "bg-bg-light text-muted/50 hover:bg-slate-200",
@@ -285,6 +292,11 @@ export function AttendanceGrid({
                       <span className="font-bold text-navy">{s.worked}</span>
                       <span className="text-[11px] text-muted">P{s.present} H{s.halfDays} L{s.leave} A{s.absent}</span>
                     </div>
+                    <p className="mt-0.5 text-[11px] text-muted" title="Hours between check-in and check-out, and how often the person was late">
+                      {hours(s.timing.totalMin)}
+                      {s.timing.lateDays > 0 && <span className="ml-1.5 font-semibold text-amber-700">{s.timing.lateDays} late</span>}
+                      {s.unpaidLeave > 0 && <span className="ml-1.5 font-semibold text-red-700" title={`Only ${data.paidLeavesPerMonth} leaves a month are paid`}>{s.unpaidLeave} unpaid leave</span>}
+                    </p>
                     {pct !== null && (
                       <div className="mt-1 flex items-center gap-1.5" title={`${pct}% of working days`}>
                         <span className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
@@ -325,11 +337,16 @@ export function AttendanceGrid({
         <Popover rect={pop.rect} onClose={() => setPop(null)} label={`Mark ${popStaff.name}, ${prettyDay(pop.date)}`}>
           <p className="text-[13px] font-bold text-navy">{popStaff.name}</p>
           <p className="mb-2 text-[12px] text-muted">{prettyDay(pop.date)}</p>
-          {(timeOf(popMark?.checkInAt) || timeOf(popMark?.checkOutAt)) && (
-            <p className="mb-2 rounded-md bg-bg-light px-2 py-1 text-[12px] text-muted">
-              In {timeOf(popMark?.checkInAt) ?? "—"} · Out {timeOf(popMark?.checkOutAt) ?? "—"}
-            </p>
-          )}
+          {!popMark || popMark.status === "PRESENT" || popMark.status === "HALF_DAY" || popMark.checkInAt ? (
+            <div className="mb-2 rounded-md bg-bg-light px-2 py-1.5">
+              <p className="text-[12px] text-muted">
+                {popMark?.workedMin != null ? `${hours(popMark.workedMin)} worked` : popMark?.checkInAt ? "Not checked out yet" : "No times logged"}
+                {popMark && popMark.lateMin > 0 && <span className="ml-1.5 font-semibold text-amber-700">{popMark.lateMin} min late</span>}
+                {popMark && popMark.earlyOutMin > 0 && <span className="ml-1.5 font-semibold text-amber-700">{popMark.earlyOutMin} min early</span>}
+              </p>
+              <TimesEditor key={`${pop.userId}-${pop.date}-${popMark?.checkInAt}-${popMark?.checkOutAt}`} compact userId={pop.userId} date={pop.date} checkInAt={popMark?.checkInAt} checkOutAt={popMark?.checkOutAt} busy={busy} onSave={onTimes} />
+            </div>
+          ) : null}
           <div className="grid grid-cols-1 gap-1">
             {STATUSES.map((st) => (
               <button

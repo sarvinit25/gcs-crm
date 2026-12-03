@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { api } from "../lib/api";
 import { formatAmount } from "../lib/format";
 
-type Figures = { daysInMonth: number; present: number; halfDays: number; leave: number; holidays: number; absent: number; unmarked: number; unpaidDays: number; payableDays: number; perDay: number; lossOfPay: number };
+type Figures = { daysInMonth: number; present: number; halfDays: number; leave: number; paidLeave: number; unpaidLeave: number; holidays: number; absent: number; unmarked: number; unpaidDays: number; payableDays: number; perDay: number; lossOfPay: number };
 type Slip = { id: string; payableDays: number | null; baseSalary: number; incentives: number; deductions: number; lossOfPay: number; otherDeductions: number; netPay: number; status: "PENDING" | "CLAIMED" | "PARTIAL" | "PAID"; note: string | null };
 type Row = { id: string; name: string; designation: string | null; monthlySalary: number | null; figures: Figures | null; payroll: Slip | null };
 type Data = { rows: Row[]; totals: { salaries: number; net: number; paid: number; withoutSalary: number; unmarkedDays: number } };
@@ -157,7 +157,7 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
                       <>
                         <p className="font-semibold text-navy">{days(f.payableDays)} of {f.daysInMonth} days paid</p>
                         <p className="text-muted">
-                          {f.present}P · {f.halfDays}H · {f.leave}L · {f.absent}A
+                          {f.present}P · {f.halfDays}H · {f.leave}L{f.unpaidLeave > 0 && <span className="font-semibold text-red-700"> ({f.unpaidLeave} unpaid)</span>} · {f.absent}A
                           {f.unmarked > 0 && <span className="font-semibold text-amber-700"> · {f.unmarked} unmarked</span>}
                         </p>
                       </>
@@ -196,7 +196,7 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
         </table>
       </div>
       <p className="mt-3 text-[12px] text-muted">
-        Pay for {MONTHS[month - 1]} {year}: salary ÷ days in the month is one day's pay. A day is cut for each absence, half for a half day, and for past working days nobody marked. Sundays, holidays and approved leave are paid. Add incentives or other deductions on each row. Paid months are locked until reopened.
+        Pay for {MONTHS[month - 1]} {year}: salary ÷ days in the month is one day's pay. A day is cut for each absence, half for a half day, and for past working days nobody marked. Sundays and holidays are paid, and so is leave up to the paid leaves allowed in a month (set in the Settings tab); leave beyond that is cut. Add incentives or other deductions on each row. Paid months are locked until reopened.
       </p>
     </div>
   );
