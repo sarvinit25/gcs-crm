@@ -82,6 +82,23 @@ export const SEGMENTS: SegDef[] = [
      "Auto Loan (AL)",
      "BT + Top-Up",
      "Lease Rental Discounting (LRD)",
+     "Micro LAP",
+     "Secured DLOD",
+     "Project Funding",
+     "Micro Business Loan",
+     "Unsecured DOD",
+     "Professional Loan",
+     "Private Funding",
+     "CGTMSE Funding",
+     "Machine Loan",
+     "Bank Guarantee",
+     "Letter of Credit",
+     "Bill Discounting",
+     "Education Infrastructure Loan",
+     "Used Car Loan",
+     "Car Refinance",
+     "Commercial Vehicle Loan",
+     "Loan Against Securities",
      "Other"
     ]
    },
@@ -841,83 +858,128 @@ export const SEGMENTS: SegDef[] = [
   ]
  },
  {
-  "no": 12,
-  "title": "Declaration and consent",
-  "subs": [],
-  "qs": [
-   {
-    "no": "12.1",
-    "label": "Customer has confirmed the details are true and given consent to share them with banks or NBFCs and to check the credit report?",
-    "type": "yesno"
-   },
-   {
-    "no": "12.2",
-    "label": "Date of consent",
-    "type": "month",
-    "eg": "02 Dec 2026"
-   }
-  ]
- },
- {
-  "no": 13,
-  "title": "For office use only (RM)",
-  "subs": [],
-  "qs": [
-   {
-    "no": "13.1",
-    "label": "Lead source",
-    "type": "choice",
-    "options": [
-     "Website",
-     "Referral",
-     "Walk-in",
-     "Existing Customer",
-     "Partner",
-     "DSA",
-     "Other"
-    ]
-   },
-   {
-    "no": "13.2",
-    "label": "Date of enquiry",
-    "type": "month",
-    "eg": "02 Dec 2026"
-   },
-   {
-    "no": "13.3",
-    "label": "Relationship Manager name",
-    "type": "text",
-    "eg": "Amit Verma"
-   },
-   {
-    "no": "13.4",
-    "label": "CRM reference or Lead ID",
-    "type": "text",
-    "eg": "GCS-2026-00123"
-   },
-   {
-    "no": "13.5",
-    "label": "Lenders shortlisted",
-    "type": "text",
-    "eg": "HDFC Bank, Jio Credit"
-   },
-   {
-    "no": "13.6",
-    "label": "RM remarks",
-    "type": "text",
-    "eg": "Strong profile, check LTV for resale flat"
-   }
-  ]
- },
- {
   "no": 14,
-  "title": "Lease rental discounting",
-  "subs": [],
+  "title": "Product-specific questions",
+  "subs": [
+   {
+    "id": "14A",
+    "title": "Lease rental discounting"
+   },
+   {
+    "id": "14B",
+    "title": "Home loan"
+   },
+   {
+    "id": "14C",
+    "title": "Balance transfer and top-up"
+   },
+   {
+    "id": "14D",
+    "title": "Loan against property"
+   },
+   {
+    "id": "14E",
+    "title": "Micro loan against property"
+   },
+   {
+    "id": "14F",
+    "title": "Secured drop-line overdraft (DLOD)"
+   },
+   {
+    "id": "14G",
+    "title": "Project funding"
+   },
+   {
+    "id": "14H",
+    "title": "Personal loan"
+   },
+   {
+    "id": "14I",
+    "title": "Business loan"
+   },
+   {
+    "id": "14J",
+    "title": "Micro business loan"
+   },
+   {
+    "id": "14K",
+    "title": "Unsecured drop-line overdraft (DOD)"
+   },
+   {
+    "id": "14L",
+    "title": "Professional loan"
+   },
+   {
+    "id": "14M",
+    "title": "Private funding"
+   },
+   {
+    "id": "14N",
+    "title": "CGTMSE funding"
+   },
+   {
+    "id": "14O",
+    "title": "Machine loan"
+   },
+   {
+    "id": "14P",
+    "title": "Working capital term loan"
+   },
+   {
+    "id": "14Q",
+    "title": "Cash credit (CC)"
+   },
+   {
+    "id": "14R",
+    "title": "Overdraft limit (OD)"
+   },
+   {
+    "id": "14S",
+    "title": "Bank guarantee (BG)"
+   },
+   {
+    "id": "14T",
+    "title": "Letter of credit (LC)"
+   },
+   {
+    "id": "14U",
+    "title": "Bill discounting"
+   },
+   {
+    "id": "14V",
+    "title": "Education loan"
+   },
+   {
+    "id": "14W",
+    "title": "Education infrastructure loan"
+   },
+   {
+    "id": "14X",
+    "title": "New car loan"
+   },
+   {
+    "id": "14Y",
+    "title": "Used car loan"
+   },
+   {
+    "id": "14Z",
+    "title": "Car refinance"
+   },
+   {
+    "id": "14AA",
+    "title": "Commercial vehicle loan"
+   },
+   {
+    "id": "14AB",
+    "title": "Loan against securities"
+   }
+  ],
   "qs": [
    {
     "no": "14.1",
     "label": "Monthly rental income from the leased property (₹)",
-    "type": "amount"
+    "type": "amount",
+    "sub": "14A"
    },
    {
     "no": "14.2",
@@ -931,17 +993,20 @@ export const SEGMENTS: SegDef[] = [
      "Educational institute",
      "Hotel or service apartments",
      "Other"
-    ]
+    ],
+    "sub": "14A"
    },
    {
     "no": "14.3",
     "label": "Property location",
-    "type": "text"
+    "type": "text",
+    "sub": "14A"
    },
    {
     "no": "14.4",
     "label": "Name of the tenant",
-    "type": "text"
+    "type": "text",
+    "sub": "14A"
    },
    {
     "no": "14.5",
@@ -953,37 +1018,1234 @@ export const SEGMENTS: SegDef[] = [
      "Individual",
      "More than one tenant",
      "Other"
-    ]
+    ],
+    "sub": "14A"
    },
    {
     "no": "14.6",
     "label": "Is the lease agreement registered?",
-    "type": "yesno"
+    "type": "yesno",
+    "sub": "14A"
    },
    {
     "no": "14.7",
     "label": "When does the lease expire? (month and year)",
-    "type": "month"
+    "type": "month",
+    "sub": "14A"
    },
    {
     "no": "14.8",
     "label": "Remaining lease period (years)",
-    "type": "years"
+    "type": "years",
+    "sub": "14A"
    },
    {
     "no": "14.9",
     "label": "Is rent credited directly into the customer's bank account?",
-    "type": "yesno"
+    "type": "yesno",
+    "sub": "14A"
    },
    {
     "no": "14.10",
     "label": "Is the property already mortgaged?",
-    "type": "yesno"
+    "type": "yesno",
+    "sub": "14A"
    },
    {
     "no": "14.11",
     "label": "Market value of the property (₹)",
-    "type": "amount"
+    "type": "amount",
+    "sub": "14A"
+   },
+   {
+    "no": "14B.1",
+    "label": "What is the home loan for?",
+    "type": "choice",
+    "options": [
+     "Ready property purchase",
+     "Under-construction property",
+     "Resale property",
+     "Plot purchase",
+     "Construction on owned plot",
+     "Home extension or renovation",
+     "NRI home purchase"
+    ],
+    "sub": "14B"
+   },
+   {
+    "no": "14C.1",
+    "label": "Which existing loan is being transferred?",
+    "type": "choice",
+    "options": [
+     "Home Loan",
+     "LAP",
+     "Business Loan",
+     "Other secured loan"
+    ],
+    "sub": "14C"
+   },
+   {
+    "no": "14C.2",
+    "label": "How has the repayment history been?",
+    "type": "choice",
+    "options": [
+     "Always on time",
+     "Some delays",
+     "Frequent delays"
+    ],
+    "sub": "14C"
+   },
+   {
+    "no": "14C.3",
+    "label": "Is there any overdue or pending EMI?",
+    "type": "yesno",
+    "sub": "14C"
+   },
+   {
+    "no": "14C.4",
+    "label": "Is an additional top-up required?",
+    "type": "yesno",
+    "sub": "14C"
+   },
+   {
+    "no": "14C.5",
+    "label": "If yes: top-up amount required (₹)",
+    "type": "amount",
+    "sub": "14C"
+   },
+   {
+    "no": "14C.6",
+    "label": "Are the latest loan statement and sanction letter available?",
+    "type": "yesno",
+    "sub": "14C"
+   },
+   {
+    "no": "14C.7",
+    "label": "For an OD or DLOD takeover: sanctioned limit, amount used, drawing power, available limit",
+    "type": "text",
+    "sub": "14C"
+   },
+   {
+    "no": "14C.8",
+    "label": "For an OD or DLOD takeover: interest debit, limit reduction schedule, renewal date, maturity",
+    "type": "text",
+    "sub": "14C"
+   },
+   {
+    "no": "14D.1",
+    "label": "Is the property jointly owned?",
+    "type": "yesno",
+    "sub": "14D"
+   },
+   {
+    "no": "14E.1",
+    "label": "Are bank statements or income proof available?",
+    "type": "yesno",
+    "sub": "14E"
+   },
+   {
+    "no": "14F.1",
+    "label": "Is this a fresh DLOD or a balance transfer?",
+    "type": "choice",
+    "options": [
+     "Fresh",
+     "Balance transfer"
+    ],
+    "sub": "14F"
+   },
+   {
+    "no": "14F.2",
+    "label": "Which bank currently provides the facility?",
+    "type": "text",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.3",
+    "label": "Existing sanctioned DLOD limit (₹)",
+    "type": "amount",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.4",
+    "label": "Current outstanding or utilised amount (₹)",
+    "type": "amount",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.5",
+    "label": "Available drawing power (₹)",
+    "type": "amount",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.6",
+    "label": "Current interest rate (%)",
+    "type": "percent",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.7",
+    "label": "Monthly interest debit (₹)",
+    "type": "amount",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.8",
+    "label": "Remaining tenure (years)",
+    "type": "years",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.9",
+    "label": "Limit reduction schedule",
+    "type": "text",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.10",
+    "label": "Renewal or maturity date (month and year)",
+    "type": "month",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.11",
+    "label": "Are there any overdue amounts or irregularities?",
+    "type": "yesno",
+    "sub": "14F"
+   },
+   {
+    "no": "14F.12",
+    "label": "Monthly business cash flow (₹)",
+    "type": "amount",
+    "sub": "14F"
+   },
+   {
+    "no": "14G.1",
+    "label": "What type of project is it?",
+    "type": "choice",
+    "options": [
+     "Residential",
+     "Commercial",
+     "Industrial",
+     "Mixed use"
+    ],
+    "sub": "14G"
+   },
+   {
+    "no": "14G.2",
+    "label": "Project location",
+    "type": "text",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.3",
+    "label": "Total estimated project cost (₹)",
+    "type": "amount",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.4",
+    "label": "Current completion stage",
+    "type": "text",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.5",
+    "label": "Is the land owned or being purchased?",
+    "type": "choice",
+    "options": [
+     "Owned",
+     "Being purchased"
+    ],
+    "sub": "14G"
+   },
+   {
+    "no": "14G.6",
+    "label": "Are the title documents clear?",
+    "type": "yesno",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.7",
+    "label": "Are the development approvals in place?",
+    "type": "yesno",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.8",
+    "label": "Is RERA registration done?",
+    "type": "choice",
+    "options": [
+     "Yes",
+     "No",
+     "Not applicable"
+    ],
+    "sub": "14G"
+   },
+   {
+    "no": "14G.9",
+    "label": "Developer's experience",
+    "type": "text",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.10",
+    "label": "Expected sales and collections",
+    "type": "text",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.11",
+    "label": "Any existing project finance?",
+    "type": "text",
+    "sub": "14G"
+   },
+   {
+    "no": "14G.12",
+    "label": "Expected completion (month and year)",
+    "type": "month",
+    "sub": "14G"
+   },
+   {
+    "no": "14H.1",
+    "label": "How long have you been working? (years)",
+    "type": "years",
+    "sub": "14H"
+   },
+   {
+    "no": "14I.1",
+    "label": "Are audited financial statements available?",
+    "type": "yesno",
+    "sub": "14I"
+   },
+   {
+    "no": "14I.2",
+    "label": "Average monthly bank credit (₹)",
+    "type": "amount",
+    "sub": "14I"
+   },
+   {
+    "no": "14I.3",
+    "label": "Is collateral available if required?",
+    "type": "yesno",
+    "sub": "14I"
+   },
+   {
+    "no": "14J.1",
+    "label": "Approximate monthly sales (₹)",
+    "type": "amount",
+    "sub": "14J"
+   },
+   {
+    "no": "14J.2",
+    "label": "Is there a current account?",
+    "type": "yesno",
+    "sub": "14J"
+   },
+   {
+    "no": "14J.3",
+    "label": "Average monthly bank balance (₹)",
+    "type": "amount",
+    "sub": "14J"
+   },
+   {
+    "no": "14K.1",
+    "label": "Is this a fresh facility or a balance transfer?",
+    "type": "choice",
+    "options": [
+     "Fresh",
+     "Balance transfer"
+    ],
+    "sub": "14K"
+   },
+   {
+    "no": "14K.2",
+    "label": "Monthly banking turnover (₹)",
+    "type": "amount",
+    "sub": "14K"
+   },
+   {
+    "no": "14K.3",
+    "label": "Are audited financials available?",
+    "type": "yesno",
+    "sub": "14K"
+   },
+   {
+    "no": "14K.4",
+    "label": "Average bank balance (₹)",
+    "type": "amount",
+    "sub": "14K"
+   },
+   {
+    "no": "14K.5",
+    "label": "Expected use of the overdraft limit",
+    "type": "text",
+    "sub": "14K"
+   },
+   {
+    "no": "14L.1",
+    "label": "Qualification",
+    "type": "text",
+    "sub": "14L"
+   },
+   {
+    "no": "14L.2",
+    "label": "Is there a valid professional registration?",
+    "type": "yesno",
+    "sub": "14L"
+   },
+   {
+    "no": "14L.3",
+    "label": "Practising individually or through a firm?",
+    "type": "choice",
+    "options": [
+     "Individually",
+     "Through a firm"
+    ],
+    "sub": "14L"
+   },
+   {
+    "no": "14L.4",
+    "label": "Years of professional experience",
+    "type": "years",
+    "sub": "14L"
+   },
+   {
+    "no": "14L.5",
+    "label": "Annual professional income (₹)",
+    "type": "amount",
+    "sub": "14L"
+   },
+   {
+    "no": "14M.1",
+    "label": "Expected source of repayment",
+    "type": "text",
+    "sub": "14M"
+   },
+   {
+    "no": "14M.2",
+    "label": "Expected repayment date (month and year)",
+    "type": "month",
+    "sub": "14M"
+   },
+   {
+    "no": "14M.3",
+    "label": "Are post-dated cheques or other repayment arrangements available?",
+    "type": "yesno",
+    "sub": "14M"
+   },
+   {
+    "no": "14M.4",
+    "label": "Security or guarantee available",
+    "type": "text",
+    "sub": "14M"
+   },
+   {
+    "no": "14N.1",
+    "label": "Is the need for a term loan, working capital or both?",
+    "type": "choice",
+    "options": [
+     "Term loan",
+     "Working capital",
+     "Both"
+    ],
+    "sub": "14N"
+   },
+   {
+    "no": "14N.2",
+    "label": "Are the last 2 to 3 years of financial statements available?",
+    "type": "yesno",
+    "sub": "14N"
+   },
+   {
+    "no": "14N.3",
+    "label": "Is any collateral already given to another lender?",
+    "type": "yesno",
+    "sub": "14N"
+   },
+   {
+    "no": "14O.1",
+    "label": "Machinery or equipment required",
+    "type": "text",
+    "sub": "14O"
+   },
+   {
+    "no": "14O.2",
+    "label": "New or used?",
+    "type": "choice",
+    "options": [
+     "New",
+     "Used"
+    ],
+    "sub": "14O"
+   },
+   {
+    "no": "14O.3",
+    "label": "Manufacturer name",
+    "type": "text",
+    "sub": "14O"
+   },
+   {
+    "no": "14O.4",
+    "label": "Is a quotation or proforma invoice available?",
+    "type": "yesno",
+    "sub": "14O"
+   },
+   {
+    "no": "14O.5",
+    "label": "Total equipment cost including GST (₹)",
+    "type": "amount",
+    "sub": "14O"
+   },
+   {
+    "no": "14O.6",
+    "label": "Own contribution (₹)",
+    "type": "amount",
+    "sub": "14O"
+   },
+   {
+    "no": "14O.7",
+    "label": "Bought in India or imported?",
+    "type": "choice",
+    "options": [
+     "India",
+     "Imported"
+    ],
+    "sub": "14O"
+   },
+   {
+    "no": "14O.8",
+    "label": "New purchase or refinance of existing equipment?",
+    "type": "choice",
+    "options": [
+     "Purchase",
+     "Refinance"
+    ],
+    "sub": "14O"
+   },
+   {
+    "no": "14O.9",
+    "label": "Is the equipment already hypothecated?",
+    "type": "yesno",
+    "sub": "14O"
+   },
+   {
+    "no": "14P.1",
+    "label": "Fresh working capital or regularisation of existing CC or OD?",
+    "type": "choice",
+    "options": [
+     "Fresh working capital",
+     "Regularisation of CC or OD"
+    ],
+    "sub": "14P"
+   },
+   {
+    "no": "14P.2",
+    "label": "Gross profit (₹)",
+    "type": "amount",
+    "sub": "14P"
+   },
+   {
+    "no": "14P.3",
+    "label": "Monthly business cash flow (₹)",
+    "type": "amount",
+    "sub": "14P"
+   },
+   {
+    "no": "14P.4",
+    "label": "Existing CC or OD limits (₹)",
+    "type": "amount",
+    "sub": "14P"
+   },
+   {
+    "no": "14P.5",
+    "label": "Amount utilised (₹)",
+    "type": "amount",
+    "sub": "14P"
+   },
+   {
+    "no": "14P.6",
+    "label": "Are audited financial statements available?",
+    "type": "yesno",
+    "sub": "14P"
+   },
+   {
+    "no": "14P.7",
+    "label": "Average monthly bank balance (₹)",
+    "type": "amount",
+    "sub": "14P"
+   },
+   {
+    "no": "14Q.1",
+    "label": "Fresh CC, enhancement or takeover?",
+    "type": "choice",
+    "options": [
+     "Fresh",
+     "Enhancement",
+     "Takeover"
+    ],
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.2",
+    "label": "Projected annual turnover (₹)",
+    "type": "amount",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.3",
+    "label": "Stock value (₹)",
+    "type": "amount",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.4",
+    "label": "Outstanding debtors (₹)",
+    "type": "amount",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.5",
+    "label": "Creditors (₹)",
+    "type": "amount",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.6",
+    "label": "Is stock maintained regularly?",
+    "type": "yesno",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.7",
+    "label": "Are monthly stock statements available?",
+    "type": "yesno",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.8",
+    "label": "Existing CC or OD limits",
+    "type": "text",
+    "sub": "14Q"
+   },
+   {
+    "no": "14Q.9",
+    "label": "Which bank handles the business banking?",
+    "type": "text",
+    "sub": "14Q"
+   },
+   {
+    "no": "14R.1",
+    "label": "Fresh OD or takeover?",
+    "type": "choice",
+    "options": [
+     "Fresh",
+     "Takeover"
+    ],
+    "sub": "14R"
+   },
+   {
+    "no": "14R.2",
+    "label": "Facility against",
+    "type": "choice",
+    "options": [
+     "Property",
+     "Fixed deposit",
+     "Securities",
+     "No collateral"
+    ],
+    "sub": "14R"
+   },
+   {
+    "no": "14R.3",
+    "label": "Which bank holds the current account?",
+    "type": "text",
+    "sub": "14R"
+   },
+   {
+    "no": "14R.4",
+    "label": "Average monthly bank credit (₹)",
+    "type": "amount",
+    "sub": "14R"
+   },
+   {
+    "no": "14R.5",
+    "label": "Proposed source of repayment",
+    "type": "text",
+    "sub": "14R"
+   },
+   {
+    "no": "14R.6",
+    "label": "Property, FD or security value (₹)",
+    "type": "amount",
+    "sub": "14R"
+   },
+   {
+    "no": "14S.1",
+    "label": "Type of guarantee",
+    "type": "choice",
+    "options": [
+     "Financial",
+     "Performance",
+     "Bid bond",
+     "EMD",
+     "Advance payment",
+     "Security deposit"
+    ],
+    "sub": "14S"
+   },
+   {
+    "no": "14S.2",
+    "label": "Beneficiary",
+    "type": "text",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.3",
+    "label": "Validity period",
+    "type": "text",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.4",
+    "label": "Is a claim period required?",
+    "type": "yesno",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.5",
+    "label": "Contract or tender value (₹)",
+    "type": "amount",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.6",
+    "label": "Submission deadline",
+    "type": "text",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.7",
+    "label": "Is cash margin available?",
+    "type": "yesno",
+    "sub": "14S"
+   },
+   {
+    "no": "14S.8",
+    "label": "Existing guarantee limit",
+    "type": "text",
+    "sub": "14S"
+   },
+   {
+    "no": "14T.1",
+    "label": "Inland or import LC?",
+    "type": "choice",
+    "options": [
+     "Inland",
+     "Import"
+    ],
+    "sub": "14T"
+   },
+   {
+    "no": "14T.2",
+    "label": "Beneficiary or supplier",
+    "type": "text",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.3",
+    "label": "Goods or services being bought",
+    "type": "text",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.4",
+    "label": "Sight or usance LC?",
+    "type": "choice",
+    "options": [
+     "Sight",
+     "Usance"
+    ],
+    "sub": "14T"
+   },
+   {
+    "no": "14T.5",
+    "label": "Usance period required",
+    "type": "text",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.6",
+    "label": "Shipment or transaction value (₹)",
+    "type": "amount",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.7",
+    "label": "Expected issue date",
+    "type": "text",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.8",
+    "label": "Existing LC limit",
+    "type": "text",
+    "sub": "14T"
+   },
+   {
+    "no": "14T.9",
+    "label": "Is margin money available?",
+    "type": "yesno",
+    "sub": "14T"
+   },
+   {
+    "no": "14U.1",
+    "label": "Against sales invoices or bills?",
+    "type": "choice",
+    "options": [
+     "Sales invoices",
+     "Bills"
+    ],
+    "sub": "14U"
+   },
+   {
+    "no": "14U.2",
+    "label": "Major customers or debtors",
+    "type": "text",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.3",
+    "label": "Average monthly billing (₹)",
+    "type": "amount",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.4",
+    "label": "Average credit period",
+    "type": "text",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.5",
+    "label": "Are invoices raised against confirmed purchase orders?",
+    "type": "yesno",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.6",
+    "label": "Are invoices accepted by the buyer?",
+    "type": "yesno",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.7",
+    "label": "Domestic or export receivables?",
+    "type": "choice",
+    "options": [
+     "Domestic",
+     "Export"
+    ],
+    "sub": "14U"
+   },
+   {
+    "no": "14U.8",
+    "label": "Usual payment cycle",
+    "type": "text",
+    "sub": "14U"
+   },
+   {
+    "no": "14U.9",
+    "label": "Existing invoice financing arrangement",
+    "type": "text",
+    "sub": "14U"
+   },
+   {
+    "no": "14V.1",
+    "label": "Course in India or abroad?",
+    "type": "choice",
+    "options": [
+     "India",
+     "Abroad"
+    ],
+    "sub": "14V"
+   },
+   {
+    "no": "14V.2",
+    "label": "Student's age (years)",
+    "type": "number",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.3",
+    "label": "Course planned",
+    "type": "text",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.4",
+    "label": "University or college",
+    "type": "text",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.5",
+    "label": "Is admission confirmed?",
+    "type": "yesno",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.6",
+    "label": "Total course fee (₹)",
+    "type": "amount",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.7",
+    "label": "Course duration (years)",
+    "type": "years",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.8",
+    "label": "Is collateral available if required?",
+    "type": "yesno",
+    "sub": "14V"
+   },
+   {
+    "no": "14V.9",
+    "label": "Expected admission date (month and year)",
+    "type": "month",
+    "sub": "14V"
+   },
+   {
+    "no": "14W.1",
+    "label": "Institution type",
+    "type": "choice",
+    "options": [
+     "School",
+     "College",
+     "Other educational institution"
+    ],
+    "sub": "14W"
+   },
+   {
+    "no": "14W.2",
+    "label": "Institution name",
+    "type": "text",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.3",
+    "label": "Legal constitution of the institution",
+    "type": "text",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.4",
+    "label": "Years in operation",
+    "type": "number",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.5",
+    "label": "Is it recognised or affiliated?",
+    "type": "yesno",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.6",
+    "label": "Funding is for",
+    "type": "choice",
+    "options": [
+     "New school construction",
+     "Campus expansion",
+     "Classrooms",
+     "Laboratory or equipment",
+     "Renovation",
+     "Existing loan takeover"
+    ],
+    "sub": "14W"
+   },
+   {
+    "no": "14W.7",
+    "label": "Total project cost (₹)",
+    "type": "amount",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.8",
+    "label": "Is the land owned or leased?",
+    "type": "choice",
+    "options": [
+     "Owned",
+     "Leased"
+    ],
+    "sub": "14W"
+   },
+   {
+    "no": "14W.9",
+    "label": "Is property collateral available?",
+    "type": "yesno",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.10",
+    "label": "Annual fee collections or revenue (₹)",
+    "type": "amount",
+    "sub": "14W"
+   },
+   {
+    "no": "14W.11",
+    "label": "Are audited financial statements available?",
+    "type": "yesno",
+    "sub": "14W"
+   },
+   {
+    "no": "14X.1",
+    "label": "Car model",
+    "type": "text",
+    "sub": "14X"
+   },
+   {
+    "no": "14X.2",
+    "label": "Personal or commercial vehicle?",
+    "type": "choice",
+    "options": [
+     "Personal",
+     "Commercial"
+    ],
+    "sub": "14X"
+   },
+   {
+    "no": "14X.3",
+    "label": "On-road price (₹)",
+    "type": "amount",
+    "sub": "14X"
+   },
+   {
+    "no": "14X.4",
+    "label": "Dealer or showroom",
+    "type": "text",
+    "sub": "14X"
+   },
+   {
+    "no": "14Y.1",
+    "label": "Vehicle to be bought",
+    "type": "text",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.2",
+    "label": "Manufacturing year",
+    "type": "number",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.3",
+    "label": "Registration year",
+    "type": "number",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.4",
+    "label": "Bought from a dealer or an individual?",
+    "type": "choice",
+    "options": [
+     "Dealer",
+     "Individual"
+    ],
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.5",
+    "label": "Purchase price (₹)",
+    "type": "amount",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.6",
+    "label": "Where is the vehicle registered?",
+    "type": "text",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Y.7",
+    "label": "Is there an existing loan on the vehicle?",
+    "type": "yesno",
+    "sub": "14Y"
+   },
+   {
+    "no": "14Z.1",
+    "label": "Is the car fully paid or on loan?",
+    "type": "choice",
+    "options": [
+     "Fully paid",
+     "On loan"
+    ],
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.2",
+    "label": "Vehicle make and model",
+    "type": "text",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.3",
+    "label": "Manufacturing year",
+    "type": "number",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.4",
+    "label": "Current market value (₹)",
+    "type": "amount",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.5",
+    "label": "Outstanding loan amount (₹)",
+    "type": "amount",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.6",
+    "label": "Which lender holds the car loan?",
+    "type": "text",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.7",
+    "label": "Existing EMI and interest rate",
+    "type": "text",
+    "sub": "14Z"
+   },
+   {
+    "no": "14Z.8",
+    "label": "Registered owner",
+    "type": "text",
+    "sub": "14Z"
+   },
+   {
+    "no": "14AA.1",
+    "label": "New or used commercial vehicle?",
+    "type": "choice",
+    "options": [
+     "New",
+     "Used"
+    ],
+    "sub": "14AA"
+   },
+   {
+    "no": "14AA.2",
+    "label": "Type of vehicle",
+    "type": "choice",
+    "options": [
+     "Heavy truck",
+     "Light commercial vehicle",
+     "Bus",
+     "Tempo",
+     "Tractor",
+     "Other"
+    ],
+    "sub": "14AA"
+   },
+   {
+    "no": "14AA.3",
+    "label": "Vehicle make and model",
+    "type": "text",
+    "sub": "14AA"
+   },
+   {
+    "no": "14AA.4",
+    "label": "Vehicle cost (₹)",
+    "type": "amount",
+    "sub": "14AA"
+   },
+   {
+    "no": "14AA.5",
+    "label": "For own business or fleet expansion?",
+    "type": "choice",
+    "options": [
+     "Own business",
+     "Fleet expansion"
+    ],
+    "sub": "14AA"
+   },
+   {
+    "no": "14AA.6",
+    "label": "Vehicles currently owned",
+    "type": "number",
+    "sub": "14AA"
+   },
+   {
+    "no": "14AB.1",
+    "label": "Which assets are held?",
+    "type": "choice",
+    "options": [
+     "Mutual funds",
+     "Listed shares",
+     "Bonds",
+     "ETFs",
+     "Other eligible securities"
+    ],
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.2",
+    "label": "Current portfolio value (₹)",
+    "type": "amount",
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.3",
+    "label": "Bank, demat or mutual fund platform holding them",
+    "type": "text",
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.4",
+    "label": "Short term or long term?",
+    "type": "choice",
+    "options": [
+     "Short term",
+     "Long term"
+    ],
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.5",
+    "label": "Preferred structure",
+    "type": "choice",
+    "options": [
+     "Overdraft",
+     "Term loan",
+     "Other"
+    ],
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.6",
+    "label": "Held individually or jointly?",
+    "type": "choice",
+    "options": [
+     "Individually",
+     "Jointly"
+    ],
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.7",
+    "label": "Are the securities already pledged?",
+    "type": "yesno",
+    "sub": "14AB"
+   },
+   {
+    "no": "14AB.8",
+    "label": "Is a recent portfolio statement available?",
+    "type": "yesno",
+    "sub": "14AB"
    }
   ]
  }

@@ -117,26 +117,55 @@ const is = (v: Record<string, string>, no: string, ...of: string[]) => of.includ
 /** What the lead already knows, shown as the answer until staff change it. */
 export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): Record<string, string> {
   if (!lead) return {};
-  const product = lead.loanProduct ? productOptions.find((o) => lead.loanProduct!.toLowerCase().includes(o.replace(/\s*\(.*\)/, "").toLowerCase()) || o.toLowerCase().includes(lead.loanProduct!.toLowerCase())) : undefined;
-  const seed: Record<string, string> = { "1.1": lead.name, "1.2": lead.phone, "13.4": String(lead.leadNo) };
+  const product = lead.loanProduct ? productOptions.find((o) => o.toLowerCase() === lead.loanProduct!.toLowerCase()) ?? productOptions.find((o) => lead.loanProduct!.toLowerCase().includes(o.replace(/\s*\(.*\)/, "").toLowerCase()) || o.toLowerCase().includes(lead.loanProduct!.toLowerCase())) : undefined;
+  const seed: Record<string, string> = { "1.1": lead.name, "1.2": lead.phone };
   if (lead.email) seed["1.3"] = lead.email;
   if (lead.city) seed["1.4"] = lead.city;
   if (product) seed["2.1"] = product;
   if (lead.amount) seed["2.2"] = String(Math.round(Number(lead.amount)));
-  if (lead.officer) seed["13.3"] = lead.officer;
-  if (lead.createdAt) seed["13.2"] = lead.createdAt.slice(0, 10);
   return seed;
 }
 
-const SECURED = /home|property|lap|top-up|^od$|overdraft/i;
+const PRODUCT_SUBS: Record<string, string> = {
+  "14A": "Lease Rental Discounting (LRD)",
+  "14B": "Home Loan (HL)",
+  "14C": "BT + Top-Up",
+  "14D": "Loan Against Property (LAP)",
+  "14E": "Micro LAP",
+  "14F": "Secured DLOD",
+  "14G": "Project Funding",
+  "14H": "Personal Loan (PL)",
+  "14I": "Business Loan (BL)",
+  "14J": "Micro Business Loan",
+  "14K": "Unsecured DOD",
+  "14L": "Professional Loan",
+  "14M": "Private Funding",
+  "14N": "CGTMSE Funding",
+  "14O": "Machine Loan",
+  "14P": "Working Capital",
+  "14Q": "CC",
+  "14R": "OD",
+  "14S": "Bank Guarantee",
+  "14T": "Letter of Credit",
+  "14U": "Bill Discounting",
+  "14V": "Education Loan (EL)",
+  "14W": "Education Infrastructure Loan",
+  "14X": "Auto Loan (AL)",
+  "14Y": "Used Car Loan",
+  "14Z": "Car Refinance",
+  "14AA": "Commercial Vehicle Loan",
+  "14AB": "Loan Against Securities",
+};
+
+const SECURED = /home|property|lap|top-up|^od$|overdraft|^secured dlod/i;
 /** Segment 3 only for loans that need a property. Until the product is known, it stays open. */
 export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean {
   if (seg.no === 3) {
     const p = text(v, "2.1");
     return !p || SECURED.test(p);
   }
-  // Segment 14 is only for a loan against rent.
-  if (seg.no === 14) return /lease|lrd/i.test(text(v, "2.1"));
+  // Segment 14 holds only the chosen product's own questions.
+  if (seg.no === 14) return seg.subs.some((s) => subApplies(s.id, v));
   return true;
 }
 
@@ -147,7 +176,7 @@ export function subApplies(subId: string, v: Record<string, string>): boolean {
     case "3C": return is(v, "3.1", "Self-Owned Property (LAP)");
     case "4A": return is(v, "1.5", "Salaried", "NRI", "Other");
     case "4B": return is(v, "1.5", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other");
-    default: return true;
+    default: return PRODUCT_SUBS[subId] ? text(v, "2.1") === PRODUCT_SUBS[subId] : true;
   }
 }
 

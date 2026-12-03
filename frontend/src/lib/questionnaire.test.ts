@@ -6,8 +6,8 @@ const q = (no: string) => SEGMENTS.flatMap((s) => s.qs).find((x) => x.no === no)
 const empty: QData = { v: {}, tables: {} };
 
 describe("questionnaire", () => {
-  it("has the sheet's 13 segments in order, then lease rental, and no slash in any wording", () => {
-    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  it("has segments 1 to 11 and the product questions as 14, and no slash in any wording", () => {
+    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14]);
     for (const s of SEGMENTS) for (const x of s.qs) expect(x.label).not.toMatch(/ \/ |\//);
   });
   it("shows the property segment only for property loans", () => {
@@ -15,6 +15,14 @@ describe("questionnaire", () => {
     expect(segmentApplies(seg3, {})).toBe(true);
     expect(segmentApplies(seg3, { "2.1": "Home Loan (HL)" })).toBe(true);
     expect(segmentApplies(seg3, { "2.1": "Personal Loan (PL)" })).toBe(false);
+  });
+  it("shows only the chosen product's own questions", () => {
+    const seg14 = SEGMENTS.find((s) => s.no === 14)!;
+    expect(segmentApplies(seg14, {})).toBe(false);
+    const options = SEGMENTS[1]!.qs.find((x) => x.no === "2.1")!.options!;
+    for (const s of seg14.subs) expect(options.filter((o) => subApplies(s.id, { "2.1": o }))).toHaveLength(1);
+    expect(questionShows(q("14P.2"), { "2.1": "Working Capital" })).toBe(true);
+    expect(questionShows(q("14P.2"), { "2.1": "CC" })).toBe(false);
   });
   it("picks 3A, 3B or 3C by transaction type and 4A or 4B by profile", () => {
     expect(subApplies("3B", { "3.1": "Builder Purchase" })).toBe(true);
