@@ -183,7 +183,7 @@ export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CUSTOM_PERSO
 
 /** The ready-made short form: what bankers ask for at login. Aadhaar, income and CIBIL are added only when chosen. */
 /** What a banker is not given unless asked: identity numbers, religion and category, income and score, and the bank-relative declarations. */
-const NOT_IN_STANDARD = ["aadhaar", "monthlyIncome", "cibil", "religion", "category", "passportNo", "passportExpiry", "drivingLicenceNo", "voterId", "relativeOfDirector", "relativeOfSenior", "firstProperty"];
+const NOT_IN_STANDARD = ["aadhaar", "monthlyIncome", "cibil", "religion", "category", "passportNo", "passportExpiry", "drivingLicenceNo", "voterId", "relativeOfDirector", "relativeOfSenior", "firstProperty", "missedPayments"];
 /** The full application form: everything the banks' own forms ask, in their words. A banker who wants less gets a customised one. */
 export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !NOT_IN_STANDARD.includes(k) && !EXTRA_COLUMNS.some((c) => c.key === k));
 

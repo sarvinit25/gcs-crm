@@ -1,5 +1,7 @@
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
+import { camFromFollowUp } from "./cam-from-followup";
+import { consentOf, istDay, recordConsent } from "../common/consent";
 import { prefillFromQuestionnaire } from "./cam-from-questionnaire";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
@@ -65,7 +67,7 @@ const LEAD_SELECT = {
   loanProductId: true,
   loanProduct: { select: { id: true, slug: true, name: true } },
   // what the customer said on WhatsApp or in the website's second form: lays out the CAM so nobody is asked twice
-  answers: { select: { key: true, label: true, value: true }, take: 200 },
+  answers: { select: { key: true, label: true, value: true, stage: true, createdAt: true, updatedAt: true }, take: 600 },
   questionnaire: true,
 } satisfies Prisma.LeadSelect;
 type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
@@ -73,7 +75,7 @@ type LeadRow = Prisma.LeadGetPayload<{ select: typeof LEAD_SELECT }>;
 const blank = (v: unknown) => v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
 
 /** What the lead already knows, laid out as CAM answers, so nobody is asked twice. */
-export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?: string; label: string; value: string }[] }): CamData {
+export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?: string; label: string; value: string; stage?: string; createdAt?: Date; updatedAt?: Date }[] }): CamData {
   const profile = l.employmentType === "SALARIED" ? "Salaried" : l.employmentType === "PROFESSIONAL" ? "Self-employed professional" : l.employmentType === "BUSINESS" || l.employmentType === "SELF_EMPLOYED" ? "Self-employed business" : null;
   const dob = l.dateOfBirth ? l.dateOfBirth.toISOString().slice(0, 10) : null;
   const own: CamData = {
@@ -89,8 +91,30 @@ export function prefillFromLead(l: Omit<LeadRow, "answers"> & { answers?: { key?
       totalExperience: l.experienceYears ? Number(l.experienceYears) : null,
     },
   };
-  // The lead's own details win; what the customer said in a chat or form fills only what is still blank.
-  return withPrefill(withPrefill(prefillFromAnswers(l.answers ?? []), prefillFromQuestionnaire(l.questionnaire)), own);
+  const consent = consentOf(l.answers ?? [], l.questionnaire);
+  if (consent) own.consent = { ...consent };
+  // The lead's own details win; then what staff took on the call, then what the customer said in a form, then in a chat.
+  const customer = withPrefill(prefillFromAnswers(l.answers ?? []), camFromFollowUp(l.loanProduct?.slug, l.answers ?? []));
+  return withPrefill(withPrefill(customer, prefillFromQuestionnaire(l.questionnaire)), own);
+}
+
+/**
+ * The customer's own CAM form never arrives with consent already answered: it shows only the answer they gave on this
+ * form, and they choose it themselves.
+ */
+export function customerData(prefill: CamData, stored: CamData): CamData {
+  const open: CamData = { ...prefill };
+  delete open.consent;
+  const kept: CamData = { ...stored };
+  const how = kept.consent?.how;
+  if (how && how !== "CAM form") delete kept.consent;
+  return withPrefill(open, kept);
+}
+
+/** A consent answer typed on the customer's form is undated until they send the form in. */
+function asChosen(next: CamData, patch: unknown): CamData {
+  const typed = (patch as { consent?: Record<string, unknown> } | null | undefined)?.consent;
+  return typed && "given" in typed ? { ...next, consent: { given: next.consent?.given ?? null, date: null, how: null } } : next;
 }
 
 /** Stored answers win; the lead's own details fill only what is still blank. */
@@ -205,7 +229,7 @@ export class CamService {
   private async dataFor(lead: LeadRow, stored: CamData) {
     const base = withPrefill(prefillFromLead(lead), stored);
     const application = (await this.applicationOf(lead.id)) ?? null;
-    const fromFile = application ? camFromApplication(base, application) : base;
+    const fromFile = application ? camFromApplication(base, application, lead.loanProduct?.slug) : base;
     // The lead's loan-profile answers, with anything newer the customer typed on the application form over them.
     const answers = Object.fromEntries((lead.answers ?? []).flatMap((x) => (x.key?.startsWith("lp-") ? [[x.key.slice(3), x.value]] : [])));
     const invite = application ? await this.prisma.applicationInvite?.findFirst({ where: { applicationId: application.id, submittedAt: { not: null } }, orderBy: { submittedAt: "desc" }, select: { profileDraft: true } }) : null;
@@ -302,6 +326,8 @@ export class CamService {
     const b = (body && typeof body === "object" ? body : {}) as { family?: unknown; data?: unknown };
     const stored = (c.data ?? {}) as CamData;
     let next = mergePatch(stored, b.data, this.allSections());
+    const live = consentOf(lead.answers ?? [], lead.questionnaire);
+    if (live && next.consent && next.consent.given === live.given && (next.consent.date ?? null) === live.date && (next.consent.how ?? null) === live.how) delete next.consent;
     if (typeof b.family === "string" && (FAMILIES as string[]).includes(b.family)) next = { ...next, _meta: { ...(next._meta ?? {}), family: b.family } };
     await this.prisma.camCase.update({ where: { id: c.id }, data: { data: next as Prisma.InputJsonValue, updatedByName: user.name } });
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: lead.id, entityLabel: `${lead.name} · CAM`, ip });
@@ -520,7 +546,7 @@ export class CamService {
     if (!c.customerOpenedAt) await this.prisma.camCase.update({ where: { id: c.id }, data: { customerOpenedAt: new Date() } });
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
-    const data = withPrefill(prefillFromLead(c.lead), stored);
+    const data = customerData(prefillFromLead(c.lead), stored);
     const secs = sectionsFor(family, true);
     // the customer never receives staff-only answers
     const visibleData: CamData = {};
@@ -544,9 +570,9 @@ export class CamService {
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };
-    const next = mergePatch(stored, b.data, sectionsFor(family, true));
+    const next = asChosen(mergePatch(stored, b.data, sectionsFor(family, true)), b.data);
     await this.prisma.camCase.update({ where: { id: c.id }, data: { data: next as Prisma.InputJsonValue, customerSavedAt: new Date() } });
-    const data = withPrefill(prefillFromLead(c.lead), next);
+    const data = customerData(prefillFromLead(c.lead), next);
     return { ok: true, progress: progress(family, data, true), missing: missingCore(family, data, true) };
   }
 
@@ -556,12 +582,15 @@ export class CamService {
     const stored = (c.data ?? {}) as CamData;
     const family = this.familyOf(c.lead, stored);
     const b = (body && typeof body === "object" ? body : {}) as { data?: unknown };
-    const next = b.data !== undefined ? mergePatch(stored, b.data, sectionsFor(family, true)) : stored;
-    const data = withPrefill(prefillFromLead(c.lead), next);
+    const next = b.data !== undefined ? asChosen(mergePatch(stored, b.data, sectionsFor(family, true)), b.data) : stored;
+    const data = customerData(prefillFromLead(c.lead), next);
     const missing = missingCore(family, data, true);
     if (missing.length) throw new BadRequestException(`Please answer: ${missing.slice(0, 5).map((m) => m.label).join("; ")}${missing.length > 5 ? " and more" : ""}`);
     const now = new Date();
+    const given = data.consent?.given === "Yes" || data.consent?.given === "No" ? data.consent.given : null;
+    if (given) next.consent = { given, date: istDay(now), how: "CAM form" };
     await this.prisma.camCase.update({ where: { id: c.id }, data: { data: next as Prisma.InputJsonValue, customerSavedAt: now, customerSubmittedAt: now } });
+    if (given) await recordConsent(this.prisma, c.lead.id, "cam", given).catch((e) => console.error(`Could not keep the consent from the CAM form: ${(e as Error).message}`));
     await this.audit.record({ actor: { id: c.lead.id, name: c.lead.name }, actorType: AuditActorType.CLIENT, action: AuditAction.UPDATE, entity: "Lead", entityId: c.lead.id, entityLabel: `${c.lead.name} · CAM form submitted` });
     this.events?.emit("CAM_SUBMITTED", { leadId: c.lead.id });
     return { ok: true };

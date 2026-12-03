@@ -9,6 +9,7 @@ import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
+import { consentOf } from "../common/consent";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -718,7 +719,7 @@ export class LeadsService implements OnApplicationBootstrap {
     const lead = await this.prisma.lead.findFirst({
       where: { id, ...this.scopeFor(user) },
       select: {
-        questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true }, take: 200 },
+        questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true, stage: true, createdAt: true, updatedAt: true }, take: 600 },
         name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
         loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
       },
@@ -936,6 +937,8 @@ export class LeadsService implements OnApplicationBootstrap {
       // Each file filed under the checklist's categories (KYC, Income proof, Bank statement ...), from its name and caption.
       files: files.map((f) => ({ ...f, category: classifyDocument(f.fileName, f.caption) })),
       missingForMeeting: missingForMeeting(lead),
+      // the customer's consent to share their details and check their credit report: given or not, when, and where
+      consent: consentOf(lead.answers, lead.questionnaire),
       whatsappChat: whatsAppConversations?.[0] ?? null,
       // shown only for leads the WhatsApp assistant collected answers on
       teamSummary: lead.answers.some((a) => a.stage === "whatsapp")

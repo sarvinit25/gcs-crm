@@ -18,8 +18,10 @@ import { PROFILE_STAGE, answerKey, fieldsFor, parseAnswer, type Answers, type Fi
 import { LoanProfileService } from "../loan-profile/loan-profile.service";
 import { DocumentReaderService } from "../document-reader/document-reader.service";
 import { FOLLOW_UP_PREFIX, followUpRows, followUpShape, hasFollowUp, readFollowUp } from "./follow-up-step";
+import { recordConsent } from "../common/consent";
 import { placeDocuments, withCibilLine } from "./checklist-files";
 import { checkFormSession, generateFormCode, generateFormToken, hashFormCode, hashFormToken, looksLikeFormToken, maskEmail, signFormSession } from "./form-token";
+import { essentialsFor } from "./essentials";
 import { completeReferences, formProblems, mergeForm, type FormData } from "./form-rules";
 import type { SaveFormDto } from "./dto/customer-form.dto";
 
@@ -339,6 +341,18 @@ export class CustomerFormService {
     return slug ? this.followUpView(invite, slug, this.draftOf(invite)) : this.profileShape(await this.profileAnswers(invite));
   }
 
+  /** The boxes the CAM needs that nobody has answered yet. */
+  private async essentials(invite: { application: FormApplication }) {
+    const { leadId, loanProduct } = invite.application;
+    const [rows, camCase] = leadId
+      ? await Promise.all([
+          this.prisma.leadAnswer.findMany({ where: { leadId }, select: { key: true, value: true } }),
+          this.prisma.camCase.findUnique({ where: { leadId }, select: { data: true } }),
+        ])
+      : [[], null];
+    return essentialsFor(loanProduct.slug, rows, camCase?.data);
+  }
+
   private draftOf(invite: { profileDraft: Prisma.JsonValue | null }): Answers {
     return { ...((invite.profileDraft && typeof invite.profileDraft === "object" ? invite.profileDraft : {}) as Answers) };
   }
@@ -467,6 +481,7 @@ export class CustomerFormService {
       phone: app.applicants[0]?.phone ?? null,
       form,
       sheetFields: SHEET_DEFINITIONS,
+      essentials: await this.essentials(invite),
       checklist: asked.map((i) => ({ label: i.name, description: i.description, category: i.category, received: have.has(`${i.category}|${i.name}`) })),
       categories,
       documents: invite.documents.map((d) => ({ id: d.id, category: d.category, item: placed.get(d.id) ?? null, fileName: d.fileName, sizeBytes: d.sizeBytes })),
@@ -556,6 +571,7 @@ export class CustomerFormService {
     const problems = formProblems(form, {
       referencesRequired: this.settings.get<number>("forms.referencesRequired"),
       today: istToday(),
+      essentials: await this.essentials(invite),
     });
     if (Object.keys(problems).length) {
       throw new BadRequestException({ message: "Some details are missing or need another look", fields: problems });
@@ -658,6 +674,8 @@ export class CustomerFormService {
     });
 
     await this.keepProfile(invite).catch((e) => console.error(`Could not keep the loan-profile answers for ${this.appNo(app)}: ${(e as Error).message}`));
+    // The declaration ticked to send the form is the customer's consent: kept on the lead with its date.
+    if (app.leadId) await recordConsent(this.prisma, app.leadId, "application", "Yes").catch((e) => console.error(`Could not keep the consent for ${this.appNo(app)}: ${(e as Error).message}`));
 
     const changes: Record<string, { from: unknown; to: unknown }> = {};
     for (const [key, value] of Object.entries(form)) {

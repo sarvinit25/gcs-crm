@@ -165,7 +165,7 @@ export function CamPublicPage() {
       <div className="mb-4">
         <h1 className="text-lg font-bold text-navy">Hello {view.firstName}</h1>
         <p className="mt-1 text-sm text-muted">Please fill in your details for your {view.familyLabel.toLowerCase()}. It saves as you go, so you can close this page and come back to the same link. Questions marked * are the ones we need most.</p>
-        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted"><ShieldCheck className="h-3.5 w-3.5" /> Your details are seen only by our team.</p>
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted"><ShieldCheck className="h-3.5 w-3.5" /> Your details are kept confidential and used only for your loan.</p>
       </div>
 
       <CamForm sections={view.sections} data={data} onChange={change} />

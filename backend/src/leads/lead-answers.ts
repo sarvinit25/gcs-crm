@@ -4,7 +4,8 @@
 
 export type AnswerInput = { key: string; label: string; value: string };
 
-const MAX_ANSWERS = 80;
+// a long second form, with several loans and co-applicants, runs well past 100 answers
+const MAX_ANSWERS = 200;
 /** Identity numbers stay in the lead's own protected fields, not in the answers table. */
 const SENSITIVE = /(^|-)(pan|aadhaar|aadhar|otp|password|dob)(-|$)|date-of-birth/;
 

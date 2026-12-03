@@ -9,8 +9,8 @@ import type { FormData } from "./form-rules";
 export const FOLLOW_UP_PREFIX = "fq:";
 export const hasFollowUp = (slug: string | null | undefined): slug is string => Boolean(slug && INTAKE_GUIDE[slug]);
 
-/** Consent is the declaration on the last step; a call time means nothing once the application is being filled. */
-const NEVER = new Set(["consent", "callTime"]);
+/** Consent is the declaration ticked on the last step, so it is not asked twice. */
+const NEVER = new Set(["consent"]);
 
 /** Second-form questions that the earlier steps of the application form have already answered. */
 function fromForm(form: FormData): Answers {
@@ -44,6 +44,13 @@ function fromForm(form: FormData): Answers {
     coApplicantName: co?.name,
     coApplicantRelation: co?.relation,
     coApplicantMobile: co?.phone,
+    primaryBank: a.bank1Name,
+    businessType: a.businessActivity,
+    level: p.courseLevel,
+    courseName: p.courseName,
+    institution: p.institute,
+    country: p.studyCountry,
+    totalCost: p.courseCost,
   };
   const out: Answers = {};
   for (const [k, v] of Object.entries(pairs)) if (v !== undefined && v !== null && String(v).trim()) out[k] = String(v);

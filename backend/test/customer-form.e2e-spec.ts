@@ -60,6 +60,11 @@ describe("customer application form", () => {
     requestedAmount: 2_000_000,
     tenureMonths: 120,
     purpose: "Home purchase",
+    // the boxes the CAM needs, for whichever kind of loan the first product is
+    sheet: {
+      applicant: { residenceType: "Rented", bank1Name: "HDFC Bank", businessActivity: "Trading", yearsInBusiness: "5" },
+      property: { missedPayments: "No", propertyStatus: "Resale", propertyType: "Residential", propertyAddress: "Flat 4, Andheri", propertyCity: "Mumbai", agreementValue: "5000000", marketValue: "5500000", studentName: "Riya", courseLevel: "Postgraduate", courseName: "MBA", institute: "IIM", studyCountry: "India", courseCost: "2000000" },
+    },
     references: [
       { name: "Ravi Kulkarni", phone: "9876500001", relation: "Friend" },
       { name: "Meena Joshi", phone: "9876500002", relation: "Colleague" },

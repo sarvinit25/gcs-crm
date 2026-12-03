@@ -13,6 +13,8 @@ const complete: FormData = {
   employerName: "Acme Ltd",
   monthlyIncome: 85000,
   requestedAmount: 2500000,
+  tenureMonths: 120,
+  purpose: "Home purchase",
   references: [ref("A"), ref("B")],
 };
 const check = (form: FormData, referencesRequired = 2) => formProblems(form, { referencesRequired, today });
@@ -38,7 +40,7 @@ describe("formProblems", () => {
 
   it("names every missing required field", () => {
     const problems = check({});
-    for (const f of ["name", "dateOfBirth", "pan", "address", "city", "pincode", "employmentType", "monthlyIncome", "requestedAmount", "references"]) {
+    for (const f of ["name", "dateOfBirth", "pan", "address", "city", "pincode", "employmentType", "monthlyIncome", "requestedAmount", "tenureMonths", "purpose", "references"]) {
       expect(problems).toHaveProperty(f);
     }
   });

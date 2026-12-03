@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  digits, fieldErrors, firstStepWithProblem, formLink, formatBytes, fromServer, tenureInWords, toPayload, whatsappLink,
-  type FormValues,
+  digits, essentialKey, fieldErrors, firstStepWithProblem, formLink, formatBytes, fromServer, stepOf, tenureInWords, toPayload, whatsappLink,
+  type Essential, type FormValues,
 } from "./customer-form";
 
 const today = "2026-10-02";
@@ -9,7 +9,7 @@ const ref = (n: string) => ({ name: `Ref ${n}`, phone: "9876543210", relation: "
 const complete: FormValues = {
   name: "Asha Patil", email: "asha@example.com", dateOfBirth: "1990-05-17", pan: "ABCDE1234F", aadhaarLast4: "",
   address: "12 MG Road", city: "Mumbai", pincode: "400001", isNRI: false, employmentType: "SALARIED", constitution: "", employmentOther: "", constitutionOther: "",
-  employerName: "Acme", monthlyIncome: "85000", requestedAmount: "2500000", tenureMonths: "120", purpose: "",
+  employerName: "Acme", monthlyIncome: "85000", requestedAmount: "2500000", tenureMonths: "120", purpose: "Home purchase",
   sheet: { applicant: {}, property: {}, loans: [], coApplicants: [], parties: [] },
   references: [ref("A"), ref("B")],
 };
@@ -43,6 +43,21 @@ describe("fieldErrors", () => {
     expect(errors({ ...biz, employerName: "Patil Traders" }).constitution).toBeDefined();
     expect(errors({ ...biz, employerName: "Patil Traders", isNRI: true })).toEqual({});
     expect(errors({ ...complete, employmentType: "OTHER", employerName: "" })).toEqual({});
+  });
+
+  it("asks for the repayment period, the purpose and the boxes the CAM needs", () => {
+    expect(Object.keys(errors({ ...complete, tenureMonths: "", purpose: " " })).sort()).toEqual(["purpose", "tenureMonths"]);
+    const essentials: Essential[] = [
+      { key: "bank1Name", label: "Your main bank", bag: "applicant", step: 1 },
+      { key: "businessActivity", label: "What does your business do?", bag: "applicant", step: 1, who: "business" },
+      { key: "propertyCity", label: "City", bag: "property", step: 2 },
+    ];
+    const check = (v: FormValues) => fieldErrors(v, { referencesRequired: 2, today, essentials });
+    const missing = check(complete);
+    expect(Object.keys(missing)).toEqual([essentialKey(essentials[0]!), essentialKey(essentials[2]!)]);
+    expect(stepOf(essentialKey(essentials[2]!))).toBe(2);
+    expect(firstStepWithProblem(missing)).toBe(1);
+    expect(check({ ...complete, sheet: { ...complete.sheet, applicant: { bank1Name: "HDFC Bank" }, property: { propertyCity: "Thane" } } })).toEqual({});
   });
 
   it("counts only references with a name and a valid mobile number", () => {

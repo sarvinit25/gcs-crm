@@ -1397,7 +1397,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -1419,7 +1419,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1431,7 +1431,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1443,7 +1443,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1456,7 +1456,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1468,7 +1468,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1496,7 +1496,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1508,7 +1508,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -1530,7 +1530,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -1542,7 +1542,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4109,7 +4109,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -4131,7 +4131,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4143,7 +4143,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4155,7 +4155,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4168,7 +4168,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4180,7 +4180,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4208,7 +4208,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4220,7 +4220,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -4242,7 +4242,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -4254,7 +4254,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6830,7 +6830,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -6852,7 +6852,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6864,7 +6864,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6876,7 +6876,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6889,7 +6889,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6901,7 +6901,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6929,7 +6929,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6941,7 +6941,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -6963,7 +6963,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -6975,7 +6975,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9267,7 +9267,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -9289,7 +9289,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9301,7 +9301,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9313,7 +9313,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9326,7 +9326,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9338,7 +9338,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9366,7 +9366,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9378,7 +9378,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -9400,7 +9400,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -9412,7 +9412,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -10989,7 +10989,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -11011,7 +11011,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11023,7 +11023,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11035,7 +11035,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11048,7 +11048,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11060,7 +11060,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11088,7 +11088,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11100,7 +11100,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -11122,7 +11122,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -11134,7 +11134,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13554,7 +13554,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -13576,7 +13576,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13588,7 +13588,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13600,7 +13600,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13613,7 +13613,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13625,7 +13625,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13653,7 +13653,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13665,7 +13665,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -13687,7 +13687,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -13699,7 +13699,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15369,7 +15369,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -15391,7 +15391,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15403,7 +15403,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15415,7 +15415,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15428,7 +15428,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15440,7 +15440,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15468,7 +15468,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15480,7 +15480,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -15502,7 +15502,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -15514,7 +15514,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17816,7 +17816,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -17838,7 +17838,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17850,7 +17850,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17862,7 +17862,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17875,7 +17875,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17887,7 +17887,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17915,7 +17915,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17927,7 +17927,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -17949,7 +17949,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -17961,7 +17961,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21537,7 +21537,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -21559,7 +21559,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21571,7 +21571,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21583,7 +21583,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21596,7 +21596,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21608,7 +21608,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21636,7 +21636,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21648,7 +21648,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -21670,7 +21670,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -21682,7 +21682,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23387,7 +23387,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -23409,7 +23409,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23421,7 +23421,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23433,7 +23433,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23446,7 +23446,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23458,7 +23458,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23486,7 +23486,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23498,7 +23498,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -23520,7 +23520,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -23532,7 +23532,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25262,7 +25262,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -25284,7 +25284,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25296,7 +25296,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25308,7 +25308,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25321,7 +25321,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25333,7 +25333,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25361,7 +25361,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25373,7 +25373,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -25395,7 +25395,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -25407,7 +25407,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27212,7 +27212,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -27234,7 +27234,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27246,7 +27246,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27258,7 +27258,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27271,7 +27271,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27283,7 +27283,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27311,7 +27311,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27323,7 +27323,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -27345,7 +27345,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -27357,7 +27357,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29074,7 +29074,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -29096,7 +29096,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29108,7 +29108,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29120,7 +29120,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29133,7 +29133,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29145,7 +29145,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29173,7 +29173,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29185,7 +29185,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -29207,7 +29207,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -29219,7 +29219,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -30977,7 +30977,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -30999,7 +30999,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31011,7 +31011,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31023,7 +31023,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31036,7 +31036,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31048,7 +31048,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31076,7 +31076,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31088,7 +31088,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -31110,7 +31110,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -31122,7 +31122,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33544,7 +33544,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -33566,7 +33566,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33578,7 +33578,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33590,7 +33590,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33603,7 +33603,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33615,7 +33615,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33643,7 +33643,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33655,7 +33655,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -33677,7 +33677,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -33689,7 +33689,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35462,7 +35462,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -35484,7 +35484,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35496,7 +35496,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35508,7 +35508,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35521,7 +35521,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35533,7 +35533,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35561,7 +35561,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35573,7 +35573,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -35595,7 +35595,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -35607,7 +35607,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37357,7 +37357,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -37379,7 +37379,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37391,7 +37391,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37403,7 +37403,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37416,7 +37416,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37428,7 +37428,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37456,7 +37456,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37468,7 +37468,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -37490,7 +37490,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -37502,7 +37502,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39245,7 +39245,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -39267,7 +39267,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39279,7 +39279,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39291,7 +39291,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39304,7 +39304,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39316,7 +39316,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39344,7 +39344,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39356,7 +39356,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -39378,7 +39378,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -39390,7 +39390,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41798,7 +41798,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -41820,7 +41820,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41832,7 +41832,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41844,7 +41844,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41857,7 +41857,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41869,7 +41869,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41897,7 +41897,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41909,7 +41909,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -41931,7 +41931,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -41943,7 +41943,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44704,7 +44704,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -44726,7 +44726,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44738,7 +44738,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44750,7 +44750,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44763,7 +44763,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44775,7 +44775,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44803,7 +44803,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44815,7 +44815,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -44837,7 +44837,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -44849,7 +44849,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47138,7 +47138,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -47160,7 +47160,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47172,7 +47172,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47184,7 +47184,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47197,7 +47197,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47209,7 +47209,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47237,7 +47237,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47249,7 +47249,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -47271,7 +47271,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -47283,7 +47283,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49606,7 +49606,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -49628,7 +49628,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49640,7 +49640,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49652,7 +49652,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49665,7 +49665,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49677,7 +49677,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49705,7 +49705,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49717,7 +49717,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -49739,7 +49739,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -49751,7 +49751,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52133,7 +52133,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -52155,7 +52155,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52167,7 +52167,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52179,7 +52179,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52192,7 +52192,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52204,7 +52204,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52232,7 +52232,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52244,7 +52244,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -52266,7 +52266,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -52278,7 +52278,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54004,7 +54004,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -54026,7 +54026,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54038,7 +54038,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54050,7 +54050,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54063,7 +54063,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54075,7 +54075,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54103,7 +54103,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54115,7 +54115,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -54137,7 +54137,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -54149,7 +54149,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55812,7 +55812,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -55834,7 +55834,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55846,7 +55846,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55858,7 +55858,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55871,7 +55871,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55883,7 +55883,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55911,7 +55911,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55923,7 +55923,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -55945,7 +55945,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -55957,7 +55957,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57656,7 +57656,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Type",
-    "label": "Type of loan",
+    "label": "Existing loan 1: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -57678,7 +57678,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Original",
-    "label": "Original sanctioned amount",
+    "label": "Existing loan 1: original sanctioned amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57690,7 +57690,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 1: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57702,7 +57702,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 1: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57715,7 +57715,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Roi",
-    "label": "Rate of interest (%)",
+    "label": "Existing loan 1: rate of interest (%)",
     "kind": "percent",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57727,7 +57727,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan1Left",
-    "label": "Balance tenure, and the date the loan started",
+    "label": "Existing loan 1: balance tenure, and the date it started",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57755,7 +57755,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Bank",
-    "label": "Its bank or NBFC",
+    "label": "Existing loan 2: bank or NBFC",
     "kind": "text",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57767,7 +57767,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Type",
-    "label": "Type of loan",
+    "label": "Existing loan 2: type of loan",
     "kind": "choice",
     "section": "Your existing loans and credit",
     "options": [
@@ -57789,7 +57789,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Outstanding",
-    "label": "Present outstanding amount",
+    "label": "Existing loan 2: present outstanding amount",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {
@@ -57801,7 +57801,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "loan2Emi",
-    "label": "Monthly EMI",
+    "label": "Existing loan 2: monthly EMI",
     "kind": "amount",
     "section": "Your existing loans and credit",
     "showWhen": {

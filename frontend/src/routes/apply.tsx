@@ -11,8 +11,8 @@ import { FormApiError, formApi, formPass } from "../lib/public-form-api";
 import { todayIST } from "../lib/date";
 import { formatDate, formatIndianNumber } from "../lib/format";
 import {
-  STEPS, STEP_OF, fieldErrors, firstStepWithProblem, formatBytes, fromServer, isBusiness, tenureInWords, toPayload, yearsBefore,
-  type FormValues, type ServerForm, type StepIndex,
+  STEPS, essentialKey, fieldErrors, firstStepWithProblem, formatBytes, fromServer, isBusiness, neededFrom, stepOf, tenureInWords, toPayload, yearsBefore,
+  type Essential, type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
 import type { SheetDefinitions } from "../lib/customer-sheet";
 import { SheetInputs, SheetLoans, SheetParties, SheetPeople } from "../components/sheet-inputs";
@@ -32,6 +32,7 @@ type Open = {
   phone: string | null;
   form: ServerForm;
   sheetFields: SheetDefinitions;
+  essentials: Essential[];
   checklist: { label: string; description?: string | null; category: string; received: boolean }[];
   categories: string[];
   documents: { id: string; category: string; item?: string | null; fileName: string; sizeBytes: number }[];
@@ -84,10 +85,11 @@ function Message({ company, icon, title, children }: { company?: Company; icon: 
   );
 }
 
-function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, error, hint, required, children }: { label: string; error?: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block text-[13px] font-semibold text-navy">
       {label}
+      {required && <span className="text-red-600"> *</span>}
       <div className="mt-1.5 font-normal">{children}</div>
       {error ? <p className="mt-1 text-[12px] font-medium text-red-600">{error}</p> : hint ? <p className="mt-1 text-[12px] font-normal text-muted">{hint}</p> : null}
     </label>
@@ -212,7 +214,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
   const top = useRef<HTMLDivElement>(null);
 
   const referencesRequired = view.limits.referencesRequired;
-  const errors = useMemo(() => fieldErrors(values, { referencesRequired, today }), [values, referencesRequired, today]);
+  const errors = useMemo(() => fieldErrors(values, { referencesRequired, today, essentials: view.essentials }), [values, referencesRequired, today, view.essentials]);
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
     setServerFields((f) => (f[key as string] ? { ...f, [key as string]: "" } : f));
@@ -250,7 +252,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  const stepKeys = (s: StepIndex) => Object.keys(errors).filter((k) => STEP_OF[k] === s);
+  const stepKeys = (s: StepIndex) => Object.keys(errors).filter((k) => stepOf(k) === s);
   const go = async (next: StepIndex) => {
     if (next > step) {
       if (missingSpecify()) return;
@@ -288,6 +290,21 @@ function Wizard({ token, view }: { token: string; view: Open }) {
     );
   }
 
+  // The boxes the CAM needs sit on the step they belong to, and are not asked a second time in the folded parts below.
+  const needed = neededFrom(view.essentials, values);
+  const rest = (fields: SheetDefinitions["personal"], bag: Essential["bag"]) => fields.filter((f) => !needed.some((e) => e.bag === bag && e.key === f.key));
+  const essentials = (at: Essential["step"]) =>
+    needed.filter((e) => e.step === at).map((e) => {
+      const id = essentialKey(e);
+      const problem = shown(id);
+      return (
+        <div key={e.key}>
+          <SheetInputs single fields={[{ ...e, label: `${e.label} *` }]} values={values.sheet[e.bag]} onChange={(next) => { set("sheet", { ...values.sheet, [e.bag]: next }); setServerFields((f) => (f[id] ? { ...f, [id]: "" } : f)); }} />
+          {problem ? <p className="mt-1 text-[12px] font-medium text-red-600">{problem}</p> : e.hint ? <p className="mt-1 text-[12px] text-muted">{e.hint}</p> : null}
+        </div>
+      );
+    });
+
   const allErrors = Object.keys(errors).length > 0;
   const lastStep = STEPS.length - 1;
 
@@ -313,48 +330,50 @@ function Wizard({ token, view }: { token: string; view: Open }) {
         <p className="mt-2 text-[12px] text-muted">
           {view.product} · {view.applicationNo} · link valid till {formatDate(view.expiresAt)}
         </p>
+        <p className="mt-1 text-[12px] text-muted">Boxes marked <span className="font-semibold text-red-600">*</span> must be filled.</p>
       </div>
 
       <div key={step} className="card fade-enter space-y-4 p-5">
         {step === 0 && (
           <>
-            <Field label="Full name (as on PAN)" error={shown("name")}>
+            <Field required label="Full name (as on PAN)" error={shown("name")}>
               <input className="field" value={values.name} autoComplete="name" onChange={(e) => set("name", e.target.value)} onBlur={() => touch("name")} />
             </Field>
             <Field label="Mobile number" hint="This is the number your advisor has for you, so it can't be changed here.">
               <input className="field bg-bg-light text-muted" value={view.phone ?? ""} readOnly disabled />
             </Field>
-            <Field label="Date of birth" error={shown("dateOfBirth")}>
+            <Field required label="Date of birth" error={shown("dateOfBirth")}>
               <DatePicker value={values.dateOfBirth} onChange={(v) => { set("dateOfBirth", v); touch("dateOfBirth"); }} max={yearsBefore(today, 18)} minYear={Number(today.slice(0, 4)) - 100} maxYear={Number(today.slice(0, 4)) - 18} placeholder="Choose your date of birth" clearable={false} />
             </Field>
-            <Field label="PAN" error={shown("pan")}>
+            <Field required label="PAN" error={shown("pan")}>
               <input className="field font-mono tracking-wider uppercase" value={values.pan} maxLength={10} autoCapitalize="characters" autoComplete="off" onChange={(e) => set("pan", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} onBlur={() => touch("pan")} placeholder="ABCDE1234F" />
             </Field>
-            <Field label="Email (optional)" error={shown("email")}>
+            <Field label="Email" error={shown("email")}>
               <input type="email" className="field" value={values.email} autoComplete="email" onChange={(e) => set("email", e.target.value)} onBlur={() => touch("email")} />
             </Field>
-            <Field label="Address" error={shown("address")}>
+            <Field required label="Address" error={shown("address")}>
               <textarea className="field min-h-20" value={values.address} autoComplete="street-address" onChange={(e) => set("address", e.target.value)} onBlur={() => touch("address")} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="City" error={shown("city")}>
+              <Field required label="City" error={shown("city")}>
                 <input className="field" value={values.city} autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} onBlur={() => touch("city")} />
               </Field>
-              <Field label="Pincode" error={shown("pincode")}>
+              <Field required label="Pincode" error={shown("pincode")}>
                 <input className="field" inputMode="numeric" maxLength={6} value={values.pincode} autoComplete="postal-code" onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("pincode")} />
               </Field>
             </div>
-            <Field label="Aadhaar — last 4 digits (optional)" error={shown("aadhaarLast4")} hint="We never ask for your full Aadhaar number here.">
+            <Field label="Aadhaar — last 4 digits" error={shown("aadhaarLast4")} hint="We never ask for your full Aadhaar number here.">
               <input className="field w-28" inputMode="numeric" maxLength={4} value={values.aadhaarLast4} onChange={(e) => set("aadhaarLast4", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("aadhaarLast4")} />
             </Field>
             <label className="flex items-center gap-2 text-[13px] text-ink">
               <input type="checkbox" className="h-4 w-4 accent-navy" checked={values.isNRI} onChange={(e) => set("isNRI", e.target.checked)} />
               I am a Non-Resident Indian (NRI)
             </label>
-            <Extra title="Personal details the bank will ask for (optional)">
-              <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+            {essentials(0)}
+            <Extra title="More personal details the bank will ask for">
+              <SheetInputs fields={rest(view.sheetFields.personal, "applicant")} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
             </Extra>
-            <Extra title="Is someone applying with you? Add a co-applicant (optional)">
+            <Extra title="Is someone applying with you? Add a co-applicant">
               <p className="mb-2 text-[12px] text-muted">Choose how they are related to you in the first box: father, mother, brother, sister, spouse and so on.</p>
               <SheetPeople fields={[...view.sheetFields.coApplicant, ...view.sheetFields.personal, ...view.sheetFields.business]} people={values.sheet.coApplicants} onChange={(coApplicants) => set("sheet", { ...values.sheet, coApplicants })} />
             </Extra>
@@ -363,7 +382,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
 
         {step === 1 && (
           <>
-            <Field label="What do you do for work?" error={shown("employmentType")}>
+            <Field required label="What do you do for work?" error={shown("employmentType")}>
               <div className="grid grid-cols-2 gap-2">
                 {(Object.keys(EMPLOYMENT_TYPE_LABEL) as EmploymentType[]).map((t) => (
                   <button
@@ -379,17 +398,17 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               </div>
             </Field>
             {values.employmentType === "OTHER" && (
-              <Field label="Please say what you do">
+              <Field required label="Please say what you do">
                 <input className="field" required data-specify maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
-              <Field label={values.employmentType === "SALARIED" ? "Employer name" : "Business or firm name"} error={shown("employerName")}>
+              <Field required label={values.employmentType === "SALARIED" ? "Employer name" : "Business or firm name"} error={shown("employerName")}>
                 <input className="field" value={values.employerName} onChange={(e) => set("employerName", e.target.value)} onBlur={() => touch("employerName")} />
               </Field>
             )}
             {isBusiness(values) && !values.isNRI && (
-              <Field label="How is your business set up?" error={shown("constitution")}>
+              <Field required label="How is your business set up?" error={shown("constitution")}>
                 <select className="field" value={values.constitution} onChange={(e) => { set("constitution", e.target.value as ApplicantConstitution); touch("constitution"); }}>
                   <option value="">Choose…</option>
                   {(Object.keys(CONSTITUTION_LABEL) as ApplicantConstitution[]).map((c) => (
@@ -400,19 +419,20 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
-              <Extra title="Company or business details (optional)">
-                <SheetInputs fields={view.sheetFields.business} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+              <Extra title="More company or business details">
+                <SheetInputs fields={rest(view.sheetFields.business, "applicant")} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
               </Extra>
             )}
             {(values.employmentType === "SELF_EMPLOYED" || values.employmentType === "BUSINESS") && values.constitution !== "PROPRIETORSHIP" && (
-              <Extra title="Partners or directors of your firm or company (optional)">
+              <Extra title="Partners or directors of your firm or company">
                 <p className="mb-2 text-[12px] text-muted">For a partnership firm, LLP, private or public limited company, HUF or trust, the bank asks for each partner or director.</p>
                 <SheetParties fields={view.sheetFields.party} parties={values.sheet.parties} onChange={(parties) => set("sheet", { ...values.sheet, parties })} />
               </Extra>
             )}
-            <Field label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
+            <Field required label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
               <input className="field" inputMode="numeric" value={values.monthlyIncome} onChange={(e) => set("monthlyIncome", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("monthlyIncome")} />
             </Field>
+            {essentials(1)}
           </>
         )}
 
@@ -421,22 +441,23 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <p className="rounded-md bg-bg-light px-3 py-2 text-[13px] text-muted">
               You are applying for a <span className="font-semibold text-navy">{view.product}</span>.
             </p>
-            <Field label="Loan amount you need (₹)" error={shown("requestedAmount")} hint={values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}` : undefined}>
+            <Field required label="Loan amount you need (₹)" error={shown("requestedAmount")} hint={values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}` : undefined}>
               <input className="field" inputMode="numeric" value={values.requestedAmount} onChange={(e) => set("requestedAmount", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("requestedAmount")} />
             </Field>
-            <Field label="Repayment period in months (optional)" error={shown("tenureMonths")} hint={values.tenureMonths ? tenureInWords(Number(values.tenureMonths)) : "For example 120 for 10 years"}>
+            <Field required label="Repayment period in months" error={shown("tenureMonths")} hint={values.tenureMonths ? tenureInWords(Number(values.tenureMonths)) : "For example 120 for 10 years"}>
               <input className="field w-32" inputMode="numeric" maxLength={3} value={values.tenureMonths} onChange={(e) => set("tenureMonths", e.target.value.replace(/\D/g, ""))} onBlur={() => touch("tenureMonths")} />
             </Field>
-            <Field label="What is the loan for? (optional)">
-              <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} />
+            <Field required label="What is the loan for?" error={shown("purpose")}>
+              <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} onBlur={() => touch("purpose")} />
             </Field>
-            <Extra title="About the loan, in the bank's words (optional)">
-              <SheetInputs fields={view.sheetFields.requirement} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            {essentials(2)}
+            <Extra title="More about the loan, in the bank's words">
+              <SheetInputs fields={rest(view.sheetFields.requirement, "property")} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
             </Extra>
-            <Extra title="Property being mortgaged or bought, if any (optional)">
-              <SheetInputs fields={view.sheetFields.property} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            <Extra title="Property being mortgaged or bought, if any">
+              <SheetInputs fields={rest(view.sheetFields.property, "property")} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
             </Extra>
-            <Extra title="Loans you are already repaying (optional)">
+            <Extra title="Loans you are already repaying">
               <SheetLoans fields={view.sheetFields.loan} loans={values.sheet.loans} onChange={(loans) => set("sheet", { ...values.sheet, loans })} />
             </Extra>
           </>
@@ -465,7 +486,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                   </select>
                 </Field>
                 {(["name", "phone", "relation", "address"] as const).map((k) => (
-                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How are they related to you, or how do they know you? (optional)", address: "Address (optional)" }[k]}>
+                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How are they related to you, or how do they know you?", address: "Address" }[k]} required={(k === "name" || k === "phone") && i < referencesRequired}>
                     {k === "relation" ? <RelationField value={r.relation ?? ""} onChange={(relation) => set("references", values.references.map((x, j) => (j === i ? { ...x, relation } : x)))} /> : <input
                       className="field"
                       value={r[k]}
@@ -529,7 +550,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
   );
 }
 
-/** Optional boxes, kept folded so the form stays short for those who skip them. */
+/** Further boxes, kept folded so the form stays short for those who skip them. */
 function Extra({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="rounded-lg border border-line p-3">
@@ -540,6 +561,7 @@ function Extra({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function Summary({ values, view, errors, onEdit }: { values: FormValues; view: Open; errors: Record<string, string>; onEdit: (s: StepIndex) => void }) {
+  const missing = neededFrom(view.essentials, values).filter((e) => errors[essentialKey(e)]);
   const rows: { label: string; value: string; field: string }[] = [
     { label: "Name", value: values.name, field: "name" },
     { label: "Date of birth", value: values.dateOfBirth ? formatDate(`${values.dateOfBirth}T00:00:00+05:30`) : "", field: "dateOfBirth" },
@@ -547,7 +569,10 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
     { label: "Address", value: [values.address, values.city, values.pincode].filter(Boolean).join(", "), field: "address" },
     { label: "Work", value: values.employmentType ? `${withNote(EMPLOYMENT_TYPE_LABEL[values.employmentType], values.employmentType === "OTHER" ? values.employmentOther : null)}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
     { label: "Monthly income", value: values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))}` : "", field: "monthlyIncome" },
-    { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}${values.tenureMonths ? ` · ${tenureInWords(Number(values.tenureMonths))}` : ""}` : "", field: "requestedAmount" },
+    { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}` : "", field: "requestedAmount" },
+    { label: "Repayment period", value: values.tenureMonths ? tenureInWords(Number(values.tenureMonths)) : "", field: "tenureMonths" },
+    { label: "Loan is for", value: values.purpose, field: "purpose" },
+    ...missing.map((e) => ({ label: e.label, value: "", field: essentialKey(e) })),
     ...(values.sheet.coApplicants.some((c) => c.name?.trim()) ? [{ label: "Co-applicants", value: values.sheet.coApplicants.map((c) => c.name?.trim()).filter(Boolean).join(", "), field: "name" }] : []),
     { label: "References", value: values.references.filter((r) => r.name && r.phone).map((r) => r.name).join(", "), field: "references" },
     { label: "Documents", value: `${view.documents.length} uploaded`, field: "" },
@@ -555,7 +580,7 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
   return (
     <dl className="divide-y divide-line/70">
       {rows.map((r) => {
-        const step = r.field ? STEP_OF[r.field] : 5;
+        const step: StepIndex = r.field ? stepOf(r.field) : 5;
         const bad = r.field ? errors[r.field] : undefined;
         return (
           <div key={r.label} className="flex items-start justify-between gap-3 py-2.5 text-[13px]">
@@ -573,10 +598,10 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
   );
 }
 
-type ProfileField = { id: string; num: string; section: string; label: string; ask: string; kind: "choice" | "multi" | "yesno" | "money" | "int" | "percent" | "text"; options: string[] | null; hint: string | null; optional: boolean };
+type ProfileField = { id: string; num: string; section: string; label: string; ask: string; kind: "choice" | "multi" | "yesno" | "money" | "int" | "percent" | "text"; options: string[] | null; hint: string | null };
 type Profile = { fields: ProfileField[]; answers: Record<string, string> };
 
-/** The extra questions a lender will ask, as pick-lists wherever the answer is one of a few. All optional. */
+/** The further questions a lender will ask, as pick-lists wherever the answer is one of a few. */
 function ProfileStep({ token }: { token: string }) {
   const queryClient = useQueryClient();
   const key = ["apply-profile", token];
@@ -649,7 +674,7 @@ function ProfileStep({ token }: { token: string }) {
   return (
     <>
       <p className="text-[13px] text-muted">
-        These are optional, but the more you tell us, the faster we can find the right bank for you. Pick from the lists where you can. {done > 0 ? `${done} answered.` : ""}
+        The more you tell us here, the faster we can find the right bank for you. Pick from the lists where you can. {done > 0 ? `${done} answered.` : ""}
       </p>
       {sections.map((s) => (
         <div key={s} className="space-y-3 rounded-lg border border-line p-3">

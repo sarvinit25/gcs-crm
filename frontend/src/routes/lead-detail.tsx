@@ -635,6 +635,14 @@ export function LeadDetailPage() {
                 <Field label="Meeting" value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null} />
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
               </Group>
+              <Group title="Consent">
+                <div className="sm:col-span-2">
+                  <Field
+                    label="To share details and check the credit report"
+                    value={lead.consent ? [lead.consent.given === "Yes" ? "Given" : "Not given", lead.consent.date && formatDate(lead.consent.date), lead.consent.how].filter(Boolean).join(" · ") : "Not recorded yet"}
+                  />
+                </div>
+              </Group>
               <Group title="Work and income">
                 <Field label="Employment" value={lead.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[lead.employmentType], lead.employmentOther) : null} />
                 <Field label="Monthly income" value={lead.monthlyIncome ? formatAmount(lead.monthlyIncome) : null} />

@@ -22,6 +22,8 @@ export function prefillFromQuestionnaire(raw: unknown): CamData {
   const text = (no: string) => (v[no] ?? "").replace(/ \(.*\)$/, "").trim();
   const yn = (no: string) => (text(no) === "Yes" ? "Yes" : text(no) === "No" ? "No" : null);
 
+  set("applicant", "callTime", v["1.7"]);
+
   // how they earn
   const business = v["4B.1"];
   set("income", "businessName", business);

@@ -6,8 +6,8 @@ const q = (no: string) => SEGMENTS.flatMap((s) => s.qs).find((x) => x.no === no)
 const empty: QData = { v: {}, tables: {} };
 
 describe("questionnaire", () => {
-  it("has segments 1 to 11 and the product questions as 12, and no slash in any wording", () => {
-    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it("has segments 1 to 11, the product questions as 12 and consent as 13, and no slash in any wording", () => {
+    expect(SEGMENTS.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     for (const s of SEGMENTS) for (const x of s.qs) expect(x.label).not.toMatch(/ \/ |\//);
   });
   it("shows the property segment only for property loans", () => {
@@ -40,6 +40,8 @@ describe("questionnaire", () => {
     expect(questionShows(q("10.3"), { "10.2": "No" })).toBe(false);
     expect(questionShows(q("10.3"), { "10.2": "Yes" })).toBe(true);
     expect(questionShows(q("3B.2"), { "3.1": "Builder Purchase", "3B.1": "Under Construction" })).toBe(true);
+    expect(questionShows(q("13.2"), { "13.1": "No" })).toBe(false);
+    expect(questionShows(q("13.3"), { "13.1": "Yes" })).toBe(true);
   });
   it("adds up rent, EMI and outstanding", () => {
     const data: QData = { v: {}, tables: { loans: { cols: [], rows: [{ emi: "52,000", out: "4200000" }, { emi: "10000", out: "100000" }] }, rent: { cols: [], rows: [{ rent: "35000" }] } } };
@@ -53,7 +55,7 @@ describe("questionnaire", () => {
     expect(yearsReadout("")).toBe("");
   });
   it("counts answers per segment", () => {
-    expect(progress(SEGMENTS[0]!, { v: { "1.1": "A", "1.2": "9" }, tables: {} }, {})).toEqual({ done: 2, total: 6 });
+    expect(progress(SEGMENTS[0]!, { v: { "1.1": "A", "1.2": "9" }, tables: {} }, {})).toEqual({ done: 2, total: 7 });
     expect(TABLES.map((t) => t.id)).toEqual(["itr", "co", "props", "rent", "loans"]);
   });
 });

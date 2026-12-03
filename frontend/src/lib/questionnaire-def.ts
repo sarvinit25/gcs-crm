@@ -58,6 +58,17 @@ export const SEGMENTS: SegDef[] = [
     "label": "Age of applicant (years)",
     "type": "number",
     "eg": "38"
+   },
+   {
+    "no": "1.7",
+    "label": "Best time to call the customer",
+    "type": "choice",
+    "options": [
+     "Morning (9 am to 12 noon)",
+     "Afternoon (12 noon to 4 pm)",
+     "Evening (4 pm to 8 pm)",
+     "Any time"
+    ]
    }
   ]
  },
@@ -2272,6 +2283,40 @@ export const SEGMENTS: SegDef[] = [
     "label": "Is a recent portfolio statement available?",
     "type": "yesno",
     "sub": "12AB"
+   }
+  ]
+ },
+ {
+  "no": 13,
+  "title": "Declaration and consent",
+  "subs": [],
+  "qs": [
+   {
+    "no": "13.1",
+    "label": "Customer has confirmed the details are true and consented to sharing them with banks and NBFCs and to a credit report check?",
+    "type": "yesno"
+   },
+   {
+    "no": "13.2",
+    "label": "Date of consent",
+    "type": "month"
+   },
+   {
+    "no": "13.3",
+    "label": "How the consent was given",
+    "type": "choice",
+    "options": [
+     "Website enquiry form",
+     "Website second form",
+     "Application form",
+     "CAM form",
+     "In person",
+     "Phone call",
+     "Email",
+     "WhatsApp",
+     "Recorded by staff",
+     "Other"
+    ]
    }
   ]
  }
