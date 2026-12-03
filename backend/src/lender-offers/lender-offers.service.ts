@@ -148,12 +148,13 @@ export class LenderOffersService {
       if (!x || x.kind !== "LENDER_OFFER" || (!mergeOffers(x.offers).policies.length && !hasSheet)) return;
       // An offer that has already ended is for a person to look at, not to put into the matcher.
       if (offerEnded(x.validTill, TODAY())) return;
-      const lenders = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true } });
+      const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, shortName: true, active: true } });
       // Only a reading that was made twice, agreed with itself, and was not a picture is added without a person looking.
       if (!fullyVerified(x)) return;
       const match = bestLender(x.lenderName, lenders);
       // A flyer that disagrees with what is held waits for a person to choose.
-      if (match && !(await this.get(id))?.preview?.some((p) => p.conflicts.length)) await this.apply(id, { lenderId: match.id }, actor);
+      // So does one for a switched-off lender: it is on its way out of the CRM.
+      if (match && match.active !== false && !(await this.get(id))?.preview?.some((p) => p.conflicts.length)) await this.apply(id, { lenderId: match.id }, actor);
     } catch (err) {
       this.log.warn(`A reading was not added automatically, so it waits for review: ${(err as Error).message}`);
     }
@@ -349,7 +350,7 @@ export class LenderOffersService {
    * already added. Blanks only, so nothing a person entered is touched. Safe to run again.
    */
   async rebuildOnePagers(actor: AuthUser, ip?: string) {
-    const lenders = await this.prisma.lender.findMany({ select: { id: true, name: true } });
+    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true } });
     let lendersFilled = 0;
     let detailsFilled = 0;
     for (const l of lenders) {
@@ -395,13 +396,13 @@ export class LenderOffersService {
 
   private async resolveLender(body: { lenderId?: string; newLenderName?: string; confirmNew?: boolean }, x: Extraction): Promise<{ id: string; name: string; isNew: boolean }> {
     if (body.lenderId) {
-      const l = await this.prisma.lender.findUnique({ where: { id: body.lenderId }, select: { id: true, name: true } });
-      if (!l) throw new NotFoundException("That lender no longer exists");
-      return { ...l, isNew: false };
+      const l = await this.prisma.lender.findUnique({ where: { id: body.lenderId }, select: { id: true, name: true, hiddenAt: true } });
+      if (!l || l.hiddenAt) throw new NotFoundException("That lender no longer exists");
+      return { id: l.id, name: l.name, isNew: false };
     }
     const name = (body.newLenderName ?? x.lenderName ?? "").trim().slice(0, 120);
     if (name.length < 2) throw new BadRequestException("Choose a lender, or give the new lender's name.");
-    const every = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, active: true } });
+    const every = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, active: true, hiddenAt: true } });
     // A lender that was merged away or switched off is not brought back by a flyer.
     const all = every.filter((l) => l.active !== false);
     const same = all.find((l) => l.name.toLowerCase() === name.toLowerCase()) ?? bestLender(name, all);
@@ -409,6 +410,7 @@ export class LenderOffersService {
     const near = similarLenders(name, all);
     if (near.length && !body.confirmNew) throw new ConflictException(`This may already be in the CRM as ${near.map((l) => l.name).join(", ")}. Choose it under "Lender in the CRM", or tick that this is a different lender.`);
     const switchedOff = every.find((l) => l.name.toLowerCase() === name.toLowerCase());
+    if (switchedOff?.hiddenAt) throw new ConflictException(`${switchedOff.name} was removed from the CRM. Add it again under Lenders if you work with it now.`);
     if (switchedOff) throw new ConflictException(`${switchedOff.name} is switched off in the CRM. Choose the lender it was merged into.`);
     const made = await this.prisma.lender.create({
       data: {

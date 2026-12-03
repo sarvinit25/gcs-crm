@@ -5,8 +5,10 @@ import { Eye, EyeOff, Layers, Plus, RotateCcw, Search } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import type { LenderRow } from "../lib/lenders";
-import { percent } from "../lib/lenders";
+import type { LenderRow, Retention } from "../lib/lenders";
+import { percent, retentionBadge } from "../lib/lenders";
+import { ask } from "../components/confirm";
+import { LenderMergeModal } from "../components/lender-merge";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
 import { PeopleDirectory } from "../components/lender-contacts";
@@ -14,6 +16,16 @@ import { LenderAvatar } from "../components/lender-avatar";
 import { BulkPolicyModal } from "../components/bulk-policy-modal";
 
 type StatusFilter = "all" | "active" | "inactive";
+
+function DaysLeft({ retention }: { retention: Retention }) {
+  const b = retentionBadge(retention);
+  return (
+    <>
+      <span className={clsx("inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap", b.tone)}>{b.days}</span>
+      <span className="mt-0.5 block text-[11px] whitespace-nowrap text-muted">{b.note}</span>
+    </>
+  );
+}
 
 function StatCard({
   value,
@@ -54,6 +66,7 @@ export function LendersPage() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [view, setView] = useState<"lenders" | "people">("lenders");
   const [bulk, setBulk] = useState(false);
+  const [merging, setMerging] = useState<{ id: string; name: string } | null>(null);
 
   const query = useQuery({
     queryKey: ["lenders-directory"],
@@ -69,6 +82,15 @@ export function LendersPage() {
     },
   });
 
+  const toggle = async (l: LenderRow) => {
+    if (
+      l.active &&
+      !(await ask(`Turn off ${l.name}?\n\nIt stays under Inactive for 15 days. After that it is removed from the CRM: deleted with its loan types, people, codes and branches, or, if loan files, outcomes or flyers refer to it, kept out of sight. Switch it back on or merge it before then to keep it.`))
+    )
+      return;
+    update.mutate({ id: l.id, active: !l.active });
+  };
+
   const all = query.data ?? [];
   const needle = search.trim().toLowerCase();
   const visible = all.filter(
@@ -81,6 +103,8 @@ export function LendersPage() {
         l.relationshipManager?.name.toLowerCase().includes(needle) ||
         l.brokerCode?.toLowerCase().includes(needle)),
   );
+  // In the Inactive list the ones with the least time left come first.
+  if (status === "inactive") visible.sort((a, b) => (a.retention?.daysLeft ?? 99) - (b.retention?.daysLeft ?? 99));
   const filtered = Boolean(needle || typeFilter || status !== "all");
   const reset = () => {
     setSearch("");
@@ -162,6 +186,12 @@ export function LendersPage() {
               )}
             </div>
 
+            {status === "inactive" && (
+              <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                An inactive lender stays here for 15 days, then it is removed. Switch it back on or merge it before its days run out.
+              </p>
+            )}
+
             <div className="card overflow-x-auto">
               {query.isPending ? (
                 <TableSkeleton />
@@ -172,6 +202,7 @@ export function LendersPage() {
                   <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
                     <tr>
                       <th className="px-4 py-2.5 font-bold">Lender</th>
+                      {status === "inactive" && <th className="px-4 py-2.5 font-bold">Days left</th>}
                       <th className="px-4 py-2.5 font-bold">Type</th>
                       <th className="px-4 py-2.5 font-bold">Relationship manager</th>
                       <th className="px-4 py-2.5 font-bold">Loan types</th>
@@ -196,6 +227,7 @@ export function LendersPage() {
                             </span>
                           </Link>
                         </td>
+                        {status === "inactive" && <td className="px-4 py-3">{l.retention && <DaysLeft retention={l.retention} />}</td>}
                         <td className="px-4 py-3">
                           <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", l.type === "BANK" ? "bg-navy/8 text-navy" : "bg-gold-pale text-gold-dark")}>
                             {l.type === "BANK" ? "Bank" : "NBFC"}
@@ -234,7 +266,7 @@ export function LendersPage() {
                         <td className="px-4 py-3">
                           {isAdmin ? (
                             <button
-                              onClick={() => update.mutate({ id: l.id, active: !l.active })}
+                              onClick={() => void toggle(l)}
                               title={l.active ? "Click to switch off" : "Click to switch on"}
                               className={clsx("rounded-full px-2.5 py-0.5 text-[11px] font-bold", l.active ? "bg-green-50 text-green-700" : "bg-bg-light text-muted")}
                             >
@@ -243,6 +275,11 @@ export function LendersPage() {
                           ) : (
                             <span className={clsx("rounded-full px-2.5 py-0.5 text-[11px] font-bold", l.active ? "bg-green-50 text-green-700" : "bg-bg-light text-muted")}>
                               {l.active ? "Active" : "Inactive"}
+                            </span>
+                          )}
+                          {status !== "inactive" && l.retention && (
+                            <span className="mt-1 block">
+                              <DaysLeft retention={l.retention} />
                             </span>
                           )}
                         </td>
@@ -256,6 +293,11 @@ export function LendersPage() {
                                 Edit
                               </Link>
                             )}
+                            {isAdmin && !l.active && (
+                              <button type="button" onClick={() => setMerging({ id: l.id, name: l.name })} className="text-muted hover:text-navy hover:underline">
+                                Merge
+                              </button>
+                            )}
                           </span>
                         </td>
                       </tr>
@@ -267,12 +309,13 @@ export function LendersPage() {
 
             <p className="mt-3 text-[12px] text-muted">
               Lenders marked visible are served to the website's partner directory at
-              <code className="mx-1 rounded bg-bg-light px-1">/crm/api/public/lenders</code>. Switching a lender off removes it from the website and the assignment lists.
+              <code className="mx-1 rounded bg-bg-light px-1">/crm/api/public/lenders</code>. Switching a lender off removes it from the website and the assignment lists. It stays under Inactive for 15 days, then it is removed from the CRM.
             </p>
           </>
         )}
 
         {bulk && <BulkPolicyModal lenders={all} onClose={() => setBulk(false)} />}
+        {merging && <LenderMergeModal from={merging} onClose={() => setMerging(null)} />}
       </div>
     </>
   );

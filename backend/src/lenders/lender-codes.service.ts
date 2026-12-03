@@ -32,7 +32,7 @@ export class LenderCodesService {
 
   async create(dto: CreateLenderCodeDto, actor: AuthUser, ip?: string) {
     const lender = await this.prisma.lender.findUnique({ where: { id: dto.lenderId } });
-    if (!lender) throw new NotFoundException("Lender not found");
+    if (!lender || lender.hiddenAt) throw new NotFoundException("Lender not found");
     const row = await this.prisma.lenderCode.create({ data: { ...dto, source: "Added in the CRM" }, include: { loanProduct: { select: { id: true, name: true } } } });
     await this.audit.record({ actor, action: AuditAction.CREATE, entity: "LenderCode", entityId: row.id, entityLabel: `${lender.name} · ${row.product}`, ip });
     return row;

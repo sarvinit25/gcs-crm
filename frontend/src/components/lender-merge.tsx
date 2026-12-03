@@ -29,7 +29,7 @@ export function LenderMergeModal({ from, onClose }: { from: { id: string; name: 
   const conflicts = p?.policies.flatMap((x) => x.conflicts.map((c) => ({ ...c, product: x.product }))) ?? [];
 
   return (
-    <Modal title={`Merge ${from.name} into another lender`} subtitle={`${from.name} is switched off afterwards. Nothing is deleted.`} onClose={onClose} maxWidth="max-w-3xl">
+    <Modal title={`Merge ${from.name} into another lender`} subtitle={`${from.name} is switched off afterwards. It stays under Inactive for 15 days, then it is removed.`} onClose={onClose} maxWidth="max-w-3xl">
       <div className="grid gap-4 text-[13px]">
         <label className="grid gap-1 font-semibold text-navy">Lender to keep
           <select className="field font-normal" value={into} onChange={(e) => { setInto(e.target.value); setReplace(new Set()); }}>

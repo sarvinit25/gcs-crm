@@ -157,7 +157,7 @@ export class ReportsService {
   async byLender(range: ReportRange, user: AuthUser) {
     const created = dateFilter(range);
 
-    const lenders = await this.prisma.lender.findMany({ select: { id: true, name: true, type: true } });
+    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, type: true } });
 
     const [appRows, sanctionRows, disbRows, rejectedRows] = await this.prisma.$transaction([
       this.prisma.application.groupBy({

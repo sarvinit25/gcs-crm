@@ -103,6 +103,7 @@ export class LenderPoliciesService {
       where: {
         ...(query.lenderId && { lenderId: query.lenderId }),
         ...(query.loanProductId && { loanProductId: query.loanProductId }),
+        lender: { hiddenAt: null },
       },
       include: {
         lender: { select: { id: true, name: true, active: true } },
@@ -161,7 +162,7 @@ export class LenderPoliciesService {
       this.prisma.lender.findUnique({ where: { id: dto.lenderId } }),
       this.prisma.loanProduct.findUnique({ where: { id: dto.loanProductId } }),
     ]);
-    if (!lender || !product) throw new NotFoundException("Lender or loan product not found");
+    if (!lender || lender.hiddenAt || !product) throw new NotFoundException("Lender or loan product not found");
     const clash = await this.prisma.lenderPolicy.findUnique({
       where: { lenderId_loanProductId: { lenderId: dto.lenderId, loanProductId: dto.loanProductId } },
     });
@@ -211,7 +212,7 @@ export class LenderPoliciesService {
     const { lenderIds, loanProductId, maxFoirPercent, ...fields } = dto;
     const ids = [...new Set(lenderIds)];
     const [lenders, product, existing] = await Promise.all([
-      this.prisma.lender.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+      this.prisma.lender.findMany({ where: { id: { in: ids }, hiddenAt: null }, select: { id: true, name: true } }),
       this.prisma.loanProduct.findUnique({ where: { id: loanProductId }, select: { id: true, name: true } }),
       this.prisma.lenderPolicy.findMany({ where: { loanProductId, lenderId: { in: ids } }, select: { lenderId: true } }),
     ]);
@@ -414,7 +415,7 @@ export class LenderPoliciesService {
     const profile: Profile = { ...fromLead, ...typed, fields: { ...(fromLead.fields ?? {}), ...(typed.fields ?? {}) }, product: product?.slug };
     const defs = await this.defs(true);
     const policies = await this.prisma.lenderPolicy.findMany({
-      where: { loanProductId: dto.loanProductId },
+      where: { loanProductId: dto.loanProductId, lender: { hiddenAt: null } },
       include: { lender: true, loanProduct: true },
     });
     const results = matchAll(profile, policies.map(toRule), new Date(), defs);
@@ -461,7 +462,7 @@ export class LenderPoliciesService {
 
   /** The same matching as runMatch, without saving a run: for a report that only needs to show the shortlist. */
   async previewMatch(loanProductId: string, profile: Profile) {
-    const policies = await this.prisma.lenderPolicy.findMany({ where: { loanProductId }, include: { lender: true, loanProduct: true } });
+    const policies = await this.prisma.lenderPolicy.findMany({ where: { loanProductId, lender: { hiddenAt: null } }, include: { lender: true, loanProduct: true } });
     return matchAll(profile, policies.map(toRule), new Date(), await this.defs(true));
   }
 
@@ -511,14 +512,16 @@ export class LenderPoliciesService {
 
   /** What actually happens to files, per lender and product. */
   async outcomeSummary() {
-    const rows = await this.prisma.caseOutcome.findMany({
+    const all = await this.prisma.caseOutcome.findMany({
       select: { lenderId: true, loanProductId: true, outcome: true, turnaroundDays: true },
     });
     const [lenders, products] = await Promise.all([
-      this.prisma.lender.findMany({ select: { id: true, name: true } }),
+      this.prisma.lender.findMany({ select: { id: true, name: true, hiddenAt: true } }),
       this.prisma.loanProduct.findMany({ select: { id: true, name: true } }),
     ]);
     const lname = new Map(lenders.map((l) => [l.id, l.name]));
+    const hidden = new Set(lenders.filter((l) => l.hiddenAt).map((l) => l.id));
+    const rows = all.filter((r) => !r.lenderId || !hidden.has(r.lenderId));
     const pname = new Map(products.map((p) => [p.id, p.name]));
     const groups = new Map<string, typeof rows>();
     for (const r of rows) {

@@ -39,6 +39,7 @@ export class LenderContactsService {
       : search.split(/\s+/).filter(Boolean).slice(0, 6);
     const where: Prisma.LenderContactWhereInput = {
       ...(query.includeInactive === "true" ? {} : { active: true }),
+      lender: { hiddenAt: null },
       ...(query.lenderId && { lenderId: query.lenderId }),
       ...(query.segment === UNTAGGED ? { segments: { isEmpty: true } } : query.segment && { segments: { has: query.segment } }),
       ...(query.kind && { kind: query.kind }),
@@ -92,7 +93,7 @@ export class LenderContactsService {
 
   /** The states and towns people are filed under, for the filter lists. */
   async places(lenderId?: string) {
-    const where = { active: true, ...(lenderId && { lenderId }) };
+    const where = { active: true, lender: { hiddenAt: null }, ...(lenderId && { lenderId }) };
     const [states, cities] = await Promise.all([
       this.prisma.lenderContact.findMany({ where: { ...where, state: { not: null } }, distinct: ["state"], select: { state: true }, orderBy: { state: "asc" } }),
       this.prisma.lenderContact.findMany({ where: { ...where, city: { not: null } }, distinct: ["city"], select: { city: true, state: true }, orderBy: { city: "asc" } }),
@@ -102,7 +103,7 @@ export class LenderContactsService {
 
   async create(dto: CreateLenderContactDto, actor: AuthUser, ip?: string) {
     const lender = await this.prisma.lender.findUnique({ where: { id: dto.lenderId } });
-    if (!lender) throw new NotFoundException("Lender not found");
+    if (!lender || lender.hiddenAt) throw new NotFoundException("Lender not found");
     if (dto.phone) {
       const clash = await this.prisma.lenderContact.findFirst({ where: { lenderId: dto.lenderId, phone: dto.phone } });
       if (clash) throw new ConflictException(`${clash.name} at ${lender.name} already has this number`);

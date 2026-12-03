@@ -10,7 +10,7 @@ const json = (v: unknown) => JSON.parse(JSON.stringify(v)) as Prisma.InputJsonVa
 const phone = (v: string | null) => (v ?? "").replace(/\D/g, "").slice(-10);
 const low = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
 
-/** Merges a duplicate lender into the one that is kept. Nothing is deleted: the duplicate is switched off. */
+/** Merges a duplicate lender into the one that is kept. The duplicate is switched off, and leaves the CRM 15 days later. */
 @Injectable()
 export class LenderMergeService {
   constructor(
@@ -22,7 +22,7 @@ export class LenderMergeService {
     if (!intoId || fromId === intoId) throw new BadRequestException("Choose a different lender to merge into.");
     const load = (id: string) => this.prisma.lender.findUnique({ where: { id }, include: { policies: { include: { loanProduct: { select: { slug: true, name: true } } } }, contacts: true, codes: true, branches: true, policySheet: true } });
     const [from, into] = await Promise.all([load(fromId), load(intoId)]);
-    if (!from || !into) throw new NotFoundException("Lender not found");
+    if (!from || !into || from.hiddenAt || into.hiddenAt) throw new NotFoundException("Lender not found");
     if (!into.active) throw new BadRequestException(`${into.name} is switched off. Choose an active lender to keep.`);
     const chosen = (Array.isArray(replace) ? replace : []).filter((k): k is string => typeof k === "string").slice(0, 500);
     const today = new Date().toISOString().slice(0, 10);
@@ -90,7 +90,7 @@ export class LenderMergeService {
           const { data, filled } = fillSheet(cleanSheet(p.into.policySheet?.data), cleanSheet(p.from.policySheet.data));
           if (filled.length) await tx.lenderPolicySheet.upsert({ where: { lenderId: intoId }, create: { lenderId: intoId, data: json(data), source: reason, updatedByName: actor.name }, update: { data: json(data), updatedByName: actor.name } });
         }
-        await tx.lender.update({ where: { id: fromId }, data: { active: false, isPublic: false, notes: [p.from.notes, `Merged into ${p.into.name} on ${new Date().toISOString().slice(0, 10)} and switched off.`].filter(Boolean).join(" ") } });
+        await tx.lender.update({ where: { id: fromId }, data: { active: false, isPublic: false, inactiveSince: p.from.inactiveSince ?? new Date(), notes: [p.from.notes, `Merged into ${p.into.name} on ${new Date().toISOString().slice(0, 10)} and switched off.`].filter(Boolean).join(" ") } });
       },
       { timeout: 60_000 },
     );

@@ -168,6 +168,9 @@ model Lender {
   sortOrder   Int                @default(0)
   active      Boolean            @default(true)
   createdAt   DateTime           @default(now())
+  // Set when it is switched off. After 15 days it is deleted, or, if records refer to it, hidden (hiddenAt) for good.
+  inactiveSince DateTime?
+  hiddenAt      DateTime?
 
   // How the lender is addressed day to day, and the terms GCS works with it on.
   shortName         String?
