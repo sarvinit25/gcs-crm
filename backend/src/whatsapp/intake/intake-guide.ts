@@ -563,15 +563,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -3099,7 +3093,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -5990,15 +5984,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "structure",
@@ -8525,15 +8513,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -10849,15 +10831,9 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -12652,7 +12628,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -15066,7 +15042,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -17012,7 +16988,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -17766,12 +17742,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Repaying other loans"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "What you need the loan for"
    },
    {
     "key": "timeline",
@@ -19436,7 +19406,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -20319,12 +20289,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Yes"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "Your repayment plan"
    },
    {
     "key": "timeline",
@@ -21391,7 +21355,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -21499,12 +21463,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Repaying other loans"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -23230,7 +23188,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -23355,12 +23313,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Other"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "Property and repayment"
    },
    {
     "key": "timeline",
@@ -25105,7 +25057,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -25169,12 +25121,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Expanding the unit"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "The facility you need"
    },
    {
     "key": "timeline",
@@ -27080,7 +27026,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -27192,12 +27138,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "No"
     ],
     "help": "Lenders may take it into account."
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -28917,7 +28857,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -29049,12 +28989,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Average amount that comes into your business accounts every month",
     "kind": "amount",
     "section": "Accounts and turnover"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "moratorium",
@@ -30774,7 +30708,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -32671,7 +32605,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -35303,7 +35237,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -37192,7 +37126,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -39061,7 +38995,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -40932,7 +40866,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -43567,7 +43501,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -44506,7 +44440,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -44696,12 +44630,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      ]
     },
     "allowZero": true
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "The funding you need"
    },
    {
     "key": "timeline",
@@ -46405,7 +46333,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -47130,12 +47058,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "My spouse",
      "My company or firm"
     ]
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "Registration and repayment"
    },
    {
     "key": "emiComfort",
@@ -48879,7 +48801,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -49604,12 +49526,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "My spouse",
      "My company or firm"
     ]
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "Registration and repayment"
    },
    {
     "key": "emiComfort",
@@ -51404,7 +51320,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -51432,12 +51348,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Other"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -53901,7 +53811,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -54020,12 +53930,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "label": "Average amount that comes into your business accounts every month",
     "kind": "amount",
     "section": "Income and banking"
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "How you would like to repay"
    },
    {
     "key": "timeline",
@@ -55777,7 +55681,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -57578,7 +57482,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
@@ -57678,12 +57582,6 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
       "Buying equipment"
      ]
     }
-   },
-   {
-    "key": "tenure",
-    "label": "Loan tenure required",
-    "kind": "text",
-    "section": "What you need the money for"
    },
    {
     "key": "timeline",
@@ -59408,7 +59306,7 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    },
    {
     "key": "endUse",
-    "label": "A line about what the money is for",
+    "label": "End use of the loan amount",
     "kind": "text",
     "section": "Your loan requirement"
    },
