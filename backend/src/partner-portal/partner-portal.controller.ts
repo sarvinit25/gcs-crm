@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Ip, Param, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Ip, Param, Post, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { LeadsService } from "../leads/leads.service";
 import { Role } from "@prisma/client";
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
@@ -38,14 +40,30 @@ export class PartnerAuthController {
 }
 
 /**
- * Everything a partner can see once signed in — strictly their own referrals
- * and stats, never another partner's or the internal CRM's data.
+ * What a partner can do once signed in: see their own referrals and stats, and add documents or a note to them.
+ * Never another partner's cases or the internal CRM's data.
  */
 @Controller("partner")
 @Public()
 @UseGuards(PartnerAuthGuard)
 export class PartnerPortalController {
-  constructor(private portal: PartnerPortalService) {}
+  constructor(
+    private portal: PartnerPortalService,
+    private cases: LeadsService,
+  ) {}
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post("leads/:id/files")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 25 * 1024 * 1024, files: 1 } }))
+  upload(@CurrentPartner() partner: PartnerAuthUser, @Param("id") id: string, @UploadedFile() file: Express.Multer.File, @Body("caption") caption?: string) {
+    return this.cases.partnerUpload(partner.id, id, file, caption);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post("leads/:id/note")
+  note(@CurrentPartner() partner: PartnerAuthUser, @Param("id") id: string, @Body("text") text: string) {
+    return this.cases.partnerNote(partner.id, id, text);
+  }
 
   @Get("me")
   me(@CurrentPartner() partner: PartnerAuthUser) {

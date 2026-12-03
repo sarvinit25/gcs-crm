@@ -10680,6 +10680,12 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
     "section": "About the let-out property and the lease"
    },
    {
+    "key": "leaseExpiry",
+    "label": "When does the lease expire?",
+    "kind": "text",
+    "section": "About the let-out property and the lease"
+   },
+   {
     "key": "tenantType",
     "label": "Who is the tenant?",
     "kind": "choice",
@@ -10689,8 +10695,15 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
      "A private limited company",
      "A partnership or proprietorship",
      "Government or PSU",
+     "An individual",
      "More than one tenant"
     ]
+   },
+   {
+    "key": "tenantName",
+    "label": "Name of the tenant",
+    "kind": "text",
+    "section": "About the let-out property and the lease"
    },
    {
     "key": "monthlyRent",
@@ -10713,6 +10726,16 @@ export const INTAKE_GUIDE: Record<string, IntakeLoan> = {
    {
     "key": "rentAgreement",
     "label": "Is there a rent agreement?",
+    "kind": "choice",
+    "section": "About the let-out property and the lease",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "key": "rentOwnAccount",
+    "label": "Is the rent credited directly into your bank account?",
     "kind": "choice",
     "section": "About the let-out property and the lease",
     "options": [

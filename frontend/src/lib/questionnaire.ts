@@ -135,6 +135,8 @@ export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean 
     const p = text(v, "2.1");
     return !p || SECURED.test(p);
   }
+  // Segment 14 is only for a loan against rent.
+  if (seg.no === 14) return /lease|lrd/i.test(text(v, "2.1"));
   return true;
 }
 

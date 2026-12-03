@@ -81,6 +81,7 @@ export const SEGMENTS: SegDef[] = [
      "Education Loan (EL)",
      "Auto Loan (AL)",
      "BT + Top-Up",
+     "Lease Rental Discounting (LRD)",
      "Other"
     ]
    },
@@ -905,6 +906,84 @@ export const SEGMENTS: SegDef[] = [
     "label": "RM remarks",
     "type": "text",
     "eg": "Strong profile, check LTV for resale flat"
+   }
+  ]
+ },
+ {
+  "no": 14,
+  "title": "Lease rental discounting",
+  "subs": [],
+  "qs": [
+   {
+    "no": "14.1",
+    "label": "Monthly rental income from the leased property (₹)",
+    "type": "amount"
+   },
+   {
+    "no": "14.2",
+    "label": "Type of property leased",
+    "type": "choice",
+    "options": [
+     "Office",
+     "Shop or retail space",
+     "Warehouse",
+     "Mall or multi-tenant building",
+     "Educational institute",
+     "Hotel or service apartments",
+     "Other"
+    ]
+   },
+   {
+    "no": "14.3",
+    "label": "Property location",
+    "type": "text"
+   },
+   {
+    "no": "14.4",
+    "label": "Name of the tenant",
+    "type": "text"
+   },
+   {
+    "no": "14.5",
+    "label": "Is the tenant a company, government body or individual?",
+    "type": "choice",
+    "options": [
+     "Company",
+     "Government or PSU",
+     "Individual",
+     "More than one tenant",
+     "Other"
+    ]
+   },
+   {
+    "no": "14.6",
+    "label": "Is the lease agreement registered?",
+    "type": "yesno"
+   },
+   {
+    "no": "14.7",
+    "label": "When does the lease expire? (month and year)",
+    "type": "month"
+   },
+   {
+    "no": "14.8",
+    "label": "Remaining lease period (years)",
+    "type": "years"
+   },
+   {
+    "no": "14.9",
+    "label": "Is rent credited directly into the customer's bank account?",
+    "type": "yesno"
+   },
+   {
+    "no": "14.10",
+    "label": "Is the property already mortgaged?",
+    "type": "yesno"
+   },
+   {
+    "no": "14.11",
+    "label": "Market value of the property (₹)",
+    "type": "amount"
    }
   ]
  }

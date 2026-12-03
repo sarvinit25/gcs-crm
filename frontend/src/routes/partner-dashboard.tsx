@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeIndianRupee, Briefcase, CheckCircle2, Loader2, Mail, MessageCircle, Percent, Phone, Search, UserRound } from "lucide-react";
 import clsx from "clsx";
 import { partnerApi } from "../lib/partner-api";
@@ -17,6 +17,7 @@ type Case = {
   createdAt: string;
   amount: string | null;
   loanProduct: { name: string } | null;
+  files?: { id: string; fileName: string; createdAt: string }[];
   file: { fileNo: string; status: string; requestedAmount: string; sanctionedAmount: string | null; disbursedAmount: number } | null;
 };
 
@@ -60,7 +61,54 @@ function CaseRow({ c }: { c: Case }) {
           </li>
         ))}
       </ol>
+      <CaseSend c={c} />
     </li>
+  );
+}
+
+/** The partner can add documents and information to their case; the team does everything else. */
+function CaseSend({ c }: { c: Case }) {
+  const queryClient = useQueryClient();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState("");
+
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    setSaid("");
+    try {
+      await work();
+      setSaid(done);
+      await queryClient.invalidateQueries({ queryKey: ["partner-leads"] });
+    } catch (err) {
+      setSaid((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const upload = (files: File[]) =>
+    run(async () => {
+      for (const file of files) {
+        const body = new FormData();
+        body.append("file", file);
+        await partnerApi(`/partner/leads/${c.id}/files`, { method: "POST", body });
+      }
+    }, "Uploaded. Our team has been told.");
+
+  return (
+    <details className="mt-3 border-t border-line pt-2">
+      <summary className="cursor-pointer text-[12px] font-bold text-gold-dark">Send documents or information{c.files?.length ? ` (${c.files.length} sent)` : ""}</summary>
+      <div className="mt-2 space-y-2">
+        <label className="block text-[12px] text-muted">
+          Documents (PDF or photo)
+          <input type="file" multiple accept=".pdf,image/*" disabled={busy} className="mt-1 block w-full text-[12px]" onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) void upload(files); }} />
+        </label>
+        {c.files?.length ? <ul className="text-[12px] text-muted">{c.files.map((f) => <li key={f.id} className="truncate">{f.fileName} · {formatDate(f.createdAt)}</li>)}</ul> : null}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000} aria-label="Information for the team" placeholder="Anything our team should know about this case" className="field w-full" />
+        <button type="button" className="btn-primary" disabled={busy || !text.trim()} onClick={() => void run(async () => { await partnerApi(`/partner/leads/${c.id}/note`, { method: "POST", body: JSON.stringify({ text }) }); setText(""); }, "Sent to our team.")}>Send information</button>
+        {said && <p className="text-[12px] text-navy" role="status">{said}</p>}
+      </div>
+    </details>
   );
 }
 

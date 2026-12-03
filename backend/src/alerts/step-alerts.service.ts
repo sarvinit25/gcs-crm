@@ -46,6 +46,7 @@ export class StepAlertsService implements OnModuleInit {
       "ca-legal": "The caller asked about CA or legal services",
       "details-collected": "The phone assistant took the details; a team member should call to take it forward",
       "follow-up": "A follow-up was logged in the CRM",
+      "partner-info": "The sourcing partner sent information on this case",
       "documents-pending": "The lead is waiting for documents and nothing has moved for a few days",
     };
     const when = p.dueAt ? new Date(String(p.dueAt)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " (India time)" : String(p.callbackTime ?? "");

@@ -54,6 +54,8 @@ export class PartnerPortalService {
         createdAt: true,
         amount: true,
         loanProduct: { select: { name: true } },
+        // only what this partner sent themselves
+        files: { where: { source: "partner" }, select: { id: true, fileName: true, createdAt: true }, orderBy: { createdAt: "desc" } },
         // the file raised from the case: its stage and amounts, never its documents, applicants or notes
         application: { select: { seq: true, createdAt: true, status: true, requestedAmount: true, sanction: { select: { sanctionedAmount: true } }, disbursements: { select: { amount: true } } } },
       },
