@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
 import { archivedByMap, averageDays, daysInPipeline, lostReasons } from "./archive-view";
@@ -6,6 +7,8 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { sanitiseQuestionnaire } from "./questionnaire-data";
+import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
 import { AuditAction, AuditActorType, EmploymentType, LeadSegment, LeadStatus, Prisma, Role, SubmissionOutcome } from "@prisma/client";
 import { classifyLead, missingForMeeting } from "./lead-segment";
 import { entryCount, isFuller, nameTokens, namesMatch, type Entry } from "./lead-dedupe";
@@ -401,7 +404,7 @@ export class LeadsService implements OnApplicationBootstrap {
   async startAnotherEnquiry(fromLeadId: string, productSlug: string, carry: { key: string; label: string; value: string }[]) {
     const from = await this.prisma.lead.findUnique({
       where: { id: fromLeadId },
-      select: { id: true, leadNo: true, name: true, phone: true, email: true, city: true, source: true, channel: true, notes: true, assignedOfficerId: true, assignedManagerId: true, employmentType: true, monthlyIncome: true, employerName: true },
+      select: { id: true, leadNo: true, name: true, phone: true, email: true, city: true, source: true, channel: true, notes: true, assignedOfficerId: true, assignedManagerId: true, employmentType: true, employmentOther: true, monthlyIncome: true, employerName: true },
     });
     if (!from) throw new NotFoundException("Lead not found");
     const product = await this.prisma.loanProduct.findUnique({ where: { slug: productSlug }, select: { id: true, name: true } });
@@ -416,6 +419,7 @@ export class LeadsService implements OnApplicationBootstrap {
         channel: from.channel,
         loanProductId: product.id,
         employmentType: from.employmentType,
+        employmentOther: from.employmentOther,
         monthlyIncome: from.monthlyIncome,
         employerName: from.employerName,
         assignedOfficerId: from.assignedOfficerId,
@@ -458,6 +462,7 @@ export class LeadsService implements OnApplicationBootstrap {
         assignedManagerId: dto.assignedManagerId,
         nextFollowUpAt: dto.nextFollowUpAt,
         employmentType: dto.employmentType,
+        employmentOther: otherNote(dto.employmentType, dto.employmentOther),
         monthlyIncome: dto.monthlyIncome,
         meetingMode: dto.meetingMode,
         meetingPlace: dto.meetingPlace,
@@ -706,6 +711,35 @@ export class LeadsService implements OnApplicationBootstrap {
     const loan = loanFor(slug);
     if (!loan) return { loanSlug: slug, title: null, kinds: [], fields: [], values: {} };
     return { loanSlug: slug, title: loan.title, kinds: loan.kinds, kindSeeds: loan.kindSeeds, fields: loan.fields, values: answersByKey(slug, lead.answers) };
+  }
+
+  /** The call questionnaire with what is already answered, and the lead's own details to start from. */
+  async questionnaire(id: string, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, ...this.scopeFor(user) },
+      select: {
+        questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true }, take: 200 },
+        name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
+      },
+    });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const { questionnaire, answers, employmentType, monthlyIncome, employerName, designation, ...seed } = lead;
+    return {
+      // what the customer said on the website or WhatsApp is already filled in; what staff saved here wins
+      data: mergeSeed(sanitiseQuestionnaire(questionnaire), questionnaireFromAnswers(answers, { employmentType, monthlyIncome, employerName, designation })),
+      other: otherAnswers(answers, { employmentType, monthlyIncome, employerName, designation }),
+      lead: { ...seed, amount: seed.amount === null ? null : seed.amount.toString(), loanProduct: seed.loanProduct?.name ?? null, officer: seed.assignedOfficer?.name ?? null, assignedOfficer: undefined },
+    };
+  }
+
+  async saveQuestionnaire(id: string, data: unknown, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true, name: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    const clean = sanitiseQuestionnaire(data);
+    await this.prisma.lead.update({ where: { id }, data: { questionnaire: clean as unknown as Prisma.InputJsonValue } });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { questionnaire: { from: null, to: Object.keys(clean.v).length } } });
+    return { data: clean };
   }
 
   /** Saves some of the second-form answers (any number, any time). A blank answer clears that question. */
@@ -1050,7 +1084,7 @@ export class LeadsService implements OnApplicationBootstrap {
 
     // The segment is handled on its own below: staff either pin one or hand it back to the rules.
     const { segment: requestedSegment, ...fields } = dto;
-    const data: Prisma.LeadUncheckedUpdateInput = { ...fields };
+    const data: Prisma.LeadUncheckedUpdateInput = { ...fields, employmentOther: otherNote(fields.employmentType, fields.employmentOther ?? undefined) };
     if (requestedSegment === "AUTO") {
       data.segmentLocked = false;
     } else if (requestedSegment) {
@@ -1078,6 +1112,8 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     await this.prisma.lead.update({ where: { id }, data });
+    // a case newly credited to a partner is told to them
+    if (dto.sourcingPartnerId && dto.sourcingPartnerId !== before.sourcingPartner?.id) this.events.emit("PARTNER_ASSIGNED", { leadId: id });
     if (data.loanProductId !== undefined || data.amount !== undefined) await this.mirrorPrimaryRequirement(id);
     await this.refreshSegment(id);
     const lead = await this.prisma.lead.findUniqueOrThrow({ where: { id }, include: LIST_INCLUDE });

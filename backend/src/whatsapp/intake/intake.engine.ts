@@ -1,3 +1,4 @@
+import { isTypedOther } from "../../common/other-choice";
 // The questions the WhatsApp assistant asks, and how it checks the answers. No AI in here: this is the same list the
 // website's second form asks (generated into intake-guide.ts), the same "only ask if an earlier answer says so" rules,
 // and the same way of writing an answer down, so a lead from WhatsApp looks like one from the website.
@@ -73,7 +74,7 @@ export function incomeTypeSeed(loan: IntakeLoan, applicant: string | null | unde
 
 /** What "what describes you best" already answers about how the business is set up, where only one choice can be meant. */
 export function constitutionSeed(loan: IntakeLoan, applicant: string | null | undefined): { key: string; value: string } | null {
-  const field = loan.fields.find((f) => f.key === "constitution");
+  const field = loan.fields.find((f) => f.key === "constitution" || f.key === "entityType");
   const who = applicant?.trim().toLowerCase();
   const want = who === "proprietor" ? /proprietor/i : who === "partner" ? /^partnership/i : who === "professional" ? /professional/i : null;
   if (!field || !want) return null;
@@ -100,6 +101,8 @@ function showing(loan: IntakeLoan, field: IntakeField, answers: Answers, depth =
   if (depth > 8) return false;
   const controller = loan.fields.find((f) => f.key === field.showWhen!.key);
   if (controller && !showing(loan, controller, answers, depth + 1)) return false;
+  // A question that depends on a tick-all list shows when any one of the ticked items is listed.
+  if (controller?.kind === "multi") return (answers[field.showWhen.key] ?? "").split(",").some((x) => field.showWhen!.values.includes(x.trim()));
   return field.showWhen.values.includes(asChoice(answers[field.showWhen.key]) ?? "");
 }
 
@@ -243,6 +246,7 @@ export function checkAnswer(field: IntakeField, raw: string): Checked {
       const low = t.toLowerCase().trim();
       const exact = options.find((o) => o.toLowerCase() === low);
       if (exact) return exact;
+      if (isTypedOther(t.trim(), options)) return t.trim();
       const part = options.filter((o) => o.toLowerCase().startsWith(low) || low.startsWith(o.toLowerCase()));
       if (part.length === 1) return part[0]!;
       // a paraphrase: the option whose words overlap most, if one clearly wins

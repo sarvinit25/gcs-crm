@@ -22,7 +22,8 @@ async function save(path: string, fallback: string) {
 export function FileDownload({ applicationId, applicationNo }: { applicationId: string; applicationNo: string }) {
   const report = useMutation({ mutationFn: () => save(`/applications/${applicationId}/report.pdf`, `${applicationNo} report.pdf`) });
   const pack = useMutation({ mutationFn: () => save(`/applications/${applicationId}/pack.zip`, `${applicationNo}.zip`) });
-  const error = (pack.error ?? report.error) as Error | null;
+  const form = useMutation({ mutationFn: () => save(`/applications/${applicationId}/application-form.pdf`, `${applicationNo} application form.pdf`) });
+  const error = (pack.error ?? report.error ?? form.error) as Error | null;
   return (
     <section className="no-print card flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
@@ -31,6 +32,9 @@ export function FileDownload({ applicationId, applicationNo }: { applicationId: 
         {error && <p className="mt-1 text-[12px] font-medium text-red-700">{error.message}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn-ghost" disabled={form.isPending} onClick={() => form.mutate()}>
+          {form.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Application form (PDF)
+        </button>
         <button type="button" className="btn-ghost" disabled={report.isPending} onClick={() => report.mutate()}>
           {report.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Process report (PDF)
         </button>

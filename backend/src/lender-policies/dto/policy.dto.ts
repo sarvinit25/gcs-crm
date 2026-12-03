@@ -33,6 +33,7 @@ export class PolicyFieldsDto {
   @IsOptional() @IsNumber() @Min(0) @Max(100) minRate?: number | null;
   @IsOptional() @IsNumber() @Min(0) @Max(100) maxRate?: number | null;
   @IsOptional() @IsString() @Length(0, 200) processingFee?: string | null;
+  @IsOptional() @IsString() @Length(0, 200) loginFee?: string | null;
   @IsOptional() @IsInt() @Min(1) @Max(600) minTenureMonths?: number | null;
   @IsOptional() @IsInt() @Min(1) @Max(600) maxTenureMonths?: number | null;
   @IsOptional() @IsIn(["FLOATING", "FIXED"]) rateType?: string | null;
@@ -54,7 +55,7 @@ export class PolicyFieldsDto {
   @IsOptional() @IsArray() foirBands?: unknown[] | null;
   @IsOptional() @IsArray() ltvBands?: unknown[] | null;
   /** The lender's named programs under this loan type; cleaned on the way in. */
-  @IsOptional() @IsArray() @ArrayMaxSize(12) programs?: unknown[] | null;
+  @IsOptional() @IsArray() @ArrayMaxSize(40) programs?: unknown[] | null;
   /** Rules that are not amounts or rates; only known keys are kept. */
   @IsOptional() @IsObject() conditions?: Record<string, unknown> | null;
   /** Tests on staff-defined match fields; cleaned against the defined fields on the way in. */
@@ -63,7 +64,7 @@ export class PolicyFieldsDto {
 
   @IsOptional() @IsBoolean() allIndia?: boolean;
   @apply(list()) cities?: string[];
-  @IsOptional() @IsString() @Length(0, 1000) notes?: string | null;
+  @IsOptional() @IsString() @Length(0, 12000) notes?: string | null;
 }
 
 export class CreatePolicyDto extends PolicyFieldsDto {

@@ -16,7 +16,7 @@ import { PolicySheetService } from "../lender-policies/policy-sheet.service";
 import { cleanSheet, SHEET_FIELDS, type SheetData } from "../lender-policies/policy-sheet-schema";
 import { cleanConditions, cleanPrograms } from "../lender-policies/policy-extras";
 import { sheetFromTerms } from "../lender-policies/policy-sheet-from-terms";
-import { bestLender, cleanPhone, fillContact, mergeIntoPolicy, mergeOffers, normalizedForHash, normalizeExtraction, offerEnded, type ExistingPolicy, type Extraction, type PolicyDraft } from "./offer-extraction";
+import { bestLender, cleanPhone, fillContact, mergeIntoPolicy, mergeOffers, normalizedForHash, normalizeExtraction, offerEnded, similarLenders, type ExistingPolicy, type Extraction, type PolicyDraft } from "./offer-extraction";
 
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -33,8 +33,8 @@ function existingOf(p: Prisma.LenderPolicyGetPayload<object>): ExistingPolicy {
   const n = (d: Prisma.Decimal | null) => (d === null ? null : d.toNumber());
   return {
     minAmount: n(p.minAmount), maxAmount: n(p.maxAmount), minRate: n(p.minRate), maxRate: n(p.maxRate),
-    minTenureMonths: p.minTenureMonths, maxTenureMonths: p.maxTenureMonths, rateType: p.rateType, processingFee: p.processingFee,
-    specialScheme: p.specialScheme, employmentTypes: p.employmentTypes, cities: p.cities, gstRequired: p.gstRequired,
+    minTenureMonths: p.minTenureMonths, maxTenureMonths: p.maxTenureMonths, rateType: p.rateType, processingFee: p.processingFee, loginFee: p.loginFee,
+    specialScheme: p.specialScheme, employmentTypes: p.employmentTypes, cities: p.cities, propertyTypes: p.acceptedPropertyTypes, gstRequired: p.gstRequired,
     allIndia: p.allIndia, minCreditScore: p.minCreditScore, notes: p.notes,
     minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, minAnnualTurnover: n(p.minAnnualTurnover), minBusinessVintageMonths: p.minBusinessVintageMonths,
     hasFoir: Array.isArray(p.foirBands) && p.foirBands.length > 0,
@@ -152,7 +152,8 @@ export class LenderOffersService {
       // Only a reading that was made twice, agreed with itself, and was not a picture is added without a person looking.
       if (!fullyVerified(x)) return;
       const match = bestLender(x.lenderName, lenders);
-      if (match) await this.apply(id, { lenderId: match.id }, actor);
+      // A flyer that disagrees with what is held waits for a person to choose.
+      if (match && !(await this.get(id))?.preview?.some((p) => p.conflicts.length)) await this.apply(id, { lenderId: match.id }, actor);
     } catch (err) {
       this.log.warn(`A reading was not added automatically, so it waits for review: ${(err as Error).message}`);
     }
@@ -195,15 +196,16 @@ export class LenderOffersService {
     });
   }
 
-  async get(id: string) {
+  /** `lenderId` is the lender a person chose on the review screen ("new" for none); otherwise the one that matches the name. */
+  async get(id: string, lenderId?: string) {
     const row = await this.prisma.lenderOffer.findUnique({ where: { id }, omit: { objectKey: true } });
     if (!row) throw new NotFoundException("Offer not found");
     const extracted = row.extracted as unknown as Extraction;
     const [lenders, products] = await Promise.all([
-      this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, policies: { select: { loanProduct: { select: { slug: true } } } } } }),
+      this.prisma.lender.findMany({ where: { active: true }, select: { id: true, name: true, shortName: true, policies: { select: { loanProduct: { select: { slug: true } } } } } }),
       this.products(),
     ]);
-    const match = bestLender(extracted.lenderName, lenders);
+    const match = lenderId === "new" ? null : (lenders.find((l) => l.id === lenderId) ?? bestLender(extracted.lenderName, lenders));
     const merged = mergeOffers(extracted.offers);
     const { policies } = merged;
     const skipped = merged.skipped + merged.empty;
@@ -213,13 +215,17 @@ export class LenderOffersService {
       ...row,
       hasFile: Boolean(await this.prisma.lenderOffer.count({ where: { id, objectKey: { not: null } } })),
       lenderMatch: match ? { id: match.id, name: match.name } : null,
+      // the programs already held, by loan type, so a person can say which one a scheme updates
+      heldPrograms: Object.fromEntries(held.map((h) => [h.loanProduct.slug, cleanPrograms(h.programs).map((g) => g.name)])),
+      similar: similarLenders(extracted.lenderName, lenders).map((l) => ({ id: l.id, name: l.name })),
       // the one-pager details the page states, named in words for the review screen
       sheetFound: SHEET_FIELDS.filter((f) => (extracted.sheet ?? {})[f.key] !== undefined).map((f) => f.label),
       // everything this flyer would put on the lender's one-pager, so the review screen can show it in that format
       sheetPreview: this.sheetOf(extracted),
       preview: policies.map((p) => {
         const have = held.find((h) => h.loanProduct.slug === p.productSlug);
-        return { ...p, productName: name.get(p.productSlug) ?? p.productSlug, exists: Boolean(have), changes: have ? mergeIntoPolicy(existingOf(have), p, TODAY()).changes : [] };
+        const merge = have ? mergeIntoPolicy(existingOf(have), p, TODAY()) : null;
+        return { ...p, productName: name.get(p.productSlug) ?? p.productSlug, exists: Boolean(have), changes: merge?.changes ?? [], conflicts: merge?.conflicts ?? [] };
       }),
       skipped,
       lenders: lenders.map((l) => ({ id: l.id, name: l.name })).sort((a, b) => a.name.localeCompare(b.name)),
@@ -271,14 +277,14 @@ export class LenderOffersService {
    * policy per loan type. Policies from a flyer are never marked verified: the matcher keeps sending those to a person until
    * someone checks them against the lender.
    */
-  async apply(id: string, body: { lenderId?: string; newLenderName?: string }, actor: AuthUser, ip?: string) {
+  async apply(id: string, body: { lenderId?: string; newLenderName?: string; replace?: unknown; confirmNew?: boolean }, actor: AuthUser, ip?: string) {
     const row = await this.draft(id);
     const x = row.extracted as unknown as Extraction;
     if (x.kind !== "LENDER_OFFER") throw new BadRequestException("This is not a lender's offer, so there is nothing to add to Lender match.");
     const merged0 = mergeOffers(x.offers);
     const skipped = merged0.skipped + merged0.empty;
     // The date the flyer says the offer holds till goes into each policy's notes, so nobody takes it for open-ended.
-    const policies = merged0.policies.map((p) => (x.validTill ? { ...p, notes: [p.notes, `offer valid till ${x.validTill}`].filter(Boolean).join("; ").slice(0, 900) } : p));
+    const policies = merged0.policies.map((p) => (x.validTill ? { ...p, notes: [p.notes, `offer valid till ${x.validTill}`].filter(Boolean).join("; ").slice(0, 4000) } : p));
     if (!policies.length && !Object.keys(x.sheet ?? {}).length) throw new BadRequestException("There is nothing here to add: no product has a loan type we offer together with figures or conditions to record. Pick a loan type for each product, or fill in what the page says.");
 
     const lender = await this.resolveLender(body, x);
@@ -289,6 +295,9 @@ export class LenderOffersService {
     const updated: string[] = [];
     const unchanged: string[] = [];
     const changes: { product: string; items: string[] }[] = [];
+    // The held figures a person chose to replace with the flyer's ("<product slug>|<program>|<field>").
+    const chosen = (Array.isArray(body.replace) ? body.replace : []).filter((k): k is string => typeof k === "string").slice(0, 500);
+    const kept: { product: string; program: string; label: string; held: string; flyer: string }[] = [];
 
     for (const p of policies) {
       const product = idOf.get(p.productSlug)!;
@@ -296,7 +305,9 @@ export class LenderOffersService {
       if (existing) {
         // The lender already has this loan type: what the flyer says is added to it. Ranges only widen, lists only gain entries,
         // and nothing the flyer repeats is written twice.
-        const merged = mergeIntoPolicy(existingOf(existing), p, TODAY());
+        const replace = new Set(chosen.filter((k) => k.startsWith(`${p.productSlug}|`)).map((k) => k.slice(p.productSlug.length + 1)));
+        const merged = mergeIntoPolicy(existingOf(existing), p, TODAY(), replace);
+        kept.push(...merged.conflicts.map((c) => ({ product: product.name, program: c.program, label: c.label, held: c.held, flyer: c.flyer })));
         if (!merged.changes.length) { unchanged.push(product.name); continue; }
         const trail = existing.source && !existing.source.startsWith("Flyer reading") ? `${existing.source}; ${source}`.slice(0, 300) : source;
         await this.policies.update(existing.id, { ...merged.fields, source: trail, reason: `Added from ${source}` }, actor, ip);
@@ -313,7 +324,7 @@ export class LenderOffersService {
     // the standard policy one-pager: only blanks are filled, so nothing a person entered is overwritten
     const sheet = await this.sheets.fillFrom(lender.id, this.sheetOf(x), source, actor, ip);
     const contacts = await this.saveContacts(lender.id, x, policies.map((p) => idOf.get(p.productSlug)!.name));
-    const summary = { lender: { id: lender.id, name: lender.name, isNew: lender.isNew }, created, updated, unchanged, changes, contactsAdded: contacts.added, contactsUpdated: contacts.updated, lenderFilled, skippedProducts: skipped, sheetFilled: sheet.filled, sheetDiffers: sheet.differs };
+    const summary = { lender: { id: lender.id, name: lender.name, isNew: lender.isNew }, created, updated, unchanged, changes, contactsAdded: contacts.added, contactsUpdated: contacts.updated, lenderFilled, skippedProducts: skipped, sheetFilled: sheet.filled, sheetDiffers: sheet.differs, kept };
     await this.prisma.lenderOffer.update({ where: { id }, data: { status: "APPLIED", appliedLenderId: lender.id, appliedSummary: json(summary) } });
     await this.audit.record({ actor, action: AuditAction.UPDATE, entity: "LenderOffer", entityId: id, entityLabel: `Added to ${lender.name}`, ip });
     return summary;
@@ -367,9 +378,10 @@ export class LenderOffersService {
   private fields(p: PolicyDraft) {
     const out: Record<string, unknown> = { gstRequired: p.gstRequired, allIndia: p.allIndia };
     const set = (k: string, v: unknown) => { if (v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) out[k] = v; };
-    for (const k of ["minAmount", "maxAmount", "minRate", "maxRate", "minTenureMonths", "maxTenureMonths", "rateType", "processingFee", "specialScheme", "minCreditScore"] as const) set(k, p[k]);
+    for (const k of ["minAmount", "maxAmount", "minRate", "maxRate", "minTenureMonths", "maxTenureMonths", "rateType", "processingFee", "loginFee", "specialScheme", "minCreditScore"] as const) set(k, p[k]);
     set("employmentTypes", p.employmentTypes);
     set("cities", p.cities);
+    set("acceptedPropertyTypes", p.propertyTypes);
     set("minAge", p.minAge);
     set("maxAgeAtMaturity", p.maxAge);
     set("minAnnualTurnover", p.minAnnualTurnover);
@@ -377,11 +389,11 @@ export class LenderOffersService {
     if (p.foirPct !== null) out.foirBands = [{ upTo: null, value: p.foirPct }];
     if (p.programs.length) out.programs = p.programs;
     if (Object.keys(p.conditions).length) out.conditions = p.conditions;
-    if (p.notes) out.notes = `From flyer ${TODAY()}: ${p.notes}`.slice(0, 1000);
+    if (p.notes) out.notes = `From flyer ${TODAY()}: ${p.notes}`.slice(0, 5000);
     return out;
   }
 
-  private async resolveLender(body: { lenderId?: string; newLenderName?: string }, x: Extraction): Promise<{ id: string; name: string; isNew: boolean }> {
+  private async resolveLender(body: { lenderId?: string; newLenderName?: string; confirmNew?: boolean }, x: Extraction): Promise<{ id: string; name: string; isNew: boolean }> {
     if (body.lenderId) {
       const l = await this.prisma.lender.findUnique({ where: { id: body.lenderId }, select: { id: true, name: true } });
       if (!l) throw new NotFoundException("That lender no longer exists");
@@ -389,9 +401,15 @@ export class LenderOffersService {
     }
     const name = (body.newLenderName ?? x.lenderName ?? "").trim().slice(0, 120);
     if (name.length < 2) throw new BadRequestException("Choose a lender, or give the new lender's name.");
-    const all = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true } });
+    const every = await this.prisma.lender.findMany({ select: { id: true, name: true, shortName: true, active: true } });
+    // A lender that was merged away or switched off is not brought back by a flyer.
+    const all = every.filter((l) => l.active !== false);
     const same = all.find((l) => l.name.toLowerCase() === name.toLowerCase()) ?? bestLender(name, all);
     if (same) return { id: same.id, name: same.name, isNew: false };
+    const near = similarLenders(name, all);
+    if (near.length && !body.confirmNew) throw new ConflictException(`This may already be in the CRM as ${near.map((l) => l.name).join(", ")}. Choose it under "Lender in the CRM", or tick that this is a different lender.`);
+    const switchedOff = every.find((l) => l.name.toLowerCase() === name.toLowerCase());
+    if (switchedOff) throw new ConflictException(`${switchedOff.name} is switched off in the CRM. Choose the lender it was merged into.`);
     const made = await this.prisma.lender.create({
       data: {
         name,
@@ -409,7 +427,7 @@ export class LenderOffersService {
 
   private async saveContacts(lenderId: string, x: Extraction, segments: string[]) {
     if (!x.contacts.length) return { added: 0, updated: 0 };
-    const have = await this.prisma.lenderContact.findMany({ where: { lenderId }, select: { id: true, name: true, designation: true, phone: true, email: true, segments: true } });
+    const have = await this.prisma.lenderContact.findMany({ where: { lenderId }, select: { id: true, name: true, designation: true, phone: true, altPhone: true, email: true, segments: true } });
     let added = 0;
     let updated = 0;
     for (const c of x.contacts) {
@@ -425,8 +443,8 @@ export class LenderOffersService {
         continue;
       }
       const made = await this.prisma.lenderContact.create({
-        data: { lenderId, name: c.name ?? "Contact from flyer", designation: c.designation, phone: c.phone, email: c.email, segments, notes: `From a flyer on ${TODAY()}` },
-        select: { id: true, name: true, designation: true, phone: true, email: true, segments: true },
+        data: { lenderId, name: c.name ?? "Contact from flyer", designation: c.designation, phone: c.phone, altPhone: c.altPhone ?? null, email: c.email, segments, notes: `From a flyer on ${TODAY()}` },
+        select: { id: true, name: true, designation: true, phone: true, altPhone: true, email: true, segments: true },
       });
       have.push(made);
       added += 1;

@@ -22,14 +22,13 @@ import {
   Landmark,
   UsersRound,
   FileCheck2,
-  Megaphone,
   Settings,
   X,
   ShieldCheck,
   Users,
   UserSquare,
 } from "lucide-react";
-import { BellRing, Gavel, Star, Headphones, MessageCircle, Phone, Plug, ScrollText } from "lucide-react";
+import { Gavel, Star, Headphones, MessageCircle, Phone, Plug } from "lucide-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -67,8 +66,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: "Messaging",
     items: [
       { to: "/whatsapp", label: "WhatsApp Inbox", icon: MessageCircle, exact: true, badge: "whatsapp" },
-      { to: "/notifications/templates", label: "Notification templates", icon: BellRing, roles: ["ADMIN"] },
-      { to: "/notifications/logs", label: "Notification logs", icon: ScrollText, roles: ["ADMIN", "MANAGER"] },
       { to: "/whatsapp/setup", label: "WhatsApp setup", icon: Plug, roles: ["ADMIN"] },
       { to: "/telephony", label: "Telecaller", icon: Phone, roles: ["ADMIN", "MANAGER"] },
       { to: "/voice-calls", label: "Voice calls", icon: Headphones, roles: ["ADMIN", "MANAGER"] },
@@ -79,7 +76,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: "People",
     items: [
       { to: "/partners", label: "Sourcing Partners", icon: Handshake, roles: ["ADMIN", "MANAGER"] },
-      { to: "/lead-sources", label: "Lead sources", icon: Megaphone, roles: ["ADMIN"] },
       { to: "/loan-types", label: "Loan types", icon: Layers, roles: ["ADMIN"] },
       { to: "/document-types", label: "Document types", icon: FileCheck2, roles: ["ADMIN"] },
       { to: "/lenders", label: "Lenders", icon: Landmark },
@@ -95,9 +91,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/attendance",
-        label: "Attendance & Payroll",
+        label: "Attendance & Leave",
         icon: Calendar,
-        roles: ["ADMIN", "MANAGER"],
       },
       { to: "/reports", label: "Reports", icon: BarChart3 },
       { to: "/audit", label: "Audit log", icon: History, roles: ["ADMIN"] },

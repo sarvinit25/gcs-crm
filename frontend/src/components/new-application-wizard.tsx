@@ -1,3 +1,5 @@
+import { RelationField } from "./relation-field";
+import { SelectWithOther } from "./select-with-other";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
@@ -48,6 +50,7 @@ function ApplicantFields({
     address?: string;
     pincode?: string;
     employmentType?: string;
+    employmentOther?: string;
     employerName?: string;
     monthlyIncome?: number;
   };
@@ -69,23 +72,23 @@ function ApplicantFields({
       <input name={`${prefix}Address`} defaultValue={defaults?.address} placeholder="Address" className="field sm:col-span-2" />
       <input name={`${prefix}City`} defaultValue={defaults?.city} placeholder="City" className="field" />
       <input name={`${prefix}Pincode`} defaultValue={defaults?.pincode} placeholder="Pincode" className="field" />
-      <select name={`${prefix}EmploymentType`} defaultValue={defaults?.employmentType ?? ""} className="field">
+      <SelectWithOther otherName={`${prefix}EmploymentOther`} otherDefault={defaults?.employmentOther} name={`${prefix}EmploymentType`} defaultValue={defaults?.employmentType ?? ""} className="field">
         <option value="">Employment type</option>
         {EMPLOYMENT_TYPES.map((t) => (
           <option key={t} value={t}>
             {EMPLOYMENT_TYPE_LABEL[t]}
           </option>
         ))}
-      </select>
-      <select name={`${prefix}Constitution`} defaultValue="" className="field">
+      </SelectWithOther>
+      <SelectWithOther otherName={`${prefix}ConstitutionOther`} name={`${prefix}Constitution`} defaultValue="" className="field">
         <option value="">Business constitution (if self-employed)</option>
         {CONSTITUTIONS.map((c) => (
           <option key={c} value={c}>
             {CONSTITUTION_LABEL[c]}
           </option>
         ))}
-      </select>
-      <input name={`${prefix}EmployerName`} defaultValue={defaults?.employerName} placeholder="Employer / business name" className="field" />
+      </SelectWithOther>
+      <input name={`${prefix}EmployerName`} defaultValue={defaults?.employerName} placeholder="Employer or business name" className="field" />
       <input name={`${prefix}MonthlyIncome`} type="number" defaultValue={defaults?.monthlyIncome} placeholder="Monthly income" className="field" />
       <input name={`${prefix}CibilScore`} type="number" placeholder="CIBIL score" className="field" />
       <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -119,6 +122,8 @@ function applicantFromForm(f: FormData, prefix: string, isPrimary: boolean) {
     city: str(f, `${prefix}City`),
     pincode: str(f, `${prefix}Pincode`),
     employmentType: str(f, `${prefix}EmploymentType`),
+    employmentOther: str(f, `${prefix}EmploymentOther`),
+    constitutionOther: str(f, `${prefix}ConstitutionOther`),
     constitution: str(f, `${prefix}Constitution`),
     employerName: str(f, `${prefix}EmployerName`),
     monthlyIncome: num(f, `${prefix}MonthlyIncome`),
@@ -171,6 +176,7 @@ export function NewApplicationWizard({
     address?: string;
     pincode?: string;
     employmentType?: string;
+    employmentOther?: string;
     employerName?: string;
     monthlyIncome?: number;
   };
@@ -299,11 +305,7 @@ export function NewApplicationWizard({
           <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
             Co-Applicant (optional)
           </p>
-          <input
-            name="coApplicantRelation"
-            placeholder="Relation to primary applicant (e.g. Spouse, Father)"
-            className="field mb-2.5"
-          />
+          <div className="mb-2.5"><RelationField name="coApplicantRelation" label="Relation to the primary applicant" /></div>
           <ApplicantFields prefix="coApplicant" />
           {sheet.data && <BankerBoxes title="Personal and company details for the banker (optional)" fields={[...sheet.data.personal, ...sheet.data.business]} values={coDetails} onChange={setCoDetails} />}
         </div>
@@ -358,7 +360,7 @@ export function NewApplicationWizard({
             </select>
             <textarea
               name="purpose"
-              placeholder="Purpose / property details (e.g. Purchase of flat in Thane)"
+              placeholder="Purpose or property details (e.g. Purchase of flat in Thane)"
               className="field min-h-[70px] resize-none sm:col-span-2"
             />
           </div>
@@ -374,7 +376,7 @@ export function NewApplicationWizard({
               <div key={i} className="grid gap-2 sm:grid-cols-2">
                 <input name={`reference${i}Name`} placeholder={`Reference ${i} name`} className="field" />
                 <input name={`reference${i}Phone`} placeholder="Phone" className="field" />
-                <input name={`reference${i}Relation`} placeholder="Relation" className="field" />
+                <RelationField name={`reference${i}Relation`} />
                 <input name={`reference${i}Address`} placeholder="Address" className="field" />
               </div>
             ))}

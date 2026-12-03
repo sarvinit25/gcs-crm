@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, PayoutStatus, Prisma, Role } from "@prisma/client";
@@ -143,7 +144,7 @@ export class CommissionsService {
       }
       if (dto.extras?.length) {
         await tx.commissionExtra.createMany({
-          data: dto.extras.map((extra) => ({ commissionId: created.id, ...extra })),
+          data: dto.extras.map((extra) => ({ commissionId: created.id, ...extra, sourceOther: otherNote(extra.source, extra.sourceOther) })),
         });
       }
 
@@ -296,7 +297,7 @@ export class CommissionsService {
 
   async addExtra(id: string, dto: CommissionExtraInputDto, user: AuthUser, ip?: string) {
     const commission = await this.loadForLifecycle(id, user);
-    const extra = await this.prisma.commissionExtra.create({ data: { commissionId: id, ...dto } });
+    const extra = await this.prisma.commissionExtra.create({ data: { commissionId: id, ...dto, sourceOther: otherNote(dto.source, dto.sourceOther) } });
 
     await this.audit.recordUpdate({
       actor: user,

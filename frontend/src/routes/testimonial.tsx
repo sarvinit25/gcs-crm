@@ -1,3 +1,5 @@
+import { choiceOf } from "../lib/other";
+import { OtherInput } from "../components/other-input";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Lock, Trash2, Upload } from "lucide-react";
 import clsx from "clsx";
@@ -137,10 +139,11 @@ export function TestimonialPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="City"><input className="field" value={v.city} maxLength={80} list="t-cities" autoComplete="address-level2" onChange={(e) => set("city", e.target.value)} /></Field>
           <Field label="Loan you took with us">
-            <select className="field" value={v.product} onChange={(e) => set("product", e.target.value)}>
+            <select className="field" value={choiceOf(v.product)} onChange={(e) => set("product", e.target.value)}>
               <option value="">Select…</option>
               {LOANS.map((l) => <option key={l}>{l}</option>)}
             </select>
+            <OtherInput value={v.product} onChange={(next) => set("product", next)} label="Loan you took with us" />
           </Field>
         </div>
         <datalist id="t-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>

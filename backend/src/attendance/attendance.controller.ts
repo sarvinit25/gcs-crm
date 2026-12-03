@@ -1,14 +1,19 @@
-import { Body, Controller, Get, Ip, Param, Patch, Post, Put, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { AttendanceService } from "./attendance.service";
+import { LeaveService } from "./leave.service";
+import { PayrollService } from "./payroll.service";
 import {
   BulkMarkDto,
   BulkPresentDto,
+  DecideLeaveDto,
+  LeaveRequestDto,
   MarkAttendanceDto,
   MonthQuery,
   PayrollStatusDto,
-  UpsertPayrollDto,
+  SalaryDto,
+  SavePayrollDto,
 } from "./dto/attendance.dto";
 
 /** Any signed-in staff member can punch their own attendance. */
@@ -61,25 +66,84 @@ export class AttendanceController {
 @Controller("payroll")
 @Roles(Role.ADMIN)
 export class PayrollController {
-  constructor(private attendance: AttendanceService) {}
+  constructor(private payroll: PayrollService) {}
 
   @Get()
   month(@Query() query: MonthQuery) {
-    return this.attendance.payrollMonth(query);
+    return this.payroll.month(query);
   }
 
   @Put()
-  upsert(@Body() dto: UpsertPayrollDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.attendance.upsertPayroll(dto, user, ip);
+  save(@Body() dto: SavePayrollDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.save(dto, user, ip);
+  }
+
+  @Put("salary")
+  salary(@Body() dto: SalaryDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.setSalary(dto.userId, dto.monthlySalary ?? null, user, ip);
+  }
+
+  @Post("generate")
+  generate(@Body() dto: MonthQuery, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.generate(dto, user, ip);
   }
 
   @Patch(":id/status")
-  setStatus(
-    @Param("id") id: string,
-    @Body() dto: PayrollStatusDto,
-    @CurrentUser() user: AuthUser,
-    @Ip() ip: string,
-  ) {
-    return this.attendance.setPayrollStatus(id, dto, user, ip);
+  setStatus(@Param("id") id: string, @Body() dto: PayrollStatusDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.payroll.setStatus(id, dto, user, ip);
+  }
+}
+
+/** Anyone signed in can read their own paid payslips. */
+@Controller("payroll/mine")
+export class MyPayslipController {
+  constructor(private payroll: PayrollService) {}
+
+  @Get()
+  mine(@CurrentUser() user: AuthUser) {
+    return this.payroll.mine(user);
+  }
+}
+
+/** Any signed-in staff member can ask for leave and see their own requests. */
+@Controller("attendance/leave")
+export class MyLeaveController {
+  constructor(private leave: LeaveService) {}
+
+  @Get("mine")
+  mine(@CurrentUser() user: AuthUser) {
+    return this.leave.mine(user);
+  }
+
+  @Post()
+  request(@Body() dto: LeaveRequestDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leave.request(user, dto, ip);
+  }
+
+  @Delete(":id")
+  cancel(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.leave.cancel(user, id);
+  }
+}
+
+/** The Super Admin decides on the requests. */
+@Controller("attendance/leave-requests")
+@Roles(Role.ADMIN)
+export class LeaveDecisionController {
+  constructor(private leave: LeaveService) {}
+
+  @Get()
+  queue() {
+    return this.leave.queue();
+  }
+
+  @Get("count")
+  async count() {
+    return { pending: await this.leave.pendingCount() };
+  }
+
+  @Patch(":id")
+  decide(@Param("id") id: string, @Body() dto: DecideLeaveDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leave.decide(user, id, dto.decision, dto.note, ip);
   }
 }

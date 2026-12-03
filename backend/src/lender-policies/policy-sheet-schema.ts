@@ -155,7 +155,7 @@ export const SHEET_SECTIONS: SheetSection[] = [
     id: "special",
     title: "Special policy / USP",
     fields: [
-      f("specialScheme", "Special scheme / offer", "longtext"),
+      f("specialScheme", "Special features and conditions", "longtext"),
       f("usp", "Key product USP", "longtext"),
       f("preferredProfile", "Preferred customer profile", "longtext"),
       f("restrictions", "Major policy restrictions", "longtext"),

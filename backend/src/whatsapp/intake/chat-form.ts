@@ -92,7 +92,7 @@ function rest(): IntakeField[] {
   const joint: When = { key: "coApplicant", values: ["Yes"] };
   return [
     choice("coApplicant", "Will a co-applicant join you?", ["Yes", "No"]),
-    choice("coApplicantRelation", "How is the co-applicant related to you?", ["Spouse", "Parent", "Sibling", "Child", "Business partner", "Other"], joint),
+    choice("coApplicantRelation", "How is the co-applicant related to you?", ["Spouse", "Father", "Mother", "Brother", "Sister", "Son", "Daughter", "Business partner", "Other"], joint),
     choice("coApplicantWork", "Is the co-applicant salaried or self-employed?", ["Salaried", "Self-employed"], joint),
     amount("existingEmi", "Total EMI you pay every month", undefined, true),
     amount("rentalMonthly", "Monthly rent you receive", undefined, true),

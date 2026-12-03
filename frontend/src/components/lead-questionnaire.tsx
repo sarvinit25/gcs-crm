@@ -1,0 +1,305 @@
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, ChevronDown, Loader2, Plus, Save, Trash2, X } from "lucide-react";
+import clsx from "clsx";
+import { api } from "../lib/api";
+import { choiceOf, closestOption, offersOther } from "../lib/other";
+import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
+import {
+  TABLES, autoValue, colsOf, inr, num, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  type ColDef, type LeadSeed, type QData, type TableDef,
+} from "../lib/questionnaire";
+import { OtherInput } from "./other-input";
+
+type Resp = { data: QData; lead: LeadSeed; other?: { label: string; value: string }[] };
+
+/** The customer's own answers the questionnaire has no question for. Same data the questionnaire loads, so no extra request. */
+export function useOtherAnswers(leadId: string) {
+  return useQuery({ queryKey: ["lead-questionnaire", leadId], queryFn: () => api<Resp>(`/leads/${leadId}/questionnaire`), select: (r) => r.other ?? [] });
+}
+const PRODUCTS = SEGMENTS[1]!.qs[0]!.options ?? [];
+
+/** One answer cell, whatever its kind: a dropdown, Yes or No buttons, a month, an amount… */
+function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange: (v: string) => void; auto?: string }) {
+  const hint = q.eg ? `for example ${q.eg}` : "";
+  if (q.type === "auto") return <p className="rounded-md bg-bg-light px-3 py-2 text-[13px] font-semibold text-navy">{auto || "—"}</p>;
+  if (q.type === "yesno") {
+    return (
+      <div className="flex gap-2">
+        {["Yes", "No"].map((o) => (
+          <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(value === o ? "" : o)}
+            className={clsx("min-w-16 rounded-md border px-4 py-1.5 text-[13px] font-semibold transition", value === o ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/50")}>
+            {o}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  if (q.type === "choice") {
+    const shown = offersOther(q.options) ? choiceOf(value) : (closestOption(value, q.options ?? []) ?? value);
+    return (
+      <>
+        <select value={shown} onChange={(e) => onChange(e.target.value)} className="field font-normal">
+          <option value="">Select…</option>
+          {value && !(q.options ?? []).includes(shown) && <option value={value}>{value}</option>}
+          {(q.options ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        {offersOther(q.options) && <OtherInput value={value} onChange={onChange} label={q.label} />}
+      </>
+    );
+  }
+  if (q.type === "multi") {
+    const picked = value.split(",").map((x) => x.trim()).filter(Boolean);
+    return (
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-md border border-line px-3 py-2 font-normal">
+        {(q.options ?? []).map((o) => (
+          <label key={o} className="inline-flex items-center gap-1.5 text-[13px]">
+            <input type="checkbox" checked={picked.some((p) => choiceOf(p) === o)} onChange={(e) => onChange((e.target.checked ? [...picked, o] : picked.filter((p) => choiceOf(p) !== o)).join(", "))} />
+            {o}
+          </label>
+        ))}
+        {offersOther(q.options) && (() => {
+          const typed = picked.find((p) => choiceOf(p) === "Other");
+          return typed ? <OtherInput value={typed} onChange={(next) => onChange(picked.map((p) => (p === typed ? next : p)).join(", "))} label={q.label} /> : null;
+        })()}
+      </div>
+    );
+  }
+  if (q.type === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
+  if (q.label.startsWith("Date")) return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
+  const numeric = q.type === "amount" || q.type === "percent" || q.type === "years" || q.type === "number";
+  return (
+    <>
+      <div className="relative">
+        {q.type === "amount" && <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-muted">₹</span>}
+        <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={numeric ? "decimal" : undefined} maxLength={300} placeholder={hint}
+          className={clsx("field font-normal", q.type === "amount" && "pl-7", q.type === "percent" && "pr-8")} />
+        {q.type === "percent" && <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px] text-muted">%</span>}
+      </div>
+      {q.type === "amount" && num(value) > 0 && <span className="text-[11px] font-normal text-muted">{inr(num(value))}</span>}
+      {q.type === "years" && yearsReadout(value) && <span className="text-[11px] font-normal text-muted">{yearsReadout(value)}</span>}
+    </>
+  );
+}
+
+function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; onChange: (v: string) => void; listId: string }) {
+  if (col.kind === "yesno") {
+    return (
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-20 font-normal" aria-label={col.label}>
+        <option value=""></option><option>Yes</option><option>No</option>
+      </select>
+    );
+  }
+  if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
+  const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
+  return (
+    <>
+      <input value={value} onChange={(e) => onChange(e.target.value)} inputMode={numeric ? "decimal" : undefined} list={col.kind === "choice" ? listId : undefined} maxLength={200}
+        aria-label={col.label} className={clsx("field font-normal", numeric ? "min-w-28" : "min-w-36")} />
+      {col.kind === "choice" && <datalist id={listId}>{(col.options ?? []).map((o) => <option key={o} value={o} />)}</datalist>}
+    </>
+  );
+}
+
+/** A table of repeat items (loans, co-applicants…): rows and columns can both be added. */
+function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: (d: QData) => void }) {
+  const [newCol, setNewCol] = useState("");
+  const cols = colsOf(t, data);
+  const rows = rowsOf(t, data);
+  const store = (nextRows: Record<string, string>[], nextCols = data.tables[t.id]?.cols ?? []) => setData({ ...data, tables: { ...data.tables, [t.id]: { cols: nextCols, rows: nextRows } } });
+  const setCell = (i: number, key: string, v: string) => store(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
+  const addCol = () => {
+    const label = newCol.replace(/\s+/g, " ").trim();
+    if (label.length < 2) return;
+    store(rows, [...(data.tables[t.id]?.cols ?? []), { key: `c_${Date.now().toString(36)}`, label: label.slice(0, 50) }]);
+    setNewCol("");
+  };
+  const hasTotals = Boolean(t.totals?.length);
+  return (
+    <div className="mt-3 space-y-2">
+      <h4 className="text-[12px] font-bold text-navy">{t.title}</h4>
+      <div className="overflow-x-auto rounded-md border border-line">
+        <table className="w-full text-[12px]">
+          <thead className="bg-bg-light text-left text-muted">
+            <tr>
+              <th className="px-2 py-2 font-semibold">{t.id === "itr" ? "Year" : "No."}</th>
+              {cols.map((c) => (
+                <th key={c.key} className="min-w-32 px-2 py-2 align-bottom font-semibold">
+                  <span className="flex items-start justify-between gap-1">
+                    {c.label}
+                    {c.key.startsWith("c_") && (
+                      <button type="button" aria-label={`Remove column ${c.label}`} title="Remove this column" className="text-muted hover:text-red-700"
+                        onClick={() => store(rows.map(({ [c.key]: _gone, ...r }) => r), (data.tables[t.id]?.cols ?? []).filter((x) => x.key !== c.key))}>
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </span>
+                </th>
+              ))}
+              {t.id === "itr" && <><th className="px-2 py-2 font-semibold">Net profit % (auto)</th><th className="px-2 py-2 font-semibold">Turnover growth % (auto)</th></>}
+              {t.id === "loans" && <th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th>}
+              <th className="w-8" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-t border-line/70 align-top">
+                <td className="px-2 py-1.5 text-muted">{t.rowName(i)}</td>
+                {cols.map((c) => (
+                  <td key={c.key} className="px-1 py-1"><Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /></td>
+                ))}
+                {t.id === "itr" && (
+                  <>
+                    <td className="px-2 py-1.5 text-muted">{pct(num(r.np), num(r.to))}</td>
+                    <td className="px-2 py-1.5 text-muted">{i < rows.length - 1 && num(rows[i + 1]!.to) > 0 && num(r.to) > 0 ? `${((num(r.to) / num(rows[i + 1]!.to) - 1) * 100).toFixed(1)}%` : ""}</td>
+                  </>
+                )}
+                {t.id === "loans" && <td className="px-2 py-1.5 text-muted">{yearsReadout(r.rem)}</td>}
+                <td className="px-1 py-1">
+                  {rows.length > 1 && (
+                    <button type="button" aria-label="Remove this row" title="Remove this row" className="text-muted hover:text-red-700" onClick={() => store(rows.filter((_, j) => j !== i))}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {hasTotals && (
+              <tr className="border-t border-line bg-bg-light font-semibold text-navy">
+                <td className="px-2 py-1.5">Total</td>
+                {cols.map((c) => <td key={c.key} className="px-2 py-1.5">{t.totals!.some((x) => x.col === c.key) ? inr(totalOf(t, data, c.key)) : ""}</td>)}
+                {t.id === "loans" && <td />}
+                <td />
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn-ghost" onClick={() => store([...rows, {}])}><Plus className="h-4 w-4" /> Add a row</button>
+        <input className="field w-52" placeholder="New column name" aria-label="New column name" maxLength={50} value={newCol} onChange={(e) => setNewCol(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCol(); } }} />
+        <button type="button" className="btn-ghost" disabled={newCol.trim().length < 2} onClick={addCol}><Plus className="h-4 w-4" /> Add a column</button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What the customer tells you on a call, laid out like the GCS customer questionnaire: 13 segments in order, each opening on its own,
+ * the right sub-segment appearing from the answers, and tables (ITR, co-applicants, properties, rent, loans) that take more rows and columns.
+ */
+export function LeadQuestionnaire({ leadId }: { leadId: string }) {
+  const queryClient = useQueryClient();
+  const q = useQuery({ queryKey: ["lead-questionnaire", leadId], queryFn: () => api<Resp>(`/leads/${leadId}/questionnaire`) });
+  const [data, setDataState] = useState<QData>({ v: {}, tables: {} });
+  const [dirty, setDirty] = useState(false);
+  const [open, setOpen] = useState<number | null>(1);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const refs = useRef<Record<number, HTMLElement | null>>({});
+
+  useEffect(() => {
+    if (q.data && !dirty) setDataState(q.data.data);
+  }, [q.data, dirty]);
+
+  const save = useMutation({
+    mutationFn: () => api<{ data: QData }>(`/leads/${leadId}/questionnaire`, { method: "PUT", body: JSON.stringify({ data }) }),
+    onSuccess: (r) => {
+      queryClient.setQueryData<Resp>(["lead-questionnaire", leadId], (old) => (old ? { ...old, data: r.data } : old));
+      setDirty(false);
+    },
+  });
+
+  const seed = useMemo(() => seedFor(q.data?.lead, PRODUCTS), [q.data]);
+  const values = { ...seed, ...data.v };
+  const segments = SEGMENTS.filter((s) => segmentApplies(s, values));
+  const setData = (d: QData) => { setDataState(d); setDirty(true); };
+  const setValue = (no: string, v: string) => setData({ ...data, v: { ...data.v, [no]: v } });
+
+  if (!q.data) return null;
+
+  const totals = segments.map((s) => progress(s, data, seed));
+  const done = totals.reduce((a, t) => a + t.done, 0);
+  const all = totals.reduce((a, t) => a + t.total, 0);
+
+  const goNext = (no: number) => {
+    const next = segments.find((s) => s.no > no);
+    if (dirty) save.mutate();
+    setOpen(next ? next.no : null);
+    if (next) setTimeout(() => refs.current[next.no]?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  const renderQuestions = (seg: SegDef, qs: QDef[]) =>
+    qs.filter((x) => x.type !== "table" && questionShows(x, values)).map((x) => (
+      <label key={x.no} className="grid content-start gap-1 text-[12px] font-semibold text-navy">
+        <span><span className="mr-1.5 font-normal text-muted">{x.no}</span>{x.label}</span>
+        <Answer q={x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />
+      </label>
+    ));
+
+  return (
+    <section className="card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onClick={() => setPanelOpen((o) => !o)} className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left" aria-expanded={panelOpen}>
+          <span>
+            <span className="block text-sm font-bold text-navy">Customer questionnaire</span>
+            <span className="block text-[12px] text-muted">{done} of {all} answered. What the customer already told us on the website or WhatsApp is filled in. Open a segment, fill it while you talk, then go to the next.</span>
+          </span>
+          <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", panelOpen && "rotate-180")} />
+        </button>
+        <button type="button" className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
+          {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {dirty ? "Save answers" : "Saved"}
+        </button>
+      </div>
+      {save.isError && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
+
+      {panelOpen && (
+        <div className="mt-4 space-y-2">
+          {segments.map((seg, idx) => {
+            const p = totals[idx]!;
+            const isOpen = open === seg.no;
+            const complete = p.total > 0 && p.done === p.total;
+            const tables = TABLES.filter((t) => t.segment === seg.no && tableShows(t, values));
+            const subsShown = seg.subs.filter((s) => subApplies(s.id, values));
+            return (
+              <div key={seg.no} ref={(el) => { refs.current[seg.no] = el; }} className={clsx("scroll-mt-20 rounded-lg border", isOpen ? "border-navy/40" : "border-line")}>
+                <button type="button" onClick={() => setOpen(isOpen ? null : seg.no)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                  <span className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold", complete ? "bg-green-100 text-green-700" : "bg-bg-light text-navy")}>
+                    {complete ? <Check className="h-3.5 w-3.5" /> : seg.no}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[13px] font-bold text-navy">{seg.title}</span>
+                  <span className="text-[12px] text-muted">{p.done} of {p.total}</span>
+                  <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", isOpen && "rotate-180")} />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-line px-4 py-4">
+                    {seg.no === 4 && !values["1.5"] && <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-[12px] text-amber-800">Choose what the customer does (question 1.5) and the right questions show here.</p>}
+                    {seg.no === 3 && !values["3.1"] && null}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {renderQuestions(seg, seg.qs.filter((x) => !x.sub))}
+                      {subsShown.map((s) => (
+                        <Fragment key={s.id}>
+                          <h3 className="border-b border-line pb-1 text-[11px] font-bold tracking-wide text-muted uppercase sm:col-span-2 [&:not(:first-child)]:mt-2">{s.id}. {s.title}</h3>
+                          {renderQuestions(seg, seg.qs.filter((x) => x.sub === s.id))}
+                        </Fragment>
+                      ))}
+                    </div>
+                    {seg.qs.some((x) => x.type === "table") && questionShows(seg.qs.find((x) => x.type === "table")!, values) && (
+                      <TableEditor t={TABLES.find((t) => t.id === "itr")!} data={data} setData={setData} />
+                    )}
+                    {tables.filter((t) => t.gate).map((t) => <TableEditor key={t.id} t={t} data={data} setData={setData} />)}
+                    <div className="mt-4 flex justify-end">
+                      <button type="button" className="btn-primary" onClick={() => goNext(seg.no)}>
+                        {segments.some((s) => s.no > seg.no) ? "Save and go to the next segment" : "Save and finish"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,6 @@
+ALTER TABLE "User" ADD COLUMN "monthlySalary" DECIMAL(12,2);
+ALTER TABLE "PayrollRecord"
+  ADD COLUMN "lossOfPay" DECIMAL(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN "payableDays" DECIMAL(5,1),
+  ADD COLUMN "unpaidDays" DECIMAL(5,1),
+  ADD COLUMN "note" TEXT;

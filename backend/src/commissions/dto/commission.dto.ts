@@ -26,6 +26,7 @@ export class CommissionSplitInputDto {
 
 export class CommissionExtraInputDto {
   @IsEnum(ExtraCommissionSource) source: ExtraCommissionSource;
+  @IsOptional() @IsString() @Length(0, 120) sourceOther?: string;
   @IsNumber() @Min(0.01) amount: number;
   @IsOptional() @IsString() @Length(0, 200) note?: string;
 }

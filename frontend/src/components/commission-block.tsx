@@ -1,3 +1,5 @@
+import { SelectWithOther } from "./select-with-other";
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -24,7 +26,7 @@ type SplitRow = {
   value: string;
   stakeholderRole: string;
 };
-type ExtraRow = { source: ExtraCommissionSource; amount: string; note: string };
+type ExtraRow = { source: ExtraCommissionSource; amount: string; note: string; sourceOther?: string };
 
 export const STATUS_STYLE: Record<PayoutStatus, string> = {
   PENDING: "bg-slate-100 text-slate-600",
@@ -220,7 +222,7 @@ export function CommissionBlock({
                 <li key={e.id} className="flex items-center justify-between gap-2 text-[12px]">
                   <span className="text-muted">
                     <span className="mr-1 rounded bg-navy/5 px-1.5 py-0.5 text-[10px] font-bold text-navy">
-                      {EXTRA_SOURCE_LABEL[e.source]}
+                      {withNote(EXTRA_SOURCE_LABEL[e.source], e.sourceOther)}
                     </span>
                     {formatAmount(e.amount)}
                     {e.note && ` · ${e.note}`}
@@ -360,19 +362,20 @@ export function CommissionBlock({
                 method: "POST",
                 body: {
                   source: f.get("source"),
+                  sourceOther: (f.get("sourceOther") as string) || undefined,
                   amount: Number(f.get("amount")),
                   note: (f.get("note") as string) || undefined,
                 },
               })
             }
           >
-            <select name="source" defaultValue="SUBVENTION" className="field">
+            <SelectWithOther otherName="sourceOther" name="source" defaultValue="SUBVENTION" className="field">
               {EXTRA_SOURCES.map((s) => (
                 <option key={s} value={s}>
                   {EXTRA_SOURCE_LABEL[s]}
                 </option>
               ))}
-            </select>
+            </SelectWithOther>
             <input name="amount" type="number" step="0.01" min={0.01} required placeholder="Amount" className="field" />
             <input name="note" placeholder="Note (optional)" className="field" />
           </LifecycleModal>
@@ -416,7 +419,7 @@ export function CommissionBlock({
                   })),
                 extras: extras
                   .filter((x) => Number(x.amount) > 0)
-                  .map((x) => ({ source: x.source, amount: Number(x.amount), note: x.note || undefined })),
+                  .map((x) => ({ source: x.source, sourceOther: x.source === "OTHER" ? x.sourceOther?.trim() || undefined : undefined, amount: Number(x.amount), note: x.note || undefined })),
               });
             }}
             className="space-y-3"
@@ -500,11 +503,13 @@ export function CommissionBlock({
                   />
                   <button
                     type="button"
+                    aria-label="Remove this source"
                     onClick={() => setExtras((xs) => xs.filter((_, idx) => idx !== i))}
                     className="rounded p-1 text-muted hover:bg-red-50 hover:text-red-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
+                  {x.source === "OTHER" && <input value={x.sourceOther ?? ""} maxLength={120} aria-label="Please specify the source" placeholder="Please specify the source" className="field col-span-3 text-[12px]" onChange={(e) => setExtras((xs) => xs.map((r, idx) => (idx === i ? { ...r, sourceOther: e.target.value } : r)))} />}
                 </div>
               ))}
               <button

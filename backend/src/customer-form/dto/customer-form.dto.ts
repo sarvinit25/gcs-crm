@@ -43,6 +43,8 @@ export class SaveFormDto {
   @IsOptional() @Matches(/^\d{6}$/, { message: "Pincode must be 6 digits" }) pincode?: string | null;
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType | null;
   @IsOptional() @IsEnum(ApplicantConstitution) constitution?: ApplicantConstitution | null;
+  @IsOptional() @IsString() @Length(0, 120) employmentOther?: string | null;
+  @IsOptional() @IsString() @Length(0, 120) constitutionOther?: string | null;
   @IsOptional() @IsBoolean() isNRI?: boolean | null;
   @IsOptional() @IsString() @Length(0, 160) employerName?: string | null;
   @IsOptional() @IsNumber() @Min(0) @Max(1e10) monthlyIncome?: number | null;

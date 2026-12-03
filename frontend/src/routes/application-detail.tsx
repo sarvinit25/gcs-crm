@@ -1,3 +1,6 @@
+import { RelationField } from "../components/relation-field";
+import { SelectWithOther } from "../components/select-with-other";
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -301,13 +304,15 @@ export function ApplicationDetailPage() {
                       cibilScore: f.get("cibilScore") ? Number(f.get("cibilScore")) : undefined,
                       employmentType: f.get("employmentType") || undefined,
                       constitution: f.get("constitution") || undefined,
+                      employmentOther: f.get("employmentOther") || undefined,
+                      constitutionOther: f.get("constitutionOther") || undefined,
                       isNRI: f.get("isNRI") === "on",
                     });
                   }}
                   className="mb-4 grid gap-2 rounded-lg bg-bg-light p-3 sm:grid-cols-3"
                 >
                   <input name="name" required placeholder="Full name" className="field" />
-                  <input name="relation" placeholder="Relation" className="field" />
+                  <RelationField name="relation" />
                   <input name="phone" placeholder="10-digit phone" className="field" />
                   <input name="pan" placeholder="PAN" className="field uppercase" />
                   <input
@@ -317,22 +322,22 @@ export function ApplicationDetailPage() {
                     className="field"
                   />
                   <input name="cibilScore" type="number" placeholder="CIBIL" className="field" />
-                  <select name="employmentType" defaultValue="" className="field">
+                  <SelectWithOther otherName="employmentOther" name="employmentType" defaultValue="" className="field">
                     <option value="">Employment type</option>
                     {EMPLOYMENT_TYPES.map((t) => (
                       <option key={t} value={t}>
                         {EMPLOYMENT_TYPE_LABEL[t]}
                       </option>
                     ))}
-                  </select>
-                  <select name="constitution" defaultValue="" className="field">
+                  </SelectWithOther>
+                  <SelectWithOther otherName="constitutionOther" name="constitution" defaultValue="" className="field">
                     <option value="">Business constitution (if self-employed)</option>
                     {CONSTITUTIONS.map((c) => (
                       <option key={c} value={c}>
                         {CONSTITUTION_LABEL[c]}
                       </option>
                     ))}
-                  </select>
+                  </SelectWithOther>
                   <label className="flex items-center gap-2 text-[13px] text-muted">
                     <input name="isNRI" type="checkbox" className="h-4 w-4" />
                     NRI
@@ -396,8 +401,8 @@ export function ApplicationDetailPage() {
                         ["PAN", a!.pan],
                         ["Aadhaar (last 4)", a!.aadhaarLast4],
                         ["Address", [a!.address, a!.city, a!.pincode].filter(Boolean).join(", ")],
-                        ["Work", a!.employmentType ? EMPLOYMENT_TYPE_LABEL[a!.employmentType] : null],
-                        ["Employer / business", a!.employerName],
+                        ["Work", a!.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[a!.employmentType], a!.employmentOther) : null],
+                        ["Employer or business", a!.employerName],
                         ["Monthly income", a!.monthlyIncome ? formatAmount(a!.monthlyIncome) : null],
                       ] as [string, string | null | undefined][]).map(([k, v]) => (
                         <div key={k} className="flex gap-2">
@@ -412,8 +417,8 @@ export function ApplicationDetailPage() {
                         {a!.cibilScore ? "CIBIL details" : "Check CIBIL"}
                       </Link>
                       {a!.employerName && <span>{a!.employerName}</span>}
-                      {a!.employmentType && <span>{EMPLOYMENT_TYPE_LABEL[a!.employmentType]}</span>}
-                      {a!.constitution && <span>{CONSTITUTION_LABEL[a!.constitution]}</span>}
+                      {a!.employmentType && <span>{withNote(EMPLOYMENT_TYPE_LABEL[a!.employmentType], a!.employmentOther)}</span>}
+                      {a!.constitution && <span>{withNote(CONSTITUTION_LABEL[a!.constitution], a!.constitutionOther)}</span>}
                       {a!.isNRI && <span className="font-semibold text-gold-dark">NRI</span>}
                     </div>
 
@@ -426,12 +431,14 @@ export function ApplicationDetailPage() {
                             id: a!.id,
                             employmentType: f.get("employmentType") || undefined,
                             constitution: f.get("constitution") || undefined,
+                            employmentOther: f.get("employmentOther") || undefined,
+                            constitutionOther: f.get("constitutionOther") || undefined,
                             isNRI: f.get("isNRI") === "on",
                           });
                         }}
                         className="mt-3 grid gap-2 rounded-lg bg-bg-light p-3 sm:grid-cols-3"
                       >
-                        <select
+                        <SelectWithOther otherName="employmentOther" otherDefault={a!.employmentOther}
                           name="employmentType"
                           defaultValue={a!.employmentType ?? ""}
                           className="field"
@@ -442,8 +449,8 @@ export function ApplicationDetailPage() {
                               {EMPLOYMENT_TYPE_LABEL[t]}
                             </option>
                           ))}
-                        </select>
-                        <select
+                        </SelectWithOther>
+                        <SelectWithOther otherName="constitutionOther" otherDefault={a!.constitutionOther}
                           name="constitution"
                           defaultValue={a!.constitution ?? ""}
                           className="field"
@@ -454,7 +461,7 @@ export function ApplicationDetailPage() {
                               {CONSTITUTION_LABEL[c]}
                             </option>
                           ))}
-                        </select>
+                        </SelectWithOther>
                         <label className="flex items-center gap-2 text-[13px] text-muted">
                           <input
                             name="isNRI"
@@ -530,7 +537,7 @@ export function ApplicationDetailPage() {
                 >
                   <input name="name" required placeholder="Name" className="field" />
                   <input name="phone" required placeholder="10-digit phone" className="field" />
-                  <input name="relation" placeholder="Relation" className="field" />
+                  <RelationField name="relation" />
                   <button type="submit" disabled={addReference.isPending} className="btn-primary">
                     {addReference.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

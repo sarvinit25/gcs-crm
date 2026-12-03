@@ -9,11 +9,12 @@ import { PageHeader } from "../components/app-shell";
 import { Modal } from "../components/modal";
 import { OfferOriginal } from "../components/offer-original";
 import { ask } from "../components/confirm";
+import { ProgramTables, type ProgramTable } from "../components/program-tables";
 
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 type Contact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
 type Terms = {
-  scheme: string | null; productSlug: string | null;
+  scheme: string | null; productSlug: string | null; productLine?: string | null; mergeInto?: string | null; tables?: ProgramTable[];
   minAmount: number | null; maxAmount: number | null; minRate: number | null; maxRate: number | null;
   minTenureMonths: number | null; maxTenureMonths: number | null; rateType: "FLOATING" | "FIXED" | null;
   processingFee: string | null; employmentTypes: string[]; gstRequired: boolean | null; minCreditScore: number | null;
@@ -27,11 +28,14 @@ type Extraction = { kind: Kind; summary: string; lenderName: string | null; lend
 type Row = { id: string; source: string; fileName: string | null; kind: Kind; summary: string | null; status: string; createdAt: string; createdByName: string | null; lenderName: string | null; offerCount: number };
 type Detail = Row & {
   extracted: Extraction; hasFile: boolean; rawText: string | null; mimeType: string | null; lenderMatch: { id: string; name: string } | null;
-  preview: { productSlug: string; productName: string; exists: boolean; schemes: number; changes: string[]; programs?: { name: string }[]; conditions?: Record<string, unknown> }[]; skipped: number; sheetFound?: string[]; sheetPreview?: Record<string, string | number | string[] | null>;
+  preview: { productSlug: string; productName: string; exists: boolean; schemes: number; changes: string[]; programs?: { name: string }[]; conditions?: Record<string, unknown>; conflicts?: Conflict[] }[]; skipped: number; sheetFound?: string[]; sheetPreview?: Record<string, string | number | string[] | null>;
+  heldPrograms?: Record<string, string[]>; similar?: { id: string; name: string }[];
   lenders: { id: string; name: string }[]; products: { slug: string; name: string }[];
   appliedSummary: Applied | null; duplicate?: boolean;
 };
+type Conflict = { key: string; program: string; field: string; label: string; held: string; flyer: string };
 type Applied = {
+  kept?: { product: string; program: string; label: string; held: string; flyer: string }[];
   lender: { name: string; isNew: boolean }; created: string[]; updated: string[]; unchanged: string[];
   changes: { product: string; items: string[] }[]; contactsAdded: number; contactsUpdated: number; lenderFilled: string[]; skippedProducts: number;
   sheetFilled?: string[]; sheetDiffers?: { label: string; held: string; flyer: string }[];
@@ -49,6 +53,13 @@ const BLANK_TERMS: Terms = {
 };
 const FIELD = "field font-normal";
 const LABEL = "grid gap-1 text-[12px] font-semibold text-navy";
+
+/** Rupee figures read better in lakh and crore. */
+const readable = (field: string, v: string) => {
+  const n = Number(v);
+  if (!/Amount$/.test(field) || !Number.isFinite(n)) return v;
+  return n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${+(n / 1e5).toFixed(2)} L` : `₹${n.toLocaleString("en-IN")}`;
+};
 
 const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v));
 const csv = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
@@ -89,7 +100,7 @@ function ProofList({ t }: { t: Terms }) {
   );
 }
 
-function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: Detail["products"]; onChange: (t: Terms) => void; onRemove: () => void }) {
+function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; products: Detail["products"]; held: string[]; onChange: (t: Terms) => void; onRemove: () => void }) {
   const set = <K extends keyof Terms>(k: K, v: Terms[K]) => onChange({ ...t, [k]: v });
   return (
     <div className="rounded-lg border border-line p-3">
@@ -100,7 +111,8 @@ function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: 
       <div className="grid gap-2.5 sm:grid-cols-3">
         <ProofList t={t} />
         <label className={LABEL}>Name on the flyer<input className={FIELD} value={t.scheme ?? ""} onChange={(e) => set("scheme", e.target.value || null)} /></label>
-        <label className={clsx(LABEL, "sm:col-span-2")}>Our loan type
+        <label className={LABEL}>Product version on the page<input className={FIELD} placeholder="For example HL Prime" maxLength={40} value={t.productLine ?? ""} onChange={(e) => set("productLine", e.target.value || null)} /></label>
+        <label className={LABEL}>Our loan type
           <select className={FIELD} value={t.productSlug ?? ""} onChange={(e) => set("productSlug", e.target.value || null)}>
             <option value="">Not one of ours (will be skipped)</option>
             {products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
@@ -132,6 +144,15 @@ function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: 
         </label>
         <label className={LABEL}>Charges<input className={FIELD} value={t.charges ?? ""} onChange={(e) => set("charges", e.target.value || null)} /></label>
         <label className={LABEL}>Turnaround<input className={FIELD} value={t.turnaround ?? ""} onChange={(e) => set("turnaround", e.target.value || null)} /></label>
+        {held.length > 0 && (
+          <label className={clsx(LABEL, "sm:col-span-3")}>Add to which program
+            <select className={FIELD} value={t.mergeInto ?? ""} onChange={(e) => set("mergeInto", e.target.value || null)}>
+              <option value="">Match by name (a new one is added only if none matches)</option>
+              {held.map((n) => <option key={n} value={n}>Update: {n}</option>)}
+            </select>
+          </label>
+        )}
+        {(t.tables?.length ?? 0) > 0 && <div className="sm:col-span-3"><ProgramTables value={t.tables!} onChange={(v) => set("tables", v)} /></div>}
         <label className={clsx(LABEL, "sm:col-span-3")}>Documents asked for<input className={FIELD} placeholder="Separate with commas" value={t.documents.join(", ")} onChange={(e) => set("documents", csv(e.target.value))} /></label>
         <label className={clsx(LABEL, "sm:col-span-3")}>Notes<textarea className={clsx(FIELD, "min-h-[56px] resize-none")} value={t.notes ?? ""} onChange={(e) => set("notes", e.target.value || null)} /></label>
       </div>
@@ -141,10 +162,18 @@ function TermsEditor({ t, products, onChange, onRemove }: { t: Terms; products: 
 
 export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const q = useQuery({ queryKey: ["lender-offer", id], queryFn: () => api<Detail>(`/lender-offers/${id}`) });
   const [draft, setDraft] = useState<Extraction | null>(null);
   const [lenderId, setLenderId] = useState<string | null>(null); // null = follow the suggested match / new name
+  // The comparison is made against whichever lender is chosen.
+  const q = useQuery({
+    queryKey: ["lender-offer", id, lenderId],
+    queryFn: () => api<Detail>(`/lender-offers/${id}${lenderId === null ? "" : `?lenderId=${encodeURIComponent(lenderId || "new")}`}`),
+    placeholderData: (previous) => previous,
+  });
+  const [differentLender, setDifferentLender] = useState(false);
   const [done, setDone] = useState<Applied | null>(null);
+  // Held figures the person chose to replace with the flyer's; everything else held stays.
+  const [replace, setReplace] = useState<Set<string>>(new Set());
 
   const data = q.data;
   // A reading that was added already (by you earlier, or automatically on upload) shows what it changed.
@@ -157,12 +186,12 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
 
   const save = useMutation({
     mutationFn: () => api<Detail>(`/lender-offers/${id}`, { method: "PATCH", body: JSON.stringify(draft) }),
-    onSuccess: (d) => { queryClient.setQueryData(["lender-offer", id], d); setDraft(null); refresh(); },
+    onSuccess: () => { setDraft(null); refresh(); },
   });
   const apply = useMutation({
     mutationFn: async () => {
       if (draft) await api(`/lender-offers/${id}`, { method: "PATCH", body: JSON.stringify(draft) });
-      return api<Applied>(`/lender-offers/${id}/apply`, { method: "POST", body: JSON.stringify(matchId ? { lenderId: matchId } : { newLenderName: x?.lenderName ?? "" }) });
+      return api<Applied>(`/lender-offers/${id}/apply`, { method: "POST", body: JSON.stringify({ ...(matchId ? { lenderId: matchId } : { newLenderName: x?.lenderName ?? "" }), replace: [...replace], ...(differentLender && { confirmNew: true }) }) });
     },
     onSuccess: (r) => { setDone(r); setDraft(null); refresh(); void queryClient.invalidateQueries({ queryKey: ["lender-policies"] }); },
   });
@@ -193,6 +222,7 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
               <ul className="mt-1 list-disc pl-5 text-muted">{c.items.map((i) => <li key={i}>{i}</li>)}</ul>
             </div>
           ))}
+          {(result.kept?.length ?? 0) > 0 && <p className="text-amber-800">Kept as it was, although the flyer differs: {result.kept!.map((k) => `${k.program}, ${k.label}`).join("; ")}.</p>}
           {result.unchanged.length > 0 && <p className="text-muted">Nothing new for <strong>{result.unchanged.join(", ")}</strong>: the lender already had all of this.</p>}
           {(result.contactsAdded > 0 || result.contactsUpdated > 0) && (
             <p>
@@ -242,10 +272,17 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
                 <label className={LABEL}>Name on the flyer<input className={FIELD} disabled={!editable} value={x.lenderName ?? ""} placeholder="Lender's name" onChange={(e) => touch({ lenderName: e.target.value || null })} /></label>
               </div>
               {!matchId && <p className="-mt-2 text-[12px] text-muted">A new lender is created for our own use only. It will not appear on the website.</p>}
+              {editable && !matchId && (data.similar?.length ?? 0) > 0 && (
+                <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  <p className="font-semibold">This may already be in the CRM:</p>
+                  <div className="mt-1 flex flex-wrap gap-2">{data.similar!.map((l) => <button key={l.id} type="button" className="btn-ghost" onClick={() => setLenderId(l.id)}>Add to {l.name}</button>)}</div>
+                  <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={differentLender} onChange={(e) => setDifferentLender(e.target.checked)} /> It is a different lender: create it</label>
+                </div>
+              )}
 
               <div className="grid gap-3">
                 {x.offers.map((t, i) => (
-                  <TermsEditor key={i} t={t} products={data.products}
+                  <TermsEditor key={i} t={t} products={data.products} held={(t.productSlug && data.heldPrograms?.[t.productSlug]) || []}
                     onChange={(n) => touch({ offers: x.offers.map((o, j) => (j === i ? n : o)) })}
                     onRemove={() => touch({ offers: x.offers.filter((_, j) => j !== i) })} />
                 ))}
@@ -294,6 +331,30 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
               )}
               {(data.sheetFound?.length ?? 0) > 0 ? <p>Policy one-pager details found: <strong>{data.sheetFound!.length}</strong> ({data.sheetFound!.slice(0, 8).join(", ")}{data.sheetFound!.length > 8 ? " and more" : ""}). They fill the lender's one-pager; anything already there is kept.</p> : null}
               {data.skipped > 0 ? <p>{data.skipped} product{data.skipped === 1 ? "" : "s"} without a loan type will be skipped.</p> : null}
+            </div>
+          )}
+          {editable && !draft && matchId === data.lenderMatch?.id && data.preview.some((p) => p.conflicts?.length) && (
+            <div className="rounded-lg border border-amber-300">
+              <p className="border-b border-amber-300 bg-amber-50 px-3 py-2 font-bold text-amber-900">The flyer differs from what is held. Tick the ones to replace with the flyer; the rest stay.</p>
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead><tr><th>Use flyer</th><th>Program</th><th>Detail</th><th>Held now</th><th>On this flyer</th></tr></thead>
+                  <tbody>
+                    {data.preview.flatMap((p) => (p.conflicts ?? []).map((c) => {
+                      const key = `${p.productSlug}|${c.key}`;
+                      return (
+                        <tr key={key}>
+                          <td><input type="checkbox" aria-label={`Use the flyer's ${c.label} for ${c.program}`} checked={replace.has(key)} onChange={() => { const next = new Set(replace); if (!next.delete(key)) next.add(key); setReplace(next); }} /></td>
+                          <td className="wrap font-semibold text-navy">{c.program}</td>
+                          <td>{c.label}</td>
+                          <td className="wrap text-muted">{readable(c.field, c.held)}</td>
+                          <td className="wrap">{readable(c.field, c.flyer)}</td>
+                        </tr>
+                      );
+                    }))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
           {(save.isError || apply.isError || discard.isError) && <p className="rounded-md bg-red-50 px-3 py-2 text-red-700">{((save.error ?? apply.error ?? discard.error) as Error).message}</p>}

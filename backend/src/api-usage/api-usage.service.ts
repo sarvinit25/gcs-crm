@@ -7,7 +7,7 @@ import { classifyCall, estimateUsd, istMonthStart, tokensFrom } from "./usage-tr
 type Period = { calls: number; failed: number; tokensIn: number; tokensOut: number; estUsd: number | null; operations: Record<string, number> };
 
 /**
- * Keeps a count of every request the CRM makes to an outside service (OpenAI, MSG91, Plivo, WhatsApp) by watching
+ * Keeps a count of every request the CRM makes to an outside service (OpenAI, Sarvam, MSG91, Plivo, WhatsApp) by watching
  * the server's web requests in one place, so a new call anywhere is counted without extra code. Nothing about the
  * request or the answer is stored except the service, what it was for, whether it worked, and the tokens used.
  */
@@ -170,7 +170,7 @@ export class ApiUsageService implements OnModuleInit {
     const end = new Date(now.getTime() + 1000);
     const [voiceThis, voiceLast, waThis, waLast] = await Promise.all([voice(thisStart, end), voice(lastStart, thisStart), whatsapp(thisStart, end), whatsapp(lastStart, thisStart)]);
 
-    const names = [...new Set([...thisMonth.keys(), ...lastMonth.keys(), "OpenAI", "Plivo", "WhatsApp (Meta)"])];
+    const names = [...new Set([...thisMonth.keys(), ...lastMonth.keys(), "OpenAI", "Sarvam", "Plivo", "WhatsApp (Meta)"])];
     const empty: Period = { calls: 0, failed: 0, tokensIn: 0, tokensOut: 0, estUsd: null, operations: {} };
     const services = names.map((name) => ({ name, thisMonth: thisMonth.get(name) ?? empty, lastMonth: lastMonth.get(name) ?? empty }));
 

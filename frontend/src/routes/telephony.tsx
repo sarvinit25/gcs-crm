@@ -19,6 +19,8 @@ import {
   type TelephonyStats,
 } from "../lib/telephony";
 import { PageHeader } from "../components/app-shell";
+import { CallModeToggle, type CallMode } from "../components/call-mode-toggle";
+import { OutboundPanel } from "./outbound-calls";
 import { usePeriods } from "../components/period-select";
 import { ChartCard, ColumnChart, DonutChart, HBarChart } from "../components/charts";
 import { PlivoBalanceCard } from "../components/plivo-balance";
@@ -62,7 +64,43 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
+const MODE_KEY = "telecaller-mode";
+const startMode = (): CallMode => {
+  try {
+    const fromLink = new URLSearchParams(window.location.search).get("mode");
+    if (fromLink === "outbound" || fromLink === "inbound") return fromLink;
+    return localStorage.getItem(MODE_KEY) === "outbound" ? "outbound" : "inbound";
+  } catch {
+    return "inbound";
+  }
+};
+
+/** The Telecaller page: calls we receive, or the lists of numbers we send out to be called. */
 export function TelephonyPage() {
+  const [mode, setMode] = useState<CallMode>(startMode);
+  const change = (m: CallMode) => {
+    setMode(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", m);
+      window.history.replaceState(null, "", url);
+    } catch {
+      /* a remembered choice is only a convenience */
+    }
+  };
+  if (mode === "outbound") {
+    return (
+      <>
+        <PageHeader title="Telecaller" subtitle="Outbound: upload a list of numbers and the AI phone agent calls them, talks about our loans and notes what each person needs" actions={<CallModeToggle mode={mode} onChange={change} />} />
+        <OutboundPanel />
+      </>
+    );
+  }
+  return <InboundCalls toggle={<CallModeToggle mode={mode} onChange={change} />} />;
+}
+
+function InboundCalls({ toggle }: { toggle: React.ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [open, setOpen] = useState(false);
   const change = (patch: Partial<Prefs>) => setPrefs((p) => sanitizePrefs({ ...p, ...patch }));
@@ -101,6 +139,7 @@ export function TelephonyPage() {
         subtitle="Calls made and received on the firm's Plivo number"
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            {toggle}
             <select
               value={prefs.range}
               onChange={(e) => change({ range: e.target.value })}

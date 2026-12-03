@@ -16,7 +16,7 @@ Sarvam documents its campaign and instant-outbound messages but not an inbound o
 To get name, city, loan type and amount reliably, add them as **output variables** on the agent in Sarvam so they arrive as `final_agent_variables`.
 
 ## Not done
-No screen in the CRM lists calls yet (read the table for now), no call recording link, and outbound calling from a CRM button.
+No screen in the CRM lists calls yet (read the table for now), no call recording link, and (now done) outbound calling: see [OUTBOUND.md](OUTBOUND.md).
 Customers should be told at the start of the call that it is recorded and handled by an AI assistant.
 
 See [VOICE-ANALYSIS.md](VOICE-ANALYSIS.md) for how a call transcript is checked and read before it is accepted.

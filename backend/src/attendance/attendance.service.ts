@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { AttendanceStatus, AuditAction, PayoutStatus } from "@prisma/client";
+import { AttendanceStatus, AuditAction } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
@@ -8,8 +8,6 @@ import type { AuthUser } from "../auth/auth.decorators";
 import {
   MarkAttendanceDto,
   MonthQuery,
-  PayrollStatusDto,
-  UpsertPayrollDto,
 } from "./dto/attendance.dto";
 
 /** Today's India date (YYYY-MM-DD) and minutes since local midnight. */
@@ -259,97 +257,5 @@ export class AttendanceService {
     }
 
     return { marked: missing.length, skipped: marked.size };
-  }
-
-  // ─── Payroll ──────────────────────────────────────────────
-
-  async payrollMonth(query: MonthQuery) {
-    const [staff, records] = await this.prisma.$transaction([
-      this.prisma.user.findMany({
-        where: { active: true },
-        select: { id: true, name: true, designation: true },
-        orderBy: { name: "asc" },
-      }),
-      this.prisma.payrollRecord.findMany({
-        where: { month: query.month, year: query.year },
-      }),
-    ]);
-
-    const byUser = new Map(records.map((r) => [r.userId, r]));
-    return staff.map((s) => ({ ...s, payroll: byUser.get(s.id) ?? null }));
-  }
-
-  async upsertPayroll(dto: UpsertPayrollDto, actor: AuthUser, ip?: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: dto.userId },
-      select: { id: true, name: true },
-    });
-    if (!user) throw new NotFoundException("Staff member not found");
-
-    const incentives = dto.incentives ?? 0;
-    const deductions = dto.deductions ?? 0;
-    // Computed here, never taken from the client — the arithmetic is the point.
-    const netPay = dto.baseSalary + incentives - deductions;
-
-    if (netPay < 0) {
-      throw new BadRequestException("Deductions exceed salary and incentives");
-    }
-
-    const key = { userId_month_year: { userId: dto.userId, month: dto.month, year: dto.year } };
-    const before = await this.prisma.payrollRecord.findUnique({ where: key });
-
-    const record = await this.prisma.payrollRecord.upsert({
-      where: key,
-      create: {
-        userId: dto.userId,
-        month: dto.month,
-        year: dto.year,
-        baseSalary: dto.baseSalary,
-        incentives,
-        deductions,
-        netPay,
-      },
-      update: { baseSalary: dto.baseSalary, incentives, deductions, netPay },
-    });
-
-    await this.audit.record({
-      actor,
-      action: before ? AuditAction.UPDATE : AuditAction.CREATE,
-      entity: "Payroll",
-      entityId: record.id,
-      entityLabel: `${user.name} · ${dto.month}/${dto.year}`,
-      changes: { netPay: { from: before?.netPay?.toString() ?? null, to: netPay } },
-      ip,
-    });
-
-    return record;
-  }
-
-  async setPayrollStatus(id: string, dto: PayrollStatusDto, actor: AuthUser, ip?: string) {
-    const before = await this.prisma.payrollRecord.findUnique({
-      where: { id },
-      include: { user: { select: { name: true } } },
-    });
-    if (!before) throw new NotFoundException("Payroll record not found");
-
-    const record = await this.prisma.payrollRecord.update({
-      where: { id },
-      data: {
-        status: dto.status,
-        paidAt: dto.status === PayoutStatus.PAID ? (dto.paidAt ?? new Date()) : null,
-      },
-    });
-
-    await this.audit.record({
-      actor,
-      action: AuditAction.UPDATE,
-      entity: "Payroll",
-      entityId: id,
-      entityLabel: `${before.user.name} · ${before.month}/${before.year}`,
-      changes: { status: { from: before.status, to: dto.status } },
-      ip,
-    });
-
-    return record;
   }
 }

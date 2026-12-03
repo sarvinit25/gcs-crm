@@ -15,6 +15,8 @@ export type FormData = {
   pincode?: string | null;
   employmentType?: EmploymentType | null;
   constitution?: ApplicantConstitution | null;
+  employmentOther?: string | null;
+  constitutionOther?: string | null;
   isNRI?: boolean | null;
   employerName?: string | null;
   monthlyIncome?: number | null;
@@ -28,7 +30,7 @@ export type FormData = {
 
 export const FORM_FIELDS = [
   "name", "email", "dateOfBirth", "pan", "aadhaarLast4", "address", "city", "pincode", "employmentType",
-  "constitution", "isNRI", "employerName", "monthlyIncome", "requestedAmount", "tenureMonths", "purpose", "references", "sheet",
+  "constitution", "employmentOther", "constitutionOther", "isNRI", "employerName", "monthlyIncome", "requestedAmount", "tenureMonths", "purpose", "references", "sheet",
 ] as const;
 
 /** Later values win; an explicit null clears a field; fields the patch doesn't mention are kept. */

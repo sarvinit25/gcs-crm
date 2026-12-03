@@ -30,6 +30,7 @@ export class CreateDisbursementDto {
   @IsOptional() @IsNumber() @Min(0) otherDeductions?: number;
 
   @IsOptional() @IsEnum(DisbursalMode) mode?: DisbursalMode;
+  @IsOptional() @IsString() @Length(0, 120) modeOther?: string;
   @IsOptional() @IsString() @Length(0, 120) bankName?: string;
   @IsOptional() @IsString() @Length(0, 40) accountNo?: string;
   @IsOptional() @IsString() @Length(0, 20) ifsc?: string;

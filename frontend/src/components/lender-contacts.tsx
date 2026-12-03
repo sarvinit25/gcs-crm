@@ -414,7 +414,7 @@ export function ContactBrowser({ lenders, lenderId }: { lenders: { id: string; n
   useEffect(() => setPage(1), [q, effectiveLender, segment, kind, state, cityName]);
 
   const cities = useMemo(
-    () => (places.data?.cities ?? []).filter((c) => !state || c.state === state).map((c) => c.city),
+    () => [...new Set((places.data?.cities ?? []).filter((c) => !state || state === "__untagged" || c.state === state).map((c) => c.city))],
     [places.data, state],
   );
   const params = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page) });
@@ -449,18 +449,21 @@ export function ContactBrowser({ lenders, lenderId }: { lenders: { id: string; n
         )}
         <select value={segment} onChange={(e) => setSegment(e.target.value)} className="field w-44" aria-label="Loan type">
           <option value="">All loan types</option>
+          <option value="__untagged">Untagged (no loan type)</option>
           {(segments.data ?? []).map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
         <select value={state} onChange={(e) => { setState(e.target.value); setCityName(""); }} className="field w-40" aria-label="State">
           <option value="">All states</option>
+          <option value="__untagged">Untagged (no state)</option>
           {(places.data?.states ?? []).map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
         <select value={cityName} onChange={(e) => setCityName(e.target.value)} className="field w-40" aria-label="City">
           <option value="">All cities</option>
+          <option value="__untagged">Untagged (no city)</option>
           {cities.map((c) => (
             <option key={c}>{c}</option>
           ))}

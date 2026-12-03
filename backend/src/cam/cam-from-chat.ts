@@ -2,10 +2,11 @@
 // part filled and nobody is asked the same thing twice. Pure and cautious: it never turns a band ("700 to 749") into a
 // figure, never guesses, and a value a person already put in the CAM or on the lead always wins (see withPrefill).
 
+import { labelsFor } from "../common/legacy-labels";
 import { parseMoney } from "../whatsapp/intake/intake.engine";
 import type { CamData } from "./cam-schema";
 
-export type ChatRow = { label: string; value: string };
+export type ChatRow = { key?: string; label: string; value: string };
 
 type Rec = Record<string, unknown>;
 const NOT_GIVEN = /^Not (sure|given)/i;
@@ -36,7 +37,7 @@ export function prefillFromAnswers(rows: ChatRow[]): CamData {
   const by = new Map<string, string>();
   for (const r of rows) {
     const v = (r.value ?? "").trim();
-    if (v && !NOT_GIVEN.test(v)) by.set(r.label.trim().toLowerCase(), v);
+    if (v && !NOT_GIVEN.test(v)) for (const l of r.key ? labelsFor(r.key, r.label) : [r.label]) if (!by.has(l.trim().toLowerCase()) || l === r.label) by.set(l.trim().toLowerCase(), v);
   }
   // Several questions share a wording across forms; the first label found that starts with the text wins.
   const get = (start: string): string | null => {

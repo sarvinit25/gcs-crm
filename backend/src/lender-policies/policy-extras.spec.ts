@@ -27,7 +27,7 @@ describe("programs", () => {
   });
   it("are listed once each and capped", () => {
     expect(cleanPrograms([itr, { ...itr, name: "itr  program" }, { name: "Low LTV" }])).toHaveLength(2);
-    expect(cleanPrograms(Array.from({ length: 30 }, (_, i) => ({ name: `P${i}` })))).toHaveLength(12);
+    expect(cleanPrograms(Array.from({ length: 50 }, (_, i) => ({ name: `P${i}` })))).toHaveLength(40);
   });
   it("merge by adding new ones and filling blanks, never replacing", () => {
     const have = cleanPrograms([{ name: "ITR Program", maxAmount: 8000000 }]);

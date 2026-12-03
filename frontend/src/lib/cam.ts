@@ -1,4 +1,5 @@
 // Types and small helpers shared by the staff CAM screen and the customer's link form.
+import { choiceOf } from "./other";
 
 export type FieldType = "text" | "longtext" | "number" | "money" | "percent" | "date" | "select" | "yesno" | "phone" | "email";
 export type Cond = { path: string; in: string[] };
@@ -15,7 +16,7 @@ export function visible(cond: Cond | undefined, data: CamData): boolean {
   if (!cond) return true;
   const [section, key] = cond.path.split(".");
   const v = section && key ? data[section]?.[key] : undefined;
-  return typeof v === "string" && cond.in.includes(v);
+  return typeof v === "string" && cond.in.includes(choiceOf(v));
 }
 
 /** Answered visible questions over all visible questions, for a section. */

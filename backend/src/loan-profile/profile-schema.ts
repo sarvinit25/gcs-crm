@@ -1,3 +1,4 @@
+import { isTypedOther } from "../common/other-choice";
 // The Customer Loan Profile: the one list of questions that the WhatsApp assistant, the AI telecaller, the
 // website assistant (Ria) and staff all work from. The AI may word a question however suits the person, but what
 // is stored is fixed here: every answer is turned into one of these allowed values (or a clean number/text) before
@@ -403,6 +404,7 @@ export function parseMoney(raw: string): number | null {
 function matchOne(text: string, options: string[]): string | null {
   const t = norm(text);
   if (!t) return null;
+  if (isTypedOther(text.trim(), options)) return text.trim();
   // a number picks from the list shown
   if (/^\d{1,2}$/.test(t) && Number(t) >= 1 && Number(t) <= options.length) return options[Number(t) - 1]!;
   for (const o of options) if (norm(o) === t) return o;

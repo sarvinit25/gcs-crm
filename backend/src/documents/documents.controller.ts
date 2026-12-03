@@ -35,8 +35,9 @@ export class DocumentsController {
     @Body("category") category: string,
     @CurrentUser() user: AuthUser,
     @Ip() ip: string,
+    @Body("categoryNote") categoryNote?: string,
   ) {
-    return this.documents.upload(applicationId, file, category || "Other", user, ip);
+    return this.documents.upload(applicationId, file, category || "Other", user, ip, categoryNote);
   }
 
   @Get(":documentId/download")

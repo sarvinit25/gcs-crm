@@ -174,6 +174,8 @@ export class CreditEvaluationService {
         aadhaarLast4: a.aadhaarLast4,
         employmentType: a.employmentType,
         constitution: a.constitution,
+        employmentOther: a.employmentOther,
+        constitutionOther: a.constitutionOther,
         employerName: a.employerName,
         monthlyIncome: num(a.monthlyIncome),
         cibilScore: a.cibilScore,

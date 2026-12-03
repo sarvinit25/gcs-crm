@@ -1,3 +1,5 @@
+import { SelectWithOther } from "../components/select-with-other";
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,8 +29,7 @@ import { NewApplicationWizard } from "../components/new-application-wizard";
 import { ChannelInput } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
-import { LeadSecondForm } from "../components/lead-second-form";
-import { LoanProfilePanel } from "../components/loan-profile-panel";
+import { LeadQuestionnaire, useOtherAnswers } from "../components/lead-questionnaire";
 import { LeadDocuments } from "../components/lead-documents";
 import { LeadCamCard } from "../components/lead-cam-card";
 import clsx from "clsx";
@@ -120,6 +121,7 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
             dateOfBirth: text("dateOfBirth") || null,
             pan: text("pan") || null,
             employmentType: text("employmentType") || null,
+            employmentOther: text("employmentOther"),
             employerName: text("employerName") || null,
             designation: text("designation") || null,
             currentExperienceYears: num("currentExperienceYears"),
@@ -195,14 +197,14 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
         <Section title="Employment details">
           <label className={`${BLOCK} sm:col-span-2`}>
             Employment type
-            <select name="employmentType" defaultValue={lead.employmentType ?? ""} className="field font-normal">
+            <SelectWithOther otherName="employmentOther" otherDefault={lead.employmentOther} name="employmentType" defaultValue={lead.employmentType ?? ""} className="field font-normal">
               <option value="">Not known</option>
               {(Object.keys(EMPLOYMENT_TYPE_LABEL) as EmploymentType[]).map((k) => (
                 <option key={k} value={k}>
                   {EMPLOYMENT_TYPE_LABEL[k]}
                 </option>
               ))}
-            </select>
+            </SelectWithOther>
           </label>
           <label className={`${BLOCK} sm:col-span-2`}>
             Company / business name
@@ -304,6 +306,8 @@ export function LeadDetailPage() {
     queryKey: ["team-assignable"],
     queryFn: () => api<AssignableUser[]>("/team/assignable"),
   });
+
+  const otherAnswers = useOtherAnswers(leadId);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["lead", leadId] });
@@ -627,7 +631,7 @@ export function LeadDetailPage() {
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
               </Group>
               <Group title="Work and income">
-                <Field label="Employment" value={lead.employmentType ? EMPLOYMENT_TYPE_LABEL[lead.employmentType] : null} />
+                <Field label="Employment" value={lead.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[lead.employmentType], lead.employmentOther) : null} />
                 <Field label="Monthly income" value={lead.monthlyIncome ? formatAmount(lead.monthlyIncome) : null} />
                 {/* The details a lender asks for show once they are known, so the card stays short until then. */}
                 {lead.dateOfBirth && <Field label="Date of birth" value={formatDate(lead.dateOfBirth)} />}
@@ -639,6 +643,11 @@ export function LeadDetailPage() {
                 {lead.workLocation && <Field label="Work location" value={lead.workLocation} />}
                 {lead.officialEmail && <Field label="Official email" value={lead.officialEmail} />}
               </Group>
+              {(otherAnswers.data?.length ?? 0) > 0 && (
+                <Group title="More the customer told us">
+                  {otherAnswers.data!.map((a) => <Field key={a.label} label={a.label} value={a.value} />)}
+                </Group>
+              )}
             </div>
 
             <h3 className="mt-6 border-t border-line pt-4 text-[12px] font-bold text-navy">Who is handling it</h3>
@@ -774,10 +783,7 @@ export function LeadDetailPage() {
 
           <LeadDocuments leadId={lead.id} files={lead.files ?? []} />
 
-          <LeadSecondForm leadId={lead.id} />
           <LeadCamCard leadId={lead.id} />
-
-          <LoanProfilePanel leadId={lead.id} />
 
           <section className="card p-5">
             <h2 className="text-sm font-bold text-navy">Application</h2>
@@ -831,6 +837,7 @@ export function LeadDetailPage() {
                   address: lead.address ?? undefined,
                   pincode: lead.pincode ?? undefined,
                   employmentType: lead.employmentType ?? undefined,
+                  employmentOther: lead.employmentOther ?? undefined,
                   employerName: lead.employerName ?? undefined,
                   monthlyIncome: lead.monthlyIncome ? Number(lead.monthlyIncome) : undefined,
                 }}
@@ -846,27 +853,12 @@ export function LeadDetailPage() {
         </div>
 
         <div className="space-y-5">
-        <section id="answers" className="card p-5">
-          <h2 className="text-sm font-bold text-navy">
-            What the customer answered <span className="font-normal text-muted">({lead.answers?.length ?? 0})</span>
-          </h2>
-          {lead.answers && lead.answers.length > 0 ? (
-            <>
-              <p className="mt-0.5 text-[11px] text-muted">From the website, WhatsApp or the phone call. The work type, income and employer above are filled from these when they were left blank.</p>
-              <dl className="mt-3 max-h-[24rem] space-y-2.5 overflow-y-auto rounded-lg bg-bg-light/60 p-3">
-                {lead.answers.map((a) => (
-                  <div key={a.key} className="min-w-0">
-                    <dt className="text-[11px] text-muted">{a.label}</dt>
-                    <dd className="text-[13px] font-semibold break-words text-navy">{a.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          ) : (
-            <p className="mt-1 text-[12px] text-muted">Nothing answered yet.</p>
-          )}
+        <div id="answers" className="space-y-5">
+          <LeadQuestionnaire leadId={lead.id} />
+        <section className="card p-5">
           <LeadQuestions leadId={leadId} onSaved={invalidate} />
         </section>
+        </div>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>
 

@@ -165,14 +165,41 @@ ${box("YOUR GCS ID", f.gcsId, 2)}${box("YOUR ACCESS CODE", f.accessCode, 6)}${f.
 }
 
 /** The one-time code that opens the tracking page. */
-export function trackingCode(org: Org, code: string, validMinutes: number): string {
+export function trackingCode(org: Org, code: string, validMinutes: number, title = "Your code to track your application", ask = "Type this code on the tracking page."): string {
   return frame(
     org,
     `Your ${org.name} code is ${code}`,
-    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">Your code to track your application</h1>
-<p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;">Type this code on the tracking page.</p>
+    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">${title}</h1>
+<p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;">${ask}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px 0;"><tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:12px;padding:16px 28px;font-size:34px;font-weight:700;letter-spacing:10px;color:${NAVY};">${esc(code)}</td></tr></table>
 <p style="margin:0 0 8px 0;font-size:13px;line-height:1.6;color:${MUTED};">It works for ${validMinutes} minutes. Please do not share it with anyone. If you did not ask for it, you can ignore this email.</p>`,
+  );
+}
+
+/** A partner's ID and how to sign in. */
+export function partnerAccess(org: Org, f: { name: string; partnerId: string; url: string }): string {
+  return frame(
+    org,
+    `Your Partner ID is ${f.partnerId}`,
+    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">Your partner portal</h1>
+<p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;">Hello ${esc(f.name)}, follow the cases you refer to us and your commission here.</p>
+<p style="margin:0 0 4px 0;font-size:12px;font-weight:700;letter-spacing:1px;color:${MUTED};">YOUR PARTNER ID</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px 0;"><tr><td style="background:${PALE};border:1px solid ${GOLD};border-radius:10px;padding:12px 22px;font-size:24px;font-weight:700;letter-spacing:2px;color:${NAVY};">${esc(f.partnerId)}</td></tr></table>
+<p style="margin:0 0 14px 0;font-size:14px;line-height:1.6;">To sign in, open the link, then choose <strong>Email me a code</strong>.</p>
+<p style="margin:0 0 18px 0;">${button(f.url, "Open the partner portal", true)}</p>`,
+  );
+}
+
+/** A case credited to a partner, or one of theirs that moved. */
+export function partnerCase(org: Org, f: { name: string; title: string; rows: [string, string][]; url: string }): string {
+  const rows = f.rows.map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;font-size:13px;color:${MUTED};">${esc(k)}</td><td style="padding:6px 0;font-size:14px;font-weight:700;color:${NAVY};">${esc(v)}</td></tr>`).join("");
+  return frame(
+    org,
+    f.title,
+    `<h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:${NAVY};">${esc(f.title)}</h1>
+<p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;">Hello ${esc(f.name)},</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px 0;">${rows}</table>
+<p style="margin:0 0 18px 0;">${button(f.url, "See your cases", true)}</p>`,
   );
 }
 

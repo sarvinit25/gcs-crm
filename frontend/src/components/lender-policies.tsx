@@ -1,3 +1,4 @@
+import { ProgramTables } from "./program-tables";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, History, Loader2, Pencil, Plus, ShieldAlert, Trash2 } from "lucide-react";
@@ -32,6 +33,7 @@ export type PolicyRow = {
   minRate: string | null;
   maxRate: string | null;
   processingFee: string | null;
+  loginFee: string | null;
   maxTenureMonths: number | null;
   specialScheme: string | null;
   employmentTypes: string[];
@@ -114,7 +116,7 @@ const asList = (v: FormDataEntryValue | null) =>
     .filter(Boolean);
 
 /** A few rows of "for ... up to ₹X, the limit is Y%". A blank ceiling means "any amount". */
-function BandsField({ name, label, unit, hint, initial }: { name: string; label: string; unit: string; hint: string; initial: Band[] | null }) {
+function BandsField({ name, label, unit, hint, initial, limitLabel = "limit" }: { name: string; label: string; unit: string; hint: string; initial: Band[] | null; limitLabel?: string }) {
   const [rows, setRows] = useState<{ upTo: string; value: string }[]>(
     initial?.length ? initial.map((b) => ({ upTo: b.upTo === null ? "" : String(b.upTo), value: String(b.value) })) : [],
   );
@@ -128,7 +130,7 @@ function BandsField({ name, label, unit, hint, initial }: { name: string; label:
           <div key={i} className="flex items-center gap-2">
             <span className="text-[12px] text-muted">up to ₹</span>
             <input value={r.upTo} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, upTo: e.target.value } : x)))} placeholder="any" inputMode="numeric" className="field w-32 font-normal" />
-            <span className="text-[12px] text-muted">limit</span>
+            <span className="text-[12px] text-muted">{limitLabel}</span>
             <input value={r.value} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} inputMode="decimal" className="field w-20 font-normal" />
             <span className="text-[12px] text-muted">{unit}</span>
             <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))} className="rounded p-1.5 text-muted hover:bg-bg-light hover:text-navy" aria-label="Remove row">
@@ -151,6 +153,18 @@ function NumField({ name, label, value, hint }: { name: string; label: string; v
       <input name={name} inputMode="decimal" defaultValue={value ?? ""} className="field mt-1.5 font-normal" />
       {hint && <span className="mt-0.5 block text-[11px] font-normal text-muted">{hint}</span>}
     </label>
+  );
+}
+
+/** A section of the policy form that opens and closes, so the long form is not one long scroll. Its fields stay in the form when it is closed. */
+function Fold({ title, open = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} className="group rounded-lg border border-line sm:col-span-2">
+      <summary className="cursor-pointer list-none rounded-lg px-3 py-2 text-[12px] font-bold tracking-wide text-muted uppercase hover:bg-bg-light group-open:border-b group-open:border-line">
+        {title}
+      </summary>
+      <div className="grid gap-3 p-3 sm:grid-cols-2">{children}</div>
+    </details>
   );
 }
 
@@ -193,6 +207,7 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       minRate: asNum(f.get("minRate")),
       maxRate: asNum(f.get("maxRate")),
       processingFee: text("processingFee") || null,
+      loginFee: text("loginFee") || null,
       maxTenureMonths: asNum(f.get("maxTenureMonths")),
       specialScheme: text("specialScheme") || null,
       employmentTypes: employment,
@@ -221,16 +236,22 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   };
 
   const toggleEmp = (v: string) => setEmployment((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]));
-  const section = "sm:col-span-2 mt-2 border-t border-line pt-3 text-[12px] font-bold tracking-wide text-muted uppercase";
 
   return (
     <Modal
       title={policy ? "Edit lender policy" : "Add a lender policy"}
       subtitle={policy ? `${policy.lender.name} · ${policy.loanProduct.name} · version ${policy.version}` : "One lender, one loan product"}
       onClose={onClose}
-      maxWidth="max-w-3xl"
+      maxWidth="max-w-4xl"
     >
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <div className="sticky -top-5 z-10 -mx-5 -mt-1 flex flex-wrap items-center gap-2 border-b border-line bg-white px-5 py-2.5 sm:col-span-2">
+          <button className="btn-primary" disabled={save.isPending}>
+            {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {policy ? "Save as a new version" : "Add policy"}
+          </button>
+          <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
+          {save.isError && <span className="text-[13px] font-medium text-red-700">{(save.error as Error).message}</span>}
+        </div>
         {!policy && (
           <>
             <label className="text-[13px] font-semibold text-navy">
@@ -254,23 +275,28 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input name="source" defaultValue={policy?.source ?? ""} placeholder="e.g. RM email 12 Oct, policy circular" className="field mt-1.5 font-normal" />
         </label>
         <NumField name="reviewEveryDays" label="Re-check every (days)" value={policy?.reviewEveryDays ?? 90} hint="After this long without a check, the matcher stops trusting these rules." />
-
-        <p className={section}>What the lender offers</p>
-        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
-        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
-        <NumField name="minRate" label="Rate from (% p.a.)" value={policy?.minRate} />
-        <NumField name="maxRate" label="Rate up to (% p.a.)" value={policy?.maxRate} />
+        <label className="text-[13px] font-semibold text-navy">
+          Login fee
+          <input name="loginFee" defaultValue={policy?.loginFee ?? ""} placeholder="e.g. ₹4,130 + GST" className="field mt-1.5 font-normal" />
+        </label>
         <label className="text-[13px] font-semibold text-navy">
           Processing fee
           <input name="processingFee" defaultValue={policy?.processingFee ?? ""} placeholder="e.g. up to 1% + GST" className="field mt-1.5 font-normal" />
         </label>
-        <NumField name="maxTenureMonths" label="Longest tenure (months)" value={policy?.maxTenureMonths} />
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
-          Special scheme
+          Special features and conditions
           <input name="specialScheme" defaultValue={policy?.specialScheme ?? ""} className="field mt-1.5 font-normal" />
         </label>
 
-        <p className={section}>Who it is for</p>
+        <Fold title="What the lender offers" open>
+        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
+        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
+        <NumField name="minRate" label="Rate from (% p.a.)" value={policy?.minRate} />
+        <NumField name="maxRate" label="Rate up to (% p.a.)" value={policy?.maxRate} />
+        <NumField name="maxTenureMonths" label="Longest tenure (months)" value={policy?.maxTenureMonths} />
+        </Fold>
+
+        <Fold title="Who it is for" open>
         <fieldset className="sm:col-span-2">
           <legend className="text-[13px] font-semibold text-navy">Applicant types accepted (none ticked = not recorded)</legend>
           <div className="mt-1.5 flex gap-1.5">
@@ -298,16 +324,18 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input type="checkbox" name="gstRequired" defaultChecked={policy?.gstRequired} className="h-4 w-4" />
           GST registration needed
         </label>
+        </Fold>
 
-        <p className={section}>Money rules</p>
-        <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
-        <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
+        <Fold title="Money rules" open>
+        <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" limitLabel="FOIR limit" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
+        <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" limitLabel="LTV limit" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Property types accepted
           <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial" className="field mt-1.5 font-normal" />
         </label>
+        </Fold>
 
-        <p className={section}>Where it is available</p>
+        <Fold title="Where it is available" open>
         <label className="flex items-center gap-2 text-[13px] font-semibold text-navy sm:col-span-2">
           <input type="checkbox" checked={allIndia} onChange={(e) => setAllIndia(e.target.checked)} className="h-4 w-4" />
           Serves all of India
@@ -319,15 +347,19 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
             <span className="mt-0.5 block text-[11px] font-normal text-muted">Blank = not confirmed, so the matcher will ask a person.</span>
           </label>
         )}
+        </Fold>
 
-        <p className={section}>Programs</p>
-        <ProgramsEditor value={programs} onChange={setPrograms} />
+        <Fold title={`Programs${programs.length ? ` (${programs.length})` : ""}`} open={programs.length > 0}>
+          <ProgramsEditor value={programs} onChange={setPrograms} />
+        </Fold>
 
-        <p className={section}>Rules on your own match fields</p>
-        <CriteriaEditor value={criteria} onChange={setCriteria} />
+        <Fold title="Rules on your own match fields" open={Object.keys(criteria).length > 0}>
+          <CriteriaEditor value={criteria} onChange={setCriteria} />
+        </Fold>
 
-        <p className={section}>Other conditions</p>
-        <ConditionsEditor value={conditions} onChange={setConditions} />
+        <Fold title="Other conditions" open={Object.keys(conditions).length > 0}>
+          <ConditionsEditor value={conditions} onChange={setConditions} />
+        </Fold>
 
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Notes
@@ -339,14 +371,93 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
             <input name="reason" placeholder="e.g. new rate card from the bank" className="field mt-1.5 font-normal" />
           </label>
         )}
-        {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700 sm:col-span-2">{(save.error as Error).message}</p>}
-        <div className="flex items-center gap-2 sm:col-span-2">
-          <button className="btn-primary" disabled={save.isPending}>
-            {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {policy ? "Save as a new version" : "Add policy"}
-          </button>
-          <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
-        </div>
       </form>
+    </Modal>
+  );
+}
+
+const money = (v: string | null) => (v === null || v === "" ? null : formatAmount(v));
+/** "Monthly income up to ₹50,000: 60%": the amount is what the band is judged on, the percentage is what it allows. */
+const bandText = (b: Band[] | null, on: string) =>
+  b && b.length
+    ? [...b].sort((x, y) => (x.upTo ?? Infinity) - (y.upTo ?? Infinity)).map((x) => `${x.upTo === null ? `${on} above that` : `${on} up to ${formatAmount(x.upTo)}`}: ${x.value}%`).join(" · ")
+    : null;
+
+/** Everything a lender's policy says, in one place, opened by tapping the product name. */
+function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; onClose: () => void; onSameProduct: () => void }) {
+  const rows: [string, string | null][] = [
+    ["Loan amount", p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null],
+    ["Interest rate", p.minRate || p.maxRate ? `${p.minRate ?? "?"}% to ${p.maxRate ?? "?"}%` : null],
+    ["Login fee", p.loginFee],
+    ["Processing fee", p.processingFee],
+    ["Longest tenure", p.maxTenureMonths ? `${+(p.maxTenureMonths / 12).toFixed(1)} years` : null],
+    ["Special features and conditions", p.specialScheme],
+    ["Who can apply", p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null],
+    ["Business types", p.acceptedConstitutions.length ? p.acceptedConstitutions.join(", ") : null],
+    ["Age", p.minAge || p.maxAgeAtApplication ? `${p.minAge ?? "?"} to ${p.maxAgeAtApplication ?? "?"} years at application` : null],
+    ["Age at the end of the loan", p.maxAgeAtMaturity ? `up to ${p.maxAgeAtMaturity} years` : null],
+    ["Minimum monthly income", money(p.minMonthlyIncome)],
+    ["Minimum business age", p.minBusinessVintageMonths ? `${+(p.minBusinessVintageMonths / 12).toFixed(1)} years` : null],
+    ["Minimum yearly turnover", money(p.minAnnualTurnover)],
+    ["Minimum yearly profit", money(p.minAnnualProfit)],
+    ["Minimum CIBIL score", p.minCreditScore ? String(p.minCreditScore) : null],
+    ["GST", p.gstRequired ? "Required" : null],
+    ["Share of monthly income allowed for EMIs (FOIR)", bandText(p.foirBands, "monthly income")],
+    ["Share of the property value lent (LTV)", bandText(p.ltvBands, "property value")],
+    ["Property types", p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null],
+    ["Where", p.allIndia ? "All India" : p.cities.length ? p.cities.join(", ") : null],
+  ];
+  const known = rows.filter(([, v]) => v);
+  const conditions = Object.entries(p.conditions ?? {}).filter(([, v]) => v !== "" && v !== null);
+  return (
+    <Modal title={`${p.lender.name}: ${p.loanProduct.name}`} subtitle={`Version ${p.version} · ${p.lastVerifiedAt ? `checked ${formatDate(p.lastVerifiedAt)}${p.verifiedByName ? ` by ${p.verifiedByName}` : ""}` : "never checked"}`} onClose={onClose} maxWidth="max-w-3xl">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <FreshnessBadge value={p.freshness} />
+          <button type="button" className="text-[12px] font-semibold text-navy underline" onClick={onSameProduct}>Show every lender for {p.loanProduct.name}</button>
+        </div>
+        {known.length > 0 ? (
+          <dl className="divide-y divide-line/70 rounded-lg border border-line">
+            {known.map(([k, v]) => (
+              <div key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 px-3 py-2 text-[13px]">
+                <dt className="text-muted">{k}</dt>
+                <dd className="max-w-[28rem] text-right font-medium text-navy">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-[13px] text-muted">No fixed limits are recorded for this policy yet. The notes and programs below hold what is known.</p>
+        )}
+        {conditions.length > 0 && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Conditions</h3>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px]">
+              {conditions.map(([k, v]) => <li key={k}><span className="text-muted">{humanize(k)}:</span> {String(v)}</li>)}
+            </ul>
+          </section>
+        )}
+        {p.notes && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Notes</h3>
+            <p className="mt-1.5 text-[13px] whitespace-pre-line">{p.notes}</p>
+          </section>
+        )}
+        {(p.programs?.length ?? 0) > 0 && (
+          <section>
+            <h3 className="text-sm font-bold text-navy">Programs ({p.programs!.length})</h3>
+            <ul className="mt-1.5 space-y-3">
+              {p.programs!.map((x) => (
+                <li key={x.name} className="rounded-lg border border-line p-3">
+                  <p className="text-[13px] font-semibold text-navy">{programLine(x)}</p>
+                  {x.conditions && <p className="mt-1 text-[12px] text-muted">{x.conditions}</p>}
+                  <div className="mt-1"><ProgramTables value={x.tables ?? []} /></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {p.source && <p className="text-[12px] text-muted">Source: {p.source}</p>}
+      </div>
     </Modal>
   );
 }
@@ -604,6 +715,7 @@ export function LenderPoliciesPage() {
   const [productId, setProductId] = useState("");
   const [editing, setEditing] = useState<PolicyRow | "new" | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<PolicyRow | null>(null);
   const lenders = useLenders();
 
   const list = useQuery({
@@ -715,12 +827,25 @@ export function LenderPoliciesPage() {
                       <tr key={p.id} className={clsx("border-t border-line", !p.active && "opacity-50", picked.has(p.id) && "bg-emerald-50/50")}>
                         {canEdit && <td className="py-2.5 pl-4"><input type="checkbox" aria-label={`Select ${p.lender.name} ${p.loanProduct.name}`} checked={picked.has(p.id)} onChange={() => togglePick(p.id)} /></td>}
                         <td className="px-4 py-2.5 font-semibold text-navy">{p.lender.name}</td>
-                        <td className="px-4 py-2.5"><button type="button" className="font-medium hover:underline" title={`Show every lender for ${p.loanProduct.name}`} onClick={() => { setProductId(p.loanProductId); setPicked(new Set()); }}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
+                        <td className="px-4 py-2.5"><button type="button" className="font-medium text-navy hover:underline" title="Open the full policy" onClick={() => setViewing(p)}>{p.loanProduct.name}</button> <span className="text-[11px] text-muted">v{p.version}</span>
                           {p.source?.startsWith("Flyer reading") && (
                             <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-violet-700" title={p.source}>OCR</span>
                           )}
                           {p.notes && <div className="mt-0.5 max-w-sm truncate text-[11px] text-muted" title={p.notes}>{p.notes}</div>}
-                          {(p.programs?.length ?? 0) > 0 && <div className="mt-0.5 max-w-sm truncate text-[11px] font-semibold text-navy" title={p.programs!.map(programLine).join("\n")}>{p.programs!.length} program{p.programs!.length === 1 ? "" : "s"}: {p.programs!.map((x) => x.name).join(", ")}</div>}
+                          {(p.programs?.length ?? 0) > 0 && (
+                            <details className="mt-0.5 max-w-md text-[11px]">
+                              <summary className="cursor-pointer font-semibold text-navy" title={p.programs!.map(programLine).join("\n")}>{p.programs!.length} program{p.programs!.length === 1 ? "" : "s"}: show details</summary>
+                              <ul className="mt-1 space-y-2">
+                                {p.programs!.map((x) => (
+                                  <li key={x.name}>
+                                    <p className="font-semibold text-navy">{programLine(x)}</p>
+                                    {x.conditions && <p className="text-muted">{x.conditions}</p>}
+                                    <div className="mt-1"><ProgramTables value={x.tables ?? []} /></div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
                         </td>
                         <td className="px-4 py-2.5">{p.minAmount || p.maxAmount ? `${formatAmount(p.minAmount)} – ${formatAmount(p.maxAmount)}` : "—"}</td>
                         <td className="px-4 py-2.5">{p.minRate || p.maxRate ? `${p.minRate ?? "?"}% – ${p.maxRate ?? "?"}%` : "—"}</td>
@@ -753,6 +878,7 @@ export function LenderPoliciesPage() {
       </div>
       {editing && <PolicyEditor policy={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
       {notesFor && <PolicyNotes id={notesFor} canEdit={canEdit} onClose={() => setNotesFor(null)} />}
+      {viewing && <PolicyView policy={viewing} onClose={() => setViewing(null)} onSameProduct={() => { setProductId(viewing.loanProductId); setPicked(new Set()); setViewing(null); }} />}
     </>
   );
 }

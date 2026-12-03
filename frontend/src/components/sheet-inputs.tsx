@@ -1,5 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { SheetInput, SheetValues } from "../lib/customer-sheet";
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "./other-input";
 
 /** A set of the banker's detail boxes, drawn from the list the server gives. */
 export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]; values: SheetValues; onChange: (next: SheetValues) => void }) {
@@ -11,10 +13,14 @@ export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]
           <label key={f.key} className={`block text-[12px] font-semibold text-navy ${f.type === "long" ? "sm:col-span-2" : ""}`}>
             {f.label}
             {f.type === "choice" ? (
-              <select className="field mt-1 font-normal" value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)}>
-                <option value="">Choose…</option>
-                {f.options?.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <>
+                <select className="field mt-1 font-normal" value={choiceOf(values[f.key])} onChange={(e) => set(e.target.value)}>
+                  <option value="">Choose…</option>
+                  {values[f.key] && !f.options?.includes(choiceOf(values[f.key])) && <option value={values[f.key]}>{values[f.key]}</option>}
+                  {f.options?.map((o) => <option key={o}>{o}</option>)}
+                </select>
+                {offersOther(f.options) && <OtherInput value={values[f.key] ?? ""} onChange={set} label={f.label} />}
+              </>
             ) : f.type === "long" ? (
               <textarea className="field mt-1 min-h-16 font-normal" maxLength={300} value={values[f.key] ?? ""} onChange={(e) => set(e.target.value)} />
             ) : f.type === "date" ? (
@@ -25,6 +31,30 @@ export function SheetInputs({ fields, values, onChange }: { fields: SheetInput[]
           </label>
         );
       })}
+    </div>
+  );
+}
+
+/** The partners, directors or other key persons of the firm or company, as the banks' own forms list them. */
+export function SheetParties({ fields, parties, onChange }: { fields: SheetInput[]; parties: SheetValues[]; onChange: (next: SheetValues[]) => void }) {
+  return (
+    <div className="space-y-3">
+      {parties.map((party, i) => (
+        <div key={i} className="space-y-2 rounded-lg border border-line p-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] font-bold tracking-wide text-muted uppercase">{party.role || "Partner or director"} {i + 1}</p>
+            <button type="button" aria-label={`Remove partner or director ${i + 1}`} className="rounded p-1 text-muted hover:bg-bg-light hover:text-red-600" onClick={() => onChange(parties.filter((_, j) => j !== i))}>
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+          <SheetInputs fields={fields} values={party} onChange={(next) => onChange(parties.map((x, j) => (j === i ? next : x)))} />
+        </div>
+      ))}
+      {parties.length < 12 && (
+        <button type="button" className="btn-ghost w-full" onClick={() => onChange([...parties, {}])}>
+          <Plus className="h-4 w-4" /> Add {parties.length ? "another" : "a"} partner or director
+        </button>
+      )}
     </div>
   );
 }

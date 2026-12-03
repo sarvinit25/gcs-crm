@@ -1,6 +1,6 @@
 // Lays out the Customer Details Sheet the way bankers receive it: applicants side by side, then business, references, trade
 // references and property, with the running loans on a page of their own. Pure: it returns a grid that is drawn as PDF or Excel.
-import { BUSINESS, LOAN, PERSONAL, PROPERTY, rupeeNumber, type Details } from "./sheet-fields";
+import { BUSINESS, LOAN, PARTY_FIELDS, PERSONAL, PROPERTY, REQUIREMENT_INPUTS, cleanParties, rupeeNumber, type Details } from "./sheet-fields";
 
 /** "head" is a section bar, "mark" a column heading, "label" the name of a detail. */
 export type Cell = { text: string; span?: number; bold?: boolean; fill?: "head" | "mark" | "label"; align?: "left" | "center" | "right" };
@@ -20,7 +20,8 @@ export type SheetApplication = {
   sheetProperty: unknown;
   creditEvaluation?: { propertyValue: unknown } | null;
   applicants: { id: string; isPrimary: boolean; relation?: string | null; employmentType?: string | null; constitution?: string | null; name: string; phone: string | null; email: string | null; dateOfBirth: Day; pan: string | null; aadhaarLast4: string | null; address: string | null; city: string | null; pincode: string | null; employerName: string | null; monthlyIncome: unknown; cibilScore: number | null; details: unknown }[];
-  references: { name: string; phone: string; relation: string | null; address: string | null; kind: string; applicantId: string | null }[];
+  sheetParties?: unknown;
+  references: { name: string; phone: string; relation: string | null; address: string | null; kind: string; applicantId: string | null; yearsKnown?: string | null; occupation?: string | null }[];
   existingLoans: LoanRecord[];
 };
 
@@ -53,30 +54,51 @@ const PERSON_ROWS: Row[] = [
   { key: "mobile", label: "Mobile number", of: (a) => a.phone ?? "" },
   { key: "email", label: "Personal email address", of: (a) => a.email ?? "" },
   { key: "dob", label: "Date of birth", of: (a) => date(a.dateOfBirth) },
+  personal("salutation"),
   personal("gender"),
+  personal("maidenName"),
   { key: "pan", label: "PAN", of: (a) => a.pan ?? "" },
   { key: "aadhaar", label: "Aadhaar (last 4 digits)", of: (a) => a.aadhaarLast4 ?? "" },
+  personal("passportNo"),
+  personal("passportExpiry"),
+  personal("drivingLicenceNo"),
+  personal("voterId"),
   personal("placeOfBirth"),
+  personal("nationality"),
+  personal("residentStatus"),
   personal("maritalStatus"),
   personal("dependants"),
   personal("education"),
+  personal("religion"),
+  personal("category"),
   { key: "address", label: "Present residential address", of: (a) => [a.address, a.city && !a.address?.toLowerCase().includes(a.city.toLowerCase()) ? a.city : null, a.pincode && !a.address?.includes(a.pincode) ? a.pincode : null].filter(Boolean).join(", ") },
+  personal("landmark"),
   personal("residenceType"),
   personal("currentSince"),
+  personal("yearsAtResidence"),
+  personal("residenceLandline"),
   personal("permanentAddress"),
+  personal("mailingAddress"),
   personal("fatherName"),
   personal("motherName"),
   personal("motherMaidenName"),
   personal("spouseName"),
+  personal("spouseWorking"),
+  personal("spouseIncome"),
+  personal("relativeOfDirector"),
+  personal("relativeOfSenior"),
   { key: "monthlyIncome", label: "Monthly income (Rs)", of: (a) => amount(a.monthlyIncome) },
   { key: "cibil", label: "CIBIL score", of: (a) => text(a.cibilScore) },
 ];
+/** What the person owns and holds, as the banks' "financial details" ask. */
+const FINANCIAL_ROWS: Row[] = ["savingsDeposits", "otherProperties", "pfBalance", "insurancePolicies", "sharesValue", "vehicles", "creditCards", "firstProperty"].map(personal);
 const BUSINESS_ROWS: Row[] = [
   { key: "employmentType", label: "Occupation", of: (a) => words(a.employmentType) },
-  { key: "businessName", label: "Company / business name", of: (a) => a.employerName ?? "" },
+  { key: "businessName", label: "Company or business name", of: (a) => a.employerName ?? "" },
   { key: "constitution", label: "Constitution of business", of: (a) => words(a.constitution) },
-  ...BUSINESS.map((f) => detail(f.key, f.label)),
+  ...BUSINESS.map((f): Row => (f.type === "date" ? { key: f.key, label: f.label, of: (a) => date(bag(a.details)[f.key]) } : detail(f.key, f.label))),
 ];
+const isBank = (key: string) => /^bank\d/.test(key);
 
 /** What is being asked for, from the file itself. */
 const REQUIREMENT: { key: string; label: string; of: (app: SheetApplication) => string }[] = [
@@ -84,14 +106,16 @@ const REQUIREMENT: { key: string; label: string; of: (app: SheetApplication) => 
   { key: "loanAmountRequired", label: "Loan amount required (Rs)", of: (a) => amount(a.requestedAmount) },
   { key: "loanTenure", label: "Tenure required (months)", of: (a) => text(a.tenureMonths) },
   { key: "loanPurpose", label: "Purpose of loan", of: (a) => a.purpose ?? "" },
-  { key: "lender", label: "Bank / NBFC", of: (a) => a.lender?.name ?? "" },
+  { key: "lender", label: "Bank or NBFC", of: (a) => a.lender?.name ?? "" },
+  // what the customer or the team filled in about the facility, kept with the file
+  ...REQUIREMENT_INPUTS.map((f) => ({ key: f.key, label: f.label, of: (a: SheetApplication) => text(bag(a.sheetProperty)[f.key]) })),
 ];
 
 export const DECLARATION =
-  "I/We confirm that the details given in this sheet are true and complete to the best of my/our knowledge, and agree that they may be shared with banks and NBFCs for assessing this loan application.";
+  "I or we confirm that the details given in this sheet are true and complete to the best of my or our knowledge, and agree that they may be shared with banks and NBFCs for assessing this loan application.";
 
 const LOAN_COLUMNS = [
-  { key: "loan.lender", label: "Bank / NBFC", width: 15 },
+  { key: "loan.lender", label: "Bank or NBFC", width: 15 },
   { key: "loan.security", label: LOAN[0]!.label, width: 24 },
   { key: "loan.borrower", label: "Borrower name", width: 17 },
   { key: "loan.amount", label: "Loan amount (Rs)", width: 11 },
@@ -109,18 +133,22 @@ const LOAN_COLUMNS = [
 export const EXTRA_COLUMNS = [
   { key: "loan.outstanding", label: "Outstanding amount", width: 11 },
   { key: "loan.monthsLeft", label: "Balance tenor (months)", width: 9 },
-  { key: "loan.closing", label: "To be closed / balance transfer", width: 11 },
+  { key: "loan.closing", label: "To be closed or transferred", width: 11 },
   { key: "loan.remarks", label: "Remarks", width: 16 },
   { key: "loan.rate", label: "Interest rate %", width: 8 },
   { key: "loan.accountNo", label: "Loan account number", width: 15 },
   { key: "loan.endDate", label: "EMI end date", width: 10 },
   { key: "loan.emisPaid", label: "EMIs paid", width: 7 },
   { key: "loan.delays", label: "Delays or bounces", width: 11 },
-  { key: "loan.secured", label: "Secured / unsecured", width: 10 },
+  { key: "loan.secured", label: "Secured or unsecured", width: 10 },
 ];
 
 /** A column the team named themselves: "custom:Foreclosure charges". No commas, as the chosen list is sent comma-separated. */
 export const CUSTOM_COLUMN = /^custom:[^,]{2,40}$/;
+/** A line the team named themselves in another part of the sheet: "custom@personal:Blood group". */
+export const CUSTOM_PERSON = /^custom@(personal|business|references):[^,]{2,40}$/;
+export const CUSTOM_FILE = /^custom@(requirement|property):[^,]{2,40}$/;
+const customIn = (chosen: string[], segment: string) => chosen.filter((k) => (CUSTOM_PERSON.test(k) || CUSTOM_FILE.test(k)) && k.startsWith(`custom@${segment}:`)).map((key) => ({ key, label: key.slice(key.indexOf(":") + 1) }));
 const columnFor = (key: string) => ({ key, label: key.slice("custom:".length), width: 12 });
 
 /** What an extra column shows for one loan: what was typed at export, else what the loan record already says. */
@@ -139,18 +167,25 @@ export type Choice = { key: string; label: string; group: string };
 export const CHOICES: Choice[] = [
   ...REQUIREMENT.map((r) => ({ key: r.key, label: r.label, group: "Loan requirement" })),
   ...PERSON_ROWS.map((r) => ({ key: r.key, label: r.label, group: "Personal details" })),
-  ...BUSINESS_ROWS.map((r) => ({ key: r.key, label: r.label, group: "Employment / business details" })),
+  ...FINANCIAL_ROWS.map((r) => ({ key: r.key, label: r.label, group: "Financial details" })),
+  ...BUSINESS_ROWS.filter((r) => !isBank(r.key)).map((r) => ({ key: r.key, label: r.label, group: "Employment and business details" })),
+  { key: "partners", label: "Partners and directors of the firm or company", group: "Partners and directors" },
+  ...BUSINESS_ROWS.filter((r) => isBank(r.key)).map((r) => ({ key: r.key, label: r.label, group: "Bank accounts" })),
   { key: "references", label: "Personal references", group: "References" },
   { key: "tradeReferences", label: "Business references (self-employed)", group: "References" },
   ...PROPERTY.map((f) => ({ key: f.key, label: f.label, group: "Property offered as security" })),
   ...LOAN_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Existing loans" })),
   { key: "declaration", label: "Declaration and signatures", group: "Declaration" },
+  { key: "photograph", label: "Photograph box", group: "Personal details" },
   ...EXTRA_COLUMNS.map((c) => ({ key: c.key, label: c.label, group: "Extra loan columns (asked while exporting)" })),
 ];
-export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CHOICES.some((c) => c.key === key);
+export const isChoice = (key: string) => CUSTOM_COLUMN.test(key) || CUSTOM_PERSON.test(key) || CUSTOM_FILE.test(key) || CHOICES.some((c) => c.key === key);
 
 /** The ready-made short form: what bankers ask for at login. Aadhaar, income and CIBIL are added only when chosen. */
-export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !["aadhaar", "monthlyIncome", "cibil"].includes(k) && !EXTRA_COLUMNS.some((c) => c.key === k));
+/** What a banker is not given unless asked: identity numbers, religion and category, income and score, and the bank-relative declarations. */
+const NOT_IN_STANDARD = ["aadhaar", "monthlyIncome", "cibil", "religion", "category", "passportNo", "passportExpiry", "drivingLicenceNo", "voterId", "relativeOfDirector", "relativeOfSenior", "firstProperty"];
+/** The full application form: everything the banks' own forms ask, in their words. A banker who wants less gets a customised one. */
+export const STANDARD = CHOICES.map((c) => c.key).filter((k) => !NOT_IN_STANDARD.includes(k) && !EXTRA_COLUMNS.some((c) => c.key === k));
 
 export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): Grid[] {
   const want = new Set(chosen);
@@ -164,38 +199,67 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
   const wide = (name: string, value: string) => rows.push([label(name), { text: value, span: columns }]);
   const who = () => rows.push([{ text: "Particulars", bold: true, fill: "mark" }, ...blank.map((i): Cell => ({ text: i === 0 ? "Applicant" : `Co-applicant ${i}`, bold: true, fill: "mark" }))]);
 
+  // What was typed for the team's own lines: file-wide ones are kept with the property details, a person's with that person.
+  const ofFile = (key: string) => bag(app.sheetProperty)[`x.${key}`] ?? "";
+  const ofPerson = (key: string) => (a: Applicant) => bag(a.details)[`x.${key}`] ?? "";
+
   const requirement = REQUIREMENT.filter((r) => want.has(r.key));
-  if (requirement.length) {
+  const moreRequirement = customIn(chosen, "requirement");
+  if (requirement.length || moreRequirement.length) {
     heading("Loan requirement");
     for (const r of requirement) wide(r.label, r.of(app));
+    for (const c of moreRequirement) wide(c.label, ofFile(c.key));
   }
 
   const personRows = PERSON_ROWS.filter((r) => want.has(r.key));
-  if (personRows.length) {
+  const morePersonal = customIn(chosen, "personal");
+  if (personRows.length || morePersonal.length) {
     heading("Personal details");
     who();
+    if (want.has("photograph")) perPerson("Photograph (sign across)", () => "\n\n\n\n\n");
     for (const r of personRows) perPerson(r.label, r.of);
+    for (const c of morePersonal) perPerson(c.label, ofPerson(c.key));
   }
-  const businessRows = BUSINESS_ROWS.filter((r) => want.has(r.key));
-  if (businessRows.length) {
-    heading("Employment / business details");
+  const financialRows = FINANCIAL_ROWS.filter((r) => want.has(r.key));
+  if (financialRows.length) {
+    heading("Financial details");
+    who();
+    for (const r of financialRows) perPerson(r.label, r.of);
+  }
+  const businessRows = BUSINESS_ROWS.filter((r) => want.has(r.key) && !isBank(r.key));
+  const moreBusiness = customIn(chosen, "business");
+  if (businessRows.length || moreBusiness.length) {
+    heading("Employment and business details");
     who();
     for (const r of businessRows) perPerson(r.label, r.of);
+    for (const c of moreBusiness) perPerson(c.label, ofPerson(c.key));
+  }
+  const bankRows = BUSINESS_ROWS.filter((r) => want.has(r.key) && isBank(r.key));
+  if (bankRows.length) {
+    heading("Bank accounts");
+    who();
+    for (const r of bankRows) perPerson(r.label, r.of);
   }
 
-  const known = new Set(people.map((p) => p.id));
   if (want.has("references")) {
+    // References belong to the application, not to each applicant: two are asked for the whole file, however many apply.
     heading("Personal references");
-    who();
-    // A reference noted against nobody belongs to the main applicant.
-    const of = (i: number) => app.references.filter((r) => r.kind !== "TRADE" && (r.applicantId && known.has(r.applicantId) ? r.applicantId === people[i]?.id : i === 0));
-    const most = Math.max(2, ...people.map((_, i) => of(i).length));
-    for (let n = 0; n < most; n++) {
-      perPerson(`Reference ${n + 1}: name`, (_, i) => of(i)[n]?.name ?? "");
-      perPerson("Relationship", (_, i) => of(i)[n]?.relation ?? "");
-      perPerson("Mobile number", (_, i) => of(i)[n]?.phone ?? "");
-      perPerson("Address", (_, i) => of(i)[n]?.address ?? "");
+    const personal = app.references.filter((r) => r.kind !== "TRADE");
+    for (let n = 0; n < Math.max(2, personal.length); n++) {
+      const r = personal[n];
+      wide(`Reference ${n + 1}: name`, r?.name ?? "");
+      wide("Relationship", r?.relation ?? "");
+      wide("Years known", r?.yearsKnown ?? "");
+      wide("Occupation", r?.occupation ?? "");
+      wide("Mobile number", r?.phone ?? "");
+      wide("Address", r?.address ?? "");
     }
+  }
+
+  const moreReferences = customIn(chosen, "references");
+  if (moreReferences.length) {
+    if (!want.has("references")) { heading("References"); who(); }
+    for (const c of moreReferences) perPerson(c.label, ofPerson(c.key));
   }
 
   const trade = app.references.filter((r) => r.kind === "TRADE");
@@ -206,6 +270,8 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
     for (let n = 0; n < Math.max(2, trade.length); n++) {
       wide(`Reference ${n + 1}: name`, trade[n]?.name ?? "");
       wide("Relationship", trade[n]?.relation ?? "");
+      wide("Years known", trade[n]?.yearsKnown ?? "");
+      wide("Occupation or business", trade[n]?.occupation ?? "");
       wide("Mobile number", trade[n]?.phone ?? "");
       wide("Address", trade[n]?.address ?? "");
     }
@@ -213,12 +279,14 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
 
   const property = bag(app.sheetProperty);
   const shownProperty = PROPERTY.filter((f) => want.has(f.key));
-  if (shownProperty.length) {
+  const moreProperty = customIn(chosen, "property");
+  if (shownProperty.length || moreProperty.length) {
     heading("Property offered as security");
     for (const f of shownProperty) {
       const value = f.key === "marketValue" ? amount(property.marketValue || app.creditEvaluation?.propertyValue) : f.key === "agreementValue" ? amount(property.agreementValue) : (property[f.key] ?? "");
       wide(f.label, value);
     }
+    for (const c of moreProperty) wide(c.label, ofFile(c.key));
   }
 
   // signed at the foot of the details, one space for each person
@@ -232,6 +300,23 @@ export function buildSheet(app: SheetApplication, chosen: string[] = STANDARD): 
 
   const grids: Grid[] = [];
   if (rows.length) grids.push({ name: "Customer details", landscape: columns > 2, widths: [columns === 1 ? 24 : 21, ...blank.map(() => (columns === 1 ? 46 : 26))], rows });
+
+  // The people behind a firm or company, as in the banks' "partners / directors details" table.
+  if (want.has("partners")) {
+    const parties = cleanParties(app.sheetParties);
+    const cols = [{ f: PARTY_FIELDS[0]!, w: 20 }, { f: PARTY_FIELDS[1]!, w: 14 }, { f: PARTY_FIELDS[2]!, w: 11 }, { f: PARTY_FIELDS[3]!, w: 10 }, { f: PARTY_FIELDS[4]!, w: 11 }, { f: PARTY_FIELDS[5]!, w: 22 }, { f: PARTY_FIELDS[6]!, w: 12 }, { f: PARTY_FIELDS[7]!, w: 10 }];
+    const value = (p: (typeof parties)[number], key: string) => (key === "dob" ? date(p.dob) : (p[key as keyof typeof p] ?? ""));
+    grids.push({
+      name: "Partners and directors",
+      landscape: true,
+      widths: [6, ...cols.map((c) => c.w)],
+      rows: [
+        [{ text: "Partners and directors details (for a partnership firm, LLP, private or public limited company, HUF or trust)", span: cols.length + 1, bold: true, fill: "head" }],
+        [{ text: "No.", bold: true, fill: "mark", align: "center" }, ...cols.map((c): Cell => ({ text: c.f.label, bold: true, fill: "mark", align: "center" }))],
+        ...Array.from({ length: Math.max(3, parties.length) }, (_, n): Cell[] => [{ text: String(n + 1), align: "center" }, ...cols.map((c): Cell => ({ text: parties[n] ? value(parties[n]!, c.f.key) : "" }))]),
+      ],
+    });
+  }
 
   const extras = [...EXTRA_COLUMNS.filter((c) => want.has(c.key)), ...chosen.filter((k) => CUSTOM_COLUMN.test(k)).map(columnFor)];
   const cols = [...LOAN_COLUMNS.filter((c) => want.has(c.key)), ...extras];

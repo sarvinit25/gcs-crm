@@ -1,3 +1,4 @@
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +30,8 @@ type Evaluation = {
     aadhaarLast4: string | null;
     employmentType: EmploymentType | null;
     constitution: ApplicantConstitution | null;
+    employmentOther?: string | null;
+    constitutionOther?: string | null;
     employerName: string | null;
     monthlyIncome: number | null;
     cibilScore: number | null;
@@ -133,7 +136,7 @@ export function CreditEvaluationPanel({ applicationId }: { applicationId: string
     <section className="card p-5" id="credit">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-navy">Credit evaluation</h2>
+          <h2 className="text-sm font-bold text-navy">CAM Credit evaluation</h2>
           <p className="text-[12px] text-muted">
             {ev ? `${ev.profile === "SALARIED" ? "Salaried" : ev.profile === "BUSINESS" ? "Business / self-employed" : "Profile not set"} · ${ev.loanProduct}${ev.secured ? " · secured" : ""}` : "Checks the file before it goes to a lender"}
           </p>
@@ -193,7 +196,7 @@ function Overview({ ev }: { ev: Evaluation }) {
             <Tile label="CIBIL score">{a.cibilScore ? `${a.cibilScore}${a.cibilScoreDate ? ` · ${formatDate(a.cibilScoreDate)}` : ""}` : "Not recorded"}</Tile>
             <Tile label="Mobile">{a.phone}</Tile>
             <Tile label="Email">{a.email}</Tile>
-            <Tile label="Employment">{a.employmentType ? EMPLOYMENT_TYPE_LABEL[a.employmentType] : null}</Tile>
+            <Tile label="Employment">{a.employmentType ? withNote(EMPLOYMENT_TYPE_LABEL[a.employmentType], a.employmentOther) : null}</Tile>
             <Tile label="Monthly income">{a.monthlyIncome ? formatAmount(a.monthlyIncome) : null}</Tile>
             <div className="col-span-2 flex flex-wrap gap-2 xl:col-span-4">
               {(["record", "history"] as const).map((what) => (
@@ -223,7 +226,7 @@ function Overview({ ev }: { ev: Evaluation }) {
         <>
           <Heading>Business</Heading>
           <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-            <Tile label="Entity type">{primary.constitution ? CONSTITUTION_LABEL[primary.constitution] : null}</Tile>
+            <Tile label="Entity type">{primary.constitution ? withNote(CONSTITUTION_LABEL[primary.constitution], primary.constitutionOther) : null}</Tile>
             <Tile label="Employer / business">{primary.employerName}</Tile>
           </div>
         </>

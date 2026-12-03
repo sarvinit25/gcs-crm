@@ -1,10 +1,10 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Header, HttpCode, Ip, Param, Patch, Post, Query, Req, Res } from "@nestjs/common";
+import { BadRequestException, Body, Controller, ForbiddenException, Get, Header, HttpCode, Ip, Param, Patch, Post, Query, Req, Res } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
 import { Type } from "class-transformer";
-import { IsBoolean, IsEnum, IsIn, IsObject, IsOptional, IsString, Length, Min, IsInt } from "class-validator";
+import { IsBoolean, IsIn, IsObject, IsOptional, IsString, Length, Min, IsInt } from "class-validator";
 import type { RawBodyRequest } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { NotificationRecipient, NotificationStatus, NotificationTrigger, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
@@ -131,20 +131,7 @@ export class ConversationsController {
 
 // ── Templates (admin) ────────────────────────────────────────────────────────
 
-class CreateTemplateDto {
-  @IsString() @Length(2, 80) name: string;
-  @IsEnum(NotificationTrigger) trigger: NotificationTrigger;
-  @IsEnum(NotificationRecipient) recipient: NotificationRecipient;
-  @IsString() @Length(1, 1100) body: string;
-  @IsOptional() @IsBoolean() active?: boolean;
-}
-
-class UpdateTemplateDto {
-  @IsOptional() @IsString() @Length(2, 80) name?: string;
-  @IsOptional() @IsString() @Length(1, 1100) body?: string;
-  @IsOptional() @IsBoolean() active?: boolean;
-}
-
+/** Only the list is left: the WhatsApp setup page uses it for the test message. Managing templates and the log screens were removed. */
 @Controller("notifications/templates")
 @Roles(Role.ADMIN)
 export class TemplatesController {
@@ -152,71 +139,6 @@ export class TemplatesController {
 
   @Get() list() {
     return this.templates.list();
-  }
-  @Get("meta") meta() {
-    return this.templates.meta();
-  }
-  @Post("refresh") refresh() {
-    return this.templates.refresh();
-  }
-  @Post("reset-defaults") reset(@CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.templates.resetDefaults(user, ip);
-  }
-  @Post() create(@Body() dto: CreateTemplateDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.templates.create(dto, user, ip);
-  }
-  @Patch(":id") update(@Param("id") id: string, @Body() dto: UpdateTemplateDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.templates.update(id, dto, user, ip);
-  }
-  @Post(":id/submit") submit(@Param("id") id: string) {
-    return this.templates.submit(id);
-  }
-  @Delete(":id") remove(@Param("id") id: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.templates.remove(id, user, ip);
-  }
-}
-
-// ── Logs ─────────────────────────────────────────────────────────────────────
-
-class LogsQuery {
-  @IsOptional() @IsEnum(NotificationStatus) status?: NotificationStatus;
-  @IsOptional() @IsEnum(NotificationTrigger) trigger?: NotificationTrigger;
-  @IsOptional() @IsString() search?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
-}
-
-@Controller("notifications/logs")
-@Roles(Role.ADMIN, Role.MANAGER)
-export class NotificationLogsController {
-  constructor(private prisma: PrismaService) {}
-
-  @Get()
-  async list(@Query() q: LogsQuery) {
-    const page = q.page ?? 1;
-    const pageSize = 50;
-    const digits = q.search?.replace(/\D/g, "");
-    const where = {
-      ...(q.status && { status: q.status }),
-      ...(q.trigger && { trigger: q.trigger }),
-      ...(q.search && {
-        OR: [
-          ...(digits && digits.length >= 3 ? [{ toPhone: { contains: digits } }] : []),
-          { toName: { contains: q.search, mode: "insensitive" as const } },
-        ],
-      }),
-    };
-    const [items, total, grouped] = await Promise.all([
-      this.prisma.notificationLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
-      this.prisma.notificationLog.count({ where }),
-      this.prisma.notificationLog.groupBy({ by: ["status"], where, orderBy: { status: "asc" }, _count: { _all: true } }),
-    ]);
-    return {
-      items,
-      total,
-      page,
-      pageSize,
-      counts: Object.fromEntries(grouped.map((g) => [g.status, g._count._all])),
-    };
   }
 }
 

@@ -1,3 +1,5 @@
+import { RelationField } from "../components/relation-field";
+import { withNote } from "../lib/other-label";
 import { LogoMark } from "../components/logo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "@tanstack/react-router";
@@ -13,7 +15,9 @@ import {
   type FormValues, type ServerForm, type StepIndex,
 } from "../lib/customer-form";
 import type { SheetDefinitions } from "../lib/customer-sheet";
-import { SheetInputs, SheetLoans, SheetPeople } from "../components/sheet-inputs";
+import { SheetInputs, SheetLoans, SheetParties, SheetPeople } from "../components/sheet-inputs";
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "../components/other-input";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -349,6 +353,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               <SheetInputs fields={view.sheetFields.personal} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
             </Extra>
             <Extra title="Is someone applying with you? Add a co-applicant (optional)">
+              <p className="mb-2 text-[12px] text-muted">Choose how they are related to you in the first box: father, mother, brother, sister, spouse and so on.</p>
               <SheetPeople fields={[...view.sheetFields.coApplicant, ...view.sheetFields.personal, ...view.sheetFields.business]} people={values.sheet.coApplicants} onChange={(coApplicants) => set("sheet", { ...values.sheet, coApplicants })} />
             </Extra>
           </>
@@ -371,6 +376,11 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                 ))}
               </div>
             </Field>
+            {values.employmentType === "OTHER" && (
+              <Field label="Please say what you do">
+                <input className="field" maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
+              </Field>
+            )}
             {values.employmentType && values.employmentType !== "OTHER" && (
               <Field label={values.employmentType === "SALARIED" ? "Employer name" : "Business or firm name"} error={shown("employerName")}>
                 <input className="field" value={values.employerName} onChange={(e) => set("employerName", e.target.value)} onBlur={() => touch("employerName")} />
@@ -384,11 +394,18 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                     <option key={c} value={c}>{CONSTITUTION_LABEL[c]}</option>
                   ))}
                 </select>
+                {values.constitution === "OTHER" && <input className="field mt-2" maxLength={120} placeholder="Please specify" aria-label="How your business is set up: please specify" value={values.constitutionOther} onChange={(e) => set("constitutionOther", e.target.value)} />}
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
               <Extra title="Company or business details (optional)">
                 <SheetInputs fields={view.sheetFields.business} values={values.sheet.applicant} onChange={(applicant) => set("sheet", { ...values.sheet, applicant })} />
+              </Extra>
+            )}
+            {(values.employmentType === "SELF_EMPLOYED" || values.employmentType === "BUSINESS") && values.constitution !== "PROPRIETORSHIP" && (
+              <Extra title="Partners or directors of your firm or company (optional)">
+                <p className="mb-2 text-[12px] text-muted">For a partnership firm, LLP, private or public limited company, HUF or trust, the bank asks for each partner or director.</p>
+                <SheetParties fields={view.sheetFields.party} parties={values.sheet.parties} onChange={(parties) => set("sheet", { ...values.sheet, parties })} />
               </Extra>
             )}
             <Field label="Monthly income (₹)" error={shown("monthlyIncome")} hint={values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))} a month` : "Your average take-home or business income per month"}>
@@ -411,6 +428,9 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             <Field label="What is the loan for? (optional)">
               <textarea className="field min-h-20" value={values.purpose} maxLength={500} onChange={(e) => set("purpose", e.target.value)} />
             </Field>
+            <Extra title="About the loan, in the bank's words (optional)">
+              <SheetInputs fields={view.sheetFields.requirement} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
+            </Extra>
             <Extra title="Property being mortgaged or bought, if any (optional)">
               <SheetInputs fields={view.sheetFields.property} values={values.sheet.property} onChange={(property) => set("sheet", { ...values.sheet, property })} />
             </Extra>
@@ -443,15 +463,15 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                   </select>
                 </Field>
                 {(["name", "phone", "relation", "address"] as const).map((k) => (
-                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How do they know you? (optional)", address: "Address (optional)" }[k]}>
-                    <input
+                  <Field key={k} label={{ name: "Name", phone: "Mobile number", relation: "How are they related to you, or how do they know you? (optional)", address: "Address (optional)" }[k]}>
+                    {k === "relation" ? <RelationField value={r.relation ?? ""} onChange={(relation) => set("references", values.references.map((x, j) => (j === i ? { ...x, relation } : x)))} /> : <input
                       className="field"
                       value={r[k]}
                       inputMode={k === "phone" ? "numeric" : undefined}
                       maxLength={k === "phone" ? 10 : undefined}
                       onChange={(e) => set("references", values.references.map((x, j) => (j === i ? { ...x, [k]: k === "phone" ? e.target.value.replace(/\D/g, "") : e.target.value } : x)))}
                       onBlur={() => touch("references")}
-                    />
+                    />}
                   </Field>
                 ))}
               </div>
@@ -523,7 +543,7 @@ function Summary({ values, view, errors, onEdit }: { values: FormValues; view: O
     { label: "Date of birth", value: values.dateOfBirth ? formatDate(`${values.dateOfBirth}T00:00:00+05:30`) : "", field: "dateOfBirth" },
     { label: "PAN", value: values.pan, field: "pan" },
     { label: "Address", value: [values.address, values.city, values.pincode].filter(Boolean).join(", "), field: "address" },
-    { label: "Work", value: values.employmentType ? `${EMPLOYMENT_TYPE_LABEL[values.employmentType]}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
+    { label: "Work", value: values.employmentType ? `${withNote(EMPLOYMENT_TYPE_LABEL[values.employmentType], values.employmentType === "OTHER" ? values.employmentOther : null)}${values.employerName ? ` · ${values.employerName}` : ""}` : "", field: "employmentType" },
     { label: "Monthly income", value: values.monthlyIncome ? `₹ ${formatIndianNumber(Number(values.monthlyIncome))}` : "", field: "monthlyIncome" },
     { label: "Loan amount", value: values.requestedAmount ? `₹ ${formatIndianNumber(Number(values.requestedAmount))}${values.tenureMonths ? ` · ${tenureInWords(Number(values.tenureMonths))}` : ""}` : "", field: "requestedAmount" },
     ...(values.sheet.coApplicants.some((c) => c.name?.trim()) ? [{ label: "Co-applicants", value: values.sheet.coApplicants.map((c) => c.name?.trim()).filter(Boolean).join(", "), field: "name" }] : []),
@@ -588,25 +608,30 @@ function ProfileStep({ token }: { token: string }) {
     if (f.kind === "choice" || f.kind === "yesno") {
       const options = f.kind === "yesno" ? ["Yes", "No"] : (f.options ?? []);
       return (
-        <select className="field" value={v} onChange={(e) => send(f, e.target.value)} aria-label={f.ask}>
-          <option value="">Select…</option>
-          {options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
+        <>
+          <select className="field" value={choiceOf(v)} onChange={(e) => send(f, e.target.value)} aria-label={f.ask}>
+            <option value="">Select…</option>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+          {offersOther(options) && <OtherInput value={v} onChange={(next) => send(f, next)} label={f.ask} onBlurOnly />}
+        </>
       );
     }
     if (f.kind === "multi") {
       const picked = v ? v.split(",").map((x) => x.trim()) : [];
+      const typed = picked.find((p) => choiceOf(p) === "Other");
       return (
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={f.ask}>
           {(f.options ?? []).map((o) => {
-            const on = picked.includes(o);
+            const on = picked.some((p) => choiceOf(p) === o);
             return (
-              <button key={o} type="button" aria-pressed={on} onClick={() => send(f, (on ? picked.filter((x) => x !== o) : [...picked, o]).join(", "))}
+              <button key={o} type="button" aria-pressed={on} onClick={() => send(f, (on ? picked.filter((x) => choiceOf(x) !== o) : [...picked, o]).join(", "))}
                 className={clsx("rounded-full border px-3 py-1.5 text-[13px] font-semibold", on ? "border-navy bg-navy text-white" : "border-line bg-white text-navy")}>
                 {o}
               </button>
             );
           })}
+          {offersOther(f.options) && typed && <OtherInput value={typed} onChange={(next) => send(f, picked.map((p) => (p === typed ? next : p)).join(", "))} label={f.ask} onBlurOnly />}
         </div>
       );
     }

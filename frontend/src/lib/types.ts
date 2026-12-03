@@ -115,6 +115,7 @@ export type Lead = {
   lostReason: string | null;
   archivedAt: string | null;
   employmentType: EmploymentType | null;
+  employmentOther?: string | null;
   monthlyIncome: string | null;
   meetingMode: string | null;
   meetingPlace: string | null;
@@ -224,6 +225,8 @@ export type Applicant = {
   pincode?: string | null;
   employmentType: EmploymentType | null;
   constitution: ApplicantConstitution | null;
+  employmentOther?: string | null;
+  constitutionOther?: string | null;
   isNRI: boolean;
   employerName: string | null;
   monthlyIncome: string | null;
@@ -391,6 +394,7 @@ export const EXTRA_SOURCE_LABEL: Record<ExtraCommissionSource, string> = {
 export type CommissionExtra = {
   id: string;
   source: ExtraCommissionSource;
+  sourceOther?: string | null;
   note: string | null;
   amount: string;
   status: PayoutStatus;
@@ -457,6 +461,7 @@ export type Disbursement = {
   otherDeductions: string | null;
   netAmount: string | null;
   mode: DisbursalMode | null;
+  modeOther?: string | null;
   bankName: string | null;
   accountNo: string | null;
   ifsc: string | null;

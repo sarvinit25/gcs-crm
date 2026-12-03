@@ -45,6 +45,10 @@ model User {
   dateOfBirth       DateTime?         @db.Date
   joinedAt          DateTime?         @db.Date
   commissionPercent Decimal?          @db.Decimal(5, 2)
+  /// Fixed monthly salary, used to work out each month's payroll from attendance.
+  monthlySalary     Decimal?          @db.Decimal(12, 2)
+  /// When this person last opened the Leads page: the bell counts leads that arrived after it.
+  leadsSeenAt       DateTime?
   reportsToId       String?
   reportsTo         User?             @relation("Reporting", fields: [reportsToId], references: [id], onDelete: SetNull)
   reports           User[]            @relation("Reporting")
@@ -71,6 +75,8 @@ model User {
   reportTemplates  ReportTemplate[]
 
   @@index([role, active])
+  leaveRequests LeaveRequest[] @relation("LeaveRequester")
+  leavesDecided LeaveRequest[] @relation("LeaveDecider")
 }
 
 // ─── Teams ──────────────────────────────────────────────────
@@ -335,6 +341,11 @@ model SourcingPartner {
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())
   tokenVersion   Int      @default(0)
+  // The one-time code emailed to the partner to sign in (only its hash is kept).
+  otpHash        String?
+  otpExpiresAt   DateTime?
+  otpAttempts    Int       @default(0)
+  otpSentAt      DateTime?
 
   // The staff member who looks after this partner.
   managerId String?
@@ -433,6 +444,8 @@ model Lead {
   // Closed files are archived, never deleted: hidden from working lists, still searchable and in reports.
   archivedAt             DateTime?
   employmentType         EmploymentType?
+  // What was typed when the list above says Other.
+  employmentOther  String?
   monthlyIncome          Decimal?        @db.Decimal(14, 2)
   // What a lender asks before a meeting. All optional, and they carry over to the applicant when the lead becomes a file.
   secondaryPhone         String?
@@ -449,6 +462,8 @@ model Lead {
   officialEmail          String?
   meetingMode            String?
   meetingPlace           String?
+  // The segment-by-segment customer questionnaire filled on a call: answers by question number, plus the tables.
+  questionnaire          Json?
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt
 
@@ -747,6 +762,8 @@ model Application {
   portalShared String[] @default([])
   /// The mortgage property: address and values, for the customer details sheet.
   sheetProperty Json?
+  /// Partners, directors or other key persons of the applicant firm or company, as the banks ask for them.
+  sheetParties  Json?
   archivedAt DateTime?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -801,7 +818,9 @@ model Applicant {
   city           String?
   pincode        String?
   employmentType EmploymentType?
+  employmentOther String?
   constitution   ApplicantConstitution?
+  constitutionOther String?
   isNRI          Boolean                @default(false)
   employerName   String?
   monthlyIncome  Decimal?               @db.Decimal(14, 2)
@@ -827,6 +846,9 @@ model Reference {
   kind          String      @default("PERSONAL")
   /// Whose reference it is; blank means the main applicant.
   applicantId   String?
+  /// How many years they have known the applicant, and what they do (the banks ask both).
+  yearsKnown    String?
+  occupation    String?
 
   @@index([applicationId])
 }
@@ -877,6 +899,7 @@ model Document {
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   category     String
+  categoryNote String?
   // The checklist line it was uploaded under on the customer form; blank for other uploads.
   checklistItem String?
   fileName     String
@@ -1020,6 +1043,7 @@ model Disbursement {
 
   // How and where the money moved.
   mode      DisbursalMode?
+  modeOther String?
   bankName  String?
   accountNo String?
   ifsc      String?
@@ -1082,6 +1106,7 @@ model CommissionExtra {
   commissionId String
   commission   Commission            @relation(fields: [commissionId], references: [id], onDelete: Cascade)
   source       ExtraCommissionSource
+  sourceOther String?
   note         String?
   amount       Decimal               @db.Decimal(14, 2)
   status       PayoutStatus          @default(PENDING)
@@ -1125,6 +1150,34 @@ enum AttendanceStatus {
   HOLIDAY
 }
 
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// A leave an employee asks for, and what the Super Admin decided. Approving it marks each day as leave in the attendance grid.
+model LeaveRequest {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation("LeaveRequester", fields: [userId], references: [id], onDelete: Cascade)
+  fromDate     DateTime    @db.Date
+  toDate       DateTime    @db.Date
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  decidedById  String?
+  decidedBy    User?       @relation("LeaveDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  decisionNote String?
+  /// How many days were marked as leave on approval (Sundays and days already worked or marked as a holiday are left alone).
+  daysMarked   Int         @default(0)
+  createdAt    DateTime    @default(now())
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
 model Attendance {
   id         String           @id @default(cuid())
   userId     String
@@ -1152,6 +1205,12 @@ model PayrollRecord {
   netPay     Decimal      @db.Decimal(12, 2)
   status     PayoutStatus @default(PENDING)
   paidAt     DateTime?
+  /// Pay cut for days not worked, worked out from attendance (part of deductions).
+  lossOfPay        Decimal  @default(0) @db.Decimal(12, 2)
+  /// Days paid and days cut when the figure was last worked out, so a payslip can show how it was reached.
+  payableDays      Decimal? @db.Decimal(5, 1)
+  unpaidDays       Decimal? @db.Decimal(5, 1)
+  note             String?
 
   @@unique([userId, month, year])
 }
@@ -1631,6 +1690,8 @@ model LenderPolicy {
   minRate           Decimal? @db.Decimal(5, 2)
   maxRate           Decimal? @db.Decimal(5, 2)
   processingFee     String?
+  // The fee paid when the file is logged in, as the lender states it (for example "₹4,130 + GST").
+  loginFee          String?
   minTenureMonths   Int?
   maxTenureMonths   Int?
   // FLOATING or FIXED.
@@ -2020,6 +2081,52 @@ model CamCase {
 }
 
 /// One end-of-call message from the voice agent (Sarvam), kept exactly as received so the field mapping can be checked against real calls.
+/// A list of numbers sent to the AI phone agent to call, as one batch.
+model OutboundBatch {
+  id           String            @id @default(cuid())
+  name         String
+  createdById  String?
+  createdAt    DateTime          @default(now())
+  /// The Sarvam cohort the numbers were streamed into.
+  cohortId     String?
+  total        Int               @default(0)
+  sent         Int               @default(0)
+  note         String?
+  contacts     OutboundContact[]
+
+  @@index([createdAt])
+}
+
+/// One person to be called. The id is also sent to Sarvam as user_identifier, so each result finds its contact.
+model OutboundContact {
+  id          String        @id @default(cuid())
+  batchId     String
+  batch       OutboundBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  phone       String
+  name        String?
+  city        String?
+  loanInterest String?
+  amount      Decimal?      @db.Decimal(14, 2)
+  /// QUEUED, SENT (given to the dialler), CONNECTED, NO_ANSWER, BUSY, FAILED, REJECTED (the dialler refused the number)
+  status      String        @default("QUEUED")
+  attempts    Int           @default(0)
+  lastAttemptAt DateTime?
+  leadId      String?
+  callId      String?
+  createdAt   DateTime      @default(now())
+
+  @@index([batchId])
+  @@index([phone])
+}
+
+/// Numbers that must never be called: asked on a call, added by staff, or on the national do-not-call register extract.
+model DoNotCall {
+  phone     String   @id
+  reason    String?
+  source    String   @default("staff")
+  createdAt DateTime @default(now())
+}
+
 model VoiceCall {
   id         String   @id @default(cuid())
   receivedAt DateTime @default(now())

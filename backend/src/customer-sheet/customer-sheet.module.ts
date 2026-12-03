@@ -7,8 +7,8 @@ import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
-import { APPLICANT_DETAILS, LOAN, PROPERTY, SHEET_DEFINITIONS, cleanDetails, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
-import { CHOICES, CUSTOM_COLUMN, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
+import { APPLICANT_DETAILS, LOAN, PROPERTY, REQUIREMENT_INPUTS, SHEET_DEFINITIONS, cleanDetails, cleanParties, knownAlready, rupeeNumber, type Details } from "./sheet-fields";
+import { CHOICES, CUSTOM_COLUMN, CUSTOM_FILE, CUSTOM_PERSON, EXTRA_COLUMNS, STANDARD, buildSheet, extraValue, isChoice, type SheetApplication } from "./sheet-build";
 import { sheetPdf, sheetXlsx } from "./sheet-draw";
 import { formatDateIST } from "../common/date.util";
 
@@ -29,18 +29,22 @@ class RefDto {
   @Matches(/^[6-9]\d{9}$/, { message: "A reference needs a 10-digit mobile number" }) phone: string;
   @IsOptional() @IsString() @Length(0, 60) relation?: string;
   @IsOptional() @IsString() @Length(0, 300) address?: string;
+  @IsOptional() @IsString() @Length(0, 40) yearsKnown?: string;
+  @IsOptional() @IsString() @Length(0, 80) occupation?: string;
   @IsIn(["PERSONAL", "TRADE"]) kind: "PERSONAL" | "TRADE";
   @IsOptional() @IsString() applicantId?: string;
 }
 export class SaveSheetDto {
   @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => PersonDto) applicants: PersonDto[];
   @IsObject() property: Record<string, string>;
+  /** Partners, directors or other key persons of the applicant firm or company. */
+  @IsOptional() @IsArray() @ArrayMaxSize(12) parties?: Record<string, string>[];
   @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => LoanDto) loans: LoanDto[];
   @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => RefDto) references: RefDto[];
 }
 export class TemplateDto {
   @IsString() @Length(2, 80) name: string;
-  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(120) @Matches(new RegExp(`^(${CHOICES.map((c) => c.key.replace(".", "\\.")).join("|")}|custom:[^,]{2,40})$`), { each: true }) fields: string[];
+  @IsArray() @ArrayNotEmpty() @ArrayMaxSize(120) @Matches(new RegExp(`^(${CHOICES.map((c) => c.key.replace(".", "\\.")).join("|")}|custom(@(requirement|personal|business|references|property))?:[^,]{2,40})$`), { each: true }) fields: string[];
 }
 
 class ExtraLoanDto {
@@ -49,9 +53,23 @@ class ExtraLoanDto {
 }
 export class ExtrasDto {
   @IsArray() @ArrayMaxSize(30) @ValidateNested({ each: true }) @Type(() => ExtraLoanDto) loans: ExtraLoanDto[];
+  /** The team's own lines about each applicant, and about the file as a whole. */
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @ValidateNested({ each: true }) @Type(() => ExtraLoanDto) applicants?: ExtraLoanDto[];
+  @IsOptional() @IsObject() file?: Record<string, string>;
 }
 
 const isExtra = (key: string) => CUSTOM_COLUMN.test(key) || EXTRA_COLUMNS.some((c) => c.key === key);
+/** Puts what was typed into the stored details; a box emptied is forgotten. */
+const typedInto = (held: unknown, values: Record<string, string>, allowed: (key: string) => boolean): Details => {
+  const details: Details = { ...((held ?? {}) as Details) };
+  for (const [key, value] of Object.entries(values)) {
+    if (!allowed(key)) continue;
+    const text = String(value ?? "").trim().slice(0, 160);
+    if (text) details[`x.${key}`] = text;
+    else delete details[`x.${key}`];
+  }
+  return details;
+};
 /** The values typed while exporting, which saving the other details must not wipe. */
 const typedExtras = (details: unknown) => Object.fromEntries(Object.entries((details ?? {}) as Details).filter(([k]) => k.startsWith("x.")));
 
@@ -88,8 +106,9 @@ export class CustomerSheetService {
       templates: await this.prisma.sheetTemplate.findMany({ orderBy: { name: "asc" } }),
       applicants: app.applicants.map((a) => ({ id: a.id, name: a.name, isPrimary: a.isPrimary, details: a.details ?? {} })),
       property: app.sheetProperty ?? {},
+      parties: cleanParties(app.sheetParties),
       loans: app.existingLoans.map((l) => ({ id: l.id, lenderName: l.lenderName, loanType: l.loanType ?? "", emi: String(Number(l.emi)), applicantId: l.applicantId ?? "", details: l.details ?? {}, extra: Object.fromEntries([...EXTRA_COLUMNS.map((c) => c.key), ...Object.keys(typedExtras(l.details)).map((k) => k.slice(2))].map((k) => [k, extraValue(l, k)])) })),
-      references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation ?? "", address: r.address ?? "", kind: r.kind, applicantId: r.applicantId ?? "" })),
+      references: app.references.map((r) => ({ name: r.name, phone: r.phone, relation: r.relation ?? "", address: r.address ?? "", yearsKnown: r.yearsKnown ?? "", occupation: r.occupation ?? "", kind: r.kind, applicantId: r.applicantId ?? "" })),
     };
   }
 
@@ -101,8 +120,8 @@ export class CustomerSheetService {
     if (dto.applicants.some((p) => !people.has(p.id)) || dto.loans.some((l) => l.id && !loans.has(l.id))) throw new BadRequestException("This file has changed. Refresh and try again.");
     const person = (v?: string) => (v && people.has(v) ? v : null);
     await this.prisma.$transaction(async (tx) => {
-      for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: cleanDetails(p.details, APPLICANT_DETAILS) } });
-      await tx.application.update({ where: { id }, data: { sheetProperty: cleanDetails(dto.property, PROPERTY) } });
+      for (const p of dto.applicants) await tx.applicant.update({ where: { id: p.id }, data: { details: { ...typedExtras(app.applicants.find((a) => a.id === p.id)?.details), ...cleanDetails(p.details, APPLICANT_DETAILS) } } });
+      await tx.application.update({ where: { id }, data: { sheetProperty: { ...typedExtras(app.sheetProperty), ...cleanDetails(dto.property, [...PROPERTY, ...REQUIREMENT_INPUTS]) }, ...(dto.parties ? { sheetParties: cleanParties(dto.parties) } : {}) } });
       for (const l of dto.loans) {
         const emi = rupeeNumber(l.emi);
         if (emi === null) throw new BadRequestException(`Enter the EMI of the ${l.lenderName} loan as a number`);
@@ -112,7 +131,7 @@ export class CustomerSheetService {
         else await tx.existingLoan.create({ data: { ...data, applicationId: id } });
       }
       await tx.reference.deleteMany({ where: { applicationId: id } });
-      await tx.reference.createMany({ data: dto.references.map((r) => ({ applicationId: id, name: r.name.trim(), phone: r.phone, relation: r.relation?.trim() || null, address: r.address?.trim() || null, kind: r.kind, applicantId: person(r.applicantId) })) });
+      await tx.reference.createMany({ data: dto.references.map((r) => ({ applicationId: id, name: r.name.trim(), phone: r.phone, relation: r.relation?.trim() || null, address: r.address?.trim() || null, yearsKnown: r.yearsKnown?.trim() || null, occupation: r.occupation?.trim() || null, kind: r.kind, applicantId: person(r.applicantId) })) });
     });
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Application", entityId: id, entityLabel: `${app.applicationNo} · customer details sheet`, ip });
     return this.view(id, user);
@@ -124,14 +143,17 @@ export class CustomerSheetService {
     for (const row of dto.loans) {
       const loan = app.existingLoans.find((l) => l.id === row.id);
       if (!loan) throw new BadRequestException("This file has changed. Refresh and try again.");
-      const details: Details = { ...((loan.details ?? {}) as Details) };
-      for (const [key, value] of Object.entries(row.values)) {
-        if (!isExtra(key)) continue;
-        const text = String(value ?? "").trim().slice(0, 160);
-        if (text) details[`x.${key}`] = text;
-        else delete details[`x.${key}`];
-      }
-      await this.prisma.existingLoan.update({ where: { id: loan.id }, data: { details } });
+      await this.prisma.existingLoan.update({ where: { id: loan.id }, data: { details: typedInto(loan.details, row.values, isExtra) } });
+    }
+    for (const row of dto.applicants ?? []) {
+      // The stored details, not the ones topped up from the lead or CAM, so nothing is copied in by accident.
+      const person = await this.prisma.applicant.findFirst({ where: { id: row.id, applicationId: id }, select: { id: true, details: true } });
+      if (!person) throw new BadRequestException("This file has changed. Refresh and try again.");
+      await this.prisma.applicant.update({ where: { id: person.id }, data: { details: typedInto(person.details, row.values, (k) => CUSTOM_PERSON.test(k)) } });
+    }
+    if (dto.file && Object.keys(dto.file).length) {
+      const held = await this.prisma.application.findUnique({ where: { id }, select: { sheetProperty: true } });
+      await this.prisma.application.update({ where: { id }, data: { sheetProperty: typedInto(held?.sheetProperty, dto.file, (k) => CUSTOM_FILE.test(k)) } });
     }
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Application", entityId: id, entityLabel: `${app.applicationNo} · extra loan columns`, ip });
     return this.view(id, user);
@@ -147,10 +169,9 @@ export class CustomerSheetService {
     return { buffer, fileName: `Customer details ${name} ${app.applicationNo}.${format}` };
   }
 
-  private async draw(app: Awaited<ReturnType<CustomerSheetService["file"]>>, format: "pdf" | "xlsx", chosen: string[], title?: string) {
-    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+  private brand(app: { applicationNo: string; applicants: { name: string }[] }, title?: string) {
     const setting = (key: string) => this.settings.get<string>(key) || "";
-    const brand = {
+    return {
       title,
       company: setting("org.name") || "Growth Capital Services",
       contact: [setting("org.phone"), setting("org.email"), "growthcapitalservices.in"].filter(Boolean).join("  |  "),
@@ -159,12 +180,26 @@ export class CustomerSheetService {
       customer: app.applicants[0]?.name ?? "",
       date: formatDateIST(new Date()),
     };
-    return format === "pdf" ? sheetPdf(grids, brand) : sheetXlsx(grids, brand);
   }
 
-  /** The application form that goes to the banker with the file: the standard sheet, as a PDF. */
+  private async draw(app: Awaited<ReturnType<CustomerSheetService["file"]>>, format: "pdf" | "xlsx", chosen: string[], title?: string) {
+    const grids = buildSheet(app as unknown as SheetApplication, chosen);
+    return format === "pdf" ? sheetPdf(grids, this.brand(app, title)) : sheetXlsx(grids, this.brand(app, title));
+  }
+
+  /** The full application form that goes to the banker with the file: the same document as the customised form, with everything in it. */
   async applicationForm(id: string, user: AuthUser) {
-    return this.draw(await this.file(id, user), "pdf", STANDARD, "Loan Application Form");
+    const app = await this.file(id, user);
+    return this.draw(app, "pdf", STANDARD, "APPLICATION FORM");
+  }
+
+  /** The form on its own, for printing and signing. */
+  async downloadForm(id: string, user: AuthUser, ip?: string) {
+    const app = await this.file(id, user);
+    const buffer = await this.applicationForm(id, user);
+    await this.audit.record({ actor: user, action: AuditAction.CREATE, entity: "FileDownload", entityId: id, entityLabel: `${app.applicationNo} · application form downloaded`, ip });
+    const name = (app.applicants[0]?.name ?? "").replace(/[^\p{L}\p{N} ._-]+/gu, " ").trim();
+    return { buffer, fileName: `Application form ${name} ${app.applicationNo}.pdf` };
   }
 
   async saveTemplate(dto: TemplateDto) {
@@ -203,6 +238,13 @@ export class CustomerSheetController {
   @Put("applications/:id/sheet/extras")
   saveExtras(@Param("id") id: string, @Body() dto: ExtrasDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.sheets.saveExtras(id, dto, user, ip);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Get("applications/:id/application-form.pdf")
+  async form(@Param("id") id: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    const f = await this.sheets.downloadForm(id, user, ip);
+    return new StreamableFile(f.buffer, { type: TYPES.pdf, length: f.buffer.length, disposition: `attachment; filename="${f.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(f.fileName)}` });
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })

@@ -1,0 +1,201 @@
+import { SEGMENTS, type QDef, type SegDef } from "./questionnaire-def";
+
+export type TableData = { cols: { key: string; label: string }[]; rows: Record<string, string>[] };
+export type QData = { v: Record<string, string>; tables: Record<string, TableData> };
+export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; loanProduct: string | null; officer: string | null };
+
+export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "yesno" | "choice";
+export type ColDef = { key: string; label: string; kind: ColKind; options?: string[] };
+export type TableDef = {
+  id: string;
+  title: string;
+  /** the yes or no question that opens the table; null = shown with its segment */
+  gate: string | null;
+  segment: number;
+  startRows: number;
+  rowName: (i: number) => string;
+  cols: ColDef[];
+  /** columns that add up into a total shown at the bottom, and the question number that total fills */
+  totals?: { col: string; into?: string }[];
+};
+
+const yn = ["Yes", "No"];
+export const TABLES: TableDef[] = [
+  {
+    id: "itr", title: "ITR financials (last 2 years)", gate: null, segment: 5, startRows: 2,
+    rowName: (i) => ["Latest year (for example 2026-27)", "Previous year (for example 2025-26)"][i] ?? `Year ${i + 1}`,
+    cols: [
+      { key: "year", label: "Financial or assessment year", kind: "text" },
+      { key: "to", label: "Turnover (T/O) (₹)", kind: "amount" },
+      { key: "np", label: "Net profit (NP) (₹)", kind: "amount" },
+      { key: "dep", label: "Depreciation (₹)", kind: "amount" },
+      { key: "int", label: "Bank interest (₹)", kind: "amount" },
+    ],
+  },
+  {
+    id: "co", title: "Co-applicants and additional earning members", gate: "6.1", segment: 6, startRows: 1, rowName: (i) => String(i + 1),
+    cols: [
+      { key: "rel", label: "Relationship", kind: "choice", options: ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Partner", "Other"] },
+      { key: "name", label: "Name", kind: "text" },
+      { key: "age", label: "Age (years)", kind: "number" },
+      { key: "profile", label: "Income profile", kind: "choice", options: ["Salaried", "Proprietor", "Partner", "Director", "Professional", "Other"] },
+      { key: "company", label: "Company or business name", kind: "text" },
+      { key: "desig", label: "Designation (if salaried)", kind: "text" },
+      { key: "since", label: "Working since or business vintage (month and year)", kind: "month" },
+      { key: "gross", label: "Gross monthly salary (₹)", kind: "amount" },
+      { key: "net", label: "Net monthly salary (₹)", kind: "amount" },
+      { key: "to", label: "Annual turnover (₹) (if self-employed)", kind: "amount" },
+      { key: "np", label: "Net profit (₹) (if self-employed)", kind: "amount" },
+    ],
+  },
+  {
+    id: "props", title: "Other existing properties", gate: "7.1", segment: 7, startRows: 1, rowName: (i) => String(i + 1),
+    cols: [
+      { key: "type", label: "Property type", kind: "choice", options: ["Flat", "House", "Shop", "Office", "Commercial", "Industrial", "NA land", "Other"] },
+      { key: "loc", label: "Property location", kind: "text" },
+      { key: "occ", label: "Occupancy status", kind: "choice", options: ["Self-occupied", "Rented", "Vacant"] },
+      { key: "own", label: "Ownership", kind: "text" },
+      { key: "mv", label: "Approx. market value (₹)", kind: "amount" },
+      { key: "rem", label: "Remarks", kind: "text" },
+    ],
+  },
+  {
+    id: "rent", title: "Additional rental income", gate: "8.1", segment: 8, startRows: 1, rowName: (i) => String(i + 1),
+    cols: [
+      { key: "type", label: "Property type", kind: "choice", options: ["Flat", "House", "Shop", "Office", "Commercial", "Industrial", "Other"] },
+      { key: "status", label: "Property status", kind: "choice", options: ["Already owned", "Being purchased", "Other"] },
+      { key: "rent", label: "Monthly rental income (₹)", kind: "amount" },
+      { key: "via", label: "Rent received via", kind: "choice", options: ["Bank", "Cash", "Part bank, part cash"] },
+      { key: "agr", label: "Rent agreement available?", kind: "yesno" },
+    ],
+    totals: [{ col: "rent", into: "8.2" }],
+  },
+  {
+    id: "loans", title: "Existing loans and monthly obligations", gate: "9.1", segment: 9, startRows: 1, rowName: (i) => String(i + 1),
+    cols: [
+      { key: "bank", label: "Bank or NBFC name", kind: "text" },
+      { key: "type", label: "Type of loan", kind: "text" },
+      { key: "init", label: "Initial loan amount (₹)", kind: "amount" },
+      { key: "out", label: "Current outstanding (₹)", kind: "amount" },
+      { key: "emi", label: "Monthly EMI (₹)", kind: "amount" },
+      { key: "roi", label: "Current ROI (%)", kind: "percent" },
+      { key: "orig", label: "Original tenure (years)", kind: "years" },
+      { key: "rem", label: "Remaining tenure (years, decimals allowed, for example 2.5)", kind: "years" },
+      { key: "since", label: "Loan running since (month and year)", kind: "month" },
+      { key: "remarks", label: "Remarks", kind: "text" },
+    ],
+    totals: [{ col: "init" }, { col: "out", into: "9.3" }, { col: "emi", into: "9.2" }],
+  },
+];
+
+export const num = (s: string | undefined | null): number => {
+  const n = Number(String(s ?? "").replace(/[,₹\s%]/g, ""));
+  return Number.isFinite(n) ? n : 0;
+};
+export const inr = (n: number) => `₹ ${Math.round(n).toLocaleString("en-IN")}`;
+/** 12.5 years → "12 yr 6 mo". */
+export function yearsReadout(s: string | undefined | null): string {
+  if (!s || !String(s).trim()) return "";
+  const months = Math.round(num(s) * 12);
+  if (!Number.isFinite(months) || months <= 0) return "";
+  return `${Math.floor(months / 12)} yr ${months % 12} mo`;
+}
+export const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1)}%` : "");
+
+const text = (v: Record<string, string>, no: string) => (v[no] ?? "").trim();
+const is = (v: Record<string, string>, no: string, ...of: string[]) => of.includes(text(v, no).replace(/ \(.*\)$/, ""));
+
+/** What the lead already knows, shown as the answer until staff change it. */
+export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): Record<string, string> {
+  if (!lead) return {};
+  const product = lead.loanProduct ? productOptions.find((o) => lead.loanProduct!.toLowerCase().includes(o.replace(/\s*\(.*\)/, "").toLowerCase()) || o.toLowerCase().includes(lead.loanProduct!.toLowerCase())) : undefined;
+  const seed: Record<string, string> = { "1.1": lead.name, "1.2": lead.phone, "13.4": String(lead.leadNo) };
+  if (lead.email) seed["1.3"] = lead.email;
+  if (lead.city) seed["1.4"] = lead.city;
+  if (product) seed["2.1"] = product;
+  if (lead.amount) seed["2.2"] = String(Math.round(Number(lead.amount)));
+  if (lead.officer) seed["13.3"] = lead.officer;
+  if (lead.createdAt) seed["13.2"] = lead.createdAt.slice(0, 10);
+  return seed;
+}
+
+const SECURED = /home|property|lap|top-up|^od$|overdraft/i;
+/** Segment 3 only for loans that need a property. Until the product is known, it stays open. */
+export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean {
+  if (seg.no === 3) {
+    const p = text(v, "2.1");
+    return !p || SECURED.test(p);
+  }
+  return true;
+}
+
+export function subApplies(subId: string, v: Record<string, string>): boolean {
+  switch (subId) {
+    case "3A": return is(v, "3.1", "Resale Property");
+    case "3B": return is(v, "3.1", "Builder Purchase");
+    case "3C": return is(v, "3.1", "Self-Owned Property (LAP)");
+    case "4A": return is(v, "1.5", "Salaried", "NRI", "Other");
+    case "4B": return is(v, "1.5", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other");
+    default: return true;
+  }
+}
+
+/** Is this question showing, given the answers so far? */
+export function questionShows(q: QDef, v: Record<string, string>): boolean {
+  if (q.sub && !subApplies(q.sub, v)) return false;
+  switch (q.no) {
+    case "3B.2": case "3B.3": return is(v, "3B.1", "Under Construction");
+    case "4A.9": case "4A.10": case "4A.11": return is(v, "4A.8", "Yes");
+    case "4B.4": return is(v, "4B.3", "Professional");
+    case "5.2": return is(v, "5.1", "Yes");
+    case "5.4": return is(v, "5.3", "Yes");
+    case "5.5": return !is(v, "1.5", "Salaried");
+    case "5.6": return !text(v, "1.5") || is(v, "1.5", "Salaried", "NRI", "Other");
+    case "5.7": return !is(v, "1.5", "Salaried") || is(v, "5.3", "Yes");
+    case "8.2": return is(v, "8.1", "Yes");
+    case "9.2": case "9.3": return is(v, "9.1", "Yes");
+    case "10.3": case "10.4": return is(v, "10.2", "Yes");
+    case "11.2": case "11.3": case "11.4": return is(v, "11.1", "Yes");
+    default: return true;
+  }
+}
+
+export const tableShows = (t: TableDef, v: Record<string, string>) => (t.gate ? is(v, t.gate, "Yes") : t.id !== "itr" || questionShows({ no: "5.7", label: "", type: "table" }, v));
+
+export function rowsOf(t: TableDef, data: QData): Record<string, string>[] {
+  const stored = data.tables[t.id]?.rows ?? [];
+  return stored.length ? stored : Array.from({ length: t.startRows }, () => ({}));
+}
+export const colsOf = (t: TableDef, data: QData): ColDef[] => [...t.cols, ...(data.tables[t.id]?.cols ?? []).map((c) => ({ key: c.key, label: c.label, kind: "text" as const }))];
+export const totalOf = (t: TableDef, data: QData, col: string) => rowsOf(t, data).reduce((a, r) => a + num(r[col]), 0);
+const rowHasData = (r: Record<string, string>) => Object.values(r).some((x) => x.trim());
+
+/** The totals the sheet fills by itself (8.2, 9.2, 9.3). */
+export function autoValue(no: string, data: QData): string {
+  for (const t of TABLES) for (const tot of t.totals ?? []) if (tot.into === no) return inr(totalOf(t, data, tot.col));
+  return "";
+}
+
+/** How many of this segment's questions are showing, and how many have an answer. */
+export function progress(seg: SegDef, data: QData, seed: Record<string, string>): { done: number; total: number } {
+  const v = { ...seed, ...data.v };
+  let done = 0;
+  let total = 0;
+  for (const q of seg.qs) {
+    if (!questionShows(q, v)) continue;
+    total += 1;
+    if (q.type === "auto") { if (autoValue(q.no, data) && !/^₹ 0$/.test(autoValue(q.no, data))) done += 1; continue; }
+    if (q.type === "table") {
+      const t = TABLES.find((x) => x.id === "itr")!;
+      if (rowsOf(t, data).some(rowHasData)) done += 1;
+      continue;
+    }
+    if (text(v, q.no)) done += 1;
+  }
+  for (const t of TABLES.filter((x) => x.segment === seg.no && x.gate)) {
+    if (tableShows(t, v)) { total += 1; if (rowsOf(t, data).some(rowHasData)) done += 1; }
+  }
+  return { done, total };
+}
+
+export const visibleSegments = (v: Record<string, string>) => SEGMENTS.filter((s) => segmentApplies(s, v));

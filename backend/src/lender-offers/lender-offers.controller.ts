@@ -22,8 +22,8 @@ export class LenderOffersController {
   }
 
   @Get(":id")
-  get(@Param("id") id: string) {
-    return this.offers.get(id);
+  get(@Param("id") id: string, @Query("lenderId") lenderId?: string) {
+    return this.offers.get(id, lenderId);
   }
 
   @Get(":id/file")
@@ -51,7 +51,7 @@ export class LenderOffersController {
   }
 
   @Post(":id/apply")
-  apply(@Param("id") id: string, @Body() body: { lenderId?: string; newLenderName?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+  apply(@Param("id") id: string, @Body() body: { lenderId?: string; newLenderName?: string; replace?: string[]; confirmNew?: boolean }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.offers.apply(id, body ?? {}, user, ip);
   }
 

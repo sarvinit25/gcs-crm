@@ -28,7 +28,6 @@ import { IdDirectoryPage } from "./routes/id-directory";
 import { AuditPage } from "./routes/audit";
 import { DisbursementsPage } from "./routes/disbursements";
 import { PartnersPage } from "./routes/partners";
-import { LeadSourcesPage } from "./routes/lead-sources";
 import { TeamsPage } from "./routes/teams";
 import { LoanTypesPage } from "./routes/loan-types";
 import { DocumentTypesPage } from "./routes/document-types";
@@ -62,8 +61,6 @@ import { WhatsAppSetupPage } from "./routes/whatsapp-setup";
 import { TelephonyPage } from "./routes/telephony";
 import { CaLegalPage } from "./routes/ca-legal";
 import { parseLeadSearch } from "./lib/lead-filters";
-import { NotificationTemplatesPage } from "./routes/notification-templates";
-import { NotificationLogsPage } from "./routes/notification-logs";
 import { VoiceCallsPage } from "./routes/voice-calls";
 import { ApiUsagePage } from "./routes/api-usage";
 
@@ -254,7 +251,6 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => protectedRoute, path: "/lender-offers", component: LenderOffersPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/cams", component: CamsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/partners", component: PartnersPage }),
-    createRoute({ getParentRoute: () => protectedRoute, path: "/lead-sources", component: LeadSourcesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/loan-types", component: LoanTypesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/document-types", component: DocumentTypesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/team", component: TeamPage }),
@@ -281,8 +277,6 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => protectedRoute, path: "/whatsapp/setup", component: WhatsAppSetupPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/telephony", component: TelephonyPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/ca-legal", component: CaLegalPage }),
-    createRoute({ getParentRoute: () => protectedRoute, path: "/notifications/templates", component: NotificationTemplatesPage }),
-    createRoute({ getParentRoute: () => protectedRoute, path: "/notifications/logs", component: NotificationLogsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/voice-calls", component: VoiceCallsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/api-usage", component: ApiUsagePage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/reports", component: ReportsHubPage }),

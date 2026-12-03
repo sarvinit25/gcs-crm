@@ -1,3 +1,4 @@
+import { choiceOf, isTypedOther } from "../common/other-choice";
 // The detailed credit appraisal memo (CAM): every question, in sections, for every loan family. One definition drives the
 // customer's link form, the staff screen and the Excel workbook, so a question can never exist in one and not the others.
 
@@ -593,7 +594,7 @@ const lookup = (data: CamData, path: string): unknown => {
 export const visible = (cond: Cond | undefined, data: CamData): boolean => {
   if (!cond) return true;
   const v = lookup(data, cond.path);
-  return typeof v === "string" && cond.in.includes(v);
+  return typeof v === "string" && cond.in.includes(choiceOf(v));
 };
 
 /** The sections that apply to a loan family. `forCustomer` leaves out the staff-only ones. */
@@ -624,7 +625,7 @@ export function cleanValue(type: FieldType | ColumnType, raw: unknown, options?:
       return Math.abs(n) <= 1e9 ? n : null;
     }
     case "date": return isoDate(str) || null;
-    case "select": return options?.includes(str) ? str : null;
+    case "select": return options?.includes(str) || isTypedOther(str, options) ? str : null;
     case "yesno": return str === "Yes" || str === "No" ? str : null;
     case "phone": { const d = str.replace(/\D/g, ""); const t = d.length >= 12 && d.startsWith("91") ? d.slice(-10) : d; return t.length >= 8 && t.length <= 15 ? t : null; }
     case "email": { const e = str.toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 160 ? e : null; }

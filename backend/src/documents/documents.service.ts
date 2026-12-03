@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, Prisma, Role } from "@prisma/client";
 import { randomUUID } from "node:crypto";
@@ -55,10 +56,11 @@ export class DocumentsService {
     category: string,
     user: AuthUser,
     ip?: string,
+    categoryNote?: string,
   ) {
     await this.assertAccess(applicationId, user);
 
-    const document = await this.storeFile(applicationId, file, category, { uploadedById: user.id });
+    const document = await this.storeFile(applicationId, file, category, { uploadedById: user.id, categoryNote: otherNote(category, categoryNote) ?? undefined });
     const fileName = document.fileName;
 
     await this.audit.record({
@@ -85,7 +87,7 @@ export class DocumentsService {
     applicationId: string,
     file: { originalname: string; size: number; buffer: Buffer },
     category: string,
-    by: { uploadedById?: string; inviteId?: string; checklistItem?: string },
+    by: { uploadedById?: string; inviteId?: string; checklistItem?: string; categoryNote?: string },
   ) {
     // Judge the file by its contents, not by what the browser or the filename claims.
     const detected = detectFile(file.buffer);

@@ -1,3 +1,5 @@
+import { SelectWithOther } from "./select-with-other";
+import { withNote } from "../lib/other-label";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -149,6 +151,7 @@ export function DisbursementPanel({ applicationId }: { applicationId: string }) 
                     stampDuty: num("stampDuty"),
                     otherDeductions: num("otherDeductions"),
                     mode: (f.get("mode") as string) || undefined,
+                    modeOther: (f.get("modeOther") as string) || undefined,
                     bankName: (f.get("bankName") as string) || undefined,
                     accountNo: (f.get("accountNo") as string) || undefined,
                     ifsc: (f.get("ifsc") as string) || undefined,
@@ -187,14 +190,14 @@ export function DisbursementPanel({ applicationId }: { applicationId: string }) 
                   ))}
                 </select>
                 <input name="utrNo" placeholder="UTR number" className="field" />
-                <select name="mode" defaultValue="" className="field">
+                <SelectWithOther otherName="modeOther" name="mode" defaultValue="" className="field">
                   <option value="">Mode of disbursal</option>
                   {DISBURSAL_MODES.map((m) => (
                     <option key={m} value={m}>
                       {DISBURSAL_MODE_LABEL[m]}
                     </option>
                   ))}
-                </select>
+                </SelectWithOther>
                 <input name="bankName" placeholder="Beneficiary bank" className="field" />
                 <input name="accountNo" placeholder="Account number" className="field" />
                 <input name="ifsc" placeholder="IFSC code" className="field uppercase sm:col-span-2" />
@@ -309,7 +312,7 @@ export function DisbursementPanel({ applicationId }: { applicationId: string }) 
                       <p className="text-[12px] text-muted">
                         {formatDate(d.disbursedAt)}
                         {d.loanAccountNo && ` · A/C ${d.loanAccountNo}`}
-                        {d.mode && ` · ${DISBURSAL_MODE_LABEL[d.mode]}`}
+                        {d.mode && ` · ${withNote(DISBURSAL_MODE_LABEL[d.mode], d.modeOther)}`}
                         {d.utrNo && ` · UTR ${d.utrNo}`}
                         {d.interestRate &&
                           ` · ${d.interestRate}%${d.roiType ? ` (${ROI_TYPE_LABEL[d.roiType]})` : ""}`}

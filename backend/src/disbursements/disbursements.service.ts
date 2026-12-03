@@ -1,3 +1,4 @@
+import { otherNote } from "../common/other-note";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import {
   ApplicationStatus,
@@ -224,6 +225,7 @@ export class DisbursementsService {
           otherDeductions: dto.otherDeductions,
           netAmount,
           mode: dto.mode,
+          modeOther: otherNote(dto.mode, dto.modeOther),
           bankName: dto.bankName,
           accountNo: dto.accountNo,
           ifsc: dto.ifsc?.toUpperCase(),

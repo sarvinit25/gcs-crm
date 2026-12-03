@@ -19,7 +19,7 @@ describe("not asking again what the opening answer already said", () => {
   const { constitutionSeed, loanFor, incomeTypeSeed } = jest.requireActual("./intake.engine");
   const { withoutSharedStart } = jest.requireActual("./intake.options");
   it("fills how the business is set up for a proprietor", () => {
-    expect(constitutionSeed(loanFor("dlod"), "Proprietor")).toEqual({ key: "constitution", value: "Proprietorship" });
+    expect(constitutionSeed(loanFor("dlod"), "Proprietor")).toEqual({ key: "entityType", value: "Proprietorship" });
     expect(incomeTypeSeed(loanFor("dlod"), "Proprietor")?.value).toBe("Self-Employed");
     expect(constitutionSeed(loanFor("dlod"), "Salaried")).toBeNull();
   });

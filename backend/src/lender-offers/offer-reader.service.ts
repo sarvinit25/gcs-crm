@@ -1,7 +1,7 @@
 import { verifyReadings, type Checks } from "./offer-verify";
 import { BadGatewayException, BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { normalizeExtraction, type Extraction } from "./offer-extraction";
+import { dropFalseMinimums, normalizeExtraction, withTextFixes, type Extraction } from "./offer-extraction";
 import { sheetPromptLines } from "../lender-policies/policy-sheet-schema";
 
 export type OfferInput = {
@@ -37,26 +37,30 @@ JSON shape:
 {
  "kind": "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER",
  "summary": one plain sentence on what this is,
- "lenderName": the company's name as printed, or null. Read it from the logo, a watermark, the signature block or the email domain too (an email at godrejcapital.com means Godrej Capital; a logo reading CLIX means CLIX). null only when nothing on the page names the company,
+ "lenderName": the company's name only, as printed, without any product's name, or null. Read it from the logo, a watermark, the signature block or the email domain too (an email at godrejcapital.com means Godrej Capital; a logo reading CLIX means CLIX). null only when nothing on the page names the company,
  "policySheet": an object holding ONLY the keys below that the page states (see "The policy one-pager" at the end); leave a key out when the page does not say it. Home Loan and LAP figures go under their own keys, never mixed.
  "validTill": the last day the offer holds as YYYY-MM-DD when the page prints one ("valid till 30th Sep'26" is 2026-09-30), else null,
  "lenderType": "BANK" | "NBFC" | null (null when unsure),
  "website": string | null,
  "address": the lender's own office address as printed, or null,
  "city": the city of that address, or null,
- "contacts": [{"name": string|null, "designation": string|null, "phone": string|null, "email": string|null}],
+ "contacts": [{"name": string|null, "designation": string|null, "phone": string|null, "altPhone": string|null, "email": string|null}],
  "offers": [ one entry per product or scheme on the page, only when kind is LENDER_OFFER:
    {"scheme": the product's printed name or null,
+    "productLine": when the whole page is about one named version of a product (a headline such as "HL Prime" or "HL Near Prime" above several programs), that name, the same on every entry; otherwise null,
+    "tables": every table printed for this scheme, as [{"title": string|null, "columns": [the printed headings], "rows": [[one string per column, as printed]]}]; [] when it has none,
     "productSlug": one slug from the list below, or null if none fits,
     "minAmount": rupees as a number, "maxAmount": rupees as a number,
     "minRate": percent, "maxRate": percent, "ratePeriod": "YEAR" | "MONTH",
     "minTenureMonths": number, "maxTenureMonths": number,
     "rateType": "FIXED" | "FLOATING" | null,
     "processingFee": string | null,
+    "loginFee": string | null,
     "employmentTypes": any of "Salaried","Self-employed","Professional","Business",
     "gstRequired": true | false | null (false only when the page says GST is not required),
     "minCreditScore": number | null,
     "allIndia": true | false | null, "cities": [string],
+    "propertyTypes": [string],
     "ltv": string | null, "documents": [string], "charges": string | null, "turnaround": string | null, "notes": string | null,
     "minAge": years or null, "maxAge": years or null,
     "minTurnover": the amount exactly as printed with its unit, for example "50 Cr" or "75 Cr", or null, "minVintageMonths": number or null, "foirPct": percent or null,
@@ -67,14 +71,17 @@ JSON shape:
 }
 
 Rules:
+- A single loan amount shown on a program or product ("₹3 Crore" in its heading) is the MOST that can be lent: "maxAmount", with "minAmount" null. Two amounts for two cases ("₹5 Crore with audited ITR, ₹1 Crore with unaudited") are both upper limits: maxAmount is the larger, minAmount null, and both cases go in "notes". "minAmount" only when the words say minimum, from, above or give a range.
+- Copy every table into "tables" with the page's own headings, row by row. Never shorten, merge or reorder rows. A figure printed for one program (FOIR, tenure, CIBIL, LTV) belongs to that program only.
+- A contact's "designation" is only the title printed beside that person; do not give it to anyone else, and keep it out of "name".
 - Use only what is printed. If a figure is not there, use null. Never guess, never calculate, never fill in a typical value.
 - Amounts are rupees as plain numbers (10 Lacs = 1000000, 50 Crs = 500000000). Tenure is in months (7 years = 84). A rate quoted "per month" gets ratePeriod "MONTH".
 - When the page shows a range ("23% to 24%", "12 to 60 months"), give both ends.
 - "rateType" only when the page says fixed or floating. "Reducing" is not the same thing: leave rateType null.
-- "employmentTypes" only when the page names who can apply (salaried, self-employed...). "Corporates, builders, traders" is a description of customers, not an entry. "allIndia" true only when the page says all India, pan India or nationwide; "cities" only cities printed as where it is available.
+- "employmentTypes" only when the page names who can apply (salaried, self-employed...). "Corporates, builders, traders" is a description of customers, not an entry. "allIndia" true only when the page says all India, pan India or nationwide; "cities" only when the page says the product is available ONLY in those places (for example "available only in Pune and Nagpur"). A list of "new", "added" or "expanded" sourcing locations, "25 cities covered", or countries is not a restriction: leave "cities" empty and put the text in "notes". Never put a country in "cities".
 - A pricing tier such as "cases above 5 crore get 8.50%" is a rate for large loans, not the product's minimum amount: leave minAmount null unless the page states the smallest loan.
 - Balance transfer, "BT" and top-up offers use "balance-transfer", even when the page calls them home-loan BT or HLBT.
-- "notes" is for everything else the page states about a scheme that has no field above, kept short and in plain words (up to about 400 characters): age limits, business vintage, FOIR, special rates by employment type ("9.5% salaried, 10% self-employed"), login fee, eligibility and go/no-go rules, who is excluded. Copy figures exactly. Do not leave a printed figure out just because it has no field.
+- "notes" is for everything else the page states about a scheme that has no field above, in plain words and complete (up to about 1400 characters; income percentages, FOIR slabs and LTV slabs must all be kept): age limits, business vintage, FOIR, special rates by employment type ("9.5% salaried, 10% self-employed"), login fee, eligibility and go/no-go rules, who is excluded. Copy figures exactly. Do not leave a printed figure out just because it has no field.
 - "ltv" is only the loan-to-value percentage as printed ("85% up to 30 lakhs; LAP 70%", "55% - 75%"). Property types and documents (Registered Sale Deed, Namuna 8, 7/12) are not LTV: put them in "documents" or "notes".
 - A placeholder such as "up to ₹X crore", "XX%" or lorem-ipsum text is not a figure. Treat it as missing.
 - "minCreditScore" is the lowest CIBIL score the page asks for ("Consumer CIBIL: Min 720" is 720). When it changes with the loan size, use the lowest and put the rest in notes.
@@ -82,10 +89,14 @@ Rules:
 - A table of slabs or bands (for example loan sizes 0-15, 15-30, 30-75, 75 above, each with its own rate) is a rate grid, not the product's loan amount: give the lowest and highest rate across the grid, leave the amounts null, and put the slab breakdown in "notes".
 - A scheme with no figures or conditions at all, only a name, still goes in, but only when the page lists it as a product.
 - Several photos or screenshots can be pages of one document: read each page on its own and fill in what that page says.
-- Phone numbers and emails exactly as printed. Do not copy a fax number as a phone number.
-- "Login fees", "legal and valuation charges" and similar go in "charges". "4 days" or "24 to 48 hours" goes in "turnaround".
+- Phone numbers and emails exactly as printed. A person with two numbers ("8983442557 / 8830154968") gets the first in "phone" and the second in "altPhone", one number in each, never both in one field. A number after a phone or mobile mark (the phone emoji, "Mob", "Cell") is that person's number: the contact named at the bottom or signature of the message owns it. Do not copy a fax number as a phone number.
+- "propertyTypes" lists the kinds of property the page says it funds, one short entry per kind as printed ("Residential", "Commercial", "Industrial", "NA plot", "Nursing home", "Warehouse", "Banquet hall"), from lists such as "Eligible collateral properties". It is not the same as "documents". Use [] when the page names none. Never invent one.
+- "Login fee", "Login fees" or "Initial login fee" (the fee paid when the file is logged in) go in "loginFee", never in "processingFee". "Processing fee" is the fee charged on the loan and stays in "processingFee". "Legal and valuation charges" and similar go in "charges". "4 days" or "24 to 48 hours" goes in "turnaround".
 - The policy one-pager: "policySheet" is for Home Loan and Loan Against Property policy details a lender states. Fill a key only from what is printed, as printed (amounts in rupees as numbers, percents as numbers, text as written). Do not copy a general statement into several keys, and do not turn a Home Loan figure into a LAP figure or the other way round. A rate quoted as "x% onwards" or as a range goes in the ROI text key as written. "productsOpen" lists only products the page says are open or available; a product the page says is NOT offered goes in none of the keys, and "productsOpenOther" is only for an extra product that IS open. Keys:
 ${sheetPromptLines()}
+- "X% onwards", "starting from X%" or "from X%" gives "minRate" X and "maxRate" null. It is never both ends: 8.00% onwards is not a range of 8 to 8.
+- When one product has a different rate for different kinds of customer ("HL - Salaried: 8.00% onwards" and "HL - SENP: 8.20% onwards"), each is its own entry in "offers": "scheme" names it ("Home Loan - Salaried", "Home Loan - Self-employed (SENP)"), "minRate" is its own rate and "employmentTypes" is its own (["Salaried"]; ["Self-employed"] for SENP, which means self-employed non-professional). Never merge them into one entry and never give both the rate of the first.
+- A list or table of programs with a funding limit ("Normal Income Program | Up to Rs 10 Cr", "Low LTV Program (60% LTV) | Up to Rs 5 Cr", "LIP (4x PAT Multiplier)") is a list of programs. Every row is its own entry in "offers": the program name in "scheme" (without the limit), the funding limit as a rupee number in "maxAmount", a percentage printed in the name ("60% LTV") in "ltv", and a multiplier or surrogate ("4x PAT") in "who". Their "productSlug" is the first headline product the page names. A row with no heading of its own, such as "Gross Receipt Program (CA/Doctors/Architects)", is a program too. Never leave programs only in "notes".
 - PROGRAMS: when a page lists several named programs or schemes under headline products (for example "Salaried Customer Program", "SAM", "Banking Program", "Low LTV Program", "PMP - LIP" and "ITR Program" under "Home Loan | Loan Against Property | Commercial Purchase"), every program is its own entry in "offers" with its own figures. Its "productSlug" is the FIRST headline product's slug ("home-loan" here). Never leave it null just because the program does not repeat the product name. Name the other headline products it applies to in "notes".
 - SEPARATE PRODUCTS stay separate entries and are never combined: for example working capital demand loan, sales invoice discounting, unsecured purchase invoice discounting, secured purchase invoice discounting, term loan, LAP and machinery purchase are seven entries. Slug hints: invoice, bill or purchase-invoice discounting is "bill-discounting"; machinery or equipment purchase is "machine-loan"; working capital demand loan or WCDL is "working-capital-term-loan"; cash credit is "cash-credit"; overdraft is "overdraft-limit"; lease rental discounting is "lease-rental-discounting"; LAP and commercial or industrial property purchase is "loan-against-property"; a term loan for business expansion or factory set-up is "business-loan".
 - Tenure: "Max Tenure 5 yrs" is maxTenureMonths 60. Do not leave a tenure only in "notes". "Tenure: 20 Years" is 240.
@@ -117,7 +128,12 @@ ${BOX_PASS}` } : c));
     if (a.status === "rejected" && b.status === "rejected") throw a.reason;
     const first = a.status === "fulfilled" ? a.value : (b as PromiseFulfilledResult<unknown>).value;
     const other = a.status === "fulfilled" && b.status === "fulfilled" ? b.value : null;
-    return verifyReadings(normalizeExtraction(first, slugs), other ? normalizeExtraction(other, slugs) : null, kind);
+    const clean = (raw: unknown) => {
+      const x = withTextFixes(dropFalseMinimums(normalizeExtraction(raw, slugs)), input.text, slugs);
+      // Which held program a scheme updates is a person's choice, never the reader's.
+      return { ...x, offers: x.offers.map((o) => ({ ...o, mergeInto: null })) };
+    };
+    return verifyReadings(clean(first), other ? clean(other) : null, kind);
   }
 
   private async call(content: Record<string, unknown>[]): Promise<unknown> {

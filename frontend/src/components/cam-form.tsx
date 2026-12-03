@@ -1,3 +1,5 @@
+import { choiceOf, offersOther } from "../lib/other";
+import { OtherInput } from "./other-input";
 import { useState } from "react";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
@@ -13,10 +15,13 @@ function Input({ type, value, options, onChange, label, compact }: { type: strin
   const cls = clsx("field", compact && "!py-1.5 text-[13px]");
   if (type === "select") {
     return (
-      <select aria-label={label} className={cls} value={v} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Choose…</option>
-        {options?.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
+      <>
+        <select aria-label={label} className={cls} value={choiceOf(v)} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Choose…</option>
+          {options?.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        {offersOther(options) && <OtherInput value={v} onChange={onChange} label={label} className={compact ? "!py-1.5 text-[13px]" : ""} />}
+      </>
     );
   }
   if (type === "yesno") {

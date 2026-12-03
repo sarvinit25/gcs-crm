@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { SelectWithOther } from "../components/select-with-other";
+import { useEffect, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, SlidersHorizontal, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
 import clsx from "clsx";
 import { api, qs } from "../lib/api";
 import { ExportMenu } from "../components/export-menu";
@@ -22,7 +23,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { LeadStatusBadge, SegmentBadge } from "../components/status-badge";
 import { PRIORITY_META } from "../lib/priority";
-import { ChannelInput, useChannels } from "../components/channel-field";
+import { ChannelInput } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { ArchivedLeads } from "../components/archived-leads";
@@ -99,6 +100,7 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             assignedManagerId: f.get("assignedManagerId") || undefined,
             sourcingPartnerId: reference === "partner" ? f.get("sourcingPartnerId") || undefined : undefined,
             employmentType: f.get("employmentType") || undefined,
+            employmentOther: f.get("employmentOther") || undefined,
             monthlyIncome: f.get("monthlyIncome") ? Number(f.get("monthlyIncome")) : undefined,
             meetingMode: f.get("meetingMode") || undefined,
             meetingPlace: f.get("meetingPlace") || undefined,
@@ -259,14 +261,14 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             )}
             <label className={LABEL}>
               Employment type
-              <select name="employmentType" defaultValue="" className="field font-normal">
+              <SelectWithOther otherName="employmentOther" name="employmentType" defaultValue="" className="field font-normal">
                 <option value="">Not known</option>
                 {(Object.keys(EMPLOYMENT_TYPE_LABEL) as EmploymentType[]).map((t) => (
                   <option key={t} value={t}>
                     {EMPLOYMENT_TYPE_LABEL[t]}
                   </option>
                 ))}
-              </select>
+              </SelectWithOther>
             </label>
             <label className={LABEL}>
               Monthly income (₹)
@@ -346,31 +348,12 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const [chatbot, setChatbot] = useState(false);
   const [dueOnly, setDueOnly] = useState(link.dueOnly === true);
   const [loanProductId, setLoanProductId] = useState("");
-  const [channel, setChannel] = useState("");
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [anything, setAnything] = useState("");
   const [ownerId, setOwnerId] = useState(link.owner ?? "");
-  const [partnerId, setPartnerId] = useState("");
-  const channels = useChannels();
-  const questions = useQuery({
-    queryKey: ["lead-answer-questions"],
-    queryFn: () => api<{ question: string; count: number }[]>("/leads/answer-questions"),
-    staleTime: 60_000,
-  });
-  // The answers people really gave to the chosen question, so one is picked instead of guessed.
-  const values = useQuery({
-    queryKey: ["lead-answer-values", question],
-    queryFn: () => api<{ value: string; count: number }[]>(`/leads/answer-values${qs({ question })}`),
-    enabled: Boolean(question),
-    staleTime: 60_000,
-  });
   const [timeRange, setTimeRange] = useState("all");
   const [sort, setSort] = useState<LeadSortValue>(DEFAULT_LEAD_SORT);
   const [page, setPage] = useState(1);
   const [showNewLead, setShowNewLead] = useState(false);
   const [showImport, setShowImport] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
 
   const products = useQuery({
     queryKey: ["loan-products"],
@@ -381,10 +364,6 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryKey: ["team-assignable"],
     queryFn: () => api<Assignable[]>("/team/assignable"),
     enabled: canFilterOwner,
-  });
-  const partners = useQuery({
-    queryKey: ["partners-assignable"],
-    queryFn: () => api<Partner[]>("/partners/assignable"),
   });
   const typeCounts = useQuery({
     queryKey: ["leads", "loan-types"],
@@ -397,15 +376,15 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
 
   const query = useQuery({
-    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, loanProductId, channel, question, answer, anything, ownerId, partnerId, timeRange, sort, page }],
+    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, loanProductId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, channel, question: question || undefined, answer: question ? answer || undefined : undefined, anything: anything.trim() || undefined, assignedOfficerId: ownerId, sourcingPartnerId: partnerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, sort: sortParam(sort), page })}`,
       ),
   });
 
-  // The export follows the list: same search, status, segment, loan type, source, owner, partner, period and archive view.
-  const exportFilters = { q: search, status, segment, loanProductId, channel, ownerId, partnerId, range: timeRange, archived: "false" };
+  // The export follows the list: same search, status, segment, loan type, source, owner, period and archive view.
+  const exportFilters = { q: search, status, segment, loanProductId, ownerId, range: timeRange, archived: "false" };
 
   const sortBy = (v: LeadSortValue) => reset(() => setSort(v));
   const reset = (fn: () => void) => {
@@ -422,17 +401,6 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       status && { key: "status", label: `Status: ${LEAD_STATUS_LABEL[status as keyof typeof LEAD_STATUS_LABEL] ?? status}`, clear: () => setStatus("") },
       source && { key: "source", label: `Source: ${entryLabel(source)}`, clear: () => setSource("") },
       ownerId && { key: "owner", label: `Owner: ${nameOf(staff.data, ownerId, "Unassigned")}`, clear: () => setOwnerId("") },
-      partnerId && { key: "partner", label: `Sourced by: ${nameOf(partners.data, partnerId, "Ourselves")}`, clear: () => setPartnerId("") },
-      channel && { key: "channel", label: `Channel: ${channel === "none" ? "Not tracked" : channel}`, clear: () => setChannel("") },
-      anything.trim() && { key: "anything", label: `Anywhere: ${anything.trim()}`, clear: () => setAnything("") },
-      question && {
-        key: "question",
-        label: `Form: ${question}${answer ? ` = ${answer}` : ""}`,
-        clear: () => {
-          setQuestion("");
-          setAnswer("");
-        },
-      },
       chatbot && { key: "chatbot", label: "Chatbot contacts", clear: () => setChatbot(false) },
       dueOnly && { key: "due", label: "Follow-up due", clear: () => setDueOnly(false) },
     ] as ({ key: string; label: string; clear: () => void } | "" | false)[]
@@ -443,15 +411,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     setStatus("");
     setSource("");
     setOwnerId("");
-    setPartnerId("");
-    setChannel("");
-    setQuestion("");
-    setAnswer("");
-    setAnything("");
     setChatbot(false);
     setDueOnly(false);
   };
-  const moreCount = [channel, partnerId, question].filter(Boolean).length;
 
   return (
     <>
@@ -547,7 +509,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           </button>
         </div>
 
-        {/* Search and the few filters used most; the rest are in the column headings or under More filters. */}
+        {/* Search and the few filters used most; the rest are in the column headings. */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[16rem] flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
@@ -558,11 +520,6 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
             <AlertCircle className="h-4 w-4" />
             Follow-up due
           </button>
-          <button onClick={() => setMoreOpen(!moreOpen)} className={clsx("btn-ghost", (moreOpen || moreCount > 0) && "border-navy/40 bg-navy/5")}>
-            <SlidersHorizontal className="h-4 w-4" />
-            More filters
-            {moreCount > 0 && <span className="rounded-full bg-navy px-1.5 text-[11px] font-bold text-white">{moreCount}</span>}
-          </button>
           <select value={sort} onChange={(e) => reset(() => setSort(e.target.value as LeadSortValue))} className="field ml-auto w-52" aria-label="Sort by" title="Sort the list">
             {LEAD_SORTS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -572,66 +529,6 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           </select>
         </div>
 
-        {moreOpen && (
-          <div className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className={LABEL}>
-              Channel
-              <select value={channel} onChange={(e) => reset(() => setChannel(e.target.value))} className="field font-normal">
-                <option value="">All channels</option>
-                <option value="none">Not tracked</option>
-                {(channels.data ?? []).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={LABEL}>
-              Sourced by
-              <select value={partnerId} onChange={(e) => reset(() => setPartnerId(e.target.value))} className="field font-normal">
-                <option value="">Everyone</option>
-                <option value="none">Ourselves</option>
-                {partners.data?.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {(questions.data?.length ?? 0) > 0 && (
-              <>
-                <label className={LABEL}>
-                  Form question
-                  <select value={question} onChange={(e) => reset(() => { setQuestion(e.target.value); setAnswer(""); })} className="field font-normal">
-                    <option value="">Any</option>
-                    {questions.data?.map((q) => (
-                      <option key={q.question} value={q.question}>
-                        {q.question} ({q.count})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {question && (
-                  <label className={LABEL}>
-                    Answer
-                    <select value={answer} onChange={(e) => reset(() => setAnswer(e.target.value))} className="field font-normal">
-                      <option value="">Any answer</option>
-                      {values.data?.map((v) => (
-                        <option key={v.value} value={v.value}>
-                          {v.value} ({v.count})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </>
-            )}
-            <label className={LABEL}>
-              Search every answer
-              <input value={anything} onChange={(e) => reset(() => setAnything(e.target.value))} placeholder="Any word: a bank, a property type, a city…" className="field font-normal" />
-            </label>
-          </div>
-        )}
 
         {/* What is filtering the list right now, each removable. */}
         {chips.length > 0 && (
@@ -846,6 +743,11 @@ function SortArrow({ label, column, sort, onSort }: { label: string; column: str
 
 /** The Leads page: the working list, and a separate Archived section for converted and lost leads moved out of it. */
 export function LeadsPage() {
+  // Opening the Leads page counts as having seen the new leads: the bell starts again from zero.
+  const seenClient = useQueryClient();
+  useEffect(() => {
+    void api("/notifications/leads-seen", { method: "POST" }).then(() => seenClient.invalidateQueries({ queryKey: ["notifications"] })).catch(() => undefined);
+  }, [seenClient]);
   const link = useSearch({ strict: false }) as LeadLinkFilter;
   const [view, setView] = useState<"active" | "archived">(link.view === "archived" ? "archived" : "active");
   return view === "archived" ? <ArchivedLeads onBack={() => setView("active")} /> : <ActiveLeadsPage onOpenArchive={() => setView("archived")} />;

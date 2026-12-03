@@ -82,7 +82,7 @@ export function WhatsAppSetupPage() {
   });
   const brief = useMutation({
     mutationFn: (kind: "morning" | "evening") => api("/whatsapp/setup/briefs", { method: "POST", body: JSON.stringify({ kind }) }),
-    onSuccess: () => setNote({ tone: "ok", text: "Brief sent — see Notification logs for the result." }),
+    onSuccess: () => setNote({ tone: "ok", text: "Brief sent — the result is in the server log." }),
     onError: (e) => setNote({ tone: "error", text: (e as Error).message }),
   });
 
@@ -242,14 +242,6 @@ export function WhatsAppSetupPage() {
               <Row label="Send alerts to the team" hint="A WhatsApp to the officer when a lead is assigned or their file moves.">
                 <Switch checked={Boolean(v["whatsapp.employeeAlertsEnabled"])} onChange={(x) => set("whatsapp.employeeAlertsEnabled", x)} label="Team alerts" />
               </Row>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <a href="/crm/notifications/templates" className="btn-ghost">
-                  Manage notification templates
-                </a>
-                <a href="/crm/notifications/logs" className="btn-ghost">
-                  View notification logs
-                </a>
-              </div>
             </>
           )}
         </Card>

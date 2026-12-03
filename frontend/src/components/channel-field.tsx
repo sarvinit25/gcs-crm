@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 
-/** The marketing channels leads can be credited to (the active ones under Lead sources). */
+/** The marketing channels leads can be credited to (the active ones in the lead sources list). */
 export const useChannels = () =>
   useQuery({ queryKey: ["marketing-channels"], queryFn: () => api<string[]>("/marketing/channels"), staleTime: 10 * 60_000 });
 
