@@ -88,9 +88,18 @@ export const TABLES: TableDef[] = [
   },
 ];
 
+/** "5L", "2.5 lakh", "1.2cr", "50k" → the full figure; plain numbers pass through. Anything unreadable gives null. */
+export function parseAmountShorthand(s: string | undefined | null): number | null {
+  const m = /^(-?\d+(?:\.\d+)?)\s*(k|thousand|l|lac|lacs|lakh|lakhs|cr|crore|crores)?$/i.exec(String(s ?? "").replace(/[,₹\s]+/g, (x) => (/\s/.test(x) ? " " : "")).trim().replace(/\s+(?=[a-z])/i, ""));
+  if (!m) return null;
+  const unit = (m[2] ?? "").toLowerCase();
+  const mult = unit === "" ? 1 : unit.startsWith("k") || unit === "thousand" ? 1e3 : unit.startsWith("l") ? 1e5 : 1e7;
+  return Math.round(Number(m[1]) * mult * 100) / 100;
+}
 export const num = (s: string | undefined | null): number => {
   const n = Number(String(s ?? "").replace(/[,₹\s%]/g, ""));
-  return Number.isFinite(n) ? n : 0;
+  if (Number.isFinite(n)) return n;
+  return parseAmountShorthand(s) ?? 0;
 };
 export const inr = (n: number) => `₹ ${Math.round(n).toLocaleString("en-IN")}`;
 /** 12.5 years → "12 yr 6 mo". */
