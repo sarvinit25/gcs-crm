@@ -16,6 +16,8 @@ export type CallRecord = {
   hangupCause: string;
   /** What Plivo billed, in the account's currency. */
   cost: number;
+  /** Plivo's id for the call: how a recording is matched to it. */
+  uuid?: string;
 };
 
 export type Grain = "day" | "month";
