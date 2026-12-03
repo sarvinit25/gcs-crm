@@ -179,9 +179,11 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn-ghost" onClick={() => store([...rows, {}])}><Plus className="h-4 w-4" /> Add a row</button>
-        <input className="field w-52" placeholder="New column name" aria-label="New column name" maxLength={50} value={newCol} onChange={(e) => setNewCol(e.target.value)}
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+        <input className="field min-w-0 flex-1 sm:w-52 sm:flex-none" placeholder="New column name" aria-label="New column name" maxLength={50} value={newCol} onChange={(e) => setNewCol(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCol(); } }} />
-        <button type="button" className="btn-ghost" disabled={newCol.trim().length < 2} onClick={addCol}><Plus className="h-4 w-4" /> Add a column</button>
+        <button type="button" className="btn-ghost shrink-0 whitespace-nowrap" disabled={newCol.trim().length < 2} onClick={addCol}><Plus className="h-4 w-4" /> Add a column</button>
+        </div>
       </div>
     </div>
   );
