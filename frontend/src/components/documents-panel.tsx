@@ -1,3 +1,4 @@
+import { missingSpecify } from "../lib/specify";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileText, Loader2, ScanText, Sparkles, Trash2, Upload } from "lucide-react";
@@ -202,7 +203,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
             </option>
           ))}
         </select>
-        {category === "Other" && <input className="field w-56" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is this document?" aria-label="What is this document?" />}
+        {category === "Other" && <input className="field w-56" required data-specify maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is this document?" aria-label="What is this document?" />}
         <input
           ref={fileRef}
           type="file"
@@ -211,7 +212,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
         <button
-          onClick={() => fileRef.current?.click()}
+          onClick={() => { if (!missingSpecify()) fileRef.current?.click(); }}
           disabled={busy}
           className="btn-primary"
         >

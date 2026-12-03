@@ -17,6 +17,7 @@ import { istToday } from "../common/date.util";
 import { PROFILE_STAGE, answerKey, fieldsFor, parseAnswer, type Answers, type Field } from "../loan-profile/profile-schema";
 import { LoanProfileService } from "../loan-profile/loan-profile.service";
 import { DocumentReaderService } from "../document-reader/document-reader.service";
+import { FOLLOW_UP_PREFIX, followUpRows, followUpShape, hasFollowUp, readFollowUp } from "./follow-up-step";
 import { placeDocuments, withCibilLine } from "./checklist-files";
 import { checkFormSession, generateFormCode, generateFormToken, hashFormCode, hashFormToken, looksLikeFormToken, maskEmail, signFormSession } from "./form-token";
 import { completeReferences, formProblems, mergeForm, type FormData } from "./form-rules";
@@ -334,13 +335,47 @@ export class CustomerFormService {
   async profileView(token: string, session?: string) {
     const invite = await this.openInvite(token);
     this.requireSession(invite, session);
-    return this.profileShape(await this.profileAnswers(invite));
+    const slug = this.followUpSlug(invite);
+    return slug ? this.followUpView(invite, slug, this.draftOf(invite)) : this.profileShape(await this.profileAnswers(invite));
+  }
+
+  private draftOf(invite: { profileDraft: Prisma.JsonValue | null }): Answers {
+    return { ...((invite.profileDraft && typeof invite.profileDraft === "object" ? invite.profileDraft : {}) as Answers) };
+  }
+
+  /** The loan whose second form this application's "More details" step asks; null keeps the general profile questions. */
+  private followUpSlug(invite: { application: FormApplication }) {
+    const slug = invite.application.loanProduct.slug;
+    return invite.application.leadId && hasFollowUp(slug) ? slug : null;
+  }
+
+  private async followUpView(invite: { draft: Prisma.JsonValue | null; application: FormApplication }, slug: string, draft: Answers) {
+    const rows = await this.prisma.leadAnswer.findMany({ where: { leadId: invite.application.leadId! }, select: { key: true, value: true } });
+    return followUpShape(slug, rows, this.currentForm(invite), draft);
+  }
+
+  private async saveFollowUp(invite: { id: string; draft: Prisma.JsonValue | null; profileDraft: Prisma.JsonValue | null; application: FormApplication }, slug: string, values: Record<string, string>) {
+    const draft = this.draftOf(invite);
+    const problems: Record<string, string> = {};
+    for (const [id, raw] of Object.entries(values ?? {}).slice(0, 80)) {
+      if (!id.startsWith(FOLLOW_UP_PREFIX)) continue;
+      if (!String(raw ?? "").trim()) { delete draft[id]; continue; }
+      const read = readFollowUp(slug, id, String(raw));
+      if (!read) continue;
+      if (!read.ok) { problems[id] = read.hint; continue; }
+      draft[id] = read.value;
+    }
+    if (Object.keys(problems).length) throw new BadRequestException({ message: "Some answers need another look", fields: problems });
+    await this.prisma.applicationInvite.update({ where: { id: invite.id }, data: { profileDraft: draft as Prisma.InputJsonValue, lastSavedAt: new Date() } });
+    return this.followUpView(invite, slug, draft);
   }
 
   /** Saves some answers. Each is read by the same rules as on WhatsApp; a blank clears that answer. */
   async saveProfile(token: string, values: Record<string, string>, session?: string) {
     const invite = await this.openInvite(token);
     this.requireSession(invite, session);
+    const slug = this.followUpSlug(invite);
+    if (slug) return this.saveFollowUp(invite, slug, values);
     let answers = await this.profileAnswers(invite);
     const draft = { ...((invite.profileDraft && typeof invite.profileDraft === "object" ? invite.profileDraft : {}) as Answers) };
     const problems: Record<string, string> = {};
@@ -369,6 +404,12 @@ export class CustomerFormService {
     const leadId = invite.application.leadId;
     const draft = (invite.profileDraft && typeof invite.profileDraft === "object" ? invite.profileDraft : {}) as Answers;
     if (!leadId || !Object.keys(draft).length) return;
+    const slug = invite.application.loanProduct.slug;
+    if (hasFollowUp(slug)) {
+      const rows = followUpRows(slug, draft);
+      // never replaces what is already on the lead
+      if (rows.length) await this.prisma.leadAnswer.createMany({ data: rows.map((r) => ({ leadId, ...r })), skipDuplicates: true });
+    }
     const all = fieldsFor(draft);
     const known = new Map([...all, ...fieldsFor({ ...draft, "lp-profile": "Salaried" }), ...fieldsFor({ ...draft, "lp-profile": "Business Owner" })].map((f) => [f.id, f]));
     for (const [key, value] of Object.entries(draft)) {

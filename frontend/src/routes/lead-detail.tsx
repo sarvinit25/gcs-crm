@@ -38,7 +38,6 @@ import { ChatInsightCard } from "../components/chat-insight-card";
 import { noteIsStale } from "../lib/whatsapp";
 import { formLink } from "../lib/customer-form";
 import { DatePicker } from "../components/date-picker";
-import { LeadQuestions } from "../components/lead-questions";
 import { LeadRequirements } from "../components/lead-requirements";
 import { ArchiveButton, ArchivedBadge } from "../components/archive-button";
 
@@ -472,6 +471,12 @@ export function LeadDetailPage() {
               const f = new FormData(e.currentTarget);
               const other = (f.get("other") as string).trim();
               const choice = f.get("reason") as string;
+              if (choice === "Other" && !other) {
+                const box = e.currentTarget.elements.namedItem("other") as HTMLInputElement;
+                box.setCustomValidity("Please say why the lead was lost");
+                box.reportValidity();
+                return;
+              }
               setStatus.mutate({ status: "LOST", lostReason: choice === "Other" && other ? other : choice });
             }}
             className="space-y-3"
@@ -486,7 +491,7 @@ export function LeadDetailPage() {
                 </option>
               ))}
             </select>
-            <input name="other" placeholder="Details (used when reason is Other)" className="field w-full" />
+            <input name="other" placeholder="Details (required when reason is Other)" className="field w-full" onInput={(e) => e.currentTarget.setCustomValidity("")} />
             {setStatus.isError && <p className="text-[13px] text-red-600">{(setStatus.error as Error).message}</p>}
             <div className="flex gap-2">
               <button type="submit" disabled={setStatus.isPending} className="btn-primary">
@@ -855,9 +860,6 @@ export function LeadDetailPage() {
         <div className="space-y-5">
         <div id="answers" className="space-y-5">
           <LeadQuestionnaire leadId={lead.id} />
-        <section className="card p-5">
-          <LeadQuestions leadId={leadId} onSaved={invalidate} />
-        </section>
         </div>
         <section id="followups" className="card p-5">
           <h2 className="text-sm font-bold text-navy">Follow-ups</h2>

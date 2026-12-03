@@ -8,7 +8,7 @@ export function SelectWithOther({ otherName, otherDefault, otherValue = "OTHER",
       <select {...rest} className={className} defaultValue={defaultValue} onChange={(e) => { setChosen(e.target.value); onChange?.(e); }}>
         {children}
       </select>
-      {chosen === otherValue && <input name={otherName} className="field font-normal" maxLength={120} defaultValue={otherDefault ?? ""} placeholder="Please specify" aria-label="Please specify" />}
+      {chosen === otherValue && <input name={otherName} required data-specify className="field font-normal" maxLength={120} defaultValue={otherDefault ?? ""} placeholder="Please specify" aria-label="Please specify" />}
     </div>
   );
 }

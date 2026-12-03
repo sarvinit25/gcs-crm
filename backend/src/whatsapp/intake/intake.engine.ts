@@ -112,6 +112,14 @@ function coveredByOther(loan: IntakeLoan, field: IntakeField, answers: Answers) 
   return Boolean(controller && field.kind === "text" && (answers[controller.key] ?? "").startsWith("Other ("));
 }
 
+/** Every question of the website's second form that applies given these answers, answered or not. */
+export function shownFields(loanSlug: string, answers: Answers): IntakeField[] {
+  const loan = INTAKE_GUIDE[loanSlug];
+  if (!loan) return [];
+  const all = withSeeds(loan, answers);
+  return loan.fields.filter((f) => showing(loan, f, all) && !coveredByOther(loan, f, all));
+}
+
 /**
  * A choice answered with just "Other" says nothing yet: the first such question that is showing, so the assistant can ask
  * what it is ("Other" on a property type is not enough for a lender).

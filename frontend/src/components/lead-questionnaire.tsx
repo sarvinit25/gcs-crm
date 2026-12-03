@@ -1,3 +1,4 @@
+import { missingSpecify } from "../lib/specify";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Loader2, Plus, Save, Trash2, X } from "lucide-react";
@@ -225,6 +226,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
   const all = totals.reduce((a, t) => a + t.total, 0);
 
   const goNext = (no: number) => {
+    if (missingSpecify()) return;
     const next = segments.find((s) => s.no > no);
     if (dirty) save.mutate();
     setOpen(next ? next.no : null);
@@ -249,7 +251,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
           </span>
           <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", panelOpen && "rotate-180")} />
         </button>
-        <button type="button" className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
+        <button type="button" className="btn-primary" disabled={!dirty || save.isPending} onClick={() => { if (!missingSpecify()) save.mutate(); }}>
           {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {dirty ? "Save answers" : "Saved"}
         </button>
       </div>

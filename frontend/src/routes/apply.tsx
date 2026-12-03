@@ -18,6 +18,7 @@ import type { SheetDefinitions } from "../lib/customer-sheet";
 import { SheetInputs, SheetLoans, SheetParties, SheetPeople } from "../components/sheet-inputs";
 import { choiceOf, offersOther } from "../lib/other";
 import { OtherInput } from "../components/other-input";
+import { missingSpecify } from "../lib/specify";
 import { CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicantConstitution, type EmploymentType } from "../lib/types";
 
 type Company = { name: string; phone: string; email: string };
@@ -252,6 +253,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
   const stepKeys = (s: StepIndex) => Object.keys(errors).filter((k) => STEP_OF[k] === s);
   const go = async (next: StepIndex) => {
     if (next > step) {
+      if (missingSpecify()) return;
       const bad = stepKeys(step);
       if (bad.length) {
         touch(...bad);
@@ -378,7 +380,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
             </Field>
             {values.employmentType === "OTHER" && (
               <Field label="Please say what you do">
-                <input className="field" maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
+                <input className="field" required data-specify maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
@@ -394,7 +396,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
                     <option key={c} value={c}>{CONSTITUTION_LABEL[c]}</option>
                   ))}
                 </select>
-                {values.constitution === "OTHER" && <input className="field mt-2" maxLength={120} placeholder="Please specify" aria-label="How your business is set up: please specify" value={values.constitutionOther} onChange={(e) => set("constitutionOther", e.target.value)} />}
+                {values.constitution === "OTHER" && <input className="field mt-2" required data-specify maxLength={120} placeholder="Please specify" aria-label="How your business is set up: please specify" value={values.constitutionOther} onChange={(e) => set("constitutionOther", e.target.value)} />}
               </Field>
             )}
             {values.employmentType && values.employmentType !== "OTHER" && (
