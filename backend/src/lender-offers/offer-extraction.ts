@@ -36,6 +36,7 @@ export type OfferTerms = {
   minCreditScore: number | null;
   allIndia: boolean | null;
   cities: string[];
+  propertyTypes?: string[];
   ltv: string | null;
   documents: string[];
   charges: string | null;
@@ -191,6 +192,7 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
     minCreditScore: whole(raw.minCreditScore, 300, 900),
     allIndia: typeof raw.allIndia === "boolean" ? raw.allIndia : null,
     cities: list(raw.cities, 40, 60),
+    propertyTypes: propertyCategories(list(raw.propertyTypes, 20, 80)),
     // LTV is a percentage; a property type or document list put here by mistake is dropped.
     ltv: ((t) => (t && /\d\s*%/.test(t) ? t : null))(text(raw.ltv, 120)),
     documents: list(raw.documents, 20, 120),
@@ -322,6 +324,7 @@ export type PolicyDraft = {
   minCreditScore: number | null;
   allIndia: boolean;
   cities: string[];
+  propertyTypes?: string[];
   notes: string | null;
   schemes: number;
   minAge: number | null;
@@ -361,6 +364,19 @@ export const hasTerms = (o: OfferTerms) =>
   [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions ?? {}).length > 0;
 
 /** A reading stored before a field existed has no value for it: that is "not stated", not a missing value. */
+/** The flyer's own wording ("Industrial Property - Purchase & Mortgage", "Commercial and Residential NA Plots") brought to the names the lender match uses. Kinds with no such name (nursing homes, bars) stay in the notes. */
+export function propertyCategories(items: string[]): string[] {
+  const out = new Set<string>();
+  for (const t of items) {
+    const x = t.toLowerCase();
+    if (/residential|flat|house|apartment/.test(x) && !/plot|land/.test(x)) out.add("Residential");
+    if (/commercial|office|shop|retail/.test(x) && !/plot|land/.test(x)) out.add("Commercial");
+    if (/industrial|factory|warehouse/.test(x)) out.add("Industrial");
+    if (/plot|land|na/.test(x)) out.add("Plot / land");
+  }
+  return [...out];
+}
+
 const NOT_STATED: Partial<OfferTerms> = {
   scheme: null, productSlug: null, minAmount: null, maxAmount: null, minRate: null, maxRate: null, minTenureMonths: null, maxTenureMonths: null,
   rateType: null, processingFee: null, loginFee: null, employmentTypes: [], gstRequired: null, minCreditScore: null, allIndia: null, cities: [], ltv: null,
@@ -440,6 +456,7 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       minCreditScore: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minCreditScore), null), (g) => g.minCreditScore),
       allIndia: group.some((g) => g.allIndia === true),
       cities: [...new Set(group.flatMap((g) => g.cities))].slice(0, 40),
+      propertyTypes: [...new Set(group.flatMap((g) => g.propertyTypes ?? []))],
       notes: notes || null,
       schemes: group.length,
       minAge: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minAge), null), (g) => g.minAge),
@@ -469,6 +486,7 @@ export type ExistingPolicy = {
   specialScheme: string | null;
   employmentTypes: string[];
   cities: string[];
+  propertyTypes?: string[];
   gstRequired: boolean;
   allIndia: boolean;
   minCreditScore: number | null;
@@ -535,6 +553,11 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
   if (schemes.length > splitList(existing.specialScheme).length && schemes.join(", ").length <= 200) {
     fields.specialScheme = schemes.join(", ");
     changes.push(`schemes: ${schemes.slice(splitList(existing.specialScheme).length).join(", ")}`);
+  }
+  const props = union(existing.propertyTypes ?? [], draft.propertyTypes ?? []);
+  if (props.length > (existing.propertyTypes ?? []).length) {
+    fields.acceptedPropertyTypes = props;
+    changes.push(`property types added: ${props.slice((existing.propertyTypes ?? []).length).join(", ")}`);
   }
   for (const key of ["employmentTypes", "cities"] as const) {
     const merged = union(existing[key], draft[key]);

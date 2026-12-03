@@ -405,3 +405,12 @@ describe("a requirement is said of the whole loan type only when every scheme st
     expect(p.conditions).toEqual({ guarantee: "PG/CG required" });
   });
 });
+
+describe("propertyCategories", () => {
+  it("brings the flyer's wording to the names the match uses", () => {
+    const { propertyCategories } = require("./offer-extraction");
+    expect(propertyCategories(["Residential Property – Self-occupied, Rented & Vacant", "Industrial Property", "Commercial and Residential NA Plots", "Warehouses", "Bars & Restaurants", "Nursing Homes"]).sort()).toEqual(["Industrial", "Plot / land", "Residential"].sort());
+    expect(propertyCategories(["Commercial Property Purchase"])).toEqual(["Commercial"]);
+    expect(propertyCategories([])).toEqual([]);
+  });
+});

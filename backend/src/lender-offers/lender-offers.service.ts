@@ -34,7 +34,7 @@ function existingOf(p: Prisma.LenderPolicyGetPayload<object>): ExistingPolicy {
   return {
     minAmount: n(p.minAmount), maxAmount: n(p.maxAmount), minRate: n(p.minRate), maxRate: n(p.maxRate),
     minTenureMonths: p.minTenureMonths, maxTenureMonths: p.maxTenureMonths, rateType: p.rateType, processingFee: p.processingFee, loginFee: p.loginFee,
-    specialScheme: p.specialScheme, employmentTypes: p.employmentTypes, cities: p.cities, gstRequired: p.gstRequired,
+    specialScheme: p.specialScheme, employmentTypes: p.employmentTypes, cities: p.cities, propertyTypes: p.acceptedPropertyTypes, gstRequired: p.gstRequired,
     allIndia: p.allIndia, minCreditScore: p.minCreditScore, notes: p.notes,
     minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, minAnnualTurnover: n(p.minAnnualTurnover), minBusinessVintageMonths: p.minBusinessVintageMonths,
     hasFoir: Array.isArray(p.foirBands) && p.foirBands.length > 0,
@@ -381,6 +381,7 @@ export class LenderOffersService {
     for (const k of ["minAmount", "maxAmount", "minRate", "maxRate", "minTenureMonths", "maxTenureMonths", "rateType", "processingFee", "loginFee", "specialScheme", "minCreditScore"] as const) set(k, p[k]);
     set("employmentTypes", p.employmentTypes);
     set("cities", p.cities);
+    set("acceptedPropertyTypes", p.propertyTypes);
     set("minAge", p.minAge);
     set("maxAgeAtMaturity", p.maxAge);
     set("minAnnualTurnover", p.minAnnualTurnover);
