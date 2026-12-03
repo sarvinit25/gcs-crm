@@ -80,8 +80,8 @@ function Answer({ q, value, onChange, auto }: { q: QDef; value: string; onChange
       </div>
     );
   }
-  if (q.type === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
   if (q.label.startsWith("Date")) return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
+  if (q.type === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field font-normal" />;
   const numeric = q.type === "amount" || q.type === "percent" || q.type === "years" || q.type === "number";
   return (
     <>
