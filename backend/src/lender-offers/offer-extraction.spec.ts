@@ -414,3 +414,13 @@ describe("propertyCategories", () => {
     expect(propertyCategories([])).toEqual([]);
   });
 });
+
+describe("phonesOf", () => {
+  it("reads two numbers written together, each on its own", () => {
+    const { phonesOf, cleanPhone } = require("./offer-extraction");
+    expect(phonesOf("8983442557 / 8830154968")).toEqual(["8983442557", "8830154968"]);
+    expect(phonesOf("+91 98200 12345, 98200 54321")).toEqual(["9820012345", "9820054321"]);
+    expect(cleanPhone("8983442557 / 8830154968")).toBe("8983442557");
+    expect(phonesOf("no number")).toEqual([]);
+  });
+});

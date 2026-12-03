@@ -427,7 +427,7 @@ export class LenderOffersService {
 
   private async saveContacts(lenderId: string, x: Extraction, segments: string[]) {
     if (!x.contacts.length) return { added: 0, updated: 0 };
-    const have = await this.prisma.lenderContact.findMany({ where: { lenderId }, select: { id: true, name: true, designation: true, phone: true, email: true, segments: true } });
+    const have = await this.prisma.lenderContact.findMany({ where: { lenderId }, select: { id: true, name: true, designation: true, phone: true, altPhone: true, email: true, segments: true } });
     let added = 0;
     let updated = 0;
     for (const c of x.contacts) {
@@ -443,8 +443,8 @@ export class LenderOffersService {
         continue;
       }
       const made = await this.prisma.lenderContact.create({
-        data: { lenderId, name: c.name ?? "Contact from flyer", designation: c.designation, phone: c.phone, email: c.email, segments, notes: `From a flyer on ${TODAY()}` },
-        select: { id: true, name: true, designation: true, phone: true, email: true, segments: true },
+        data: { lenderId, name: c.name ?? "Contact from flyer", designation: c.designation, phone: c.phone, altPhone: c.altPhone ?? null, email: c.email, segments, notes: `From a flyer on ${TODAY()}` },
+        select: { id: true, name: true, designation: true, phone: true, altPhone: true, email: true, segments: true },
       });
       have.push(made);
       added += 1;

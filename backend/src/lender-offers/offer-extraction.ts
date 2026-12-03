@@ -6,7 +6,7 @@ import { MAX_NOTES, cleanConditions, cleanPrograms, cleanTables, commonCondition
 
 export type OfferKind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 
-export type OfferContact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
+export type OfferContact = { name: string | null; designation: string | null; phone: string | null; altPhone?: string | null; email: string | null };
 
 import type { Checks, Flag } from "./offer-verify";
 
@@ -111,6 +111,16 @@ const whole = (v: unknown, min: number, max: number): number | null => {
 
 /** A phone number as ten digits when it is an Indian number, otherwise left as the digits written. */
 export function cleanPhone(v: unknown): string | null {
+  return phonesOf(v)[0] ?? null;
+}
+
+/** Every number written in one place ("8983442557 / 8830154968", "98200 12345, 98200 54321"), in order, each cleaned on its own. */
+export function phonesOf(v: unknown): string[] {
+  const parts = String(v ?? "").split(/\s*(?:\/|,|;|&|\bor\b|\band\b|\n)\s*/i).filter((p) => /\d/.test(p));
+  return [...new Set(parts.map(onePhone).filter((p): p is string => p !== null))];
+}
+
+function onePhone(v: string): string | null {
   const digits = String(v ?? "").replace(/\D/g, "");
   const tail = digits.length >= 12 && digits.startsWith("91") ? digits.slice(-10) : digits.length === 11 && digits.startsWith("0") ? digits.slice(1) : digits;
   return tail.length >= 8 && tail.length <= 15 ? tail : null;
@@ -252,7 +262,8 @@ export function normalizeExtraction(raw: unknown, slugs: ReadonlySet<string>): E
   const contacts = (Array.isArray(r.contacts) ? r.contacts : [])
     .map((c): OfferContact => {
       const o = (c ?? {}) as Record<string, unknown>;
-      return { ...person(text(o.name, 120), text(o.designation, 80)), phone: cleanPhone(o.phone), email: email(o.email) };
+      const numbers = phonesOf(`${o.phone ?? ""} / ${o.altPhone ?? ""}`);
+      return { ...person(text(o.name, 120), text(o.designation, 80)), phone: numbers[0] ?? null, altPhone: numbers[1] ?? null, email: email(o.email) };
     })
     .filter((c) => c.phone || c.email)
     .slice(0, 10);
@@ -372,7 +383,7 @@ export function propertyCategories(items: string[]): string[] {
     if (/residential|flat|house|apartment/.test(x) && !/plot|land/.test(x)) out.add("Residential");
     if (/commercial|office|shop|retail/.test(x) && !/plot|land/.test(x)) out.add("Commercial");
     if (/industrial|factory|warehouse/.test(x)) out.add("Industrial");
-    if (/plot|land|na/.test(x)) out.add("Plot / land");
+    if (/plot|\bland\b|\bna\b/.test(x)) out.add("Plot / land");
   }
   return [...out];
 }
@@ -632,7 +643,7 @@ export function similarLenders<T extends { id: string; name: string; shortName?:
 
 /** Fills only the blanks of a contact already on file; says what it filled. */
 export function fillContact(
-  have: { name: string | null; designation: string | null; phone: string | null; email: string | null; segments: string[] },
+  have: { name: string | null; designation: string | null; phone: string | null; altPhone?: string | null; email: string | null; segments: string[] },
   incoming: OfferContact,
   segments: string[],
 ): { data: Record<string, unknown>; filled: string[] } {
@@ -642,6 +653,7 @@ export function fillContact(
   if (incoming.name && placeholder) { data.name = incoming.name; filled.push("name"); }
   if (incoming.designation && !have.designation) { data.designation = incoming.designation; filled.push("designation"); }
   if (incoming.phone && !have.phone) { data.phone = incoming.phone; filled.push("phone"); }
+  if (incoming.altPhone && !have.altPhone && incoming.altPhone !== have.phone) { data.altPhone = incoming.altPhone; filled.push("second number"); }
   if (incoming.email && !have.email) { data.email = incoming.email; filled.push("email"); }
   const merged = union(have.segments, segments);
   if (merged.length > have.segments.length) { data.segments = merged; filled.push("loan types"); }
