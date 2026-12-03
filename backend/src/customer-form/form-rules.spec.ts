@@ -58,7 +58,8 @@ describe("formProblems", () => {
 
   it("asks for an employer, and for how a business is set up unless the person is an NRI", () => {
     expect(check({ ...complete, employerName: "" })).toHaveProperty("employerName");
-    expect(check({ ...complete, employmentType: "OTHER", employerName: "" })).toEqual({});
+    expect(check({ ...complete, employmentType: "OTHER", employerName: "", employmentOther: "Freelance" })).toEqual({});
+    expect(check({ ...complete, employmentType: "OTHER", employerName: "", employmentOther: "" })).toEqual({ employmentOther: "Please say what you do" });
     const biz: FormData = { ...complete, employmentType: "BUSINESS", employerName: "Patil Traders" };
     expect(check(biz)).toHaveProperty("constitution");
     expect(check({ ...biz, constitution: "PARTNERSHIP" })).toEqual({});

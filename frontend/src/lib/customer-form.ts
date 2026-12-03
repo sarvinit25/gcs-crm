@@ -132,6 +132,7 @@ export function fieldErrors(v: FormValues, opts: { referencesRequired: number; t
 
   if (!v.employmentType) e.employmentType = "Please choose one";
   else {
+    if (v.employmentType === "OTHER" && blank(v.employmentOther)) e.employmentOther = "Please say what you do";
     if (v.employmentType !== "OTHER" && blank(v.employerName)) {
       e.employerName = v.employmentType === "SALARIED" ? "Employer name is required" : "Business or firm name is required";
     }

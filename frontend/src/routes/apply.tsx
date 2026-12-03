@@ -398,7 +398,7 @@ function Wizard({ token, view }: { token: string; view: Open }) {
               </div>
             </Field>
             {values.employmentType === "OTHER" && (
-              <Field required label="Please say what you do">
+              <Field required label="Please say what you do" error={shown("employmentOther")}>
                 <input className="field" required data-specify maxLength={120} value={values.employmentOther} onChange={(e) => set("employmentOther", e.target.value)} />
               </Field>
             )}

@@ -42,7 +42,8 @@ describe("fieldErrors", () => {
     expect(errors({ ...biz, employerName: "" }).employerName).toMatch(/Business/);
     expect(errors({ ...biz, employerName: "Patil Traders" }).constitution).toBeDefined();
     expect(errors({ ...biz, employerName: "Patil Traders", isNRI: true })).toEqual({});
-    expect(errors({ ...complete, employmentType: "OTHER", employerName: "" })).toEqual({});
+    expect(errors({ ...complete, employmentType: "OTHER", employerName: "", employmentOther: "Freelance" })).toEqual({});
+    expect(errors({ ...complete, employmentType: "OTHER", employerName: "", employmentOther: " " })).toEqual({ employmentOther: "Please say what you do" });
   });
 
   it("asks for the repayment period, the purpose and the boxes the CAM needs", () => {
