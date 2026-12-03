@@ -47,3 +47,10 @@ export const formatTimeIST = (d: Date) => {
 
 /** "30 Sep 2026, 3:30 pm" */
 export const formatDateTimeFullIST = (d: Date) => `${formatDateIST(d)}, ${formatTimeIST(d)}`;
+
+/** "09:05" (24-hour, India time) for a timestamp, for time boxes; "" when there is none. */
+export const istTime = (iso?: string | null) => {
+  if (!iso) return "";
+  const s = new Date(new Date(iso).getTime() + 330 * 60_000);
+  return `${String(s.getUTCHours()).padStart(2, "0")}:${String(s.getUTCMinutes()).padStart(2, "0")}`;
+};

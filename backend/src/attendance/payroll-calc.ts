@@ -4,7 +4,10 @@ export type PayrollFigures = {
   daysInMonth: number;
   present: number;
   halfDays: number;
+  /** All leave days in the month; the first few (the paid-leave allowance) are paid, the rest cut. */
   leave: number;
+  paidLeave: number;
+  unpaidLeave: number;
   holidays: number;
   sundays: number;
   absent: number;
@@ -20,10 +23,11 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * One month's pay from attendance. Pay is cut for absent days, half of a day for a half day, and for past working days nobody marked.
- * Sundays, holidays and approved leave are paid, and so are days that have not happened yet. The day rate is salary / days in the month.
+ * Sundays and holidays are paid, and so are days that have not happened yet. Leave is paid up to `paidLeaves` days in the month and cut after that.
+ * The day rate is salary / days in the month.
  * @param marks date (YYYY-MM-DD) to status; @param today the India date, so later days are not counted against anyone.
  */
-export function payrollFigures(salary: number, year: number, month: number, marks: Map<string, DayStatus>, today: string): PayrollFigures {
+export function payrollFigures(salary: number, year: number, month: number, marks: Map<string, DayStatus>, today: string, paidLeaves = 2): PayrollFigures {
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const f = { present: 0, halfDays: 0, leave: 0, holidays: 0, sundays: 0, absent: 0, unmarked: 0 };
   for (let d = 1; d <= daysInMonth; d++) {
@@ -38,7 +42,8 @@ export function payrollFigures(salary: number, year: number, month: number, mark
     else if (sunday) f.sundays++;
     else if (date <= today) f.unmarked++;
   }
-  const unpaidDays = f.absent + f.unmarked + f.halfDays * 0.5;
+  const unpaidLeave = Math.max(0, f.leave - paidLeaves);
+  const unpaidDays = f.absent + f.unmarked + f.halfDays * 0.5 + unpaidLeave;
   const perDay = daysInMonth > 0 ? salary / daysInMonth : 0;
-  return { daysInMonth, ...f, unpaidDays, payableDays: daysInMonth - unpaidDays, perDay: r2(perDay), lossOfPay: Math.min(r2(salary), r2(perDay * unpaidDays)) };
+  return { daysInMonth, ...f, paidLeave: f.leave - unpaidLeave, unpaidLeave, unpaidDays, payableDays: daysInMonth - unpaidDays, perDay: r2(perDay), lossOfPay: Math.min(r2(salary), r2(perDay * unpaidDays)) };
 }

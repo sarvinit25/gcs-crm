@@ -3,6 +3,7 @@ import { AuditAction, PayoutStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditService } from "../audit/audit.service";
 import { istParts, ymd } from "../common/date.util";
+import { SettingsService } from "../settings/settings.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { MonthQuery, PayrollStatusDto, SavePayrollDto } from "./dto/attendance.dto";
 import { payrollFigures, type DayStatus } from "./payroll-calc";
@@ -16,7 +17,12 @@ export class PayrollService {
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
+    private settings: SettingsService,
   ) {}
+
+  private paidLeaves() {
+    return this.settings.get<number>("attendance.paidLeavesPerMonth");
+  }
 
   private today() {
     return ymd(istParts(new Date()));
@@ -51,7 +57,7 @@ export class PayrollService {
     const today = this.today();
     const rows = staff.map((s) => {
       const salary = s.monthlySalary == null ? null : n(s.monthlySalary);
-      const figures = salary == null ? null : payrollFigures(salary, query.year, query.month, marks.get(s.id) ?? new Map(), today);
+      const figures = salary == null ? null : payrollFigures(salary, query.year, query.month, marks.get(s.id) ?? new Map(), today, this.paidLeaves());
       const record = byUser.get(s.id) ?? null;
       return {
         id: s.id,
@@ -94,7 +100,7 @@ export class PayrollService {
 
     const marks = (await this.marksFor([userId], query)).get(userId) ?? new Map();
     const base = n(user.monthlySalary);
-    const f = payrollFigures(base, query.year, query.month, marks, this.today());
+    const f = payrollFigures(base, query.year, query.month, marks, this.today(), this.paidLeaves());
     const incentives = extra.incentives ?? n(before?.incentives);
     const other = extra.otherDeductions ?? (before ? r2(n(before.deductions) - n(before.lossOfPay)) : 0);
     const deductions = r2(f.lossOfPay + other);
