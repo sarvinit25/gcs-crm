@@ -858,132 +858,132 @@ export const SEGMENTS: SegDef[] = [
   ]
  },
  {
-  "no": 14,
-  "title": "Product-specific questions",
+  "no": 12,
+  "title": "Product specific questions",
   "subs": [
    {
-    "id": "14A",
+    "id": "12A",
     "title": "Lease rental discounting"
    },
    {
-    "id": "14B",
+    "id": "12B",
     "title": "Home loan"
    },
    {
-    "id": "14C",
+    "id": "12C",
     "title": "Balance transfer and top-up"
    },
    {
-    "id": "14D",
+    "id": "12D",
     "title": "Loan against property"
    },
    {
-    "id": "14E",
+    "id": "12E",
     "title": "Micro loan against property"
    },
    {
-    "id": "14F",
-    "title": "Secured drop-line overdraft (DLOD)"
+    "id": "12F",
+    "title": "Secured drop-line overdraft"
    },
    {
-    "id": "14G",
+    "id": "12G",
     "title": "Project funding"
    },
    {
-    "id": "14H",
+    "id": "12H",
     "title": "Personal loan"
    },
    {
-    "id": "14I",
+    "id": "12I",
     "title": "Business loan"
    },
    {
-    "id": "14J",
+    "id": "12J",
     "title": "Micro business loan"
    },
    {
-    "id": "14K",
-    "title": "Unsecured drop-line overdraft (DOD)"
+    "id": "12K",
+    "title": "Unsecured drop-line overdraft"
    },
    {
-    "id": "14L",
+    "id": "12L",
     "title": "Professional loan"
    },
    {
-    "id": "14M",
+    "id": "12M",
     "title": "Private funding"
    },
    {
-    "id": "14N",
+    "id": "12N",
     "title": "CGTMSE funding"
    },
    {
-    "id": "14O",
-    "title": "Machine loan"
+    "id": "12O",
+    "title": "Machinery loan"
    },
    {
-    "id": "14P",
+    "id": "12P",
     "title": "Working capital term loan"
    },
    {
-    "id": "14Q",
-    "title": "Cash credit (CC)"
+    "id": "12Q",
+    "title": "Cash credit"
    },
    {
-    "id": "14R",
-    "title": "Overdraft limit (OD)"
+    "id": "12R",
+    "title": "Overdraft"
    },
    {
-    "id": "14S",
-    "title": "Bank guarantee (BG)"
+    "id": "12S",
+    "title": "Bank guarantee"
    },
    {
-    "id": "14T",
-    "title": "Letter of credit (LC)"
+    "id": "12T",
+    "title": "Letter of credit"
    },
    {
-    "id": "14U",
+    "id": "12U",
     "title": "Bill discounting"
    },
    {
-    "id": "14V",
+    "id": "12V",
     "title": "Education loan"
    },
    {
-    "id": "14W",
+    "id": "12W",
     "title": "Education infrastructure loan"
    },
    {
-    "id": "14X",
+    "id": "12X",
     "title": "New car loan"
    },
    {
-    "id": "14Y",
+    "id": "12Y",
     "title": "Used car loan"
    },
    {
-    "id": "14Z",
+    "id": "12Z",
     "title": "Car refinance"
    },
    {
-    "id": "14AA",
+    "id": "12AA",
     "title": "Commercial vehicle loan"
    },
    {
-    "id": "14AB",
+    "id": "12AB",
     "title": "Loan against securities"
    }
   ],
   "qs": [
    {
-    "no": "14.1",
-    "label": "Monthly rental income from the leased property (₹)",
+    "no": "12A.1",
+    "label": "What is the monthly rental income from the leased property? (₹)",
     "type": "amount",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.2",
-    "label": "Type of property leased",
+    "no": "12A.2",
+    "label": "What type of property is leased?",
     "type": "choice",
     "options": [
      "Office",
@@ -994,23 +994,23 @@ export const SEGMENTS: SegDef[] = [
      "Hotel or service apartments",
      "Other"
     ],
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.3",
-    "label": "Property location",
+    "no": "12A.3",
+    "label": "Where is the property located?",
     "type": "text",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.4",
-    "label": "Name of the tenant",
+    "no": "12A.4",
+    "label": "Who is the tenant?",
     "type": "text",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.5",
-    "label": "Is the tenant a company, government body or individual?",
+    "no": "12A.5",
+    "label": "What is the tenant category?",
     "type": "choice",
     "options": [
      "Company",
@@ -1019,47 +1019,47 @@ export const SEGMENTS: SegDef[] = [
      "More than one tenant",
      "Other"
     ],
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.6",
+    "no": "12A.6",
     "label": "Is the lease agreement registered?",
     "type": "yesno",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.7",
+    "no": "12A.7",
     "label": "When does the lease expire? (month and year)",
     "type": "month",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.8",
-    "label": "Remaining lease period (years)",
+    "no": "12A.8",
+    "label": "What is the remaining lease period? (years)",
     "type": "years",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.9",
-    "label": "Is rent credited directly into the customer's bank account?",
+    "no": "12A.9",
+    "label": "Is the rent credited directly to the customer's bank account?",
     "type": "yesno",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.10",
-    "label": "Is the property already mortgaged?",
+    "no": "12A.10",
+    "label": "Is the property currently mortgaged?",
     "type": "yesno",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14.11",
-    "label": "Market value of the property (₹)",
+    "no": "12A.11",
+    "label": "What is the market value of the property? (₹)",
     "type": "amount",
-    "sub": "14A"
+    "sub": "12A"
    },
    {
-    "no": "14B.1",
-    "label": "What is the home loan for?",
+    "no": "12B.1",
+    "label": "What is the purpose of the home loan?",
     "type": "choice",
     "options": [
      "Ready property purchase",
@@ -1070,11 +1070,11 @@ export const SEGMENTS: SegDef[] = [
      "Home extension or renovation",
      "NRI home purchase"
     ],
-    "sub": "14B"
+    "sub": "12B"
    },
    {
-    "no": "14C.1",
-    "label": "Which existing loan is being transferred?",
+    "no": "12C.1",
+    "label": "Which existing loan is to be transferred?",
     "type": "choice",
     "options": [
      "Home Loan",
@@ -1082,146 +1082,146 @@ export const SEGMENTS: SegDef[] = [
      "Business Loan",
      "Other secured loan"
     ],
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.2",
-    "label": "How has the repayment history been?",
+    "no": "12C.2",
+    "label": "How has the repayment track record been?",
     "type": "choice",
     "options": [
      "Always on time",
      "Some delays",
      "Frequent delays"
     ],
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.3",
-    "label": "Is there any overdue or pending EMI?",
+    "no": "12C.3",
+    "label": "Are any EMIs currently overdue or pending?",
     "type": "yesno",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.4",
-    "label": "Is an additional top-up required?",
+    "no": "12C.4",
+    "label": "Is an additional top-up loan required?",
     "type": "yesno",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.5",
-    "label": "If yes: top-up amount required (₹)",
+    "no": "12C.5",
+    "label": "If yes, what top-up amount is required? (₹)",
     "type": "amount",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.6",
+    "no": "12C.6",
     "label": "Are the latest loan statement and sanction letter available?",
     "type": "yesno",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.7",
-    "label": "For an OD or DLOD takeover: sanctioned limit, amount used, drawing power, available limit",
+    "no": "12C.7",
+    "label": "For an OD or DLOD takeover: what are the sanctioned limit, utilised amount, drawing power and available limit?",
     "type": "text",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14C.8",
-    "label": "For an OD or DLOD takeover: interest debit, limit reduction schedule, renewal date, maturity",
+    "no": "12C.8",
+    "label": "For an OD or DLOD takeover: what are the interest debited, limit reduction schedule, renewal date and maturity date?",
     "type": "text",
-    "sub": "14C"
+    "sub": "12C"
    },
    {
-    "no": "14D.1",
+    "no": "12D.1",
     "label": "Is the property jointly owned?",
     "type": "yesno",
-    "sub": "14D"
+    "sub": "12D"
    },
    {
-    "no": "14E.1",
-    "label": "Are bank statements or income proof available?",
+    "no": "12E.1",
+    "label": "Are bank statements or other income proofs available?",
     "type": "yesno",
-    "sub": "14E"
+    "sub": "12E"
    },
    {
-    "no": "14F.1",
-    "label": "Is this a fresh DLOD or a balance transfer?",
+    "no": "12F.1",
+    "label": "Is this a new DLOD facility or a balance transfer?",
     "type": "choice",
     "options": [
      "Fresh",
      "Balance transfer"
     ],
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.2",
+    "no": "12F.2",
     "label": "Which bank currently provides the facility?",
     "type": "text",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.3",
-    "label": "Existing sanctioned DLOD limit (₹)",
+    "no": "12F.3",
+    "label": "What is the existing sanctioned DLOD limit? (₹)",
     "type": "amount",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.4",
-    "label": "Current outstanding or utilised amount (₹)",
+    "no": "12F.4",
+    "label": "What is the current outstanding or utilised amount? (₹)",
     "type": "amount",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.5",
-    "label": "Available drawing power (₹)",
+    "no": "12F.5",
+    "label": "What is the available drawing power? (₹)",
     "type": "amount",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.6",
-    "label": "Current interest rate (%)",
+    "no": "12F.6",
+    "label": "What is the current rate of interest? (%)",
     "type": "percent",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.7",
-    "label": "Monthly interest debit (₹)",
+    "no": "12F.7",
+    "label": "What is the monthly interest debit? (₹)",
     "type": "amount",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.8",
-    "label": "Remaining tenure (years)",
+    "no": "12F.8",
+    "label": "What is the remaining tenure? (years)",
     "type": "years",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.9",
-    "label": "Limit reduction schedule",
+    "no": "12F.9",
+    "label": "What is the limit reduction schedule?",
     "type": "text",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.10",
-    "label": "Renewal or maturity date (month and year)",
+    "no": "12F.10",
+    "label": "When is the facility due for renewal or maturity? (month and year)",
     "type": "month",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.11",
-    "label": "Are there any overdue amounts or irregularities?",
+    "no": "12F.11",
+    "label": "Are there any overdue amounts or account irregularities?",
     "type": "yesno",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14F.12",
-    "label": "Monthly business cash flow (₹)",
+    "no": "12F.12",
+    "label": "What is the monthly business cash flow? (₹)",
     "type": "amount",
-    "sub": "14F"
+    "sub": "12F"
    },
    {
-    "no": "14G.1",
-    "label": "What type of project is it?",
+    "no": "12G.1",
+    "label": "What type of project is being developed?",
     "type": "choice",
     "options": [
      "Residential",
@@ -1229,424 +1229,424 @@ export const SEGMENTS: SegDef[] = [
      "Industrial",
      "Mixed use"
     ],
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.2",
-    "label": "Project location",
+    "no": "12G.2",
+    "label": "Where is the project located?",
     "type": "text",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.3",
-    "label": "Total estimated project cost (₹)",
+    "no": "12G.3",
+    "label": "What is the total estimated project cost? (₹)",
     "type": "amount",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.4",
-    "label": "Current completion stage",
+    "no": "12G.4",
+    "label": "What is the current stage of completion?",
     "type": "text",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.5",
-    "label": "Is the land owned or being purchased?",
+    "no": "12G.5",
+    "label": "Is the land already owned or being purchased?",
     "type": "choice",
     "options": [
      "Owned",
      "Being purchased"
     ],
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.6",
-    "label": "Are the title documents clear?",
+    "no": "12G.6",
+    "label": "Is the title to the land clear?",
     "type": "yesno",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.7",
-    "label": "Are the development approvals in place?",
+    "no": "12G.7",
+    "label": "Are the required development approvals in place?",
     "type": "yesno",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.8",
-    "label": "Is RERA registration done?",
+    "no": "12G.8",
+    "label": "What is the RERA registration status?",
     "type": "choice",
     "options": [
      "Yes",
      "No",
      "Not applicable"
     ],
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.9",
-    "label": "Developer's experience",
+    "no": "12G.9",
+    "label": "What is the developer's experience in similar projects?",
     "type": "text",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.10",
-    "label": "Expected sales and collections",
+    "no": "12G.10",
+    "label": "What sales and collections are expected from the project?",
     "type": "text",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.11",
-    "label": "Any existing project finance?",
+    "no": "12G.11",
+    "label": "Is there any existing project finance? Please give details.",
     "type": "text",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14G.12",
-    "label": "Expected completion (month and year)",
+    "no": "12G.12",
+    "label": "When is the project expected to be completed? (month and year)",
     "type": "month",
-    "sub": "14G"
+    "sub": "12G"
    },
    {
-    "no": "14H.1",
-    "label": "How long have you been working? (years)",
+    "no": "12H.1",
+    "label": "What is the total work experience? (years)",
     "type": "years",
-    "sub": "14H"
+    "sub": "12H"
    },
    {
-    "no": "14I.1",
+    "no": "12I.1",
     "label": "Are audited financial statements available?",
     "type": "yesno",
-    "sub": "14I"
+    "sub": "12I"
    },
    {
-    "no": "14I.2",
-    "label": "Average monthly bank credit (₹)",
+    "no": "12I.2",
+    "label": "What is the average monthly bank credit? (₹)",
     "type": "amount",
-    "sub": "14I"
+    "sub": "12I"
    },
    {
-    "no": "14I.3",
-    "label": "Is collateral available if required?",
+    "no": "12I.3",
+    "label": "Can collateral security be offered, if required?",
     "type": "yesno",
-    "sub": "14I"
+    "sub": "12I"
    },
    {
-    "no": "14J.1",
-    "label": "Approximate monthly sales (₹)",
+    "no": "12J.1",
+    "label": "What are the approximate monthly sales? (₹)",
     "type": "amount",
-    "sub": "14J"
+    "sub": "12J"
    },
    {
-    "no": "14J.2",
-    "label": "Is there a current account?",
+    "no": "12J.2",
+    "label": "Does the business have a current account?",
     "type": "yesno",
-    "sub": "14J"
+    "sub": "12J"
    },
    {
-    "no": "14J.3",
-    "label": "Average monthly bank balance (₹)",
+    "no": "12J.3",
+    "label": "What is the average monthly bank balance? (₹)",
     "type": "amount",
-    "sub": "14J"
+    "sub": "12J"
    },
    {
-    "no": "14K.1",
-    "label": "Is this a fresh facility or a balance transfer?",
+    "no": "12K.1",
+    "label": "Is this a new facility or a balance transfer?",
     "type": "choice",
     "options": [
      "Fresh",
      "Balance transfer"
     ],
-    "sub": "14K"
+    "sub": "12K"
    },
    {
-    "no": "14K.2",
-    "label": "Monthly banking turnover (₹)",
+    "no": "12K.2",
+    "label": "What is the monthly banking turnover? (₹)",
     "type": "amount",
-    "sub": "14K"
+    "sub": "12K"
    },
    {
-    "no": "14K.3",
-    "label": "Are audited financials available?",
+    "no": "12K.3",
+    "label": "Are audited financial statements available?",
     "type": "yesno",
-    "sub": "14K"
+    "sub": "12K"
    },
    {
-    "no": "14K.4",
-    "label": "Average bank balance (₹)",
+    "no": "12K.4",
+    "label": "What is the average bank balance? (₹)",
     "type": "amount",
-    "sub": "14K"
+    "sub": "12K"
    },
    {
-    "no": "14K.5",
-    "label": "Expected use of the overdraft limit",
+    "no": "12K.5",
+    "label": "How is the overdraft limit expected to be utilised?",
     "type": "text",
-    "sub": "14K"
+    "sub": "12K"
    },
    {
-    "no": "14L.1",
-    "label": "Qualification",
+    "no": "12L.1",
+    "label": "What is the highest professional qualification?",
     "type": "text",
-    "sub": "14L"
+    "sub": "12L"
    },
    {
-    "no": "14L.2",
-    "label": "Is there a valid professional registration?",
+    "no": "12L.2",
+    "label": "Is a valid professional registration held?",
     "type": "yesno",
-    "sub": "14L"
+    "sub": "12L"
    },
    {
-    "no": "14L.3",
-    "label": "Practising individually or through a firm?",
+    "no": "12L.3",
+    "label": "Is the practice carried out individually or through a firm?",
     "type": "choice",
     "options": [
      "Individually",
      "Through a firm"
     ],
-    "sub": "14L"
+    "sub": "12L"
    },
    {
-    "no": "14L.4",
-    "label": "Years of professional experience",
+    "no": "12L.4",
+    "label": "How many years of professional experience?",
     "type": "years",
-    "sub": "14L"
+    "sub": "12L"
    },
    {
-    "no": "14L.5",
-    "label": "Annual professional income (₹)",
+    "no": "12L.5",
+    "label": "What is the annual professional income? (₹)",
     "type": "amount",
-    "sub": "14L"
+    "sub": "12L"
    },
    {
-    "no": "14M.1",
-    "label": "Expected source of repayment",
+    "no": "12M.1",
+    "label": "What is the expected source of repayment?",
     "type": "text",
-    "sub": "14M"
+    "sub": "12M"
    },
    {
-    "no": "14M.2",
-    "label": "Expected repayment date (month and year)",
+    "no": "12M.2",
+    "label": "By when is repayment expected? (month and year)",
     "type": "month",
-    "sub": "14M"
+    "sub": "12M"
    },
    {
-    "no": "14M.3",
-    "label": "Are post-dated cheques or other repayment arrangements available?",
+    "no": "12M.3",
+    "label": "Can post-dated cheques or other repayment instruments be provided?",
     "type": "yesno",
-    "sub": "14M"
+    "sub": "12M"
    },
    {
-    "no": "14M.4",
-    "label": "Security or guarantee available",
+    "no": "12M.4",
+    "label": "What security or guarantee can be offered?",
     "type": "text",
-    "sub": "14M"
+    "sub": "12M"
    },
    {
-    "no": "14N.1",
-    "label": "Is the need for a term loan, working capital or both?",
+    "no": "12N.1",
+    "label": "Is the requirement for a term loan, working capital or both?",
     "type": "choice",
     "options": [
      "Term loan",
      "Working capital",
      "Both"
     ],
-    "sub": "14N"
+    "sub": "12N"
    },
    {
-    "no": "14N.2",
-    "label": "Are the last 2 to 3 years of financial statements available?",
+    "no": "12N.2",
+    "label": "Are financial statements for the last 2 to 3 years available?",
     "type": "yesno",
-    "sub": "14N"
+    "sub": "12N"
    },
    {
-    "no": "14N.3",
-    "label": "Is any collateral already given to another lender?",
+    "no": "12N.3",
+    "label": "Is any collateral already provided to another lender?",
     "type": "yesno",
-    "sub": "14N"
+    "sub": "12N"
    },
    {
-    "no": "14O.1",
-    "label": "Machinery or equipment required",
+    "no": "12O.1",
+    "label": "What machinery or equipment is to be financed?",
     "type": "text",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.2",
-    "label": "New or used?",
+    "no": "12O.2",
+    "label": "Is the machinery new or used?",
     "type": "choice",
     "options": [
      "New",
      "Used"
     ],
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.3",
-    "label": "Manufacturer name",
+    "no": "12O.3",
+    "label": "Who is the manufacturer?",
     "type": "text",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.4",
+    "no": "12O.4",
     "label": "Is a quotation or proforma invoice available?",
     "type": "yesno",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.5",
-    "label": "Total equipment cost including GST (₹)",
+    "no": "12O.5",
+    "label": "What is the total equipment cost, including GST? (₹)",
     "type": "amount",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.6",
-    "label": "Own contribution (₹)",
+    "no": "12O.6",
+    "label": "What is the customer's own contribution? (₹)",
     "type": "amount",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.7",
-    "label": "Bought in India or imported?",
+    "no": "12O.7",
+    "label": "Is the equipment sourced in India or imported?",
     "type": "choice",
     "options": [
      "India",
      "Imported"
     ],
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.8",
-    "label": "New purchase or refinance of existing equipment?",
+    "no": "12O.8",
+    "label": "Is this a new purchase or refinance of existing equipment?",
     "type": "choice",
     "options": [
      "Purchase",
      "Refinance"
     ],
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14O.9",
-    "label": "Is the equipment already hypothecated?",
+    "no": "12O.9",
+    "label": "Is the equipment already hypothecated to a lender?",
     "type": "yesno",
-    "sub": "14O"
+    "sub": "12O"
    },
    {
-    "no": "14P.1",
-    "label": "Fresh working capital or regularisation of existing CC or OD?",
+    "no": "12P.1",
+    "label": "Is the loan for fresh working capital or for regularisation of an existing CC or OD account?",
     "type": "choice",
     "options": [
      "Fresh working capital",
      "Regularisation of CC or OD"
     ],
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.2",
-    "label": "Gross profit (₹)",
+    "no": "12P.2",
+    "label": "What is the gross profit? (₹)",
     "type": "amount",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.3",
-    "label": "Monthly business cash flow (₹)",
+    "no": "12P.3",
+    "label": "What is the monthly business cash flow? (₹)",
     "type": "amount",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.4",
-    "label": "Existing CC or OD limits (₹)",
+    "no": "12P.4",
+    "label": "What are the existing CC or OD limits? (₹)",
     "type": "amount",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.5",
-    "label": "Amount utilised (₹)",
+    "no": "12P.5",
+    "label": "What amount of the limit is currently utilised? (₹)",
     "type": "amount",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.6",
+    "no": "12P.6",
     "label": "Are audited financial statements available?",
     "type": "yesno",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14P.7",
-    "label": "Average monthly bank balance (₹)",
+    "no": "12P.7",
+    "label": "What is the average monthly bank balance? (₹)",
     "type": "amount",
-    "sub": "14P"
+    "sub": "12P"
    },
    {
-    "no": "14Q.1",
-    "label": "Fresh CC, enhancement or takeover?",
+    "no": "12Q.1",
+    "label": "Is this a new cash credit limit, an enhancement or a takeover?",
     "type": "choice",
     "options": [
      "Fresh",
      "Enhancement",
      "Takeover"
     ],
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.2",
-    "label": "Projected annual turnover (₹)",
+    "no": "12Q.2",
+    "label": "What is the projected annual turnover? (₹)",
     "type": "amount",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.3",
-    "label": "Stock value (₹)",
+    "no": "12Q.3",
+    "label": "What is the current value of stock? (₹)",
     "type": "amount",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.4",
-    "label": "Outstanding debtors (₹)",
+    "no": "12Q.4",
+    "label": "What is the amount of outstanding debtors? (₹)",
     "type": "amount",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.5",
-    "label": "Creditors (₹)",
+    "no": "12Q.5",
+    "label": "What is the amount of outstanding creditors? (₹)",
     "type": "amount",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.6",
-    "label": "Is stock maintained regularly?",
+    "no": "12Q.6",
+    "label": "Is stock maintained on a regular basis?",
     "type": "yesno",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.7",
+    "no": "12Q.7",
     "label": "Are monthly stock statements available?",
     "type": "yesno",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.8",
-    "label": "Existing CC or OD limits",
+    "no": "12Q.8",
+    "label": "What are the existing CC or OD limits?",
     "type": "text",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14Q.9",
-    "label": "Which bank handles the business banking?",
+    "no": "12Q.9",
+    "label": "Which bank currently handles the business accounts?",
     "type": "text",
-    "sub": "14Q"
+    "sub": "12Q"
    },
    {
-    "no": "14R.1",
-    "label": "Fresh OD or takeover?",
+    "no": "12R.1",
+    "label": "Is this a new overdraft or a takeover of an existing one?",
     "type": "choice",
     "options": [
      "Fresh",
      "Takeover"
     ],
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14R.2",
-    "label": "Facility against",
+    "no": "12R.2",
+    "label": "Against what security is the overdraft required?",
     "type": "choice",
     "options": [
      "Property",
@@ -1654,35 +1654,35 @@ export const SEGMENTS: SegDef[] = [
      "Securities",
      "No collateral"
     ],
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14R.3",
-    "label": "Which bank holds the current account?",
+    "no": "12R.3",
+    "label": "With which bank is the current account held?",
     "type": "text",
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14R.4",
-    "label": "Average monthly bank credit (₹)",
+    "no": "12R.4",
+    "label": "What is the average monthly bank credit? (₹)",
     "type": "amount",
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14R.5",
-    "label": "Proposed source of repayment",
+    "no": "12R.5",
+    "label": "What is the proposed source of repayment?",
     "type": "text",
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14R.6",
-    "label": "Property, FD or security value (₹)",
+    "no": "12R.6",
+    "label": "What is the value of the property, fixed deposit or securities offered? (₹)",
     "type": "amount",
-    "sub": "14R"
+    "sub": "12R"
    },
    {
-    "no": "14S.1",
-    "label": "Type of guarantee",
+    "no": "12S.1",
+    "label": "What type of bank guarantee is required?",
     "type": "choice",
     "options": [
      "Financial",
@@ -1692,270 +1692,270 @@ export const SEGMENTS: SegDef[] = [
      "Advance payment",
      "Security deposit"
     ],
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.2",
-    "label": "Beneficiary",
+    "no": "12S.2",
+    "label": "Who is the beneficiary?",
     "type": "text",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.3",
-    "label": "Validity period",
+    "no": "12S.3",
+    "label": "What validity period is required?",
     "type": "text",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.4",
+    "no": "12S.4",
     "label": "Is a claim period required?",
     "type": "yesno",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.5",
-    "label": "Contract or tender value (₹)",
+    "no": "12S.5",
+    "label": "What is the value of the contract or tender? (₹)",
     "type": "amount",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.6",
-    "label": "Submission deadline",
+    "no": "12S.6",
+    "label": "What is the last date for submitting the guarantee?",
     "type": "text",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.7",
+    "no": "12S.7",
     "label": "Is cash margin available?",
     "type": "yesno",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14S.8",
-    "label": "Existing guarantee limit",
+    "no": "12S.8",
+    "label": "What is the existing bank guarantee limit, if any?",
     "type": "text",
-    "sub": "14S"
+    "sub": "12S"
    },
    {
-    "no": "14T.1",
-    "label": "Inland or import LC?",
+    "no": "12T.1",
+    "label": "Is an inland or an import letter of credit required?",
     "type": "choice",
     "options": [
      "Inland",
      "Import"
     ],
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.2",
-    "label": "Beneficiary or supplier",
+    "no": "12T.2",
+    "label": "Who is the beneficiary or supplier?",
     "type": "text",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.3",
-    "label": "Goods or services being bought",
+    "no": "12T.3",
+    "label": "What goods or services are being purchased?",
     "type": "text",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.4",
-    "label": "Sight or usance LC?",
+    "no": "12T.4",
+    "label": "Is a sight or a usance letter of credit required?",
     "type": "choice",
     "options": [
      "Sight",
      "Usance"
     ],
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.5",
-    "label": "Usance period required",
+    "no": "12T.5",
+    "label": "What usance period is required?",
     "type": "text",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.6",
-    "label": "Shipment or transaction value (₹)",
+    "no": "12T.6",
+    "label": "What is the value of the shipment or transaction? (₹)",
     "type": "amount",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.7",
-    "label": "Expected issue date",
+    "no": "12T.7",
+    "label": "When is the letter of credit expected to be issued?",
     "type": "text",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.8",
-    "label": "Existing LC limit",
+    "no": "12T.8",
+    "label": "What is the existing letter of credit limit, if any?",
     "type": "text",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14T.9",
+    "no": "12T.9",
     "label": "Is margin money available?",
     "type": "yesno",
-    "sub": "14T"
+    "sub": "12T"
    },
    {
-    "no": "14U.1",
-    "label": "Against sales invoices or bills?",
+    "no": "12U.1",
+    "label": "Is discounting required against sales invoices or bills of exchange?",
     "type": "choice",
     "options": [
      "Sales invoices",
      "Bills"
     ],
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.2",
-    "label": "Major customers or debtors",
+    "no": "12U.2",
+    "label": "Who are the major customers or debtors?",
     "type": "text",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.3",
-    "label": "Average monthly billing (₹)",
+    "no": "12U.3",
+    "label": "What is the average monthly billing? (₹)",
     "type": "amount",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.4",
-    "label": "Average credit period",
+    "no": "12U.4",
+    "label": "What is the average credit period allowed?",
     "type": "text",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.5",
-    "label": "Are invoices raised against confirmed purchase orders?",
+    "no": "12U.5",
+    "label": "Are the invoices raised against confirmed purchase orders?",
     "type": "yesno",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.6",
-    "label": "Are invoices accepted by the buyer?",
+    "no": "12U.6",
+    "label": "Are the invoices accepted by the buyer?",
     "type": "yesno",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.7",
-    "label": "Domestic or export receivables?",
+    "no": "12U.7",
+    "label": "Are the receivables domestic or export?",
     "type": "choice",
     "options": [
      "Domestic",
      "Export"
     ],
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.8",
-    "label": "Usual payment cycle",
+    "no": "12U.8",
+    "label": "What is the usual payment cycle?",
     "type": "text",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14U.9",
-    "label": "Existing invoice financing arrangement",
+    "no": "12U.9",
+    "label": "Is there any existing invoice finance arrangement?",
     "type": "text",
-    "sub": "14U"
+    "sub": "12U"
    },
    {
-    "no": "14V.1",
-    "label": "Course in India or abroad?",
+    "no": "12V.1",
+    "label": "Is the course in India or abroad?",
     "type": "choice",
     "options": [
      "India",
      "Abroad"
     ],
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.2",
-    "label": "Student's age (years)",
+    "no": "12V.2",
+    "label": "What is the student's age? (years)",
     "type": "number",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.3",
-    "label": "Course planned",
+    "no": "12V.3",
+    "label": "Which course does the student plan to pursue?",
     "type": "text",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.4",
-    "label": "University or college",
+    "no": "12V.4",
+    "label": "Which university or college?",
     "type": "text",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.5",
-    "label": "Is admission confirmed?",
+    "no": "12V.5",
+    "label": "Has admission been confirmed?",
     "type": "yesno",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.6",
-    "label": "Total course fee (₹)",
+    "no": "12V.6",
+    "label": "What is the total course fee? (₹)",
     "type": "amount",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.7",
-    "label": "Course duration (years)",
+    "no": "12V.7",
+    "label": "What is the duration of the course? (years)",
     "type": "years",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.8",
-    "label": "Is collateral available if required?",
+    "no": "12V.8",
+    "label": "Can collateral security be offered, if required?",
     "type": "yesno",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14V.9",
-    "label": "Expected admission date (month and year)",
+    "no": "12V.9",
+    "label": "What is the expected date of admission? (month and year)",
     "type": "month",
-    "sub": "14V"
+    "sub": "12V"
    },
    {
-    "no": "14W.1",
-    "label": "Institution type",
+    "no": "12W.1",
+    "label": "What type of institution is it?",
     "type": "choice",
     "options": [
      "School",
      "College",
      "Other educational institution"
     ],
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.2",
-    "label": "Institution name",
+    "no": "12W.2",
+    "label": "What is the name of the institution?",
     "type": "text",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.3",
-    "label": "Legal constitution of the institution",
+    "no": "12W.3",
+    "label": "What is the legal constitution of the institution?",
     "type": "text",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.4",
-    "label": "Years in operation",
+    "no": "12W.4",
+    "label": "How many years has the institution been operating?",
     "type": "number",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.5",
-    "label": "Is it recognised or affiliated?",
+    "no": "12W.5",
+    "label": "Is the institution recognised or affiliated?",
     "type": "yesno",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.6",
-    "label": "Funding is for",
+    "no": "12W.6",
+    "label": "For what purpose is the funding required?",
     "type": "choice",
     "options": [
      "New school construction",
@@ -1965,181 +1965,181 @@ export const SEGMENTS: SegDef[] = [
      "Renovation",
      "Existing loan takeover"
     ],
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.7",
-    "label": "Total project cost (₹)",
+    "no": "12W.7",
+    "label": "What is the total project cost? (₹)",
     "type": "amount",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.8",
+    "no": "12W.8",
     "label": "Is the land owned or leased?",
     "type": "choice",
     "options": [
      "Owned",
      "Leased"
     ],
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.9",
-    "label": "Is property collateral available?",
+    "no": "12W.9",
+    "label": "Can property be offered as collateral?",
     "type": "yesno",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.10",
-    "label": "Annual fee collections or revenue (₹)",
+    "no": "12W.10",
+    "label": "What are the annual fee collections or revenue? (₹)",
     "type": "amount",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14W.11",
+    "no": "12W.11",
     "label": "Are audited financial statements available?",
     "type": "yesno",
-    "sub": "14W"
+    "sub": "12W"
    },
    {
-    "no": "14X.1",
-    "label": "Car model",
+    "no": "12X.1",
+    "label": "Which car model is to be purchased?",
     "type": "text",
-    "sub": "14X"
+    "sub": "12X"
    },
    {
-    "no": "14X.2",
-    "label": "Personal or commercial vehicle?",
+    "no": "12X.2",
+    "label": "Is the vehicle for personal or commercial use?",
     "type": "choice",
     "options": [
      "Personal",
      "Commercial"
     ],
-    "sub": "14X"
+    "sub": "12X"
    },
    {
-    "no": "14X.3",
-    "label": "On-road price (₹)",
+    "no": "12X.3",
+    "label": "What is the on-road price? (₹)",
     "type": "amount",
-    "sub": "14X"
+    "sub": "12X"
    },
    {
-    "no": "14X.4",
-    "label": "Dealer or showroom",
+    "no": "12X.4",
+    "label": "Which dealer or showroom?",
     "type": "text",
-    "sub": "14X"
+    "sub": "12X"
    },
    {
-    "no": "14Y.1",
-    "label": "Vehicle to be bought",
+    "no": "12Y.1",
+    "label": "Which vehicle is to be purchased?",
     "type": "text",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.2",
-    "label": "Manufacturing year",
+    "no": "12Y.2",
+    "label": "What is the year of manufacture?",
     "type": "number",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.3",
-    "label": "Registration year",
+    "no": "12Y.3",
+    "label": "What is the year of registration?",
     "type": "number",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.4",
-    "label": "Bought from a dealer or an individual?",
+    "no": "12Y.4",
+    "label": "Is the vehicle being bought from a dealer or an individual?",
     "type": "choice",
     "options": [
      "Dealer",
      "Individual"
     ],
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.5",
-    "label": "Purchase price (₹)",
+    "no": "12Y.5",
+    "label": "What is the purchase price? (₹)",
     "type": "amount",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.6",
+    "no": "12Y.6",
     "label": "Where is the vehicle registered?",
     "type": "text",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Y.7",
+    "no": "12Y.7",
     "label": "Is there an existing loan on the vehicle?",
     "type": "yesno",
-    "sub": "14Y"
+    "sub": "12Y"
    },
    {
-    "no": "14Z.1",
-    "label": "Is the car fully paid or on loan?",
+    "no": "12Z.1",
+    "label": "Is the car fully paid for or is a loan still running?",
     "type": "choice",
     "options": [
      "Fully paid",
      "On loan"
     ],
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.2",
-    "label": "Vehicle make and model",
+    "no": "12Z.2",
+    "label": "What is the make and model of the vehicle?",
     "type": "text",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.3",
-    "label": "Manufacturing year",
+    "no": "12Z.3",
+    "label": "What is the year of manufacture?",
     "type": "number",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.4",
-    "label": "Current market value (₹)",
+    "no": "12Z.4",
+    "label": "What is the current market value? (₹)",
     "type": "amount",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.5",
-    "label": "Outstanding loan amount (₹)",
+    "no": "12Z.5",
+    "label": "What is the outstanding loan amount, if any? (₹)",
     "type": "amount",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.6",
-    "label": "Which lender holds the car loan?",
+    "no": "12Z.6",
+    "label": "Which lender holds the current car loan?",
     "type": "text",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.7",
-    "label": "Existing EMI and interest rate",
+    "no": "12Z.7",
+    "label": "What are the current EMI and rate of interest?",
     "type": "text",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14Z.8",
-    "label": "Registered owner",
+    "no": "12Z.8",
+    "label": "Who is the registered owner?",
     "type": "text",
-    "sub": "14Z"
+    "sub": "12Z"
    },
    {
-    "no": "14AA.1",
-    "label": "New or used commercial vehicle?",
+    "no": "12AA.1",
+    "label": "Is the commercial vehicle new or used?",
     "type": "choice",
     "options": [
      "New",
      "Used"
     ],
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AA.2",
-    "label": "Type of vehicle",
+    "no": "12AA.2",
+    "label": "What type of vehicle is it?",
     "type": "choice",
     "options": [
      "Heavy truck",
@@ -2149,39 +2149,39 @@ export const SEGMENTS: SegDef[] = [
      "Tractor",
      "Other"
     ],
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AA.3",
-    "label": "Vehicle make and model",
+    "no": "12AA.3",
+    "label": "What is the make and model of the vehicle?",
     "type": "text",
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AA.4",
-    "label": "Vehicle cost (₹)",
+    "no": "12AA.4",
+    "label": "What is the cost of the vehicle? (₹)",
     "type": "amount",
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AA.5",
-    "label": "For own business or fleet expansion?",
+    "no": "12AA.5",
+    "label": "Is the vehicle for the existing business or for fleet expansion?",
     "type": "choice",
     "options": [
      "Own business",
      "Fleet expansion"
     ],
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AA.6",
-    "label": "Vehicles currently owned",
+    "no": "12AA.6",
+    "label": "How many vehicles are currently owned?",
     "type": "number",
-    "sub": "14AA"
+    "sub": "12AA"
    },
    {
-    "no": "14AB.1",
-    "label": "Which assets are held?",
+    "no": "12AB.1",
+    "label": "Which financial assets are held?",
     "type": "choice",
     "options": [
      "Mutual funds",
@@ -2190,62 +2190,62 @@ export const SEGMENTS: SegDef[] = [
      "ETFs",
      "Other eligible securities"
     ],
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.2",
-    "label": "Current portfolio value (₹)",
+    "no": "12AB.2",
+    "label": "What is the approximate current value of the portfolio? (₹)",
     "type": "amount",
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.3",
-    "label": "Bank, demat or mutual fund platform holding them",
+    "no": "12AB.3",
+    "label": "With which bank, demat account or mutual fund platform are they held?",
     "type": "text",
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.4",
-    "label": "Short term or long term?",
+    "no": "12AB.4",
+    "label": "Is the requirement short term or long term?",
     "type": "choice",
     "options": [
      "Short term",
      "Long term"
     ],
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.5",
-    "label": "Preferred structure",
+    "no": "12AB.5",
+    "label": "Which facility structure is preferred?",
     "type": "choice",
     "options": [
      "Overdraft",
      "Term loan",
      "Other"
     ],
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.6",
-    "label": "Held individually or jointly?",
+    "no": "12AB.6",
+    "label": "Are the securities held individually or jointly?",
     "type": "choice",
     "options": [
      "Individually",
      "Jointly"
     ],
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.7",
-    "label": "Are the securities already pledged?",
+    "no": "12AB.7",
+    "label": "Are any of the securities already pledged?",
     "type": "yesno",
-    "sub": "14AB"
+    "sub": "12AB"
    },
    {
-    "no": "14AB.8",
+    "no": "12AB.8",
     "label": "Is a recent portfolio statement available?",
     "type": "yesno",
-    "sub": "14AB"
+    "sub": "12AB"
    }
   ]
  }

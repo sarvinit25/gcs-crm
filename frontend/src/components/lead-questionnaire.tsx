@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, colsOf, inr, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, colsOf, inr, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, tableShows, totalOf, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -234,7 +234,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
   const renderQuestions = (seg: SegDef, qs: QDef[]) =>
     qs.filter((x) => x.type !== "table" && questionShows(x, values)).map((x) => (
       <label key={x.no} className="grid content-start gap-1 text-[12px] font-semibold text-navy">
-        <span><span className="mr-1.5 font-normal text-muted">{x.no}</span>{x.label}</span>
+        <span><span className="mr-1.5 font-normal text-muted">{shownNo(x.no)}</span>{x.label}</span>
         <Answer q={x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />
       </label>
     ));
@@ -269,7 +269,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
                   <span className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold", complete ? "bg-green-100 text-green-700" : "bg-bg-light text-navy")}>
                     {complete ? <Check className="h-3.5 w-3.5" /> : seg.no}
                   </span>
-                  <span className="min-w-0 flex-1 text-[13px] font-bold text-navy">{seg.title}</span>
+                  <span className="min-w-0 flex-1 text-[13px] font-bold text-navy">{segmentTitle(seg, values)}</span>
                   <span className="text-[12px] text-muted">{p.done} of {p.total}</span>
                   <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition", isOpen && "rotate-180")} />
                 </button>
@@ -281,7 +281,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
                       {renderQuestions(seg, seg.qs.filter((x) => !x.sub))}
                       {subsShown.map((s) => (
                         <Fragment key={s.id}>
-                          <h3 className="border-b border-line pb-1 text-[11px] font-bold tracking-wide text-muted uppercase sm:col-span-2 [&:not(:first-child)]:mt-2">{s.id}. {s.title}</h3>
+                          {seg.no !== 12 && <h3 className="border-b border-line pb-1 text-[11px] font-bold tracking-wide text-muted uppercase sm:col-span-2 [&:not(:first-child)]:mt-2">{s.id}. {s.title}</h3>}
                           {renderQuestions(seg, seg.qs.filter((x) => x.sub === s.id))}
                         </Fragment>
                       ))}

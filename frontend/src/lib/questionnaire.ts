@@ -127,34 +127,34 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
 }
 
 const PRODUCT_SUBS: Record<string, string> = {
-  "14A": "Lease Rental Discounting (LRD)",
-  "14B": "Home Loan (HL)",
-  "14C": "BT + Top-Up",
-  "14D": "Loan Against Property (LAP)",
-  "14E": "Micro LAP",
-  "14F": "Secured DLOD",
-  "14G": "Project Funding",
-  "14H": "Personal Loan (PL)",
-  "14I": "Business Loan (BL)",
-  "14J": "Micro Business Loan",
-  "14K": "Unsecured DOD",
-  "14L": "Professional Loan",
-  "14M": "Private Funding",
-  "14N": "CGTMSE Funding",
-  "14O": "Machine Loan",
-  "14P": "Working Capital",
-  "14Q": "CC",
-  "14R": "OD",
-  "14S": "Bank Guarantee",
-  "14T": "Letter of Credit",
-  "14U": "Bill Discounting",
-  "14V": "Education Loan (EL)",
-  "14W": "Education Infrastructure Loan",
-  "14X": "Auto Loan (AL)",
-  "14Y": "Used Car Loan",
-  "14Z": "Car Refinance",
-  "14AA": "Commercial Vehicle Loan",
-  "14AB": "Loan Against Securities",
+  "12A": "Lease Rental Discounting (LRD)",
+  "12B": "Home Loan (HL)",
+  "12C": "BT + Top-Up",
+  "12D": "Loan Against Property (LAP)",
+  "12E": "Micro LAP",
+  "12F": "Secured DLOD",
+  "12G": "Project Funding",
+  "12H": "Personal Loan (PL)",
+  "12I": "Business Loan (BL)",
+  "12J": "Micro Business Loan",
+  "12K": "Unsecured DOD",
+  "12L": "Professional Loan",
+  "12M": "Private Funding",
+  "12N": "CGTMSE Funding",
+  "12O": "Machine Loan",
+  "12P": "Working Capital",
+  "12Q": "CC",
+  "12R": "OD",
+  "12S": "Bank Guarantee",
+  "12T": "Letter of Credit",
+  "12U": "Bill Discounting",
+  "12V": "Education Loan (EL)",
+  "12W": "Education Infrastructure Loan",
+  "12X": "Auto Loan (AL)",
+  "12Y": "Used Car Loan",
+  "12Z": "Car Refinance",
+  "12AA": "Commercial Vehicle Loan",
+  "12AB": "Loan Against Securities",
 };
 
 const SECURED = /home|property|lap|top-up|^od$|overdraft|^secured dlod/i;
@@ -164,10 +164,19 @@ export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean 
     const p = text(v, "2.1");
     return !p || SECURED.test(p);
   }
-  // Segment 14 holds only the chosen product's own questions.
-  if (seg.no === 14) return seg.subs.some((s) => subApplies(s.id, v));
+  // Segment 12 holds only the chosen product's own questions.
+  if (seg.no === 12) return seg.subs.some((s) => subApplies(s.id, v));
   return true;
 }
+
+/** Segment 12 is named after the chosen loan product. */
+export function segmentTitle(seg: SegDef, v: Record<string, string>): string {
+  const sub = seg.no === 12 ? seg.subs.find((s) => subApplies(s.id, v)) : undefined;
+  return sub ? `${sub.title}: specific questions` : seg.title;
+}
+
+/** Inside segment 12 the product letter is only for storage; people see 12.1, 12.2. */
+export const shownNo = (no: string) => no.replace(/^12[A-Z]+\./, "12.");
 
 export function subApplies(subId: string, v: Record<string, string>): boolean {
   switch (subId) {
