@@ -13,6 +13,7 @@ import { PageHeader } from "./app-shell";
 import { TableSkeleton } from "./skeleton";
 import { ask } from "./confirm";
 import { PolicyFlyers, useLenderFlyers } from "./policy-flyers";
+import { ApplicantTermsEditor, KeyFieldsEditor, KeyFieldsView, type ApplicantTerm, type KeyValues } from "./policy-key-fields";
 
 type Freshness = "OK" | "DUE" | "STALE" | "NEVER";
 type Band = { upTo: number | null; value: number };
@@ -56,6 +57,8 @@ export type PolicyRow = {
   notes: string | null;
   programs?: Program[] | null;
   conditions?: Conditions | null;
+  applicantTerms?: ApplicantTerm[] | null;
+  keyFields?: KeyValues | null;
   criteria?: Criteria | null;
   freshness: Freshness;
   _count?: { exceptions: number };
@@ -179,6 +182,8 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   const [programs, setPrograms] = useState<Program[]>(policy?.programs ?? []);
   const [conditions, setConditions] = useState<Conditions>(policy?.conditions ?? {});
   const [criteria, setCriteria] = useState<Criteria>(policy?.criteria ?? {});
+  const [applicantTerms, setApplicantTerms] = useState<ApplicantTerm[]>(policy?.applicantTerms ?? []);
+  const [keyFields, setKeyFields] = useState<KeyValues>(policy?.keyFields ?? {});
   // For a new policy these follow what is picked in the form, so the right flyer comes up beside it.
   const [lenderId, setLenderId] = useState(policy?.lenderId ?? "");
   const [productId, setProductId] = useState(policy?.loanProductId ?? "");
@@ -238,6 +243,8 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       programs: programs.filter((p) => p.name.trim()).length ? programs.filter((p) => p.name.trim()) : null,
       conditions: Object.keys(conditions).length ? conditions : null,
       criteria: Object.keys(criteria).length ? criteria : null,
+      applicantTerms: applicantTerms.length ? applicantTerms : null,
+      keyFields: Object.keys(keyFields).length ? keyFields : null,
       ...(policy ? { reason: text("reason") || undefined } : {}),
     };
     save.mutate(body);
@@ -298,6 +305,22 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
           <input name="specialScheme" defaultValue={policy?.specialScheme ?? ""} className="field mt-1.5 font-normal" />
         </label>
 
+        <Fold title="Priority fields" open>
+        <div className="sm:col-span-2">
+          <p className="mb-1 text-[12px] text-muted">FOIR and rate for each applicant type. Lender match uses these before the general figures.</p>
+          <ApplicantTermsEditor value={applicantTerms} onChange={setApplicantTerms} />
+        </div>
+        <label className="text-[13px] font-semibold text-navy sm:col-span-2">
+          Property Type
+          <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial, Industrial" className="field mt-1.5 font-normal" />
+        </label>
+        <KeyFieldsEditor className="sm:col-span-2" priority value={keyFields} onChange={setKeyFields} />
+        </Fold>
+
+        <Fold title="More policy fields" open={Object.keys(keyFields).length > 0}>
+          <KeyFieldsEditor className="sm:col-span-2" priority={false} value={keyFields} onChange={setKeyFields} />
+        </Fold>
+
         <Fold title="What the lender offers" open>
         <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
         <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
@@ -339,10 +362,6 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
         <Fold title="Money rules" open>
         <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" limitLabel="FOIR limit" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
         <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" limitLabel="LTV limit" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
-        <label className="text-[13px] font-semibold text-navy sm:col-span-2">
-          Property types accepted
-          <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial" className="field mt-1.5 font-normal" />
-        </label>
         </Fold>
 
         <Fold title="Where it is available" open>
@@ -433,6 +452,23 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
           <FreshnessBadge value={p.freshness} />
           <button type="button" className="text-[12px] font-semibold text-navy underline" onClick={onSameProduct}>Show every lender for {p.loanProduct.name}</button>
         </div>
+        <KeyFieldsView
+          rows={p.applicantTerms ?? []}
+          values={{
+            ...p.keyFields,
+            ...(!p.keyFields?.foirRule && bandText(p.foirBands, "monthly income") ? { foirRule: bandText(p.foirBands, "monthly income")! } : {}),
+            ...(!p.keyFields?.ltvRule && bandText(p.ltvBands, "property value") ? { ltvRule: bandText(p.ltvBands, "property value")! } : {}),
+            ...(!p.keyFields?.eligibleMonthlyIncome && money(p.minMonthlyIncome) ? { eligibleMonthlyIncome: money(p.minMonthlyIncome)! } : {}),
+          }}
+          known={{
+            Lender: p.lender.name,
+            Product: p.loanProduct.name,
+            "Applicant Type": p.applicantTerms?.length ? p.applicantTerms.map((r) => r.applicantType).join(", ") : p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null,
+            "Loan Amount": p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null,
+            "Property Type": p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null,
+            "CIBIL Score": p.minCreditScore ? String(p.minCreditScore) : null,
+          }}
+        />
         {known.length > 0 ? (
           <dl className="divide-y divide-line/70 rounded-lg border border-line">
             {known.map(([k, v]) => (

@@ -1,3 +1,4 @@
+import type { ApplicantTerm } from "./key-fields";
 // The lender matcher. A pure function: a customer's profile and a set of lender policy records go
 // in, an explained shortlist comes out. It does not decide anything about a loan. It says which
 // lenders' *recorded* rules the profile appears to fit, why, and what a person must still check.
@@ -49,6 +50,8 @@ export type PolicyRule = {
   cities: string[];
   /** The lender's named programs for this loan type, each judged on its own rules. */
   programs?: Program[];
+  /** FOIR and rate the lender states for each type of applicant; used before the general figures. */
+  applicantTerms?: ApplicantTerm[];
   /** Tests on staff-defined match fields (see match-fields.ts). */
   criteria?: Criteria | null;
 };
@@ -329,8 +332,12 @@ export function matchOne(profile: Profile, p: PolicyRule, now: Date = new Date()
   // Financial fit: FOIR, using this lender's own band for the customer's income.
   const fin: Component = (() => {
     if (profile.monthlyIncome === undefined || profile.amount === undefined) return unknown;
-    const band = pickBand(p.foirBands, profile.monthlyIncome);
-    const rate = p.maxRate ?? p.minRate;
+    // This applicant's own figures where the lender gives them; across SEP and SENP the more lenient is used.
+    const own = (p.applicantTerms ?? []).filter((r) => profile.employmentType && (profile.employmentType === "SALARIED") === (r.applicantType === "Salaried"));
+    const ownFoir = Math.max(0, ...own.map((r) => r.foirPct ?? 0));
+    const ownRate = Math.max(0, ...own.map((r) => r.maxRate ?? r.minRate ?? 0));
+    const band = ownFoir ? { upTo: null, value: ownFoir } : pickBand(p.foirBands, profile.monthlyIncome);
+    const rate = ownRate || (p.maxRate ?? p.minRate);
     const months = profile.tenureMonths ?? p.maxTenureMonths;
     if (!band) {
       // The lender's own limit is not on file: the usual market limit is shown as a guide, never as this lender's rule.

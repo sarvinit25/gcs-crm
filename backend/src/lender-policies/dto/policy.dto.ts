@@ -58,6 +58,10 @@ export class PolicyFieldsDto {
   @IsOptional() @IsArray() @ArrayMaxSize(40) programs?: unknown[] | null;
   /** Rules that are not amounts or rates; only known keys are kept. */
   @IsOptional() @IsObject() conditions?: Record<string, unknown> | null;
+  /** FOIR and rate by applicant type; cleaned on the way in. */
+  @IsOptional() @IsArray() @ArrayMaxSize(8) applicantTerms?: unknown[] | null;
+  /** The policy master sheet's fields; only known keys are kept. */
+  @IsOptional() @IsObject() keyFields?: Record<string, unknown> | null;
   /** Tests on staff-defined match fields; cleaned against the defined fields on the way in. */
   @IsOptional() @IsObject() criteria?: Record<string, unknown> | null;
   @apply(list()) acceptedPropertyTypes?: string[];

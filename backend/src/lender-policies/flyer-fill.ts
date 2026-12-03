@@ -2,7 +2,14 @@
 // the flyer text kept in the policy's notes. It only ever fills a blank. Where a flyer gives several figures (one per program),
 // the most lenient is taken, so a customer is never ruled out by a stricter program than the one that fits.
 
+import { applicantTypeOf, cleanApplicantTerms, keyFieldsFromText, mergeApplicantTerms, mergeKeyFields, propertyTypesFromText, type ApplicantTerm, type KeyValues } from "./key-fields";
+import type { Program } from "./policy-extras";
+
 export type FillSource = {
+  /** The words of this loan type on the lender's added flyers, and of the whole messages they came from. */
+  flyerText?: string;
+  pageText?: string;
+  programs?: Program[];
   product: string; // loan product slug
   notes?: string | null;
   specialScheme?: string | null;
@@ -19,6 +26,9 @@ export type CurrentRules = {
   maxAgeAtMaturity: number | null;
   foirBands: unknown;
   ltvBands: unknown;
+  acceptedPropertyTypes?: string[];
+  applicantTerms?: ApplicantTerm[];
+  keyFields?: KeyValues;
 };
 export type FilledRules = Partial<{
   minAmount: number | null;
@@ -31,6 +41,9 @@ export type FilledRules = Partial<{
   maxAgeAtMaturity: number;
   foirBands: { upTo: null; value: number }[];
   ltvBands: { upTo: null; value: number }[];
+  acceptedPropertyTypes: string[];
+  applicantTerms: ApplicantTerm[];
+  keyFields: KeyValues;
 }>;
 
 /** Loan types secured on a property, where a loan-to-value figure in a flyer means what it says. */
@@ -128,6 +141,22 @@ export function rulesFromFlyers(source: FillSource, current: CurrentRules): { pa
     const ltv = ltvFrom(text);
     if (ltv !== null) set("ltvBands", [{ upTo: null, value: ltv }]);
   }
+
+  const programs = source.programs ?? [];
+  const own = [source.notes, source.flyerText].filter(Boolean).join("\n");
+  // Property types rule customers out, so they are filled only for loans against a property already owned.
+  if (/loan-against-property|lease-rental/.test(source.product) && !current.acceptedPropertyTypes?.length) {
+    const types = propertyTypesFromText([own, source.pageText].filter(Boolean).join("\n"));
+    if (types.length) patch.acceptedPropertyTypes = types;
+  }
+  const rows = programs.flatMap((p) => {
+    const type = applicantTypeOf(p.name) ?? (p.employmentTypes.length === 1 && p.employmentTypes[0] === "SALARIED" ? "Salaried" : null);
+    return type ? [{ applicantType: type, foirPct: p.maxFoirPct, minRate: p.minRate, maxRate: p.maxRate }] : [];
+  });
+  const applicants = mergeApplicantTerms(current.applicantTerms ?? [], cleanApplicantTerms(rows));
+  if (applicants.added.length) patch.applicantTerms = applicants.rows;
+  const keys = mergeKeyFields(current.keyFields ?? {}, keyFieldsFromText([own, ...programs.map((p) => `${p.name}\n${p.conditions ?? ""}`)].join("\n")));
+  if (keys.added.length) patch.keyFields = keys.values;
 
   // "Up to ₹25 lakh" read as both the least and the most: the least was never stated.
   if (current.minAmount !== null && current.maxAmount !== null && current.minAmount === current.maxAmount) patch.minAmount = null;

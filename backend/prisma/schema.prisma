@@ -1726,6 +1726,9 @@ model LenderPolicy {
   // Money rules. Each band is { upTo: number | null, value: number } in rupees / percent.
   foirBands             Json?
   ltvBands              Json?
+  // FOIR and rate per applicant type, and the policy master sheet's fields.
+  applicantTerms Json?
+  keyFields Json?
   acceptedPropertyTypes String[]
 
   // Where it is available. Blank cities on a non-all-India policy means "not confirmed".

@@ -1,3 +1,4 @@
+import { ApplicantTermsEditor, KeyFieldsEditor, type ApplicantTerm, type KeyValues } from "../components/policy-key-fields";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, FileText, Loader2, Plus, ScanText, Trash2, Upload } from "lucide-react";
@@ -20,6 +21,7 @@ type Terms = {
   processingFee: string | null; employmentTypes: string[]; gstRequired: boolean | null; minCreditScore: number | null;
   allIndia: boolean | null; cities: string[]; ltv: string | null; documents: string[]; charges: string | null; turnaround: string | null; notes: string | null;
   evidence?: Record<string, string>;
+  propertyTypes?: string[]; applicantTerms?: ApplicantTerm[]; keyFields?: KeyValues;
 };
 type Flag = { scheme: string; field: string; label: string; reason: string; readingA?: string | null; readingB?: string | null; evidence?: string | null };
 type Checks = { readings: 1 | 2; input: "text" | "pdf" | "image"; flags: Flag[] };
@@ -142,6 +144,16 @@ function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; prod
             <option value="">Not stated</option><option value="true">Yes</option><option value="false">No</option>
           </select>
         </label>
+        <div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 sm:col-span-3">
+          <p className="text-[13px] font-bold text-navy">Priority fields</p>
+          <ApplicantTermsEditor value={t.applicantTerms ?? []} onChange={(v) => set("applicantTerms", v)} />
+          <label className={LABEL}>Property Type<input className={FIELD} placeholder="Residential, Commercial, Industrial" defaultValue={(t.propertyTypes ?? []).join(", ")} onBlur={(e) => set("propertyTypes", csv(e.target.value))} /></label>
+          <KeyFieldsEditor priority value={t.keyFields ?? {}} onChange={(v) => set("keyFields", v)} />
+          <details>
+            <summary className="cursor-pointer text-[12px] font-semibold text-navy">More policy fields</summary>
+            <KeyFieldsEditor className="mt-2" priority={false} value={t.keyFields ?? {}} onChange={(v) => set("keyFields", v)} />
+          </details>
+        </div>
         <label className={LABEL}>Charges<input className={FIELD} value={t.charges ?? ""} onChange={(e) => set("charges", e.target.value || null)} /></label>
         <label className={LABEL}>Turnaround<input className={FIELD} value={t.turnaround ?? ""} onChange={(e) => set("turnaround", e.target.value || null)} /></label>
         {held.length > 0 && (
