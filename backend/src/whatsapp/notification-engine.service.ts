@@ -1,22 +1,19 @@
 import { checklistUrl } from "./intake/intake.engine";
-import { Inject, Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import {
   NotificationRecipient,
   NotificationStatus,
   NotificationTrigger,
-  WhatsAppSender,
   type NotificationTemplate,
 } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
 import { EventsService } from "../events/events.service";
 import { formatIndianNumber } from "../common/date.util";
-import { ConversationsService } from "./conversations.service";
-import { ProviderError, WHATSAPP_PROVIDER, type WhatsAppProvider } from "./whatsapp.provider";
-import { contactKey, toWaId } from "./phone";
-import { STAGE_LABEL, orderedValues, renderTemplate } from "./templates.util";
+import { MailService } from "../alerts/mail.service";
+import { STAGE_LABEL, renderTemplate } from "./templates.util";
 
-type Person = { phone: string | null | undefined; name?: string | null };
+type Person = { email: string | null | undefined; name?: string | null };
 
 export type Dispatch = {
   trigger: NotificationTrigger;
@@ -32,7 +29,7 @@ export type Dispatch = {
 const rupees = (value: unknown) => `₹${formatIndianNumber(Math.round(Number(value ?? 0)))}`;
 
 /**
- * Turns "something happened" into the right WhatsApp messages. It never throws
+ * Turns "something happened" into the right emails. It never throws
  * into the save that triggered it, and it writes a log row for every message,
  * sent or not — a skipped message always says why.
  */
@@ -44,8 +41,7 @@ export class NotificationEngine implements OnModuleInit {
     private prisma: PrismaService,
     private settings: SettingsService,
     private events: EventsService,
-    private conversations: ConversationsService,
-    @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
+    private mail: MailService,
   ) {}
 
   onModuleInit() {
@@ -65,7 +61,7 @@ export class NotificationEngine implements OnModuleInit {
     await this.dispatch({
       trigger: "DOCS_PENDING",
       values: { name: lead.name, loanType: lead.loanProduct?.name ?? "loan", checklist: checklistUrl(site, lead.loanProduct?.slug, null) ?? `${site}/services`, company: this.company },
-      customer: { phone: lead.phone, name: lead.name },
+      customer: { email: lead.email, name: lead.name },
       entityType: "Lead",
       entityId: lead.id,
     });
@@ -78,14 +74,14 @@ export class NotificationEngine implements OnModuleInit {
   private async onLead(leadId: string) {
     const lead = await this.prisma.lead.findUnique({
       where: { id: leadId },
-      include: { loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true, phone: true } } },
+      include: { loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true, email: true } } },
     });
     if (!lead) return;
     await this.dispatch({
       trigger: "LEAD_CREATED",
       values: { name: lead.name, phone: lead.phone, loanType: lead.loanProduct?.name ?? "loan", source: lead.source, company: this.company },
-      customer: { phone: lead.phone, name: lead.name },
-      staff: [{ phone: lead.assignedOfficer?.phone, name: lead.assignedOfficer?.name }],
+      customer: { email: lead.email, name: lead.name },
+      staff: [{ email: lead.assignedOfficer?.email, name: lead.assignedOfficer?.name }],
       entityType: "Lead",
       entityId: lead.id,
     });
@@ -97,8 +93,9 @@ export class NotificationEngine implements OnModuleInit {
       include: {
         loanProduct: { select: { name: true } },
         lender: { select: { name: true } },
-        owner: { select: { name: true, phone: true } },
-        applicants: { where: { isPrimary: true }, take: 1, select: { name: true, phone: true } },
+        owner: { select: { name: true, email: true } },
+        lead: { select: { email: true } },
+        applicants: { where: { isPrimary: true }, take: 1, select: { name: true, email: true } },
         sanction: { select: { sanctionedAmount: true } },
       },
     });
@@ -115,8 +112,8 @@ export class NotificationEngine implements OnModuleInit {
         amount: app.sanction?.sanctionedAmount != null ? rupees(app.sanction.sanctionedAmount) : "",
         company: this.company,
       },
-      customer: { phone: applicant?.phone, name: applicant?.name },
-      staff: [{ phone: app.owner?.phone, name: app.owner?.name }],
+      customer: { email: applicant?.email || app.lead?.email, name: applicant?.name },
+      staff: [{ email: app.owner?.email, name: app.owner?.name }],
     };
   }
 
@@ -169,47 +166,26 @@ export class NotificationEngine implements OnModuleInit {
   }
 
   private async sendOne(d: Dispatch, template: NotificationTemplate, target: Person) {
-    const phone = contactKey(target.phone);
     const forCustomer = template.recipient === NotificationRecipient.CUSTOMER;
-    const base = { toPhone: phone || null, toName: target.name ?? null };
-
-    const skip = (reason: string) => this.log(d, template, { ...base, status: "SKIPPED", reason });
-    if (!phone) return skip("No phone number on record");
-    if (forCustomer && !this.settings.get<boolean>("whatsapp.customerMessagesEnabled")) {
-      return skip("Customer messages are switched off in WhatsApp setup");
-    }
     const isBrief = d.trigger === "MORNING_BRIEF" || d.trigger === "EVENING_BRIEF";
-    // Briefs have their own switch (checked before they are composed), so the alerts switch doesn't silence them.
-    if (!forCustomer && !isBrief && !this.settings.get<boolean>("whatsapp.employeeAlertsEnabled")) {
-      return skip("Team alerts are switched off in WhatsApp setup");
-    }
-    if (!this.provider.configured) return skip("WhatsApp isn't connected");
-    if (this.provider.requiresApproval && template.metaStatus !== "APPROVED") {
-      return skip(`This template hasn't been approved by Meta yet (${template.metaStatus.toLowerCase().replace("_", " ")})`);
-    }
+    // The team already gets an email for each lead and file step (Settings -> Alerts), and a new enquiry
+    // already gets its thank-you email, so those are not sent a second time from here.
+    if (!forCustomer && !isBrief) return;
+    if (forCustomer && d.trigger === "LEAD_CREATED") return;
 
-    try {
-      const sent = await this.provider.sendTemplate(toWaId(phone), template.code, template.language, orderedValues(template.body, d.values));
-      if (forCustomer) {
-        // The customer's thread in the inbox shows what they were sent.
-        const conversation = await this.conversations.findOrCreate(phone, target.name);
-        await this.conversations.recordOutbound({
-          conversationId: conversation.id,
-          sender: WhatsAppSender.SYSTEM,
-          type: "template",
-          body: renderTemplate(template.body, d.values),
-          templateName: template.code,
-          waMessageId: sent.waMessageId,
-        });
-      }
-      await this.log(d, template, { ...base, status: "SENT", waMessageId: sent.waMessageId });
-    } catch (err) {
-      await this.log(d, template, {
-        ...base,
-        status: "FAILED",
-        reason: err instanceof ProviderError ? err.message : "The message could not be sent",
-      });
+    const email = target.email?.trim() || null;
+    const base = { toPhone: null, toName: target.name ?? email };
+    const skip = (reason: string) => this.log(d, template, { ...base, status: "SKIPPED", reason });
+    if (!email) return skip("No email address on record");
+    if (forCustomer && !this.settings.get<boolean>("whatsapp.customerMessagesEnabled")) {
+      return skip("Customer emails are switched off in WhatsApp setup");
     }
+    if (!this.mail.enabled) return skip("Email isn't set up on the server");
+
+    const text = renderTemplate(template.body, d.values).replace("Reply here", "Reply to this email");
+    const subject = `${template.name.replace(/\s*\((customer|employee|admin)\)$/i, "")} - ${this.company}`;
+    const sent = await this.mail.send({ to: email, subject, text });
+    await this.log(d, template, sent ? { ...base, status: "SENT" } : { ...base, status: "FAILED", reason: this.mail.lastError || "The email could not be sent" });
   }
 
   private log(

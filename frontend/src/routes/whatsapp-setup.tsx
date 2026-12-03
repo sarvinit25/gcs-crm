@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Bell, Bot, CheckCircle2, Info, Link2, Loader2, MessageCircle, Plug, Send, Sunrise, Sunset, Terminal } from "lucide-react";
+import { AlertTriangle, Bell, Bot, CheckCircle2, Info, Link2, Loader2, MessageCircle, Plug, Sunrise, Sunset, Terminal } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
-import { META_STATUS_LABEL, formatPhone, type MetaStatus, type NotificationTemplate, type SetupStatus } from "../lib/whatsapp";
+import { formatPhone, type SetupStatus } from "../lib/whatsapp";
 import { PageHeader } from "../components/app-shell";
 import { Switch } from "../components/switch";
 
@@ -63,8 +63,6 @@ export function WhatsAppSetupPage() {
       return Object.fromEntries(all.settings.filter((s) => s.group === "WhatsApp").map((s) => [s.key, s.value]));
     },
   });
-  const templates = useQuery({ queryKey: ["wa-templates"], queryFn: () => api<NotificationTemplate[]>("/notifications/templates") });
-
   const save = useMutation({
     mutationFn: ({ key, value }: { key: string; value: unknown }) => api(`/settings/${key}`, { method: "PUT", body: JSON.stringify({ value }) }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["wa-settings"] }),
@@ -73,16 +71,9 @@ export function WhatsAppSetupPage() {
   const set = (key: string, value: unknown) => save.mutate({ key, value });
   const v = settings.data ?? {};
 
-  const [testTo, setTestTo] = useState("");
-  const [testTemplate, setTestTemplate] = useState("");
-  const test = useMutation({
-    mutationFn: () => api("/whatsapp/setup/test", { method: "POST", body: JSON.stringify({ to: testTo, templateId: testTemplate }) }),
-    onSuccess: () => setNote({ tone: "ok", text: "Test message sent. Check the phone." }),
-    onError: (e) => setNote({ tone: "error", text: (e as Error).message }),
-  });
   const brief = useMutation({
     mutationFn: (kind: "morning" | "evening") => api("/whatsapp/setup/briefs", { method: "POST", body: JSON.stringify({ kind }) }),
-    onSuccess: () => setNote({ tone: "ok", text: "Brief sent — the result is in the server log." }),
+    onSuccess: () => setNote({ tone: "ok", text: "Brief emailed." }),
     onError: (e) => setNote({ tone: "error", text: (e as Error).message }),
   });
 
@@ -101,12 +92,9 @@ export function WhatsAppSetupPage() {
 
   const c = status.data?.connection;
   const connected = c?.state === "connected";
-  const counts = status.data?.templates ?? {};
-  const approvedTemplates = (templates.data ?? []).filter((t) => t.metaStatus === "APPROVED" || !status.data?.requiresApproval);
-
   return (
     <>
-      <PageHeader title="WhatsApp setup" subtitle="Connection, chatbot and automatic messages" />
+      <PageHeader title="WhatsApp setup" subtitle="Connection, chatbot, and automatic emails" />
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-4 lg:px-6">
         {note && <p className={clsx("rounded-md px-3 py-2 text-[13px]", note.tone === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700")}>{note.text}</p>}
 
@@ -177,33 +165,6 @@ export function WhatsAppSetupPage() {
                 </p>
               </div>
 
-              <div className="mt-4 rounded-lg border border-line p-3">
-                <p className="mb-1 text-[12px] font-bold text-navy">Send a test message</p>
-                <p className="mb-2 text-[12px] text-muted">Sends an approved template to a phone, to prove the connection works end to end.</p>
-                <div className="flex flex-wrap gap-2">
-                  <input value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="Phone with country code, e.g. 9198xxxxxx" className="field w-64" inputMode="tel" />
-                  <select value={testTemplate} onChange={(e) => setTestTemplate(e.target.value)} className="field w-64">
-                    <option value="">Choose a template…</option>
-                    {approvedTemplates.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                  <button onClick={() => test.mutate()} disabled={!testTo || !testTemplate || test.isPending} className="btn-primary">
-                    {test.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send test
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-muted">
-                Templates:{" "}
-                {(Object.keys(META_STATUS_LABEL) as MetaStatus[]).filter((s) => counts[s]).map((s) => (
-                  <span key={s} className="rounded-full bg-bg-light px-2 py-0.5 font-semibold">
-                    {counts[s]} {META_STATUS_LABEL[s].toLowerCase()}
-                  </span>
-                ))}
-              </div>
             </>
           )}
         </Card>
@@ -231,27 +192,22 @@ export function WhatsAppSetupPage() {
           )}
         </Card>
 
-        <Card icon={Bell} title="WhatsApp notifications">
+        <Card icon={Bell} title="Customer emails">
           {settings.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted" />
           ) : (
-            <>
-              <Row label="Send automatic messages to customers" hint="Off by default. Turn it on only once customers have agreed to hear from you on WhatsApp.">
-                <Switch checked={Boolean(v["whatsapp.customerMessagesEnabled"])} onChange={(x) => set("whatsapp.customerMessagesEnabled", x)} label="Customer messages" />
-              </Row>
-              <Row label="Send alerts to the team" hint="A WhatsApp to the officer when a lead is assigned or their file moves.">
-                <Switch checked={Boolean(v["whatsapp.employeeAlertsEnabled"])} onChange={(x) => set("whatsapp.employeeAlertsEnabled", x)} label="Team alerts" />
-              </Row>
-            </>
+            <Row label="Email customers automatically" hint="Pending documents, file stage, rejection, sanction and disbursal, to the email on the lead. Team emails are set under Settings -> Alerts.">
+              <Switch checked={Boolean(v["whatsapp.customerMessagesEnabled"])} onChange={(x) => set("whatsapp.customerMessagesEnabled", x)} label="Customer emails" />
+            </Row>
           )}
         </Card>
 
-        <Card icon={Sunrise} title="Daily briefs">
+        <Card icon={Sunrise} title="Daily briefs by email">
           {settings.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin text-muted" />
           ) : (
             <>
-              <Row label="Send the morning and evening briefs" hint="A short summary to the phones below: files in progress, follow-ups due, new leads, and the day's sanctions and payouts.">
+              <Row label="Send the morning and evening briefs" hint="A short summary emailed to the addresses below: files in progress, follow-ups due, new leads, and the day's sanctions and payouts.">
                 <Switch checked={Boolean(v["whatsapp.briefsEnabled"])} onChange={(x) => set("whatsapp.briefsEnabled", x)} label="Daily briefs" />
               </Row>
               <div className="grid gap-3 border-t border-line/70 py-3 sm:grid-cols-2">
@@ -265,8 +221,8 @@ export function WhatsAppSetupPage() {
                 </label>
               </div>
               <label className="block text-[11px] font-bold tracking-wide text-muted uppercase">
-                Who gets them — one phone number per line (empty = every admin with a phone on their profile)
-                <textarea value={recipients} onChange={(e) => setRecipients(e.target.value)} rows={3} className="field mt-1 font-normal tracking-normal normal-case" placeholder="9820592765" />
+                Who gets them — one email address per line (empty = every admin)
+                <textarea value={recipients} onChange={(e) => setRecipients(e.target.value)} rows={3} className="field mt-1 font-normal tracking-normal normal-case" placeholder="name@growthcapitalservices.in" />
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -318,13 +274,13 @@ export function WhatsAppSetupPage() {
             <p className="font-semibold text-navy">How it works</p>
             <p>
               <MessageCircle className="mr-1 inline h-3 w-3" />
-              <b>Customers</b> can start an enquiry on WhatsApp; it becomes a lead and appears in the inbox. Free-form replies are allowed for 24 hours after their last message; after that only approved templates can be sent.
+              <b>Customers</b> can start an enquiry on WhatsApp; it becomes a lead and appears in the inbox. Free-form replies are allowed for 24 hours after their last message.
             </p>
             <p>
               <b>Team members</b> write from the phone number on their CRM profile and get the assistant, limited to what their own login can see. Those chats are not stored in the inbox.
             </p>
             <p>
-              <b>Notifications</b> are sent when key events happen — lead created, file stage changed, sanction approved, disbursal completed. Each one is logged, including those held back and why.
+              <b>Notifications</b> and daily briefs go by email.
             </p>
           </div>
         </section>
