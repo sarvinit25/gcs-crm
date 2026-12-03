@@ -31,6 +31,12 @@ export class LenderOffersController {
     return this.offers.fileUrl(id);
   }
 
+  /** The flyer or pasted message on its own, to read beside the policy being edited. */
+  @Get(":id/original")
+  original(@Param("id") id: string) {
+    return this.offers.original(id);
+  }
+
   /** The original file itself, to be shown beside what was read from it. Shown inline, not downloaded. */
   @Get(":id/file/content")
   async fileContent(@Param("id") id: string) {

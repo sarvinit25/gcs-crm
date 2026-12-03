@@ -189,11 +189,14 @@ export class LenderOffersService {
       where: { ...(status ? { status } : { status: { not: "DISCARDED" } }), ...(lenderId ? { appliedLenderId: lenderId } : {}) },
       orderBy: { createdAt: "desc" },
       take: 100,
-      select: { id: true, source: true, fileName: true, kind: true, summary: true, status: true, createdAt: true, createdByName: true, extracted: true, objectKey: true, appliedLenderId: true },
+      select: { id: true, source: true, fileName: true, kind: true, summary: true, status: true, createdAt: true, createdByName: true, extracted: true, objectKey: true, appliedLenderId: true, appliedSummary: true },
     });
-    return rows.map(({ extracted, objectKey, ...r }) => {
+    return rows.map(({ extracted, objectKey, appliedSummary, ...r }) => {
       const x = extracted as unknown as Extraction;
-      return { ...r, hasFile: Boolean(objectKey), lenderName: x.lenderName, offerCount: x.offers?.length ?? 0, sheetCount: Object.keys(x.sheet ?? {}).length };
+      const done = appliedSummary as { created?: string[]; updated?: string[]; unchanged?: string[] } | null;
+      // the loan types this flyer spoke about, so the one behind a policy can be shown beside it
+      const products = [...(done?.created ?? []), ...(done?.updated ?? []), ...(done?.unchanged ?? [])];
+      return { ...r, products, hasFile: Boolean(objectKey), lenderName: x.lenderName, offerCount: x.offers?.length ?? 0, sheetCount: Object.keys(x.sheet ?? {}).length };
     });
   }
 
@@ -257,6 +260,29 @@ export class LenderOffersService {
     await this.prisma.lenderOffer.update({ where: { id }, data: { status: "DISCARDED" } });
     await this.audit.record({ actor, action: AuditAction.DELETE, entity: "LenderOffer", entityId: id, entityLabel: row.fileName ?? "Pasted message" });
     return { ok: true };
+  }
+
+  /** The flyer or message itself, for reading beside a form. Word and Excel files are also given as their words and pictures. */
+  async original(id: string) {
+    const row = await this.prisma.lenderOffer.findUnique({ where: { id }, select: { id: true, fileName: true, mimeType: true, objectKey: true, rawText: true } });
+    if (!row) throw new NotFoundException("Offer not found");
+    const { objectKey, ...rest } = row;
+    let text: string | null = null;
+    let images: string[] = [];
+    if (objectKey && (row.mimeType === DOCX || row.mimeType === XLSX)) {
+      // A file that cannot be opened here can still be downloaded, so this is not an error.
+      try {
+        const buffer = await this.storage.get(objectKey);
+        if (row.mimeType === DOCX) {
+          const d = readDocx(buffer);
+          text = d.text || null;
+          images = d.images.map((i) => `data:${i.mime};base64,${i.buffer.toString("base64")}`);
+        } else text = readXlsx(buffer) || null;
+      } catch (err) {
+        this.log.warn(`The words of a flyer could not be shown: ${(err as Error).message}`);
+      }
+    }
+    return { ...rest, hasFile: Boolean(objectKey), text, images };
   }
 
   /** The original file's bytes, for showing it beside the reading. */

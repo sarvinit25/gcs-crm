@@ -7,12 +7,20 @@ import { tokenStore } from "../lib/api";
  * Pictures and PDFs show right here; a pasted message shows as text; Word and Excel files cannot be drawn in a browser,
  * so they offer a download instead.
  */
-export function OfferOriginal({ id, fileName, mimeType, hasFile, rawText }: { id: string; fileName: string | null; mimeType: string | null; hasFile: boolean; rawText: string | null }) {
+export function OfferOriginal({ id, fileName, mimeType, hasFile, rawText, text, images = [], tall = false }: { id: string; fileName: string | null; mimeType: string | null; hasFile: boolean; rawText: string | null; text?: string | null; images?: string[]; tall?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [zoomed, setZoomed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const showable = hasFile && (mimeType?.startsWith("image/") || mimeType === "application/pdf");
 
+  // beside a long form the original takes the height of the window
+  const maxHeight = tall ? "max-h-[calc(90vh-13rem)]" : "max-h-[68vh]";
+  const height = tall ? "h-[calc(90vh-13rem)]" : "h-[68vh]";
+
   useEffect(() => {
+    setUrl(null);
+    setError(null);
+    setZoomed(false);
     if (!hasFile) return;
     let made: string | null = null;
     let cancelled = false;
@@ -38,7 +46,7 @@ export function OfferOriginal({ id, fileName, mimeType, hasFile, rawText }: { id
     return (
       <div className={frame}>
         <p className="border-b border-line bg-white px-3 py-2 text-[12px] font-bold text-navy">The pasted message</p>
-        <pre className="max-h-[68vh] overflow-auto p-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink">{rawText}</pre>
+        <pre className={`${maxHeight} overflow-auto p-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink`}>{rawText}</pre>
       </div>
     );
   }
@@ -53,9 +61,17 @@ export function OfferOriginal({ id, fileName, mimeType, hasFile, rawText }: { id
         <a href={url} download={fileName ?? "flyer"} className="btn-ghost shrink-0 !py-1 text-[12px]"><Download size={13} /> Download</a>
       </div>
       {showable && mimeType === "application/pdf" ? (
-        <iframe title="The original PDF" src={url} className="h-[68vh] w-full bg-white" />
+        <iframe title="The original PDF" src={url} className={`${height} w-full bg-white`} />
       ) : showable ? (
-        <div className="max-h-[68vh] overflow-auto bg-white"><img src={url} alt="The original flyer" className="mx-auto block h-auto max-w-full" /></div>
+        <div className={`${maxHeight} overflow-auto bg-white`}>
+          <img src={url} alt="The original flyer" title={zoomed ? "Click to fit" : "Click to enlarge"} onClick={() => setZoomed((z) => !z)} className={`mx-auto block h-auto ${zoomed ? "max-w-none cursor-zoom-out" : "max-w-full cursor-zoom-in"}`} />
+        </div>
+      ) : text || images.length ? (
+        <div className={`${maxHeight} overflow-auto bg-white`}>
+          <p className="border-b border-line px-3 py-1.5 text-[11px] text-muted">The words of the file. Download it to see the original layout.</p>
+          {images.map((src, i) => <img key={i} src={src} alt={`Picture ${i + 1} in the file`} className="mx-auto block h-auto max-w-full" />)}
+          {text && <pre className="p-3 text-[12px] leading-relaxed whitespace-pre-wrap text-ink">{text}</pre>}
+        </div>
       ) : (
         <div className="grid place-items-center gap-2 px-4 py-14 text-center text-[13px] text-muted">
           <FileText className="h-8 w-8 text-muted" />
