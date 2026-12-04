@@ -5,7 +5,6 @@ import clsx from "clsx";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime } from "../lib/format";
 import { istTime } from "../lib/date";
-import { Modal } from "./modal";
 
 type Status = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 type Correction = { id: string; date: string; fromTime: string; toTime: string; reason: string; status: Status; decisionNote: string | null; decidedAt: string | null; decidedBy?: { name: string } | null; createdAt: string };
@@ -17,75 +16,61 @@ const Chip = ({ status }: { status: Status }) => <span className={clsx("rounded-
 
 const REFRESH = ["correction-mine", "correction-queue", "correction-count", "attendance", "attendance-today"];
 
-/** "Request correction" on the Today's action card: ask the Super Admin to set the day's In and Out times right (From = In, To = Out). */
-export function CorrectionRequestButton({ date, checkInAt, checkOutAt }: { date: string; checkInAt: string | null; checkOutAt: string | null }) {
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [reason, setReason] = useState("");
-  const waiting = useQuery({ queryKey: ["correction-mine"], queryFn: () => api<Correction[]>("/attendance/corrections/mine") });
-  const hasWaiting = Boolean(waiting.data?.some((c) => c.status === "PENDING" && c.date.slice(0, 10) === date));
+const useWaitingToday = (date: string) => {
+  const q = useQuery({ queryKey: ["correction-mine"], queryFn: () => api<Correction[]>("/attendance/corrections/mine") });
+  return Boolean(q.data?.some((c) => c.status === "PENDING" && c.date.slice(0, 10) === date));
+};
 
+/** The button on the Today's action line: opens the correction row under it (or says one is waiting). */
+export function CorrectionRequestButton({ date, open, onToggle }: { date: string; open: boolean; onToggle: () => void }) {
+  return useWaitingToday(date) ? (
+    <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[12px] font-bold text-amber-700">Correction waiting for the Super Admin</span>
+  ) : (
+    <button onClick={onToggle} className="btn-ghost">{open ? "Close" : "Request correction"}</button>
+  );
+}
+
+/** The correction row on the Today's action line: From (In) and To (Out) times, a reason and Send. Nothing changes until the Super Admin approves. */
+export function CorrectionRow({ date, checkInAt, checkOutAt, onDone }: { date: string; checkInAt: string | null; checkOutAt: string | null; onDone: () => void }) {
+  const queryClient = useQueryClient();
+  const [from, setFrom] = useState(istTime(checkInAt));
+  const [to, setTo] = useState(istTime(checkOutAt));
+  const [reason, setReason] = useState("");
   const send = useMutation({
     mutationFn: () => api("/attendance/corrections", { method: "POST", body: JSON.stringify({ date, from, to, reason: reason.trim() }) }),
     onSuccess: () => {
       for (const k of REFRESH) void queryClient.invalidateQueries({ queryKey: [k] });
-      setOpen(false);
+      onDone();
     },
   });
-  const show = () => {
-    setFrom(istTime(checkInAt) ?? "");
-    setTo(istTime(checkOutAt) ?? "");
-    setReason("");
-    send.reset();
-    setOpen(true);
-  };
   const bad = !from || !to || to <= from || reason.trim().length < 3;
-
   return (
-    <>
-      {hasWaiting ? (
-        <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[12px] font-bold text-amber-700">Correction waiting for the Super Admin</span>
-      ) : (
-        <button onClick={show} className="btn-ghost">Request correction</button>
-      )}
-      {open && (
-        <Modal title="Request a time correction" subtitle="Tapped Check out by mistake? Tell the Super Admin the right times. Nothing changes until it is approved." onClose={() => setOpen(false)}>
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!bad) send.mutate();
-            }}
-          >
-            <p className="text-[12px] text-muted">Day: <b className="text-navy">{formatDate(date)}</b></p>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
-                From (In)
-                <input type="time" required value={from} onChange={(e) => setFrom(e.target.value)} className="field mt-1 w-full" />
-              </label>
-              <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
-                To (Out)
-                <input type="time" required value={to} onChange={(e) => setTo(e.target.value)} className="field mt-1 w-full" />
-              </label>
-            </div>
-            {from && to && to <= from && <p className="text-[12px] text-red-600">“To” must be after “From”.</p>}
-            <label className="block text-[11px] font-bold tracking-wide text-muted uppercase">
-              Why
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={300} placeholder="For example: tapped Check out by mistake at lunch" className="field mt-1 w-full resize-none font-normal normal-case" />
-            </label>
-            {send.isError && <p className="text-[12px] text-red-600">{(send.error as Error).message}</p>}
-            <div className="flex justify-end gap-2 border-t border-line pt-3">
-              <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Cancel</button>
-              <button type="submit" disabled={bad || send.isPending} className="btn-primary">
-                {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send request
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-    </>
+    <form
+      className="flex w-full basis-full flex-wrap items-end gap-3 border-t border-line pt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!bad) send.mutate();
+      }}
+    >
+      <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
+        In (from)
+        <input type="time" required value={from} onChange={(e) => setFrom(e.target.value)} className="field mt-1 block w-[7.2rem]" />
+      </label>
+      <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
+        Out (to)
+        <input type="time" required value={to} onChange={(e) => setTo(e.target.value)} className="field mt-1 block w-[7.2rem]" />
+      </label>
+      <label className="min-w-[14rem] flex-1 text-[11px] font-bold tracking-wide text-muted uppercase">
+        Why
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="For example: tapped Check out by mistake" className="field mt-1 block w-full font-normal normal-case" />
+      </label>
+      <button type="submit" disabled={bad || send.isPending} className="btn-primary">
+        {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send request
+      </button>
+      {from && to && to <= from && <p className="w-full text-[12px] text-red-600">Out must be after In.</p>}
+      {send.isError && <p className="w-full text-[12px] text-red-600">{(send.error as Error).message}</p>}
+      <p className="w-full text-[12px] text-muted">The Super Admin approves it. Until then your times stay as they are.</p>
+    </form>
   );
 }
 
