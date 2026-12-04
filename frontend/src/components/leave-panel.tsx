@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { formatDate, formatDateTime } from "../lib/format";
 import { todayIST } from "../lib/date";
 import { DatePicker } from "./date-picker";
+import { CorrectionQueue, MyCorrections } from "./time-correction";
 
 type Status = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 type Leave = { id: string; fromDate: string; toDate: string; reason: string; status: Status; decisionNote: string | null; decidedAt: string | null; decidedBy?: { name: string } | null; daysMarked: number; createdAt: string };
@@ -141,6 +142,8 @@ export function LeavePanel({ isAdmin }: { isAdmin: boolean }) {
         </section>
       )}
 
+      {isAdmin && <CorrectionQueue />}
+
       <section className="card p-5">
         <h2 className="text-sm font-bold text-navy">Ask for leave</h2>
         <p className="mt-0.5 text-[12px] text-muted">Your request goes to the Super Admin. When it is approved, those days show as leave in the attendance. Sundays are not counted.</p>
@@ -200,6 +203,7 @@ export function LeavePanel({ isAdmin }: { isAdmin: boolean }) {
           </ul>
         )}
       </section>
+      <MyCorrections />
     </div>
   );
 }

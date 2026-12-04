@@ -83,3 +83,17 @@ export class DecideLeaveDto {
 
   @IsOptional() @IsString() @Length(0, 300) note?: string;
 }
+
+/** A request to correct today's (or a recent day's) clock times. */
+export class TimeCorrectionDto {
+  /** Defaults to today. */
+  @IsOptional() @DateInput() date?: string;
+
+  /** India time, HH:MM: the correct check-in. */
+  @Matches(CLOCK, { message: "From must be a time like 09:30" }) from: string;
+
+  /** India time, HH:MM: the correct check-out. */
+  @Matches(CLOCK, { message: "To must be a time like 18:30" }) to: string;
+
+  @IsString() @Length(3, 300) reason: string;
+}

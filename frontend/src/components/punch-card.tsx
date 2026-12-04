@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Loader2, LogIn, LogOut } from "lucide-react";
 import { api } from "../lib/api";
 import { formatTimeIST } from "../lib/date";
+import { CorrectionRequestButton } from "./time-correction";
 
 type Today = {
   date: string;
@@ -91,7 +92,8 @@ export function PunchCard() {
         {punch.isError && <p className="text-[12px] text-red-600">{(punch.error as Error).message}</p>}
       </div>
 
-      <div className="ml-auto">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        {checkedIn && !blocked && <CorrectionRequestButton date={t.date} checkInAt={t.checkInAt} checkOutAt={t.checkOutAt} />}
         {!t.selfCheckIn ? (
           <p className="text-[12px] text-muted">Self check-in is off — ask an admin.</p>
         ) : blocked || checkedOut ? null : (
