@@ -13,7 +13,7 @@ describe("the detailed report cards", () => {
     }
   });
   it("uses the card wording, and the server's own for a report it does not know", () => {
-    expect(reportCardText({ kind: "login-files", title: "Login files", blurb: "x" })).toEqual({ title: "Login Files Report", blurb: "Files logged in with lenders" });
+    expect(reportCardText({ kind: "login-files", title: "Login files", blurb: "x" })).toEqual({ title: "Login Applications Report", blurb: "Applications logged in with lenders" });
     expect(reportCardText({ kind: "new-one", title: "New one", blurb: "Something new" })).toEqual({ title: "New one", blurb: "Something new" });
   });
 });

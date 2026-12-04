@@ -65,8 +65,8 @@ const FILE_SECTIONS: CatalogueSection[] = [
 const CATALOGUE: Record<RecordType, TypeCatalogue> = {
   applications: {
     type: "applications",
-    label: "Files",
-    noun: "file",
+    label: "Applications",
+    noun: "application",
     sections: FILE_SECTIONS,
     columns: [
       ...section("file", [

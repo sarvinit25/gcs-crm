@@ -175,7 +175,7 @@ export class ReportInsightsService {
 
     const steps = [
       { key: "leads", label: "Leads", count: leads },
-      { key: "files", label: "Files opened", count: fileCount },
+      { key: "files", label: "Applications opened", count: fileCount },
       { key: "logged-in", label: "Logged in with a bank", count: loggedIn },
       { key: "sanctioned", label: "Sanctioned", count: sanctions },
       { key: "disbursed", label: "Disbursed", count: disbursedFiles.length },
