@@ -32,22 +32,25 @@ export class ReportInsightsService {
     private reports: ReportsService,
   ) {}
 
+  /** Money disbursed through each lender in the period: the biggest eight, the rest grouped as Others. */
+  async lenderMoney(f: ReportRange, user: AuthUser) {
+    const rows = (await this.reports.byLender(f, user)).filter((l) => l.disbursedAmount > 0).sort((a, b) => b.disbursedAmount - a.disbursedAmount);
+    const top = rows.slice(0, 8).map((l) => ({ lender: l.lender, amount: l.disbursedAmount }));
+    const rest = rows.slice(8).reduce((n, l) => n + l.disbursedAmount, 0);
+    return rest > 0 ? [...top, { lender: "Others", amount: rest }] : top;
+  }
+
   /** The lender side of the business: banks and NBFCs, the policies recorded for them, and the offers read in. Not tied to the date range. */
   async lenderBook() {
     const visible = { active: true, hiddenAt: null };
-    const [byType, policyRows, offerRows, products] = await Promise.all([
-      this.prisma.lender.groupBy({ by: ["type"], where: visible, _count: { _all: true } }),
+    const [policyRows, products] = await Promise.all([
       this.prisma.lenderPolicy.groupBy({ by: ["loanProductId"], where: { active: true, lender: visible }, _count: { _all: true } }),
-      this.prisma.lenderOffer.groupBy({ by: ["status"], _count: { _all: true } }),
       this.prisma.loanProduct.findMany({ select: { id: true, name: true } }),
     ]);
     const name = new Map(products.map((p) => [p.id, p.name]));
-    const n = (rows: { type?: string; status?: string; _count: { _all: number } }[], key: "type" | "status", v: string) => rows.find((r) => r[key] === v)?._count._all ?? 0;
     const policies = policyRows.map((r) => ({ name: name.get(r.loanProductId) ?? "Other", count: r._count._all })).sort((a, b) => b.count - a.count);
     return {
-      lenders: { banks: n(byType, "type", "BANK"), nbfcs: n(byType, "type", "NBFC") },
       policies: { total: policies.reduce((t, p) => t + p.count, 0), byProduct: policies.slice(0, 8) },
-      offers: { draft: n(offerRows, "status", "DRAFT"), applied: n(offerRows, "status", "APPLIED"), discarded: n(offerRows, "status", "DISCARDED") },
     };
   }
 
@@ -140,6 +143,7 @@ export class ReportInsightsService {
           count: pipeline.find((r) => r.status === key)?._count._all ?? 0,
         })),
       },
+      lenderMoney: await this.lenderMoney(f, user),
       lenders: (await this.reports.byLender(f, user))
         .filter((l) => l.sanctionedAmount > 0)
         .sort((a, b) => b.sanctionedAmount - a.sanctionedAmount)

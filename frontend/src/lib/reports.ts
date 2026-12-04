@@ -28,7 +28,8 @@ export type Hub = {
   funnel: { key: string; label: string; count: number; ofPrevious: number | null; ofFirst: number | null }[];
   loanTypes: { name: string; count: number; amount: number }[];
   lostReasons: { reason: string; count: number }[];
-  lenderBook: { lenders: { banks: number; nbfcs: number }; policies: { total: number; byProduct: { name: string; count: number }[] }; offers: { draft: number; applied: number; discarded: number } } | null;
+  lenderBook: { policies: { total: number; byProduct: { name: string; count: number }[] } } | null;
+  lenderMoney: { lender: string; amount: number }[];
   commission: { due: number; claimed: number; received: number; total: number } | null;
   reports: ReportCard[];
 };

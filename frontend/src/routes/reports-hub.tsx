@@ -239,20 +239,17 @@ export function HubCharts({ hub }: { hub: Hub }) {
         </ChartCard>
       )}
 
+      <ChartCard title="Money by lender" note="Amount disbursed through each lender" empty={hub.lenderMoney.length === 0} emptyText="Nothing disbursed in this period.">
+        <DonutChart
+          slices={hub.lenderMoney.map((l, i) => ({ key: `${i}`, label: l.lender, value: l.amount, display: formatCompact(l.amount) }))}
+          centreValue={formatCompact(hub.lenderMoney.reduce((n, l) => n + l.amount, 0))}
+          centreLabel="disbursed"
+          ariaLabel={`Money disbursed by lender: ${hub.lenderMoney.map((l) => `${l.lender} ${formatCompact(l.amount)}`).join(", ")}`}
+        />
+      </ChartCard>
+
       {hub.lenderBook && (
         <>
-          <ChartCard title="Lenders" note="Banks and finance companies you work with" empty={hub.lenderBook.lenders.banks + hub.lenderBook.lenders.nbfcs === 0} emptyText="No lenders yet.">
-            <DonutChart
-              slices={[
-                { key: "bank", label: "Banks", value: hub.lenderBook.lenders.banks, display: String(hub.lenderBook.lenders.banks) },
-                { key: "nbfc", label: "NBFCs", value: hub.lenderBook.lenders.nbfcs, display: String(hub.lenderBook.lenders.nbfcs) },
-              ]}
-              centreValue={String(hub.lenderBook.lenders.banks + hub.lenderBook.lenders.nbfcs)}
-              centreLabel="lenders"
-              ariaLabel={`Lenders: ${hub.lenderBook.lenders.banks} banks, ${hub.lenderBook.lenders.nbfcs} NBFCs`}
-            />
-          </ChartCard>
-
           <ChartCard title="Lender policies" note={`${hub.lenderBook.policies.total} policies recorded, by loan type`} empty={hub.lenderBook.policies.byProduct.length === 0} emptyText="No lender policies recorded yet.">
             <HBarChart
               ariaLabel="Lender policies by loan type"
@@ -260,18 +257,6 @@ export function HubCharts({ hub }: { hub: Hub }) {
             />
           </ChartCard>
 
-          <ChartCard title="Lender offers" note="Offers read in from uploads and pasted messages" empty={hub.lenderBook.offers.draft + hub.lenderBook.offers.applied + hub.lenderBook.offers.discarded === 0} emptyText="No lender offers yet.">
-            <DonutChart
-              slices={[
-                { key: "applied", label: "Added", value: hub.lenderBook.offers.applied, display: String(hub.lenderBook.offers.applied) },
-                { key: "draft", label: "To review", value: hub.lenderBook.offers.draft, display: String(hub.lenderBook.offers.draft) },
-                { key: "discarded", label: "Discarded", value: hub.lenderBook.offers.discarded, display: String(hub.lenderBook.offers.discarded) },
-              ]}
-              centreValue={String(hub.lenderBook.offers.draft + hub.lenderBook.offers.applied + hub.lenderBook.offers.discarded)}
-              centreLabel="offers"
-              ariaLabel="Lender offers by status"
-            />
-          </ChartCard>
         </>
       )}
 
