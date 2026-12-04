@@ -205,7 +205,7 @@ export class LenderPoliciesService {
       for (const o of offers.filter((x) => x.appliedLenderId === lenderId)) {
         const read = ((o.extracted as { offers?: Record<string, unknown>[] } | null)?.offers ?? []).filter((t) => t.productSlug === slug);
         if (!read.length) continue;
-        for (const t of read) own.push([t.scheme, t.who, t.notes, Array.isArray(t.propertyTypes) && t.propertyTypes.length ? `Property types: ${t.propertyTypes.join(", ")}` : null].filter(Boolean).join("\n"));
+        for (const t of read) own.push([t.scheme, t.who, t.notes, t.minAge && t.maxAge ? `Age ${t.minAge} to ${t.maxAge} years` : null, Array.isArray(t.propertyTypes) && t.propertyTypes.length ? `Property types: ${t.propertyTypes.join(", ")}` : null].filter(Boolean).join("\n"));
         if (o.rawText) whole.push(o.rawText);
       }
       return { flyerText: own.join("\n"), pageText: whole.join("\n") };

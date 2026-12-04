@@ -128,6 +128,8 @@ function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; prod
           <label className={LABEL}>Property Type<input key={(t.propertyTypes ?? []).join()} className={FIELD} placeholder="Residential, Commercial, Industrial" defaultValue={(t.propertyTypes ?? []).join(", ")} onBlur={(e) => set("propertyTypes", csv(e.target.value))} /></label>
         <label className={LABEL}>Loan amount from (₹)<input className={FIELD} type="number" min={0} value={t.minAmount ?? ""} onChange={(e) => set("minAmount", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Loan amount up to (₹)<input className={FIELD} type="number" min={0} value={t.maxAmount ?? ""} onChange={(e) => set("maxAmount", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>Applicant Age from<input className={FIELD} type="number" min={0} value={t.minAge ?? ""} onChange={(e) => set("minAge", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>Applicant Age up to<input className={FIELD} type="number" min={0} value={t.maxAge ?? ""} onChange={(e) => set("maxAge", numOrNull(e.target.value))} /></label>
           <label className={LABEL}>CIBIL Score<input className={FIELD} type="number" min={0} value={t.minCreditScore ?? ""} onChange={(e) => set("minCreditScore", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Rate from (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.minRate ?? ""} onChange={(e) => set("minRate", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Rate up to (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.maxRate ?? ""} onChange={(e) => set("maxRate", numOrNull(e.target.value))} /></label>
@@ -160,8 +162,6 @@ function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; prod
           </select>
         </label>
         <label className={LABEL}>Login fee<input className={FIELD} value={t.loginFee ?? ""} onChange={(e) => set("loginFee", e.target.value || null)} /></label>
-        <label className={LABEL}>Youngest age<input className={FIELD} type="number" min={0} value={t.minAge ?? ""} onChange={(e) => set("minAge", numOrNull(e.target.value))} /></label>
-        <label className={LABEL}>Oldest age<input className={FIELD} type="number" min={0} value={t.maxAge ?? ""} onChange={(e) => set("maxAge", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Smallest yearly turnover (₹)<input className={FIELD} type="number" min={0} value={t.minTurnover ?? ""} onChange={(e) => set("minTurnover", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Business vintage (months)<input className={FIELD} type="number" min={0} value={t.minVintageMonths ?? ""} onChange={(e) => set("minVintageMonths", numOrNull(e.target.value))} /></label>
         <label className={clsx(LABEL, "sm:col-span-3")}>Who it is for<input className={FIELD} value={t.who ?? ""} onChange={(e) => set("who", e.target.value || null)} /></label>

@@ -132,9 +132,13 @@ export function rulesFromFlyers(source: FillSource, current: CurrentRules): { pa
 
   set("minCreditScore", patch.minCreditScore ?? creditScoreFrom(text));
   set("maxTenureMonths", patch.maxTenureMonths ?? tenureMonthsFrom(text));
-  const ages = agesFrom(text);
-  set("minAge", ages.min);
-  set("maxAgeAtMaturity", ages.max);
+  // Ages from the policy's words, its programs and the flyer's own lines for this loan type; the most lenient stands.
+  const said = agesFrom([text, source.flyerText].filter(Boolean).join(" | "));
+  const stated = (v: (number | null)[]) => v.filter((n): n is number => n !== null);
+  const lows = stated([said.min, ...(source.programs ?? []).map((p) => p.minAge)]);
+  const highs = stated([said.max, ...(source.programs ?? []).map((p) => p.maxAge)]);
+  set("minAge", lows.length ? Math.min(...lows) : null);
+  set("maxAgeAtMaturity", highs.length ? Math.max(...highs) : null);
   const foir = foirFrom(text);
   if (foir !== null) set("foirBands", [{ upTo: null, value: foir }]);
   if (PROPERTY_LOANS.test(source.product)) {

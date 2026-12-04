@@ -309,6 +309,9 @@ export function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose:
         <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
         <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
         <NumField name="minCreditScore" label="Minimum credit score" value={policy?.minCreditScore} />
+        <NumField name="minAge" label="Minimum age" value={policy?.minAge} />
+        <NumField name="maxAgeAtApplication" label="Maximum age at application" value={policy?.maxAgeAtApplication} />
+        <NumField name="maxAgeAtMaturity" label="Maximum age when loan ends" value={policy?.maxAgeAtMaturity} />
         <KeyFieldsEditor className="sm:col-span-2" priority value={keyFields} onChange={setKeyFields} />
         </Fold>
 
@@ -341,9 +344,6 @@ export function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose:
         </Fold>
 
         <Fold title="Who it is for" open>
-        <NumField name="minAge" label="Minimum age" value={policy?.minAge} />
-        <NumField name="maxAgeAtApplication" label="Maximum age at application" value={policy?.maxAgeAtApplication} />
-        <NumField name="maxAgeAtMaturity" label="Maximum age when loan ends" value={policy?.maxAgeAtMaturity} />
         <NumField name="minMonthlyIncome" label="Minimum monthly income (₹)" value={policy?.minMonthlyIncome?.replace(/\.00$/, "")} />
         <NumField name="minBusinessVintageMonths" label="Minimum years in business (in months)" value={policy?.minBusinessVintageMonths} />
         <NumField name="minAnnualTurnover" label="Minimum yearly turnover (₹)" value={policy?.minAnnualTurnover?.replace(/\.00$/, "")} />
@@ -466,6 +466,7 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
             "Applicant Type": p.applicantTerms?.length ? p.applicantTerms.map((r) => r.applicantType).join(", ") : p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null,
             "Loan Amount": p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null,
             "Property Type": p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null,
+            "Applicant Age": [p.minAge ? `from ${p.minAge}` : null, p.maxAgeAtApplication ? `up to ${p.maxAgeAtApplication} at application` : null, p.maxAgeAtMaturity ? `up to ${p.maxAgeAtMaturity} when the loan ends` : null].filter(Boolean).join(", ") || null,
             "CIBIL Score": p.minCreditScore ? String(p.minCreditScore) : null,
           }}
         />

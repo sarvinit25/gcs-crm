@@ -62,6 +62,7 @@ export function factsFor(p: PolicyRule, profile: Profile): Fact[] {
   const category = profile.applicantCategory ?? (profile.employmentType === "SALARIED" ? "Salaried" : profile.employmentType === "SELF_EMPLOYED" ? "Self-employed" : null);
   const all: [string, string | null | undefined, string | null | undefined][] = [
     ["Applicant Type", terms || null, category === "SALARIED" ? "Salaried" : category],
+    ["Applicant Age", join(p.minAge !== null ? `at least ${p.minAge}` : null, p.maxAgeAtApplication !== null ? `up to ${p.maxAgeAtApplication} at application` : null, p.maxAgeAtMaturity !== null ? `up to ${p.maxAgeAtMaturity} when the loan ends` : null), profile.age !== undefined ? `${profile.age} years` : null],
     ["Program", k.programType, null],
     ["Eligible Monthly Income", join(p.minMonthlyIncome !== null ? `at least ${rs(p.minMonthlyIncome)}` : null, k.eligibleMonthlyIncome), profile.monthlyIncome ? rs(profile.monthlyIncome) : null],
     ["FOIR", join(bands(p.foirBands), k.foirRule), profile.existingEmi !== undefined ? `existing EMIs ${rs(profile.existingEmi)}` : null],
@@ -79,6 +80,9 @@ export function factsFor(p: PolicyRule, profile: Profile): Fact[] {
   return all.filter((x): x is [string, string, string | null | undefined] => Boolean(x[1])).map(([label, lender, customer]) => ({ label, lender, customer: customer ?? null }));
 }
 
+const ESSENTIAL = ["age", "creditScore", "monthlyIncome"];
+const rank = (key: string) => { const i = ESSENTIAL.indexOf(key); return i < 0 ? ESSENTIAL.length : i; };
+
 /** Details not yet known that lenders here have rules on, the most asked first. */
 export function neededDetails(policies: PolicyRule[], profile: Profile): Needed[] {
   const has = (v: unknown) => v !== undefined && v !== null && v !== "";
@@ -89,7 +93,7 @@ export function neededDetails(policies: PolicyRule[], profile: Profile): Needed[
     ["monthlyIncome", "Monthly income", (p) => p.minMonthlyIncome !== null || Boolean(p.foirBands?.length) || Boolean(p.applicantTerms?.some((r) => r.foirPct !== null))],
     ["existingEmi", "Existing EMIs", (p) => Boolean(p.foirBands?.length) || Boolean(p.applicantTerms?.some((r) => r.foirPct !== null))],
     ["creditScore", "CIBIL score", (p) => p.minCreditScore !== null],
-    ["age", "Age", (p) => p.minAge !== null || p.maxAgeAtApplication !== null],
+    ["age", "Age", (p) => p.minAge !== null || p.maxAgeAtApplication !== null || p.maxAgeAtMaturity !== null],
     ["city", "City", (p) => !p.allIndia && p.cities.length > 0],
     ["propertyType", "Property type", (p) => p.acceptedPropertyTypes.length > 0 || ltvEntries(p).length > 0],
     ["propertyValue", "Property value", (p) => Boolean(p.ltvBands?.length) || ltvEntries(p).length > 0],
@@ -103,6 +107,7 @@ export function neededDetails(policies: PolicyRule[], profile: Profile): Needed[
   return wants
     .filter(([key]) => !has((profile as Record<string, unknown>)[key]))
     .map(([key, label, want]) => ({ key, label, lenders: policies.filter(want).length }))
-    .filter((n) => n.lenders > 0)
-    .sort((a, b) => b.lenders - a.lenders);
+    // The basics every lender asks are listed first, whether or not this lender's own limit is on file yet.
+    .filter((n) => n.lenders > 0 || ESSENTIAL.includes(n.key))
+    .sort((a, b) => rank(a.key) - rank(b.key) || b.lenders - a.lenders);
 }
