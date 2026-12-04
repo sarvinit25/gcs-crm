@@ -91,7 +91,7 @@ export const TABLES: TableDef[] = [
       { key: "emi", label: "Monthly EMI (₹)", kind: "amount" },
       { key: "roi", label: "Current ROI (%)", kind: "percent" },
       { key: "start", label: "Starting date of loan", kind: "date" },
-      { key: "orig", label: "Tenure (years, decimals allowed, for example 2.5)", kind: "years" },
+      { key: "months", label: "Total tenure (months)", kind: "number", ph: "for example 180" },
       { key: "remarks", label: "Remarks", kind: "text" },
     ],
     totals: [{ col: "init" }, { col: "out", into: "9.3" }, { col: "emi", into: "9.2" }],
@@ -119,17 +119,20 @@ export function yearsReadout(s: string | undefined | null): string {
   if (!Number.isFinite(months) || months <= 0) return "";
   return `${Math.floor(months / 12)} yr ${months % 12} mo`;
 }
-/** Whole months as "2 yr 3 mo" ("0 mo" when under a month). */
-const monthsText = (m: number) => (m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`);
-/** From the loan's start date ("YYYY-MM-DD") and tenure in years: how long it has run, and how long is left. Empty when either is missing. */
-export function loanTimes(start: string | undefined | null, tenureYears: string | undefined | null, now = new Date()): { ran: string; left: string } {
+/** From the loan's start date ("YYYY-MM-DD") and total tenure in months: months completed and months left. Empty when either is missing. */
+export function loanTimes(start: string | undefined | null, tenureMonths: string | undefined | null, now = new Date()): { ran: string; left: string } {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start ?? "").trim());
-  const total = Math.round(num(tenureYears) * 12);
   if (!m) return { ran: "", left: "" };
+  const total = Math.round(num(tenureMonths));
   let ran = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2]));
   if (now.getDate() < Number(m[3])) ran--;
-  if (ran < 0) return { ran: "Not started yet", left: total > 0 ? monthsText(total) : "" };
-  return { ran: monthsText(ran), left: total > 0 ? (ran >= total ? "Completed" : monthsText(total - ran)) : "" };
+  ran = Math.max(0, ran);
+  return { ran: String(ran), left: total > 0 ? String(Math.max(0, total - ran)) : "" };
+}
+/** Loan tenure was once asked in years ("orig"). Up to 40 is read as years; a bigger figure was already months. */
+function inMonths({ orig, ...row }: Record<string, string>): Record<string, string> {
+  const n = num(orig);
+  return row.months || n <= 0 ? row : { ...row, months: String(Math.round(n <= 40 ? n * 12 : n)) };
 }
 /** Which lender band an exact CIBIL score falls in. Empty for anything that is not a score from 300 to 900. */
 export function cibilBand(s: string | undefined | null): string {
@@ -248,7 +251,8 @@ export const tableShows = (t: TableDef, v: Record<string, string>) => (t.gate ? 
 
 export function rowsOf(t: TableDef, data: QData): Record<string, string>[] {
   const stored = data.tables[t.id]?.rows ?? [];
-  return stored.length ? stored : Array.from({ length: t.startRows }, () => ({}));
+  if (stored.length) return t.id === "loans" ? stored.map(inMonths) : stored;
+  return Array.from({ length: t.startRows }, () => ({}));
 }
 export const colsOf = (t: TableDef, data: QData): ColDef[] => [...t.cols, ...(data.tables[t.id]?.cols ?? []).map((c) => ({ key: c.key, label: c.label, kind: "text" as const }))];
 export const totalOf = (t: TableDef, data: QData, col: string) => rowsOf(t, data).reduce((a, r) => a + num(r[col]), 0);

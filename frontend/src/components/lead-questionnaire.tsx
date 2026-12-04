@@ -163,7 +163,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                 </th>
               ))}
               {t.id === "itr" && <><th className="px-2 py-2 font-semibold">Net profit % (auto)</th><th className="px-2 py-2 font-semibold">Turnover growth % (auto)</th></>}
-              {t.id === "loans" && <><th className="px-2 py-2 font-semibold">Running for (auto)</th><th className="px-2 py-2 font-semibold">Remaining tenure (auto)</th></>}
+              {t.id === "loans" && <><th className="px-2 py-2 font-semibold">Tenure completed (months, auto)</th><th className="px-2 py-2 font-semibold">Remaining tenure (months, auto)</th></>}
               <th className="w-8" />
             </tr>
           </thead>
@@ -180,7 +180,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                     <td className="px-2 py-1.5 text-muted">{i < rows.length - 1 && num(rows[i + 1]!.to) > 0 && num(r.to) > 0 ? `${((num(r.to) / num(rows[i + 1]!.to) - 1) * 100).toFixed(1)}%` : ""}</td>
                   </>
                 )}
-                {t.id === "loans" && (() => { const lt = loanTimes(r.start, r.orig); return <><td className="px-2 py-1.5 text-muted">{lt.ran}</td><td className="px-2 py-1.5 text-muted">{lt.left}</td></>; })()}
+                {t.id === "loans" && (() => { const lt = loanTimes(r.start, r.months); return <><td className="px-2 py-1.5 text-muted">{lt.ran}</td><td className="px-2 py-1.5 text-muted">{lt.left}</td></>; })()}
                 <td className="px-1 py-1">
                   {rows.length > 1 && (
                     <button type="button" aria-label="Remove this row" title="Remove this row" className="text-muted hover:text-red-700" onClick={() => store(rows.filter((_, j) => j !== i))}>
