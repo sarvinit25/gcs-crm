@@ -94,7 +94,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         label: "Attendance & Leave",
         icon: Calendar,
       },
-      { to: "/reports", label: "Reports", icon: BarChart3 },
+      { to: "/reports", label: "Summary", icon: BarChart3 },
       { to: "/audit", label: "Audit log", icon: History, roles: ["ADMIN"] },
       { to: "/website", label: "Website", icon: Globe, roles: ["ADMIN", "MANAGER"] },
       { to: "/settings", hash: "clientstories", label: "Client reviews", icon: Star, roles: ["ADMIN"], badge: "testimonials" },

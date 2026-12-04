@@ -391,7 +391,7 @@ export function DashboardPage() {
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="text-sm font-bold text-navy">Business overview</h2>
                   <Link to={"/reports" as never} className="text-[13px] font-semibold text-gold-dark hover:text-navy">
-                    All reports →
+                    Summary →
                   </Link>
                 </div>
                 <HubCharts hub={overview.data} />

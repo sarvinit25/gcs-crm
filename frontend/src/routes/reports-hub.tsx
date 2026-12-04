@@ -58,7 +58,7 @@ export function ReportsHubPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
+        title="Summary"
         subtitle={user?.role === "ADVISOR" ? "Your own business at a glance" : "Your whole loan business at a glance"}
         actions={
           <Link to={"/reports/analysis" as never} className="btn-ghost">
@@ -88,7 +88,7 @@ export function ReportsHubPage() {
           {hub && <p className="ml-auto text-[12px] text-muted">{hub.range.label}</p>}
         </div>
 
-        <div className="mb-4 flex gap-1 border-b border-line" role="tablist" aria-label="Reports">
+        <div className="mb-4 flex gap-1 border-b border-line" role="tablist" aria-label="Summary">
           {([["overview", "Overview"], ["stages", "Stage reports"]] as const).map(([key, label]) => (
             <button
               key={key}
@@ -139,7 +139,7 @@ function HubBody({ hub, onOpen }: { hub: Hub; onOpen: (kind: string) => void }) 
       <HubCharts hub={hub} />
 
       <div>
-        <h2 className="mb-3 text-sm font-bold text-navy">Detailed reports</h2>
+        <h2 className="mb-3 text-sm font-bold text-navy">Details</h2>
         <DetailedReportCards reports={hub.reports} counts={hub.counts} onOpen={onOpen} />
       </div>
     </div>

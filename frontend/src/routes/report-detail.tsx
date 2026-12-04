@@ -60,7 +60,7 @@ export function ReportPanel({ kind, page = false }: { kind: string; page?: boole
           subtitle={d ? `${d.blurb} · ${d.rangeLabel}` : undefined}
           actions={
             <Link to={"/reports" as never} className="btn-ghost">
-              <ArrowLeft className="h-4 w-4" /> All reports
+              <ArrowLeft className="h-4 w-4" /> Summary
             </Link>
           }
         />

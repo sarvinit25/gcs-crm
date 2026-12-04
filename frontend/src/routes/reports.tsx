@@ -212,7 +212,7 @@ export function ReportsPage() {
         actions={
           <div className="flex items-center gap-2">
             <Link to={"/reports" as never} className="btn-ghost">
-              <ArrowLeft className="h-4 w-4" /> All reports
+              <ArrowLeft className="h-4 w-4" /> Summary
             </Link>
             <div className="flex gap-1 rounded-md border border-line bg-white p-1">
               {(["summary", "records"] as const).map((v) => (
