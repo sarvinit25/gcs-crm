@@ -141,7 +141,7 @@ describe("report kinds", () => {
       now,
     );
     expect(tiles.map((t) => [t.label, t.value])).toEqual([
-      ["Total files", 4],
+      ["Total applications", 4],
       ["Active", 2],
       ["This month", 2],
       ["Rejected", 1],

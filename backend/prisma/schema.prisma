@@ -77,6 +77,8 @@ model User {
   @@index([role, active])
   leaveRequests LeaveRequest[] @relation("LeaveRequester")
   leavesDecided LeaveRequest[] @relation("LeaveDecider")
+  timeCorrections TimeCorrectionRequest[] @relation("CorrectionRequester")
+  correctionsDecided TimeCorrectionRequest[] @relation("CorrectionDecider")
 }
 
 // ─── Teams ──────────────────────────────────────────────────
@@ -1175,6 +1177,27 @@ model LeaveRequest {
   decisionNote String?
   /// How many days were marked as leave on approval (Sundays and days already worked or marked as a holiday are left alone).
   daysMarked   Int         @default(0)
+  createdAt    DateTime    @default(now())
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+/// A staff member asks for their clock times on one day to be corrected (a check-out tapped by mistake). The Super Admin approves it, which sets the times.
+model TimeCorrectionRequest {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation("CorrectionRequester", fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime    @db.Date
+  /// India time, HH:MM: the correct check-in ("from") and check-out ("to").
+  fromTime     String
+  toTime       String
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  decidedById  String?
+  decidedBy    User?       @relation("CorrectionDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  decisionNote String?
   createdAt    DateTime    @default(now())
 
   @@index([userId, status])

@@ -96,13 +96,13 @@ export const KINDS: Record<ReportKind, KindDef> = {
 
   files: {
     kind: "files",
-    title: "Files",
-    blurb: "Every case file, by pipeline stage",
-    stageTitle: "File pipeline",
+    title: "Applications",
+    blurb: "Every application, by pipeline stage",
+    stageTitle: "Application pipeline",
     amountLabel: "Requested amount",
     stages: FILE_STAGES,
     tiles: (items, now) => [
-      tile("Total files", items.length),
+      tile("Total applications", items.length),
       tile("Active", count(items, (i) => (ACTIVE_FILE_STATUSES as readonly string[]).includes(i.stage))),
       tile("This month", count(items, (i) => inMonthOf(i.at, now))),
       tile("Rejected", count(items, (i) => i.stage === "REJECTED")),
@@ -111,13 +111,13 @@ export const KINDS: Record<ReportKind, KindDef> = {
 
   "login-files": {
     kind: "login-files",
-    title: "Login files",
-    blurb: "Files logged in with a bank",
-    stageTitle: "Where logged-in files stand",
+    title: "Login applications",
+    blurb: "Applications logged in with a bank",
+    stageTitle: "Where logged-in applications stand",
     amountLabel: "Requested amount",
     stages: FILE_STAGES.filter((s) => !["DRAFT", "SUBMITTED"].includes(s.key)),
     tiles: (items, now) => [
-      tile("Files logged in", items.length),
+      tile("Applications logged in", items.length),
       tile("Awaiting bank", count(items, (i) => i.stage === "BANK_LOGIN" || i.stage === "UNDER_REVIEW")),
       tile("Sanctioned or disbursed", count(items, (i) => i.stage === "SANCTIONED" || i.stage === "DISBURSED")),
       tile("Logged in this month", count(items, (i) => inMonthOf(i.at, now))),
@@ -171,11 +171,11 @@ export const KINDS: Record<ReportKind, KindDef> = {
     kind: "rejects",
     title: "Rejects",
     blurb: "Files turned down, and where",
-    stageTitle: "Where files were rejected",
+    stageTitle: "Where applications were rejected",
     amountLabel: "Requested amount",
     stages: REJECT_STAGES,
     tiles: (items, now) => [
-      tile("Rejected files", items.length),
+      tile("Rejected applications", items.length),
       tile("This month", count(items, (i) => inMonthOf(i.at, now))),
       tile("After bank login", count(items, (i) => i.stage === "AFTER_LOGIN" || i.stage === "SANCTION_REJECTED")),
       tile("Value rejected", sum(items), "amount"),

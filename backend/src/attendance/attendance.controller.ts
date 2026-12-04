@@ -4,6 +4,7 @@ import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { AttendanceService } from "./attendance.service";
 import { LeaveService } from "./leave.service";
 import { PayrollService } from "./payroll.service";
+import { TimeCorrectionService } from "./time-correction.service";
 import {
   BulkMarkDto,
   BulkPresentDto,
@@ -14,6 +15,7 @@ import {
   PayrollStatusDto,
   SalaryDto,
   SavePayrollDto,
+  TimeCorrectionDto,
   TimesDto,
 } from "./dto/attendance.dto";
 
@@ -156,5 +158,48 @@ export class LeaveDecisionController {
   @Patch(":id")
   decide(@Param("id") id: string, @Body() dto: DecideLeaveDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.leave.decide(user, id, dto.decision, dto.note, ip);
+  }
+}
+
+/** Any signed-in staff member can ask for their clock times to be corrected and see their own requests. */
+@Controller("attendance/corrections")
+export class MyCorrectionController {
+  constructor(private corrections: TimeCorrectionService) {}
+
+  @Get("mine")
+  mine(@CurrentUser() user: AuthUser) {
+    return this.corrections.mine(user);
+  }
+
+  @Post()
+  request(@Body() dto: TimeCorrectionDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.corrections.request(user, dto, ip);
+  }
+
+  @Delete(":id")
+  cancel(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.corrections.cancel(user, id);
+  }
+}
+
+/** The Super Admin decides on the correction requests. */
+@Controller("attendance/correction-requests")
+@Roles(Role.ADMIN)
+export class CorrectionDecisionController {
+  constructor(private corrections: TimeCorrectionService) {}
+
+  @Get()
+  queue() {
+    return this.corrections.queue();
+  }
+
+  @Get("count")
+  async count() {
+    return { pending: await this.corrections.pendingCount() };
+  }
+
+  @Patch(":id")
+  decide(@Param("id") id: string, @Body() dto: DecideLeaveDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.corrections.decide(user, id, dto.decision, dto.note, ip);
   }
 }

@@ -31,7 +31,9 @@ export function AttendancePage() {
   // Admin and Manager see the grid; everyone can ask for leave; only the Super Admin sees payroll and decides on leave.
   const canGrid = user?.role === "ADMIN" || user?.role === "MANAGER";
   const activeTab = canGrid || tab === "leave" ? tab : "leave";
-  const pending = useQuery({ queryKey: ["leave-count"], queryFn: () => api<{ pending: number }>("/attendance/leave-requests/count"), enabled: isAdmin, refetchInterval: 60_000 });
+  const leavePending = useQuery({ queryKey: ["leave-count"], queryFn: () => api<{ pending: number }>("/attendance/leave-requests/count"), enabled: isAdmin, refetchInterval: 60_000 });
+  const correctionPending = useQuery({ queryKey: ["correction-count"], queryFn: () => api<{ pending: number }>("/attendance/correction-requests/count"), enabled: isAdmin, refetchInterval: 60_000 });
+  const pending = { data: { pending: (leavePending.data?.pending ?? 0) + (correctionPending.data?.pending ?? 0) } };
   const period = `month=${month}&year=${year}`;
 
   const attendance = useQuery({

@@ -39,7 +39,7 @@ export const BATCH_SIZE = 500;
 
 const TITLES: Record<RecordType, string> = {
   leads: "Leads Report",
-  applications: "Files Report",
+  applications: "Applications Report",
   sanctions: "Sanctions Report",
   disbursements: "Disbursals Report",
   commissions: "Commissions Report",

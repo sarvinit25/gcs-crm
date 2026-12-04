@@ -77,11 +77,11 @@ export const EXPORT_EXTRA: Record<string, Record<string, string>> = {
 export const REPORT_CARD_TEXT: Record<string, { title: string; blurb: string }> = {
   leads: { title: "Leads Report", blurb: "Lead pipeline and conversion analysis" },
   callbacks: { title: "Callbacks Report", blurb: "Callback status and follow-up tracking" },
-  files: { title: "Files Report", blurb: "Loan files and stage-wise analysis" },
-  "login-files": { title: "Login Files Report", blurb: "Files logged in with lenders" },
+  files: { title: "Applications Report", blurb: "Loan applications and stage-wise analysis" },
+  "login-files": { title: "Login Applications Report", blurb: "Applications logged in with lenders" },
   sanctions: { title: "Sanctions Report", blurb: "Approved sanctions and amounts" },
   disbursals: { title: "Disbursals Report", blurb: "Disbursement trends and amounts" },
-  rejects: { title: "Rejects Report", blurb: "Rejected files analysis" },
+  rejects: { title: "Rejects Report", blurb: "Rejected applications analysis" },
   commissions: { title: "Commissions Report", blurb: "Commission earnings and payouts" },
 };
 
