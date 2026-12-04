@@ -41,6 +41,33 @@ function Player({ id }: { id: string }) {
   );
 }
 
+/** Copies Plivo's direct link to the recording; if the browser will not copy, the link is shown to copy by hand. */
+function CopyLink({ id }: { id: string }) {
+  const [note, setNote] = useState("");
+  const [url, setUrl] = useState("");
+  const copy = async () => {
+    setNote("");
+    try {
+      const { url } = await api<{ url: string }>(`/telephony/recordings/${encodeURIComponent(id)}/link`);
+      try {
+        await navigator.clipboard.writeText(url);
+        setNote("Link copied");
+      } catch {
+        setUrl(url);
+      }
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button className="btn-ghost" onClick={() => void copy()}>Copy link</button>
+      {url && <a href={url} target="_blank" rel="noreferrer" className="text-[12px] text-navy underline">Open link</a>}
+      {note && <span className="text-[12px] text-muted">{note}</span>}
+    </span>
+  );
+}
+
 /** Plivo call recordings (last 7 days), playable in place and linked to the lead when the number matches one. */
 export function PlivoRecordings() {
   const q = useQuery({ queryKey: ["telephony-recordings"], queryFn: () => api<Resp>("/telephony/recordings?range=7d"), retry: false });
@@ -79,7 +106,9 @@ export function PlivoRecordings() {
                 </td>
                 <td className="px-4 py-2.5 capitalize">{r.direction ?? "—"}</td>
                 <td className="px-4 py-2.5 tabular-nums">{mmss(r.seconds)}</td>
-                <td className="px-4 py-2.5"><Player id={r.id} /></td>
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-2"><Player id={r.id} /><CopyLink id={r.id} /></span>
+                </td>
               </tr>
             ))}
           </tbody>

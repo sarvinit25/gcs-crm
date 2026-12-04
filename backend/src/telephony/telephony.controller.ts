@@ -95,6 +95,12 @@ export class TelephonyController {
     };
   }
 
+  /** Plivo's direct link to one recording, for staff to open or pass on. */
+  @Get("recordings/:id/link")
+  async link(@Param("id") id: string) {
+    return { url: (await this.plivo.recordingLink(id)).toString() };
+  }
+
   /** Streams one recording's audio from Plivo so it can be played in the CRM. */
   @Get("recordings/:id/audio")
   async audio(@Param("id") id: string, @Res() res: Response) {

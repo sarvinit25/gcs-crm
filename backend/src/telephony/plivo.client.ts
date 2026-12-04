@@ -237,8 +237,8 @@ export class PlivoClient {
     return { recordings: out, partial };
   }
 
-  /** The audio of one recording, fetched from Plivo for playing in the CRM. Not stored. */
-  async recordingAudio(recordingId: string): Promise<{ body: ReadableStream<Uint8Array>; type: string; length: string | null }> {
+  /** Plivo's own web address for one recording's file. It opens without a CRM sign-in. */
+  async recordingLink(recordingId: string): Promise<URL> {
     if (!this.configured) throw new ServiceUnavailableException("Plivo isn't connected yet.");
     if (!isPlivoId(recordingId)) throw new BadRequestException("That is not a recording id.");
     const { id, authorization } = this.authHeader();
@@ -251,6 +251,13 @@ export class PlivoClient {
       throw new NotFoundException("Plivo has no audio for this recording.");
     }
     if (file.protocol !== "https:") throw new NotFoundException("Plivo has no audio for this recording.");
+    return file;
+  }
+
+  /** The audio of one recording, fetched from Plivo for playing in the CRM. Not stored. */
+  async recordingAudio(recordingId: string): Promise<{ body: ReadableStream<Uint8Array>; type: string; length: string | null }> {
+    const file = await this.recordingLink(recordingId);
+    const { authorization } = this.authHeader();
     let res: Response;
     try {
       // The file link is Plivo's own, so the account login is only sent to Plivo's own address.
