@@ -46,6 +46,31 @@ function RecordingPlayer({ callId }: { callId: string }) {
   );
 }
 
+/** Makes a link to this recording that works without sign-in, and copies it. */
+function ShareLink({ callId }: { callId: string }) {
+  const [note, setNote] = useState("");
+  const [url, setUrl] = useState("");
+  const copy = async () => {
+    setNote("");
+    try {
+      const { path, days } = await api<{ path: string; days: number }>(`/voice-calls/${callId}/share-link`);
+      const link = `${window.location.origin}${path}`;
+      setUrl(link);
+      const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
+      setNote(`${copied ? "Link copied. " : ""}Anyone with it can listen for ${days} days.`);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  };
+  return (
+    <div className="mt-2 space-y-1">
+      <button className="btn-ghost" onClick={() => void copy()}>Copy link</button>
+      {note && <p className="text-[12px] text-muted">{note}</p>}
+      {url && <a href={url} target="_blank" rel="noreferrer" className="block text-[12px] break-all text-navy underline">{url}</a>}
+    </div>
+  );
+}
+
 const OUTCOME: Record<string, { label: string; tone: string }> = {
   LEAD_CREATED: { label: "New lead", tone: "bg-emerald-50 text-emerald-700" },
   LEAD_UPDATED: { label: "Added to a lead", tone: "bg-sky-50 text-sky-700" },
@@ -161,7 +186,10 @@ export function VoiceCallsPage() {
                       <a href={detail.data.recordingUrl} target="_blank" rel="noreferrer" className="text-[12px] text-navy underline">Open the recording</a>
                     </div>
                   ) : detail.data.recordingAvailable ? (
-                    <RecordingPlayer callId={detail.data.id} />
+                    <>
+                      <RecordingPlayer key={detail.data.id} callId={detail.data.id} />
+                      <ShareLink key={`share-${detail.data.id}`} callId={detail.data.id} />
+                    </>
                   ) : (
                     <p className="text-muted">Recordings are not connected yet. Once the Sarvam key is set on the server, calls can be played here.</p>
                   )}
