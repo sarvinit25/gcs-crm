@@ -245,7 +245,7 @@ export function DashboardAnalytics({ range, staff }: { range: string; staff: boo
   const [tab, setTab] = useState<TabId>("leads");
   const query = useQuery({
     queryKey: ["dashboard-analytics", range],
-    queryFn: () => api<Analytics>(`/dashboard/analytics?range=${range}`),
+    queryFn: () => api<Analytics>(`/dashboard/analytics?${range}`),
     placeholderData: (prev) => prev,
   });
 

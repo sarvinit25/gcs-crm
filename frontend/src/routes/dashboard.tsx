@@ -25,6 +25,7 @@ import { Link } from "@tanstack/react-router";
 import { DashboardSkeleton } from "../components/skeleton";
 import { PeriodSelect } from "../components/period-select";
 import { todayIST } from "../lib/date";
+import { DatePicker } from "../components/date-picker";
 
 type Summary = {
   range: string;
@@ -205,17 +206,22 @@ function Meter({ label, pct, hint }: { label: string; pct: number; hint?: string
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const [range, setRange] = useState("all");
+  const [period, setPeriod] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  // Either a named period, or the From and To days typed in (the period then reads "Custom range").
+  const custom = period === "custom";
+  const range = custom ? `range=custom${from ? `&from=${from}` : ""}${to ? `&to=${to}` : ""}` : `range=${period}`;
   const query = useQuery({
     queryKey: ["dashboard", range],
-    queryFn: () => api<Summary>(`/dashboard/summary?range=${range}`),
+    queryFn: () => api<Summary>(`/dashboard/summary?${range}`),
     placeholderData: (prev) => prev,
   });
 
   // The same charts as the Reports page, for the period chosen above.
   const overview = useQuery({
     queryKey: ["dashboard-overview", range],
-    queryFn: () => api<Hub>(`/reports/hub?range=${range}`),
+    queryFn: () => api<Hub>(`/reports/hub?${range}`),
     placeholderData: (prev) => prev,
   });
 
@@ -228,7 +234,9 @@ export function DashboardPage() {
         }
         actions={
           <div className="flex items-center gap-2">
-            <PeriodSelect value={range} onChange={setRange} className="field h-9 w-56" />
+            <PeriodSelect value={period} onChange={(v) => { setPeriod(v); if (v !== "custom") { setFrom(""); setTo(""); } }} allowCustom className="field h-9 w-56" />
+            <DatePicker value={from} onChange={(v) => { setFrom(v); setPeriod("custom"); if (to && v > to) setTo(v); }} max={to || todayIST()} placeholder="From" className="h-9 w-36" />
+            <DatePicker value={to} onChange={(v) => { setTo(v); setPeriod("custom"); }} min={from || undefined} max={todayIST()} placeholder="To" className="h-9 w-36" />
             <button
               onClick={() => query.data && exportSummary(query.data)}
               disabled={!query.data}
