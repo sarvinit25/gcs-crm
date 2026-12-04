@@ -22,7 +22,7 @@ export const APPLICANT_TYPES = ["Salaried", "SEP", "SENP", "Self-employed"] as c
 export type ApplicantType = (typeof APPLICANT_TYPES)[number];
 export type ApplicantTerm = { applicantType: ApplicantType; foirPct: number | null; minRate: number | null; maxRate: number | null };
 
-const MAX_VALUE = 300;
+const MAX_VALUE = 700;
 const clean = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v).replace(/\s+/g, " ").trim().slice(0, MAX_VALUE) : "");
 
 export function cleanKeyFields(raw: unknown): KeyValues {

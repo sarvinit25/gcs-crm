@@ -60,6 +60,17 @@ export function evidenceSupports(kind: Kind, value: number, quote: string): bool
 
 const nameOf = (o: OfferTerms) => o.scheme ?? o.productSlug ?? "Scheme";
 
+const percents = (s: unknown) => [...String(s ?? "").matchAll(/(\d+(?:\.\d+)?)\s?%/g)].map((m) => Number(m[1]));
+const tableText = (o: OfferTerms) => (o.tables ?? []).flatMap((x) => x.rows.map((r) => r.join(" "))).join(" ");
+
+/** One reading wrote the whole LTV table out and the other summed it up: the fuller one stands when both readings' tables hold its figures. */
+function fullerLtv(a: OfferTerms, b: OfferTerms): string | null {
+  if (!a.ltv || !b.ltv) return null;
+  const [long, short] = percents(a.ltv).length >= percents(b.ltv).length ? [a.ltv, b.ltv] : [b.ltv, a.ltv];
+  const proven = [a, b].every((o) => { const t = percents(tableText(o)); return percents(long).every((n) => t.includes(n)); });
+  return proven && percents(short).every((n) => percents(long).includes(n)) ? long : null;
+}
+
 /** Compares two readings of the same flyer. Returns the reading to keep (disagreeing figures blanked) and what to check. */
 export function verifyReadings(a: Extraction, b: Extraction | null, input: Checks["input"]): Extraction {
   const flags: Flag[] = [];
@@ -77,6 +88,8 @@ export function verifyReadings(a: Extraction, b: Extraction | null, input: Check
     if (other) {
       const rb = other as unknown as Record<string, unknown>;
       for (const f of Object.keys(NUMERIC)) if (!same(rec[f] ?? null, rb[f] ?? null)) blank(f, NUMERIC[f]!.label, "readings-differ", { readingA: shown(rec[f]), readingB: shown(rb[f]) });
+      const ltv = fullerLtv(o0, other);
+      if (ltv) { o.ltv = ltv; rb.ltv = ltv; rec.ltv = ltv; }
       for (const f of Object.keys(TEXTS)) if (!same(rec[f] ?? null, rb[f] ?? null)) blank(f, TEXTS[f]!, "readings-differ", { readingA: shown(rec[f]), readingB: shown(rb[f]) });
       for (const k of new Set([...Object.keys(o.conditions), ...Object.keys(other.conditions)])) {
         if (!same(o.conditions[k] ?? null, other.conditions[k] ?? null)) {
@@ -97,6 +110,8 @@ export function verifyReadings(a: Extraction, b: Extraction | null, input: Check
       const quote = o.evidence?.[f];
       if (quote && !evidenceSupports(spec.kind, v, quote)) blank(f, spec.label, "proof-mismatch", { readingA: String(v), evidence: quote });
     }
+    // The checked LTV is the policy sheet's "Indicative LTV".
+    if (o.ltv && !o.keyFields?.ltvRule) o.keyFields = { ...o.keyFields, ltvRule: o.ltv };
     return o;
   });
   // schemes only the second reading found are not added, only pointed out

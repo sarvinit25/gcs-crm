@@ -64,7 +64,7 @@ export function KeyFieldsEditor({ value, priority, onChange, className }: { valu
           <span className="text-[13px] font-semibold text-navy">{k.label}</span>
           <input
             className={clsx(BOX, priority && "border-amber-300 bg-amber-50")}
-            maxLength={300}
+            maxLength={700}
             value={value[k.key] ?? ""}
             onChange={(e) => {
               const next = { ...value, [k.key]: e.target.value };

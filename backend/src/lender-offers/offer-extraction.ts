@@ -212,7 +212,7 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
     applicantTerms: cleanApplicantTerms(raw.applicantTerms),
     keyFields: cleanKeyFields(raw.keyFields),
     // LTV is a percentage; a property type or document list put here by mistake is dropped.
-    ltv: ((t) => (t && /\d\s*%/.test(t) ? t : null))(text(raw.ltv, 120)),
+    ltv: ((t) => (t && /\d\s*%/.test(t) ? t : null))(text(raw.ltv, 700)),
     documents: list(raw.documents, 20, 120),
     charges: text(raw.charges, 300),
     turnaround: text(raw.turnaround, 120),

@@ -151,7 +151,7 @@ export function cleanProgram(raw: unknown): Program | null {
   const [minRate, maxRate] = ordered(num(r.minRate, 0, 100), num(r.maxRate, 0, 100));
   const [minTenureMonths, maxTenureMonths] = ordered(whole(r.minTenureMonths, 1, 600), whole(r.maxTenureMonths, 1, 600));
   const [minAge, maxAge] = ordered(whole(r.minAge, 18, 100), whole(r.maxAge, 18, 100));
-  const ltv = text(r.ltv, 120);
+  const ltv = text(r.ltv, 700);
   const status: Partial<Record<CoreRule, RuleStatus>> = {};
   const rawStatus = (r.status && typeof r.status === "object" && !Array.isArray(r.status) ? r.status : {}) as Record<string, unknown>;
   for (const k of CORE_RULES) if (RULE_STATUSES.includes(rawStatus[k] as RuleStatus)) status[k] = rawStatus[k] as RuleStatus;
