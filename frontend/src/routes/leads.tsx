@@ -734,8 +734,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
 /** The small arrow beside a column heading: sorts the whole list one way, the other way, then back to the usual order. */
 function SortArrow({ label, column, sort, onSort }: { label: string; column: string; sort: LeadSortValue; onSort: (v: LeadSortValue) => void }) {
   const dir = columnDirection(column, sort);
-  // The usual list order is by priority, so that heading is not shown as picked until the other way is chosen.
-  const active = dir !== null && !(column === "priority" && sort === DEFAULT_LEAD_SORT);
+  const active = dir !== null;
   return (
     <button
       type="button"

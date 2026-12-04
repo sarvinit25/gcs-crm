@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { COLUMN_SORTS, DEFAULT_LEAD_SORT, LEAD_SORTS, columnDirection, nextColumnSort, sortParam } from "./lead-sort";
 
 describe("lead list order choices", () => {
-  it("starts on priority, which is what the list always did", () => {
-    expect(DEFAULT_LEAD_SORT).toBe("priority");
-    expect(LEAD_SORTS[0].value).toBe("priority");
+  it("starts on the newest lead first", () => {
+    expect(DEFAULT_LEAD_SORT).toBe("number_new");
+    expect(LEAD_SORTS[0].value).toBe("number_new");
   });
 
   it("sends nothing for the default and the choice for anything else", () => {
-    expect(sortParam("priority")).toBeUndefined();
+    expect(sortParam("number_new")).toBeUndefined();
+    expect(sortParam("priority")).toBe("priority");
     expect(sortParam("number_old")).toBe("number_old");
   });
 
@@ -26,7 +27,7 @@ describe("lead list order choices", () => {
   });
 
   it("goes one way, the other way, then back to the usual order on repeated clicks", () => {
-    expect(nextColumnSort("owner", "priority")).toBe("owner_az");
+    expect(nextColumnSort("owner", "number_new")).toBe("owner_az");
     expect(nextColumnSort("owner", "owner_az")).toBe("owner_za");
     expect(nextColumnSort("owner", "owner_za")).toBe(DEFAULT_LEAD_SORT);
     expect(columnDirection("owner", "owner_za")).toBe("second");
