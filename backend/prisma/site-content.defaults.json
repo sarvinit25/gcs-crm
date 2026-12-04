@@ -482,7 +482,7 @@
         },
         {
           "label": "Share of property value",
-          "value": "Up to 55% for a self-occupied home and 50% for other property, with insurance"
+          "value": "Up to 70% for a self-occupied home and 50% for other property, with insurance"
         },
         {
           "label": "Property location",
@@ -802,6 +802,79 @@
         }
       ],
       "glanceNote": ""
+    },
+    "loan-consolidation": {
+      "title": "Loan Consolidation",
+      "tagline": "Many EMIs, one repayment: only if it truly suits you.",
+      "about": "Loan consolidation means taking one new loan and using it to repay several existing personal loans and credit-card dues, so you make a single monthly payment instead of many. For some people this makes repayment simpler to manage. It does not automatically cost less: a lower monthly EMI is often the result of a longer repayment period, which can mean more interest in total. So before we suggest anything, we add up what you owe today, compare it with the options and show you the whole cost, not just the monthly figure.",
+      "features": [
+        "We list every loan and card with you: the lender, what is outstanding, the EMI, the rate and the time left",
+        "Your repayment capacity is checked first: income, total EMIs, repayment record and credit score",
+        "We check which Banks and NBFCs may take your case, under their own policies",
+        "We compare your current payments with each option: EMI, interest, fees, early-closure charges and total repayment",
+        "We tell you plainly when consolidation will not help, and what else may suit you, such as a balance transfer or a top-up",
+        "Help with documents, the application, closing the old loans and the final payment to each lender"
+      ],
+      "eligibility": [
+        "Between roughly 21 and 60 years of age, subject to the lender",
+        "A steady income: salaried, or self-employed with income shown in your returns and bank statements",
+        "Existing EMIs that leave room to repay the new loan; lenders look at this as a share of your income",
+        "A clean recent repayment record: overdue EMIs, recent settlements or restructuring can limit the options or need a different approach",
+        "A CIBIL score around 700 or above may help; lower scores are reviewed case by case",
+        "Resident Indian"
+      ],
+      "documents": [
+        "KYC (PAN, Aadhaar, address proof)",
+        "Salary slips and bank statements, or ITR and business bank statements if self-employed",
+        "Sanction letter and statement of account for each loan you want to repay",
+        "Foreclosure letter for each loan, showing what it costs to close today",
+        "Credit-card statements for any card you want to clear"
+      ],
+      "facts": [
+        {
+          "label": "What it is",
+          "value": "One new loan that repays several old dues"
+        },
+        {
+          "label": "Security",
+          "value": "Usually none, subject to lender policy"
+        },
+        {
+          "label": "Can include",
+          "value": "Personal loans and credit-card dues"
+        },
+        {
+          "label": "Extra funds",
+          "value": "A top-up may be possible"
+        }
+      ],
+      "glance": [
+        {
+          "label": "Purpose",
+          "value": "Combining several personal loans and credit-card dues into one repayment"
+        },
+        {
+          "label": "What we compare",
+          "value": "EMI, interest, tenure, fees, early-closure charges and total repayment"
+        },
+        {
+          "label": "Loan amount",
+          "value": "Decided by the lender, from your income, existing EMIs and credit record"
+        },
+        {
+          "label": "Interest rate and tenure",
+          "value": "Set by each Bank or NBFC for your profile"
+        },
+        {
+          "label": "Security",
+          "value": "Usually none for unsecured consolidation; a secured option may be possible"
+        },
+        {
+          "label": "Who can apply",
+          "value": "Salaried and self-employed people, within lender age and income limits"
+        }
+      ],
+      "glanceNote": "All facilities are subject to the lender's eligibility, credit assessment and approval. Amount, rate and tenure are not fixed by us."
     },
     "business-loan": {
       "title": "Business Loan",
@@ -1125,7 +1198,7 @@
         },
         {
           "label": "Interest rate",
-          "value": "From 11.50%* p.a."
+          "value": "From 9%* p.a."
         },
         {
           "label": "Tenure",
@@ -1482,7 +1555,7 @@
         },
         {
           "label": "Interest rate",
-          "value": "From 13.50%* p.a. on the drawn balance"
+          "value": "From 17.50%* p.a. on the drawn balance"
         }
       ],
       "glance": [
@@ -2013,7 +2086,7 @@
         },
         {
           "label": "Interest rate",
-          "value": "From 10.99%* p.a."
+          "value": "From 13.50%* p.a."
         },
         {
           "label": "Tenure",
@@ -2139,25 +2212,25 @@
       "slug": "home-loan-non-conventional-income",
       "group": "Home & Property",
       "category": "Home Loan · Non-Conventional Income",
-      "headline": "₹40 lakhs sanctioned — no salary slip, no problem",
+      "headline": "₹40 lakhs sanctioned in Thane — no salary slip, no problem",
       "amountLabel": "₹40 Lakhs",
       "productSlug": "home-loan",
       "productLabel": "Home Loan",
-      "clientProfile": "A self-employed architect running an established design practice in Thane, with strong monthly billings but no salary slip and income that varies year to year.",
+      "clientProfile": "A self-employed architect running an established design practice in Ghodbunder Road, Thane West, with strong monthly billings but no salary slip and income that varies year to year.",
       "challenge": "Two banks rejected the application at the initial screening stage, citing \"income not verifiable\" — a common outcome for self-employed applicants whose income doesn't fit a standard salaried-income template.",
       "structuring": "GCS reviewed 18 months of banking activity and client-billing records alongside the applicant's ITRs, and matched the profile with a lender whose underwriting norms specifically accommodate self-employed and professional income assessed on banking turnover rather than salary slips.",
-      "outcome": "₹40 lakh home loan sanctioned by the matched lender, against the client's target property in Thane.",
+      "outcome": "₹40 lakh home loan sanctioned by the matched lender, against the client's target flat in Thane West, near Hiranandani Estate.",
       "visible": true
     },
     {
       "slug": "lap-balance-transfer-business-expansion",
       "group": "Home & Property",
       "category": "Loan Against Property · Balance Transfer + Top-Up",
-      "headline": "₹2.6 crore unlocked — one property, a lower rate, fresh capital to expand",
+      "headline": "₹2.6 crore unlocked in Mumbai — one property, a lower rate, fresh capital to expand",
       "amountLabel": "₹2.6 Crore",
       "productSlug": "loan-against-property",
       "productLabel": "Loan Against Property",
-      "clientProfile": "A growing trading business owner in Mumbai carrying an existing Loan Against Property from another lender at a rate that had crept up over three years, wanting extra funds to expand inventory.",
+      "clientProfile": "A growing trading business owner based in Andheri East, Mumbai, carrying an existing Loan Against Property from another lender at a rate that had crept up over three years, wanting extra funds to expand inventory.",
       "challenge": "The client's existing lender had no incentive to reduce the rate on a running facility, and a fresh application elsewhere would have meant re-starting the entire property and income verification process from scratch.",
       "structuring": "GCS reviewed the existing loan's outstanding principal, tenure and current rate, and identified a lender offering a materially better rate for a balance transfer plus an additional top-up sized to the client's business requirement — combining both into a single new facility.",
       "outcome": "₹2.6 crore facility approved (existing ₹1.8 crore transferred + ₹80 lakh fresh top-up), with a lower monthly EMI than the client's original loan despite the additional funds.",
@@ -2167,11 +2240,11 @@
       "slug": "home-loan-review-savings",
       "group": "Home & Property",
       "category": "Home Loan Balance Transfer · Existing Customer Loan Review",
-      "headline": "₹4,200 shaved off every EMI — one question nobody had asked in 5 years",
+      "headline": "₹4,200 shaved off every EMI in Hiranandani Powai — one question nobody had asked in 5 years",
       "amountLabel": "₹4,200/mo saved",
       "productSlug": "balance-transfer",
       "productLabel": "Balance Transfer",
-      "clientProfile": "A salaried couple in Mumbai, five years into a home loan taken with their salary-account bank at the time, who had never checked whether a better rate was available elsewhere.",
+      "clientProfile": "A salaried couple living in Hiranandani Gardens, Powai, Mumbai, five years into a home loan taken with their salary-account bank at the time, who had never checked whether a better rate was available elsewhere.",
       "challenge": "The couple weren't aware their current rate had fallen behind what new-to-bank customers were being offered elsewhere for a similar profile — a common blind spot, since most borrowers only revisit a home loan when something goes wrong.",
       "structuring": "GCS ran a loan review — outstanding principal, remaining tenure, current rate and applicable transfer costs — and compared this against balance-transfer offers from lenders in its network for the client's current profile.",
       "outcome": "Loan transferred to a new lender at a lower rate, reducing the monthly EMI by roughly ₹4,200 for the remaining tenure, with no change to the loan amount or the property.",
@@ -2181,11 +2254,11 @@
       "slug": "cgtmse-collateral-free-msme",
       "group": "Business & Cash Flow",
       "category": "CGTMSE Funding · Collateral-Free Business Loan",
-      "headline": "₹62 lakh funded — zero collateral, one government guarantee",
+      "headline": "₹62 lakh funded in Navi Mumbai — zero collateral, one government guarantee",
       "amountLabel": "₹62 Lakh",
       "productSlug": "cgtmse",
       "productLabel": "CGTMSE Funding",
-      "clientProfile": "A growing manufacturing unit in Navi Mumbai, two years into operations, with consistent GST filings and healthy banking turnover, but no owned commercial or residential property to offer as collateral.",
+      "clientProfile": "A growing manufacturing unit in Turbhe MIDC, Navi Mumbai, two years into operations, with consistent GST filings and healthy banking turnover, but no owned commercial or residential property to offer as collateral.",
       "challenge": "Most business-loan lenders wanted collateral given the business's short operating history, effectively ruling out standard secured business loan routes for the funding the business needed.",
       "structuring": "GCS structured the application under the CGTMSE (Credit Guarantee Fund Trust for Micro and Small Enterprises) route, where a government-backed guarantee substitutes for physical collateral, and matched the client with a lender empanelled for CGTMSE-backed lending.",
       "outcome": "₹62 lakh collateral-free business loan sanctioned under the CGTMSE scheme.",
@@ -2195,11 +2268,11 @@
       "slug": "business-loan-banking-strength",
       "group": "Business & Cash Flow",
       "category": "Business Loan · Banking-Strength Underwriting",
-      "headline": "₹55 lakh sanctioned — on banking strength, not the ITR",
+      "headline": "₹55 lakh sanctioned in Mumbai — on banking strength, not the ITR",
       "amountLabel": "₹55 Lakh",
       "productSlug": "business-loan",
       "productLabel": "Business Loan",
-      "clientProfile": "An established trading firm in Mumbai, three years in business, with strong monthly banking credits but an ITR that understated real turnover — common for cash-heavy trading businesses.",
+      "clientProfile": "An established trading firm in Masjid Bunder, South Mumbai, three years in business, with strong monthly banking credits but an ITR that understated real turnover — common for cash-heavy trading businesses.",
       "challenge": "Standard business-loan underwriting leans heavily on ITR-declared income, and an ITR-only assessment would have supported a much smaller loan than the business could actually service.",
       "structuring": "GCS built the case around 12 months of banking turnover and GST filings rather than ITR alone, and matched the profile with a lender whose credit policy weighs banking strength for trading businesses.",
       "outcome": "₹55 lakh unsecured business loan sanctioned — nearly double what an ITR-only assessment would have supported.",
@@ -2209,11 +2282,11 @@
       "slug": "working-capital-seasonal-bridge",
       "group": "Business & Cash Flow",
       "category": "Working Capital · Seasonal Cash-Flow Bridge",
-      "headline": "₹68 lakh working capital — released before the order was lost",
+      "headline": "₹68 lakh working capital in Navi Mumbai — released before the order was lost",
       "amountLabel": "₹68 Lakh",
       "productSlug": "working-capital-term-loan",
       "productLabel": "Working Capital Term Loan",
-      "clientProfile": "A garment exporter in Navi Mumbai with a strong seasonal order book, but cash tied up in receivables right when a large new order needed raw-material payment upfront.",
+      "clientProfile": "A garment exporter in Vashi, Navi Mumbai, with a strong seasonal order book, but cash tied up in receivables right when a large new order needed raw-material payment upfront.",
       "challenge": "The business's own cash was locked in 60-90 day receivables, and the new order's supplier wanted advance payment — a timing mismatch that had nothing to do with the business's underlying health.",
       "structuring": "GCS structured a cash credit facility sized to the business's stock and receivables cycle, rather than a fixed-term loan that wouldn't flex with the seasonal pattern.",
       "outcome": "₹68 lakh working capital limit sanctioned, drawn against as needed rather than disbursed as a lump sum.",
@@ -2223,11 +2296,11 @@
       "slug": "personal-loan-fast-turnaround",
       "group": "Personal Goals",
       "category": "Personal Loan · Fast Turnaround",
-      "headline": "₹24 lakh, disbursed in days — when a medical bill couldn't wait",
+      "headline": "₹24 lakh, disbursed in days in Pune — when a medical bill couldn't wait",
       "amountLabel": "₹24 Lakh",
       "productSlug": "personal-loan",
       "productLabel": "Personal Loan",
-      "clientProfile": "A senior salaried IT professional in Pune with a clean credit history, strong take-home pay and stable employment, needing funds quickly for a major family medical emergency.",
+      "clientProfile": "A senior salaried IT professional working in Hinjewadi, Pune, with a clean credit history, strong take-home pay and stable employment, needing funds quickly for a major family medical emergency.",
       "challenge": "Time was the constraint, not eligibility — the client needed funds within days, and going lender-by-lender to compare processing timelines would have cost valuable time.",
       "structuring": "Given the client's clean profile, GCS routed the application directly to a lender known for minimal documentation and fast turnaround for salaried applicants with strong credit scores.",
       "outcome": "₹24 lakh personal loan sanctioned and disbursed within a few working days of application.",
@@ -2237,11 +2310,11 @@
       "slug": "education-loan-co-applicant",
       "group": "Personal Goals",
       "category": "Education Loan · Co-Applicant Structuring",
-      "headline": "₹22 lakh for a degree abroad — one lender said no, structuring said yes",
+      "headline": "₹22 lakh for a degree abroad, from Pune — one lender said no, structuring said yes",
       "amountLabel": "₹22 Lakh",
       "productSlug": "education-loan",
       "productLabel": "Education Loan",
-      "clientProfile": "A student from Pune admitted to a postgraduate professional course abroad, whose parents' individual income wasn't, on its own, sufficient to meet a single lender's income criteria for the full loan amount.",
+      "clientProfile": "A student from Kothrud, Pune, admitted to a postgraduate professional course abroad, whose parents' individual income wasn't, on its own, sufficient to meet a single lender's income criteria for the full loan amount.",
       "challenge": "The family's instinct was to apply with just one parent as co-applicant against their salary alone, which fell short of what most lenders wanted to see for a loan of this size.",
       "structuring": "GCS reviewed the combined household income and identified a lender willing to consider both parents as joint co-applicants, alongside the standard admission and cost documentation for the course.",
       "outcome": "₹22 lakh education loan sanctioned, covering tuition and living costs for the course.",
@@ -2251,11 +2324,11 @@
       "slug": "new-car-loan-zero-down",
       "group": "Personal Goals",
       "category": "New Car Loan · 100% On-Road Funding",
-      "headline": "100% on-road funding — a first car, zero down payment",
+      "headline": "100% on-road funding in Pune — a first car, zero down payment",
       "amountLabel": "100% On-Road",
       "productSlug": "new-car-loan",
       "productLabel": "New Car Loan",
-      "clientProfile": "A first-time car buyer in Pune, two years into a salaried role, wanting to avoid a large down payment on a new hatchback.",
+      "clientProfile": "A first-time car buyer in Baner, Pune, two years into a salaried role, wanting to avoid a large down payment on a new hatchback.",
       "challenge": "Most lenders cap funding at 85-90% of the on-road price for a first-time borrower with limited credit history, leaving a down payment gap the client hadn't budgeted for.",
       "structuring": "GCS matched the client with a lender offering on-road funding — covering registration and insurance, not just the ex-showroom price — for well-qualified salaried applicants.",
       "outcome": "100% on-road funding approved, with no down payment required at delivery.",
@@ -2791,12 +2864,12 @@
       {
         "product": "Working Capital Term Loan",
         "bank": "Our network of banks & NBFCs",
-        "rateFrom": "11.50%"
+        "rateFrom": "9%"
       },
       {
         "product": "Unsecured DOD",
         "bank": "Our network of banks & NBFCs",
-        "rateFrom": "13.50%"
+        "rateFrom": "17.50%"
       },
       {
         "product": "Education Loan",
@@ -2821,7 +2894,7 @@
       {
         "product": "Professional Loan",
         "bank": "Our network of banks & NBFCs",
-        "rateFrom": "10.99%"
+        "rateFrom": "13.50%"
       },
       {
         "product": "Private Funding",
@@ -3008,6 +3081,12 @@
     {
       "path": "/services/personal-loan",
       "label": "Loan: Personal Loan",
+      "title": "",
+      "description": ""
+    },
+    {
+      "path": "/services/loan-consolidation",
+      "label": "Loan: Loan Consolidation",
       "title": "",
       "description": ""
     },
@@ -3295,55 +3374,55 @@
     },
     {
       "path": "/case-studies/home-loan-non-conventional-income",
-      "label": "Case study: ₹40 lakhs sanctioned — no salary slip, no problem",
+      "label": "Case study: ₹40 lakhs sanctioned in Thane — no salary slip, no problem",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/lap-balance-transfer-business-expansion",
-      "label": "Case study: ₹2.6 crore unlocked — one property, a lower rate, fresh capital to expand",
+      "label": "Case study: ₹2.6 crore unlocked in Mumbai — one property, a lower rate, fresh capital to expand",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/home-loan-review-savings",
-      "label": "Case study: ₹4,200 shaved off every EMI — one question nobody had asked in 5 years",
+      "label": "Case study: ₹4,200 shaved off every EMI in Hiranandani Powai — one question nobody had asked in 5 years",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/cgtmse-collateral-free-msme",
-      "label": "Case study: ₹62 lakh funded — zero collateral, one government guarantee",
+      "label": "Case study: ₹62 lakh funded in Navi Mumbai — zero collateral, one government guarantee",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/business-loan-banking-strength",
-      "label": "Case study: ₹55 lakh sanctioned — on banking strength, not the ITR",
+      "label": "Case study: ₹55 lakh sanctioned in Mumbai — on banking strength, not the ITR",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/working-capital-seasonal-bridge",
-      "label": "Case study: ₹68 lakh working capital — released before the order was lost",
+      "label": "Case study: ₹68 lakh working capital in Navi Mumbai — released before the order was lost",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/personal-loan-fast-turnaround",
-      "label": "Case study: ₹24 lakh, disbursed in days — when a medical bill couldn't wait",
+      "label": "Case study: ₹24 lakh, disbursed in days in Pune — when a medical bill couldn't wait",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/education-loan-co-applicant",
-      "label": "Case study: ₹22 lakh for a degree abroad — one lender said no, structuring said yes",
+      "label": "Case study: ₹22 lakh for a degree abroad, from Pune — one lender said no, structuring said yes",
       "title": "",
       "description": ""
     },
     {
       "path": "/case-studies/new-car-loan-zero-down",
-      "label": "Case study: 100% on-road funding — a first car, zero down payment",
+      "label": "Case study: 100% on-road funding in Pune — a first car, zero down payment",
       "title": "",
       "description": ""
     }
@@ -3422,7 +3501,7 @@
       "published": false,
       "showInFooter": true,
       "summary": "How Growth Capital Services collects, uses and protects your personal information.",
-      "body": "## Who we are\n\nGrowth Capital Services (\"we\", \"us\") is a loan advisory and facilitation firm. This policy explains what personal information we collect through this website, why, and the choices you have.\n\n## What we collect\n\n- Details you give us in forms: name, mobile number, email, city, the loan you need and the amount.\n- Details you share while we work on your enquiry, such as income, employment and property information, and identity and address documents.\n- Basic technical data when you visit: pages viewed, device and browser type, and the page you came from, collected through cookies and analytics tools.\n\n## How we use it\n\n- To contact you about your enquiry and assess which lenders may suit your profile.\n- To prepare and submit your loan application to banks and NBFCs you ask us to approach.\n- To send you updates about your file, and, where you agree, information about our services.\n- To keep our records, meet legal obligations and improve this website.\n\n## Who we share it with\n\nWe share your details with the banks, NBFCs and service providers (for example valuers, legal and technical agencies, and credit bureaus) needed to process your request, and only for that purpose. We do not sell your personal information.\n\n## WhatsApp and phone messages\n\nIf you message us on WhatsApp, or ask us to contact you there, we receive your WhatsApp number, name and the messages and files you send. We use them only to reply, to work on your enquiry and application, and to send you updates about your file. WhatsApp is operated by Meta, which processes messages under its own privacy policy. You can stop receiving messages at any time by replying STOP or telling us you no longer wish to be contacted.\n\n## Credit reports\n\nIf you ask us to fetch a credit report, we do so only with your consent and use it only to advise you on your request.\n\n## How long we keep it\n\nWe keep your information for as long as needed to serve you and to meet legal and record-keeping requirements, and then delete or anonymise it.\n\n## Security\n\nWe use reasonable technical and organisational safeguards to protect your information. No system is completely secure, so please share sensitive documents only through the channels we give you.\n\n## Your choices\n\nYou may ask to see, correct or delete the personal information we hold about you, or withdraw your consent to marketing, by contacting us below. To have your data deleted, email us from the address you used with us, or message us on WhatsApp, and we will delete it within a reasonable time unless the law requires us to keep it.\n\n## Cookies\n\nWe use cookies and similar tools to make the site work and to understand how it is used. You can control cookies in your browser settings.\n\n## Contact\n\nAvadhoot Chhaya CHS Ltd., 3rd Floor, R. B. Kadam Marg, Bhatwadi, Near Jagruti Nagar Metro Station, Ghatkopar West, Mumbai 400084. Email: connect.gcs@growthcapitalservices.in. Phone: +91 88280 01700."
+      "body": "## Who we are\n\nGrowth Capital Services (\"we\", \"us\") is a loan advisory and facilitation firm. This policy explains what personal information we collect through this website, why, and the choices you have.\n\n## What we collect\n\n- Details you give us in forms: name, mobile number, email, city, the loan you need and the amount.\n- Details you share while we work on your enquiry, such as income, employment and property information, and identity and address documents.\n- Basic technical data when you visit: pages viewed, device and browser type, and the page you came from, collected through cookies and analytics tools.\n\n## How we use it\n\n- To contact you about your enquiry and assess which lenders may suit your profile.\n- To prepare and submit your loan application to banks and NBFCs you ask us to approach.\n- To send you updates about your file, and, where you agree, information about our services.\n- To keep our records, meet legal obligations and improve this website.\n\n## Who we share it with\n\nWe share your details with the banks, NBFCs and service providers (for example valuers, legal and technical agencies, and credit bureaus) needed to process your request, and only for that purpose. We do not sell your personal information.\n\n## WhatsApp and phone messages\n\nIf you message us on WhatsApp, or ask us to contact you there, we receive your WhatsApp number, name and the messages and files you send. We use them only to reply, to work on your enquiry and application, and to send you updates about your file. WhatsApp is operated by Meta, which processes messages under its own privacy policy. You can stop receiving messages at any time by replying STOP or telling us you no longer wish to be contacted.\n\n## Credit reports\n\nIf you ask us to fetch a credit report, we do so only with your consent and use it only to advise you on your request.\n\n## How long we keep it\n\nWe keep your information for as long as needed to serve you and to meet legal and record-keeping requirements, and then delete or anonymise it.\n\n## Security\n\nWe use reasonable technical and organisational safeguards to protect your information. No system is completely secure, so please share sensitive documents only through the channels we give you.\n\n## Your choices\n\nYou may ask to see, correct or delete the personal information we hold about you, or withdraw your consent to marketing, by contacting us below. To have your data deleted, email us from the address you used with us, or message us on WhatsApp, and we will delete it within a reasonable time unless the law requires us to keep it.\n\n## Credit information and your consent\n\nWith your consent we obtain your credit information from credit information companies, verify your PAN, and share your details with the banks, NBFCs and lenders you choose to explore, who may also fetch KYC details from approved agencies and validate your bank account. We use your details only for assessing your loan options and contacting you about them. Our consent wording is set out in full in our Terms & Conditions. You can withdraw your consent, or ask us to delete your data, at any time by writing to the email address under Contact below. A lender that already holds your application will keep what it needs to under its own policy and the law.\n\n## Cookies\n\nWe use cookies and similar tools to make the site work and to understand how it is used. You can control cookies in your browser settings.\n\n## Contact\n\nAvadhoot Chhaya CHS Ltd., 3rd Floor, R. B. Kadam Marg, Bhatwadi, Near Jagruti Nagar Metro Station, Ghatkopar West, Mumbai 400084. Email: connect.gcs@growthcapitalservices.in. Phone: +91 88280 01700."
     },
     {
       "slug": "terms-and-conditions",
@@ -3431,7 +3510,7 @@
       "published": false,
       "showInFooter": true,
       "summary": "The terms for using the Growth Capital Services website and our advisory services.",
-      "body": "## About these terms\n\nBy using this website or contacting Growth Capital Services you agree to these terms. If you do not agree, please do not use the site.\n\n## What we do\n\nWe are a loan advisory and facilitation firm. We help you compare options across banks and NBFCs and support you through documentation and processing. We are not a bank or lender, and we do not sanction or disburse loans ourselves.\n\n## No guarantee of approval\n\nWhether a loan is approved, and its amount, rate and terms, is decided by the lender alone. Information on this site, including interest rates, calculators and eligibility tools, is indicative and is not an offer or commitment.\n\n## Our fees\n\nWe do not charge customers an advisory fee for arranging most loans. For some facilities, such as cash-flow and trade facilities and the two micro loans, we charge a service fee, which is shown on that loan's page. We always tell you any fee in writing before you proceed. Lenders may charge their own processing and other fees, which will be stated in their sanction documents.\n\n## Your responsibilities\n\n- Give us accurate and complete information and documents.\n- Tell us promptly if anything changes.\n- Do not misuse the site or attempt to disrupt it.\n\n## Third-party content and links\n\nLinks to other websites are for convenience. We are not responsible for their content or practices.\n\n## Limitation of liability\n\nTo the extent permitted by law, we are not liable for any indirect or consequential loss arising from use of this site or from a lender's decision.\n\n## Changes\n\nWe may update these terms from time to time. The version on this page applies from the date it is published.\n\n## Governing law\n\nThese terms are governed by the laws of India, and the courts at Mumbai have jurisdiction.\n\n## Contact\n\nAvadhoot Chhaya CHS Ltd., 3rd Floor, R. B. Kadam Marg, Bhatwadi, Near Jagruti Nagar Metro Station, Ghatkopar West, Mumbai 400084. Email: connect.gcs@growthcapitalservices.in. Phone: +91 88280 01700."
+      "body": "## About these terms\n\nBy using this website or contacting Growth Capital Services you agree to these terms. If you do not agree, please do not use the site.\n\n## What we do\n\nWe are a loan advisory and facilitation firm. We help you compare options across banks and NBFCs and support you through documentation and processing. We are not a bank or lender, and we do not sanction or disburse loans ourselves.\n\n## No guarantee of approval\n\nWhether a loan is approved, and its amount, rate and terms, is decided by the lender alone. Information on this site, including interest rates, calculators and eligibility tools, is indicative and is not an offer or commitment.\n\n## Our fees\n\nWe do not charge customers an advisory fee for arranging most loans. For some facilities, such as cash-flow and trade facilities and the two micro loans, we charge a service fee, which is shown on that loan's page. We always tell you any fee in writing before you proceed. Lenders may charge their own processing and other fees, which will be stated in their sanction documents.\n\n## Your responsibilities\n\n- Give us accurate and complete information and documents.\n- Tell us promptly if anything changes.\n- Do not misuse the site or attempt to disrupt it.\n\n## Consent for credit information and contact\n\nWhen you tick the consent box on our forms (enquiries, credit report requests and applications), you give the following consent. It is shown in full on each form, and is repeated here so you can read it at any time.\n\nI voluntarily agree and undertake that I have read and understood the Terms & Conditions and Privacy Policy of Growth Capital Services, along with the terms and privacy policies of the participating banks, NBFCs and other lenders, which are available on their own websites. I authorise Growth Capital Services to collect and process my personal information to evaluate my preliminary loan eligibility, including obtaining my credit information, report and score from credit information companies (such as CIBIL, Experian, Equifax and CRIF High Mark) and carrying out PAN and name verification where applicable. I further authorise Growth Capital Services to share my information with the participating banks, NBFCs and lenders so that they can assess my eligibility for their loan products. I understand that Growth Capital Services is a loan advisory and facilitation firm and not a lender, that my enquiry is not a loan approval, and that if I choose to proceed with a lender, the loan application, KYC, underwriting, signing of loan documents, disbursement and servicing will be carried out by that lender under its own terms and privacy policy. I also consent to and authorise those lenders to check and process my credit information from credit bureaus, validate my PAN with NSDL, fetch the information needed for KYC from approved agencies including UIDAI, validate my bank account details, and share my data with third-party vendors for verification. I further confirm that my gross household income is more than Rs. 25,000 per month, and I consent to Growth Capital Services and/or its partner lenders contacting me with personalised offers and updates on loans, products and services through SMS, WhatsApp, RCS, email, telephone and bot calls, chat and voice bots, in-app notifications or any other secure mode of communication, and I agree that this consent overrides any registration I may have for DND and/or NDNC. This consent stays valid for 365 days from the date I give it, unless I withdraw it earlier in accordance with applicable law. I voluntarily provide my personal details and authorise Growth Capital Services to obtain my credit profile and score from the credit information companies for a period of 6 months from the date of this consent, and that authorisation stays valid for those 6 months unless I withdraw it earlier in accordance with applicable law. I may withdraw my consent, or ask for my data to be deleted, at any time by writing to connect.gcs@growthcapitalservices.in.\n\n## Third-party content and links\n\nLinks to other websites are for convenience. We are not responsible for their content or practices.\n\n## Limitation of liability\n\nTo the extent permitted by law, we are not liable for any indirect or consequential loss arising from use of this site or from a lender's decision.\n\n## Changes\n\nWe may update these terms from time to time. The version on this page applies from the date it is published.\n\n## Governing law\n\nThese terms are governed by the laws of India, and the courts at Mumbai have jurisdiction.\n\n## Contact\n\nAvadhoot Chhaya CHS Ltd., 3rd Floor, R. B. Kadam Marg, Bhatwadi, Near Jagruti Nagar Metro Station, Ghatkopar West, Mumbai 400084. Email: connect.gcs@growthcapitalservices.in. Phone: +91 88280 01700."
     },
     {
       "slug": "disclaimer",
@@ -3888,7 +3967,7 @@
     ],
     "services.stats": [
       {
-        "value": "28+",
+        "value": "29+",
         "label": "Loan Products"
       },
       {
@@ -4021,6 +4100,11 @@
         "hash": "balance-transfer"
       },
       {
+        "label": "Loan Consolidation",
+        "desc": "Combine EMIs and cards: is it worth it",
+        "hash": "loan-consolidation"
+      },
+      {
         "label": "Loan Comparison",
         "desc": "Compare offers side by side",
         "hash": "loan-comparison"
@@ -4076,6 +4160,14 @@
       {
         "label": "Interest Rates",
         "to": "/rates"
+      },
+      {
+        "label": "Compare Facilities",
+        "to": "/compare-facilities"
+      },
+      {
+        "label": "Loan Consolidation",
+        "to": "/loan-consolidation"
       },
       {
         "label": "CIBIL Report",
@@ -4248,6 +4340,10 @@
       {
         "title": "Loan Against Securities",
         "slug": "loan-against-securities"
+      },
+      {
+        "title": "Loan Consolidation",
+        "slug": "loan-consolidation"
       }
     ],
     "form.cities": [
@@ -4403,6 +4499,11 @@
       {
         "name": "Jana Small Finance Bank",
         "logo": "/banks/network/jana-small-finance-bank.png",
+        "small": ""
+      },
+      {
+        "name": "Manba Finance",
+        "logo": "/banks/network/manba-finance.png",
         "small": ""
       },
       {
@@ -4580,6 +4681,15 @@
       },
       {
         "category": "Business & Cash Flow",
+        "icon": "Wallet",
+        "goal": "Combine your EMIs",
+        "product": "Loan Consolidation",
+        "slug": "loan-consolidation",
+        "line": "Bring several personal loans and credit-card dues together and see if one repayment suits you.",
+        "featured": ""
+      },
+      {
+        "category": "Business & Cash Flow",
         "icon": "Briefcase",
         "goal": "Grow your business",
         "product": "Business Loan",
@@ -4630,6 +4740,11 @@
         "id": "balance-transfer",
         "label": "Loan Balance Transfer",
         "sub": "Is switching lenders worth it"
+      },
+      {
+        "id": "loan-consolidation",
+        "label": "Loan Consolidation",
+        "sub": "Combine EMIs and cards: is it worth it"
       },
       {
         "id": "loan-comparison",
@@ -4922,6 +5037,11 @@
       {
         "title": "Personal Loan",
         "slug": "personal-loan",
+        "visible": "yes"
+      },
+      {
+        "title": "Loan Consolidation",
+        "slug": "loan-consolidation",
         "visible": "yes"
       },
       {
@@ -6367,7 +6487,8 @@
       "key": "footer.explore",
       "page": "Menu & footer",
       "label": "Footer: Explore links",
-      "hint": "The Explore column in the footer.",
+      "hint": "The Explore column in the footer. It shows the first 13 links only.",
+      "max": 13,
       "fields": [
         {
           "key": "label",
@@ -6385,7 +6506,8 @@
       "key": "footer.products",
       "page": "Menu & footer",
       "label": "Footer: Loan products",
-      "hint": "The Loan Products column in the footer.",
+      "hint": "The Loan Products column in the footer. It shows the first 8 links only.",
+      "max": 8,
       "fields": [
         {
           "key": "label",
@@ -8992,20 +9114,20 @@
     "who.partnerBlurb": "I refer clients to GCS",
     "client.eyebrow": "For clients",
     "client.title": "Track your loan file",
-    "client.text": "Enter your mobile number and GCS ID. We will take you to your tracking page, where you can see where your application stands.",
+    "client.text": "Enter your GCS ID. On your tracking page you can see where your application stands, send your documents and message your expert.",
     "client.p1": "The current status of your application",
-    "client.p2": "Your file followed from login to sanction and disbursal",
-    "client.p3": "Your GCS ID is the code your expert shared when your application was opened",
-    "client.p4": "No GCS ID yet? Confirm your mobile number and we text it to you",
+    "client.p2": "Upload your documents and see what is still needed",
+    "client.p3": "Your GCS ID and access code are emailed when your application is opened",
+    "client.p4": "No GCS ID yet? Confirm your mobile number and we send it to you",
     "client.noId": "Do not have a GCS ID?",
     "client.help": "Need help finding your GCS ID?",
     "partner.eyebrow": "For partners",
     "partner.title": "Partner sign in",
-    "partner.text": "Enter your registered mobile number and your Partner ID, and we will take you to your partner portal. There you sign in with your password.",
+    "partner.text": "Enter your Partner ID and we will take you to your partner portal. There you confirm it is you with your password or a code sent to your email.",
     "partner.p1": "Every client you have referred, in one place",
     "partner.p2": "Where each file stands, from referral to disbursal",
-    "partner.p3": "Your commission structure",
-    "partner.p4": "Lost your Partner ID? Confirm your mobile number and we text it to you",
+    "partner.p3": "Your commission paid and due",
+    "partner.p4": "Lost your Partner ID? Confirm your mobile number and we send it to you",
     "partner.noId": "Do not have a Partner ID?",
     "partner.help": "Forgot your password, or not a partner yet?"
   },
@@ -9071,7 +9193,7 @@
         {
           "id": "client.text",
           "label": "Paragraph",
-          "text": "Enter your mobile number and GCS ID. We will take you to your tracking page, where you can see where your application stands.",
+          "text": "Enter your GCS ID. On your tracking page you can see where your application stands, send your documents and message your expert.",
           "long": true
         },
         {
@@ -9082,17 +9204,17 @@
         {
           "id": "client.p2",
           "label": "Point 2",
-          "text": "Your file followed from login to sanction and disbursal"
+          "text": "Upload your documents and see what is still needed"
         },
         {
           "id": "client.p3",
           "label": "Point 3",
-          "text": "Your GCS ID is the code your expert shared when your application was opened"
+          "text": "Your GCS ID and access code are emailed when your application is opened"
         },
         {
           "id": "client.p4",
           "label": "Point 4",
-          "text": "No GCS ID yet? Confirm your mobile number and we text it to you"
+          "text": "No GCS ID yet? Confirm your mobile number and we send it to you"
         },
         {
           "id": "client.noId",
@@ -9124,7 +9246,7 @@
         {
           "id": "partner.text",
           "label": "Paragraph",
-          "text": "Enter your registered mobile number and your Partner ID, and we will take you to your partner portal. There you sign in with your password.",
+          "text": "Enter your Partner ID and we will take you to your partner portal. There you confirm it is you with your password or a code sent to your email.",
           "long": true
         },
         {
@@ -9140,12 +9262,12 @@
         {
           "id": "partner.p3",
           "label": "Point 3",
-          "text": "Your commission structure"
+          "text": "Your commission paid and due"
         },
         {
           "id": "partner.p4",
           "label": "Point 4",
-          "text": "Lost your Partner ID? Confirm your mobile number and we text it to you"
+          "text": "Lost your Partner ID? Confirm your mobile number and we send it to you"
         },
         {
           "id": "partner.noId",
