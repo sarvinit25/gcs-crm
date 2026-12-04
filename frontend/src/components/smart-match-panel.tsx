@@ -24,6 +24,7 @@ type Result = {
   /** Each of the lender's named programs judged on its own rules (older saved runs do not have it). */
   programFit?: { name: string; verdict: "FITS" | "MAYBE" | "MISSES"; ok: string[]; gaps: string[]; needs: string[]; unconfirmed: string[]; indicative?: { amount: number | null; parts: { label: string; amount: number }[]; note: string } | null }[];
   policyVersion: number | null;
+  facts?: { label: string; lender: string; customer: string | null }[];
   exceptions: { scenario: string; requiredApproval: string | null; expertNote: string | null }[];
   /** What a person should read beside the score. Older saved runs do not have it. */
   details?: {
@@ -32,7 +33,7 @@ type Result = {
     flyer: { id: string; name: string; date: string; hasFile: boolean } | null;
   };
 };
-type Run = { id: string; reviewStatus: string; noPolicies?: boolean; results: Result[]; missingFields?: { key: string; label: string }[] };
+type Run = { id: string; reviewStatus: string; noPolicies?: boolean; results: Result[]; missingFields?: { key: string; label: string }[]; needed?: { key: string; label: string; lenders: number }[] };
 type SavedRun = { id: string; reviewStatus: string; reviewedByName: string | null; reviewNote: string | null; reviewedAt: string | null; createdAt: string; createdByName: string | null };
 
 const STATUS: Record<Result["status"], { label: string; cls: string }> = {
@@ -50,7 +51,7 @@ const CATEGORY = {
 const categoryOf = (r: Result): keyof typeof CATEGORY => {
   if (r.category) return r.category;
   if (r.status === "EXCLUDED") return "NOT_MATCHED";
-  if (r.reasons.some((x) => !x.ok && !["PRICING", "LOCATION_UNKNOWN", "POLICY_STALE", "OBLIGATIONS_HIGH", "FOIR_TYPICAL", "LTV_TYPICAL"].includes(x.code)) && !r.policyNeedsReview) return "NOT_MATCHED";
+  if (r.reasons.some((x) => !x.ok && !["PRICING", "LOCATION_UNKNOWN", "POLICY_STALE", "OBLIGATIONS_HIGH", "FOIR_TYPICAL", "LTV_TYPICAL", "LTV_USAGE"].includes(x.code)) && !r.policyNeedsReview) return "NOT_MATCHED";
   return r.status === "STRONG" && r.checks.length === 0 ? "ELIGIBLE" : "CONDITIONAL";
 };
 
@@ -105,19 +106,27 @@ function prefill(lead: Lead) {
     agreementValue: "",
     stampDuty: "",
     industry: "",
+    applicantCategory: "",
+    propertyUsage: "",
+    dpd12: "",
+    rtrMonths: "",
   };
 }
 
-const FIELDS: { key: keyof ReturnType<typeof prefill>; label: string; type?: "select" }[] = [
+const FIELDS: { key: keyof ReturnType<typeof prefill>; label: string; options?: [string, string][] }[] = [
   { key: "amount", label: "Loan needed (₹)" },
   { key: "city", label: "City" },
-  { key: "employmentType", label: "Applicant type", type: "select" },
+  { key: "employmentType", label: "Applicant type", options: [["SALARIED", "Salaried"], ["SELF_EMPLOYED", "Self-employed"]] },
+  { key: "applicantCategory", label: "If self-employed: SEP or SENP", options: [["SEP", "SEP (professional)"], ["SENP", "SENP (business)"]] },
   { key: "age", label: "Age" },
   { key: "monthlyIncome", label: "Monthly income (₹)" },
   { key: "existingEmi", label: "Existing EMIs (₹/month)" },
   { key: "creditScore", label: "Credit score (low end)" },
   { key: "propertyValue", label: "Property value (₹)" },
   { key: "propertyType", label: "Property type" },
+  { key: "propertyUsage", label: "Property use", options: [["Self-occupied", "Self-occupied"], ["Rented", "Rented"], ["Vacant", "Vacant"]] },
+  { key: "dpd12", label: "Any DPD in last 12 months", options: [["No", "No"], ["Yes", "Yes"]] },
+  { key: "rtrMonths", label: "EMIs already paid (RTR MOB)" },
   { key: "constitution", label: "Business type" },
   { key: "annualTurnover", label: "Yearly turnover (₹)" },
   { key: "annualProfit", label: "Yearly profit (₹)" },
@@ -174,6 +183,10 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
         agreementValue: num(form.agreementValue),
         stampDuty: num(form.stampDuty),
         industry: form.industry.trim() || undefined,
+        applicantCategory: form.employmentType === "SALARIED" ? undefined : form.applicantCategory || undefined,
+        propertyUsage: form.propertyUsage || undefined,
+        dpd12: form.dpd12 || undefined,
+        rtrMonths: num(form.rtrMonths),
         fields: Object.fromEntries(Object.entries(extra).filter(([, v]) => v.trim() !== "")),
       };
       return api<Run>("/lender-policies/match", { method: "POST", body: JSON.stringify({ loanProductId: productId, leadId: lead.id, applicationId, profile }) });
@@ -226,7 +239,7 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
   const hidden = (run?.results.length ?? 0) - (run?.results ?? []).filter((r) => categoryOf(r) !== "NOT_MATCHED").length;
 
   return (
-    <section className="card p-5">
+    <section className="card min-w-0 p-5">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left">
         <h2 className="flex items-center gap-2 text-sm font-bold text-navy"><Sparkles className="h-4 w-4 text-gold" /> Smart lender match</h2>
         <span className="text-[12px] font-semibold text-muted">{open ? "Hide" : "Open"}</span>
@@ -249,11 +262,10 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
                 {FIELDS.map((f) => (
                   <label key={f.key} className="text-[12px] font-semibold text-navy">
                     {f.label}
-                    {f.type === "select" ? (
+                    {f.options ? (
                       <select value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="field mt-1 font-normal">
                         <option value="">Not known</option>
-                        <option value="SALARIED">Salaried</option>
-                        <option value="SELF_EMPLOYED">Self-employed</option>
+                        {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
                     ) : (
                       <input value={form[f.key]} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className="field mt-1 font-normal" />
@@ -274,6 +286,12 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
           {run && (
             <div className="mt-5 space-y-3">
               {!!run.missingFields?.length && <p className="rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-800">Still needed before a lender can be called Eligible: {run.missingFields.map((f) => f.label).join(", ")}. Fill it in above and run the match again.</p>}
+              {!!run.needed?.length && (
+                <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                  <p className="font-semibold">Collect these first (by how many lenders have a rule on it)</p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">{run.needed.slice(0, 8).map((n) => <li key={n.key} className="rounded-full bg-white px-2 py-0.5 text-[12px]">{n.label}: {n.lenders}</li>)}</ul>
+                </div>
+              )}
               {run.noPolicies && <p className="rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-800">No lender has rules recorded for this loan product yet. Add them under Lender policies.</p>}
               {run.results.length > 0 && (
                 <div className="grid grid-cols-3 gap-2 text-center">
@@ -308,6 +326,20 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
                       </li>
                     ))}
                   </ul>
+                  {r.facts && r.facts.length > 0 && (
+                    <details className="mt-2 rounded-md border border-amber-300 text-[12px]">
+                      <summary className="cursor-pointer bg-amber-50 px-3 py-2 font-semibold text-navy">Priority fields: lender and customer ({r.facts.length})</summary>
+                      <dl className="divide-y divide-line/70">
+                        {r.facts.map((f) => (
+                          <div key={f.label} className="grid gap-0.5 px-3 py-2 break-words">
+                            <dt className="font-semibold text-navy">{f.label}</dt>
+                            <dd>Lender: {f.lender}</dd>
+                            <dd className="text-muted">Customer: {f.customer ?? "not known"}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  )}
                   {r.programFit && r.programFit.length > 0 && (
                     <div className="mt-2 space-y-1.5 rounded-md border border-line px-3 py-2 text-[12px]">
                       <p className="font-semibold text-navy">Which of this lender's programs fits</p>

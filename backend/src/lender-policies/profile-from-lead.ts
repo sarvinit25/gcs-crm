@@ -64,10 +64,33 @@ export function fillProfileFromCam(profile: Profile, cam: unknown, today: Date =
   set("businessVintageMonths", years !== undefined ? Math.round(years * 12) : undefined);
   const turnover = Array.isArray(data.income?.financials) ? num((data.income!.financials as Record<string, unknown>[])[0]?.turnover) : undefined;
   set("annualTurnover", turnover);
+  const kindOfWork = String(data.income?.profile ?? "");
+  const category = kindOfWork === "Salaried" ? "SALARIED" : /professional/i.test(kindOfWork) ? "SEP" : /self/i.test(kindOfWork) ? "SENP" : undefined;
+  set("employmentType", category === "SALARIED" ? "SALARIED" : category ? "SELF_EMPLOYED" : undefined);
+  // never against what the lead itself says
+  if (category && (category === "SALARIED") === (out.employmentType === "SALARIED")) set("applicantCategory", category);
+  const industry = String(data.income?.industry ?? "");
+  set("industry", /manufactur/i.test(industry) ? "Manufacturing" : /trad|retail/i.test(industry) ? "Trading" : /service|professional/i.test(industry) ? "Service" : undefined);
+  const type = String(data.property?.type ?? "");
+  set("propertyType", /residential|independent house/i.test(type) ? "Residential" : /commercial/i.test(type) ? "Commercial" : /industrial/i.test(type) ? "Industrial" : /plot|land/i.test(type) ? "Plot / land" : undefined);
+  const usage = String(data.property?.usage ?? "");
+  set("propertyUsage", /self/i.test(usage) ? "Self-occupied" : /rent/i.test(usage) ? "Rented" : /vacant/i.test(usage) ? "Vacant" : undefined);
+  const months = Array.isArray(data.banking?.months) ? (data.banking!.months as Record<string, unknown>[]).map((m) => num(m?.avgBalance)).filter((v): v is number => v !== undefined) : [];
+  set("abb", months.length ? Math.round(months.reduce((s, v) => s + v, 0) / months.length) : undefined);
+  const overdue = String(data.obligations?.overdue ?? "");
+  set("dpd12", overdue === "Yes" || overdue === "No" ? overdue : undefined);
+  const paid = loans.filter((l) => l && String(l.status ?? "Live") === "Live").map((l) => num(l.paid)).filter((v): v is number => v !== undefined);
+  set("rtrMonths", paid.length ? Math.max(...paid) : undefined);
   // A co-applicant's income is added to the main income for repayment capacity, as lenders do; it never stands in for it.
   const extra = num(data.loanRequest?.coApplicantIncome);
   if (extra !== undefined && out.monthlyIncome !== undefined) out.monthlyIncome = out.monthlyIncome + extra;
   return out;
+}
+
+/** Only the details the policy sheet's rules add: the CAM screen already works out income, EMIs, age and the rest itself. */
+export function detailsFromCam(cam: unknown): Profile {
+  const { employmentType, applicantCategory, industry, propertyType, propertyUsage, abb, dpd12, rtrMonths } = fillProfileFromCam({}, cam);
+  return JSON.parse(JSON.stringify({ employmentType, applicantCategory, industry, propertyType, propertyUsage, abb, dpd12, rtrMonths })) as Profile;
 }
 
 export function profileFromLead(lead: LeadForProfile): Profile {

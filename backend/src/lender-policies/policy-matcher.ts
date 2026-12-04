@@ -1,4 +1,5 @@
-import type { ApplicantTerm } from "./key-fields";
+import type { ApplicantTerm, KeyValues } from "./key-fields";
+import { factsFor, ownTerms, usageLtv, type Fact } from "./match-facts";
 // The lender matcher. A pure function: a customer's profile and a set of lender policy records go
 // in, an explained shortlist comes out. It does not decide anything about a loan. It says which
 // lenders' *recorded* rules the profile appears to fit, why, and what a person must still check.
@@ -52,6 +53,8 @@ export type PolicyRule = {
   programs?: Program[];
   /** FOIR and rate the lender states for each type of applicant; used before the general figures. */
   applicantTerms?: ApplicantTerm[];
+  /** The policy sheet's fields in the lender's words. */
+  keyFields?: KeyValues;
   /** Tests on staff-defined match fields (see match-fields.ts). */
   criteria?: Criteria | null;
 };
@@ -79,6 +82,11 @@ export type Profile = {
   agreementValue?: number;
   stampDuty?: number;
   industry?: string;
+  /** SALARIED, SEP (self-employed professional) or SENP; how the property is used; any delay in 12 months; EMIs already paid. */
+  applicantCategory?: string;
+  propertyUsage?: string;
+  dpd12?: string;
+  rtrMonths?: number;
   /** Answers to staff-defined match fields, by field key. */
   fields?: FieldValues;
   /** The loan product slug being matched, so a field can apply to some loan types only. */
@@ -114,13 +122,15 @@ export type MatchResult = {
   /** True when something about the lender is unknown (where it serves is not recorded), so it is not ruled out or called eligible. */
   capped?: boolean;
   category?: MatchCategory;
+  /** The lender's words on each priority field beside the customer's figure. */
+  facts?: Fact[];
 };
 
 /** Eligible / Conditional / Not matched, from a result. A failed criterion only rules a lender out when its rules are confirmed. */
 export function categoryOf(r: Pick<MatchResult, "status" | "reasons" | "checks" | "policyNeedsReview" | "capped">): MatchCategory {
   // The price comparison is a nudge between lenders, never a criterion the customer fails.
   // "Where it serves is unknown" and "rules not re-verified" are caveats, not criteria the customer fails.
-  const failed = r.reasons.some((x) => !x.ok && !["PRICING", "LOCATION_UNKNOWN", "POLICY_STALE", "OBLIGATIONS_HIGH", "FOIR_TYPICAL", "LTV_TYPICAL"].includes(x.code));
+  const failed = r.reasons.some((x) => !x.ok && !["PRICING", "LOCATION_UNKNOWN", "POLICY_STALE", "OBLIGATIONS_HIGH", "FOIR_TYPICAL", "LTV_TYPICAL", "LTV_USAGE"].includes(x.code));
   if (r.status === "EXCLUDED") return "NOT_MATCHED";
   // A clearly failed rule rules a lender out even when its service area is unrecorded; only unconfirmed rules keep it open.
   if (failed && !r.policyNeedsReview) return "NOT_MATCHED";
@@ -333,7 +343,7 @@ export function matchOne(profile: Profile, p: PolicyRule, now: Date = new Date()
   const fin: Component = (() => {
     if (profile.monthlyIncome === undefined || profile.amount === undefined) return unknown;
     // This applicant's own figures where the lender gives them; across SEP and SENP the more lenient is used.
-    const own = (p.applicantTerms ?? []).filter((r) => profile.employmentType && (profile.employmentType === "SALARIED") === (r.applicantType === "Salaried"));
+    const own = ownTerms(p, profile);
     const ownFoir = Math.max(0, ...own.map((r) => r.foirPct ?? 0));
     const ownRate = Math.max(0, ...own.map((r) => r.maxRate ?? r.minRate ?? 0));
     const band = ownFoir ? { upTo: null, value: ownFoir } : pickBand(p.foirBands, profile.monthlyIncome);
@@ -380,6 +390,15 @@ export function matchOne(profile: Profile, p: PolicyRule, now: Date = new Date()
   // Property / security fit: loan-to-value against this lender's bands.
   const collateral: Component = (() => {
     if (profile.propertyValue === undefined || profile.amount === undefined) return unknown;
+    // The lender's own figure for this kind and use of property. Read from its wording, so it informs and never rules out.
+    const byUse = usageLtv(p, profile);
+    if (byUse) {
+      const share = (profile.amount / profile.propertyValue) * 100;
+      const ok = share <= byUse.pct;
+      note("LTV_USAGE", ok, `Loan is ${share.toFixed(0)}% of property value; this lender's figure for ${byUse.of} is ${byUse.pct}%.`);
+      if (!ok) checks.push("Loan is above the LTV for this property's use: reduce the amount or confirm with the lender.");
+      return { score: ok ? 1 : 0, failed: false };
+    }
     const band = pickBand(p.ltvBands, profile.propertyValue);
     if (!band) {
       if (p.ltvBands === null) {
@@ -455,6 +474,9 @@ export function matchAll(profile: Profile, policies: PolicyRule[], now: Date = n
     const r = matchOne(profile, p, now);
     if (r.status !== "EXCLUDED") applyCriteria(r, p.criteria, fields, profile.fields, { product: profile.product, employmentType: profile.employmentType });
     if (p.programs?.length && r.status !== "EXCLUDED") r.programFit = fitPrograms(profile, p.programs, { rate: p.maxRate ?? p.minRate, tenureMonths: p.maxTenureMonths });
+    r.facts = factsFor(p, profile);
+    // Said by the lender, answered by the customer, but not something that can be judged from words: a person looks.
+    if (r.status !== "EXCLUDED" && profile.dpd12 === "Yes" && p.keyFields?.dpd12) r.checks.push(`Customer has a delay in the last 12 months. This lender says: ${p.keyFields.dpd12}`);
     return r;
   });
 

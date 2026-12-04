@@ -24,6 +24,7 @@ import type {
   VerifyPolicyDto,
 } from "./dto/policy.dto";
 import { cleanApplicantTerms, cleanKeyFields } from "./key-fields";
+import { neededDetails } from "./match-facts";
 
 const DAY = 86_400_000;
 const num = (d: Prisma.Decimal | null | undefined) => (d === null || d === undefined ? null : d.toNumber());
@@ -88,6 +89,7 @@ export function toRule(p: PolicyRow): PolicyRule {
     cities: p.cities,
     programs: cleanPrograms(p.programs),
     applicantTerms: cleanApplicantTerms(p.applicantTerms),
+    keyFields: cleanKeyFields(p.keyFields),
     criteria: (p.criteria as Criteria | null) ?? null,
   };
 }
@@ -474,7 +476,7 @@ export class LenderPoliciesService {
         createdByName: actor.name,
       },
     });
-    return { id: run.id, reviewStatus: run.reviewStatus, noPolicies: policies.length === 0, results: withNotes, missingFields: missingMandatory(defs, profile.fields, { product: profile.product, employmentType: profile.employmentType }).map((f) => ({ key: f.key, label: f.label })) };
+    return { id: run.id, reviewStatus: run.reviewStatus, needed: neededDetails(policies.map(toRule), profile), noPolicies: policies.length === 0, results: withNotes, missingFields: missingMandatory(defs, profile.fields, { product: profile.product, employmentType: profile.employmentType }).map((f) => ({ key: f.key, label: f.label })) };
   }
 
   /** The same matching as runMatch, without saving a run: for a report that only needs to show the shortlist. */

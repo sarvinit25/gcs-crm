@@ -132,6 +132,10 @@ export class MatchProfileDto {
   @IsOptional() @IsNumber() @Min(0) agreementValue?: number;
   @IsOptional() @IsNumber() @Min(0) stampDuty?: number;
   @IsOptional() @IsString() @Length(0, 40) industry?: string;
+  @IsOptional() @IsIn(["SALARIED", "SEP", "SENP"]) applicantCategory?: string;
+  @IsOptional() @IsIn(["Self-occupied", "Rented", "Vacant"]) propertyUsage?: string;
+  @IsOptional() @IsIn(["Yes", "No"]) dpd12?: string;
+  @IsOptional() @IsInt() @Min(0) @Max(600) rtrMonths?: number;
   /** Answers to staff-defined match fields, by field key. */
   @IsOptional() @IsObject() fields?: Record<string, string | number | boolean>;
 }
