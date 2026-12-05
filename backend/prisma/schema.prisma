@@ -2293,3 +2293,10 @@ model DsaSheet {
 
   @@index([partnerId])
 }
+
+// The payout statement's own details: the firm's particulars, extra columns and what was typed into cells.
+model PayoutStatement {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}
