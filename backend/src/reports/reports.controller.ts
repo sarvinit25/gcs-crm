@@ -29,7 +29,7 @@ export class ReportsController {
     return this.insights.hub(range, user);
   }
 
-  /** One of the eight detailed reports (leads, callbacks, files, login-files, sanctions, disbursals, rejects, commissions). */
+  /** One of the seven detailed reports (leads, callbacks, files, sanctions, disbursals, rejects, commissions). */
   @Get("detail/:kind")
   detail(@Param("kind") kind: string, @Query() filters: DetailFilters, @CurrentUser() user: AuthUser) {
     return this.insights.detail(kind, filters, user);

@@ -5,7 +5,7 @@
  */
 import { commissionBuckets, inMonthOf, type Item, type StageDef, type Tile } from "./report-aggregate";
 
-export const REPORT_KINDS = ["leads", "callbacks", "files", "login-files", "sanctions", "disbursals", "rejects", "commissions"] as const;
+export const REPORT_KINDS = ["leads", "callbacks", "files", "sanctions", "disbursals", "rejects", "commissions"] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 export const isReportKind = (value: string): value is ReportKind => (REPORT_KINDS as readonly string[]).includes(value);
@@ -106,21 +106,6 @@ export const KINDS: Record<ReportKind, KindDef> = {
       tile("Active", count(items, (i) => (ACTIVE_FILE_STATUSES as readonly string[]).includes(i.stage))),
       tile("This month", count(items, (i) => inMonthOf(i.at, now))),
       tile("Rejected", count(items, (i) => i.stage === "REJECTED")),
-    ],
-  },
-
-  "login-files": {
-    kind: "login-files",
-    title: "Login applications",
-    blurb: "Applications logged in with a bank",
-    stageTitle: "Where logged-in applications stand",
-    amountLabel: "Requested amount",
-    stages: FILE_STAGES.filter((s) => !["DRAFT", "SUBMITTED"].includes(s.key)),
-    tiles: (items, now) => [
-      tile("Applications logged in", items.length),
-      tile("Awaiting bank", count(items, (i) => i.stage === "BANK_LOGIN" || i.stage === "UNDER_REVIEW")),
-      tile("Sanctioned or disbursed", count(items, (i) => i.stage === "SANCTIONED" || i.stage === "DISBURSED")),
-      tile("Logged in this month", count(items, (i) => inMonthOf(i.at, now))),
     ],
   },
 

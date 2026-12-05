@@ -61,7 +61,6 @@ export const EXPORT_TYPE: Record<string, string> = {
   leads: "leads",
   callbacks: "leads",
   files: "applications",
-  "login-files": "applications",
   sanctions: "sanctions",
   disbursals: "disbursements",
   rejects: "applications",
@@ -71,16 +70,14 @@ export const EXPORT_TYPE: Record<string, string> = {
 /** Filters a report's own Export adds so the file matches the report ("rejects" exports rejected files). */
 export const EXPORT_EXTRA: Record<string, Record<string, string>> = {
   callbacks: { hasFollowUp: "true" },
-  "login-files": { loggedIn: "true", dateBy: "login" },
   rejects: { status: "REJECTED", dateBy: "updated" },
 };
 
-/** How each of the eight detailed reports is named and described on its card. The server's own title and blurb are the fallback for any other. */
+/** How each of the seven detailed reports is named and described on its card. The server's own title and blurb are the fallback for any other. */
 export const REPORT_CARD_TEXT: Record<string, { title: string; blurb: string }> = {
   leads: { title: "Leads Report", blurb: "Lead pipeline and conversion analysis" },
   callbacks: { title: "Callbacks Report", blurb: "Callback status and follow-up tracking" },
   files: { title: "Applications Report", blurb: "Loan applications and stage-wise analysis" },
-  "login-files": { title: "Login Applications Report", blurb: "Applications logged in with lenders" },
   sanctions: { title: "Sanctions Report", blurb: "Approved sanctions and amounts" },
   disbursals: { title: "Disbursals Report", blurb: "Disbursement trends and amounts" },
   rejects: { title: "Rejects Report", blurb: "Rejected applications analysis" },
