@@ -159,9 +159,7 @@ export function addGuide(wb: ExcelJS.Workbook) {
   for (const ws of sheets) {
     const [purpose, shows] = aboutOf(ws.name);
     const first = ws.getCell("A1");
-    if (!first.note) first.note = [`${ws.name.trim()}: ${purpose}`, shows && `Shows: ${shows}`].filter(Boolean).join("
-
-");
+    if (!first.note) first.note = [`${ws.name.trim()}: ${purpose}`, shows && `Shows: ${shows}`].filter(Boolean).join("\n\n");
   }
 
   for (const ws of sheets) {

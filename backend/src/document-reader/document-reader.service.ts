@@ -442,7 +442,11 @@ export class DocumentReaderService implements OnModuleInit {
     }
     if (!res) throw new BadGatewayException("The reader did not answer. Try again.");
     if (!res.ok) {
-      this.log.error(`The AI refused a document (${res.status}): ${(await res.text().catch(() => "")).slice(0, 200)}`);
+      const why = await res.text().catch(() => "");
+      this.log.error(`The AI refused a document (${res.status}): ${why.slice(0, 200)}`);
+      // not the file's fault: say so, so nobody goes looking for a clearer picture
+      if (/insufficient_quota/.test(why)) throw new BadGatewayException("The AI reader has run out of credit. Add credits to the OpenAI account, then press the button again.");
+      if (res.status === 429) throw new BadGatewayException("The AI reader is busy. Wait a minute and press the button again.");
       throw new BadGatewayException("The reader could not read that file. Try a clearer picture or PDF.");
     }
     const body = (await res.json()) as { output?: { content?: { type?: string; text?: string }[] }[] };
