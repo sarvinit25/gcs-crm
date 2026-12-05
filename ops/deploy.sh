@@ -16,15 +16,28 @@ say "Keeping the current build in case we need to go back"
 as_app rm -rf "$APP/backend/dist.prev"
 [ -d "$APP/backend/dist" ] && as_app cp -a "$APP/backend/dist" "$APP/backend/dist.prev"
 
+# Installing the packages is the slow part, so it is done only when the list of packages has changed.
+install_if_changed() {
+  local want
+  want=$(sha256sum package-lock.json | cut -d" " -f1)
+  if [ "$(cat node_modules/.installed-lock 2>/dev/null || true)" = "$want" ]; then
+    echo "Packages unchanged, not reinstalling"
+  else
+    as_app npm ci --no-audit --no-fund
+    echo "$want" | as_app tee node_modules/.installed-lock >/dev/null
+  fi
+}
+
 say "Backend: install, migrate, build"
 cd "$APP/backend"
-as_app npm ci --no-audit --no-fund
+install_if_changed
+as_app npx prisma generate
 as_app npx prisma migrate deploy
 as_app npm run build
 
 say "Front end: install, build"
 cd "$APP/frontend"
-as_app npm ci --no-audit --no-fund
+install_if_changed
 as_app npm run build
 
 say "Restarting the API"

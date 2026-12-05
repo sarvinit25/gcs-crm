@@ -24,8 +24,18 @@ function RecordScore({ leadId, current, done }: { leadId: string; current: numbe
   const queryClient = useQueryClient();
   const [score, setScore] = useState(current ? String(current) : "");
   const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
+  const [file, setFile] = useState<File | null>(null);
   const save = useMutation({
-    mutationFn: () => api(`/leads/${leadId}/cam`, { method: "PUT", body: JSON.stringify({ data: { obligations: { cibilScore: Number(score), cibilDate: date } } }) }),
+    mutationFn: async () => {
+      // the report first, so a file that is refused leaves nothing half recorded
+      if (file) {
+        const body = new FormData();
+        body.append("file", file);
+        body.append("caption", `CIBIL report dated ${date}`);
+        await api(`/leads/${leadId}/files`, { method: "POST", body });
+      }
+      return api(`/leads/${leadId}/cam`, { method: "PUT", body: JSON.stringify({ data: { obligations: { cibilScore: Number(score), cibilDate: date } } }) });
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["cibil-requests"] });
       done();
@@ -47,7 +57,11 @@ function RecordScore({ leadId, current, done }: { leadId: string; current: numbe
         Report date *
         <input className="field mt-1 w-40" type="date" required max={new Date().toLocaleDateString("en-CA")} value={date} onChange={(e) => setDate(e.target.value)} />
       </label>
-      <button className="btn-primary" disabled={save.isPending}>Save score</button>
+      <label className="w-full text-[12px] font-semibold text-navy">
+        CIBIL report (PDF or picture), saved to the lead's files
+        <input className="field mt-1" type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      </label>
+      <button className="btn-primary" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save score"}</button>
       {save.isError && <p className="w-full text-[12px] font-medium text-red-700">{(save.error as Error).message}</p>}
     </form>
   );
