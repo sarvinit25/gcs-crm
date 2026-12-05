@@ -19,5 +19,3 @@ CREATE TABLE "DsaSheet" (
 );
 CREATE INDEX "DsaSheet_partnerId_idx" ON "DsaSheet"("partnerId");
 ALTER TABLE "DsaSheet" ADD CONSTRAINT "DsaSheet_partnerId_fkey" FOREIGN KEY ("partnerId") REFERENCES "DsaPartner"("id") ON DELETE CASCADE ON UPDATE CASCADE;
--- A share of a listed payout (95% of 1.45%) needs more than two decimals.
-ALTER TABLE "Commission" ALTER COLUMN "grossRate" TYPE DECIMAL(7,4);

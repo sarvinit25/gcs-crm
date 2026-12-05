@@ -80,7 +80,7 @@ export function lenderKey(name: string): string {
   s = s.replace(/\bsmall finance( bank)?$/, "bank").replace(/\bsfb$/, "bank");
   for (let before = ""; before !== s; ) {
     before = s;
-    s = s.replace(/ (prime|primelap|small|micro|lap|affordable|asha|dod)$/, "");
+    s = s.replace(/ (prime|primelap|small|micro|lap|affordable|asha|dod|phl|afhl|b2b\/t6p)$/, "");
   }
   return ALIASES.find(([re]) => re.test(s))?.[1] ?? s;
 }

@@ -1085,7 +1085,7 @@ model Commission {
   disbursement   Disbursement @relation(fields: [disbursementId], references: [id], onDelete: Cascade)
 
   // What the lender pays GCS on this disbursement.
-  grossRate   Decimal      @db.Decimal(7, 4)
+  grossRate   Decimal      @db.Decimal(5, 2)
   grossAmount Decimal      @db.Decimal(14, 2)
   status      PayoutStatus @default(PENDING)
   receivedAt  DateTime?
