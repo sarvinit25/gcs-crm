@@ -235,6 +235,8 @@ function LedgerTab({
                 <th className="num">Commission</th>
                 <th className="num">Received</th>
                 <th className="num">Balance</th>
+                <th className="num">Shared out</th>
+                <th className="num" title="Commission plus extras, minus every share">Left for GCS</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -245,6 +247,8 @@ function LedgerTab({
                 const received = Number(c.receivedAmount ?? (c.status === "PAID" ? gross : 0));
                 const balance = c.status === "PAID" ? 0 : Math.max(gross - received, 0);
                 const app = c.disbursement.application;
+                const shared = c.splits.reduce((t, s) => t + Number(s.amount), 0);
+                const left = gross + c.extras.reduce((t, e) => t + Number(e.amount), 0) - shared;
                 return (
                   <Fragment key={c.id}>
                     <tr onClick={() => setExpanded(open ? null : c.id)}>
@@ -263,6 +267,8 @@ function LedgerTab({
                       </td>
                       <td className="num">{received > 0 ? formatAmount(received) : "—"}</td>
                       <td className={clsx("num", balance > 0 && "font-semibold text-amber-700")}>{balance > 0 ? formatAmount(balance) : "—"}</td>
+                      <td className="num">{shared > 0 ? formatAmount(shared) : "—"}</td>
+                      <td className="num font-semibold text-navy">{formatAmount(left)}</td>
                       <td>
                         <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap", STATUS_STYLE[c.status])}>{COMMISSION_STATUS_LABEL[c.status]}</span>
                       </td>
@@ -270,7 +276,7 @@ function LedgerTab({
                     {open && (
                       <tr>
                         <td />
-                        <td colSpan={7} className="wrap" style={{ cursor: "default" }}>
+                        <td colSpan={9} className="wrap" style={{ cursor: "default" }}>
                           <div className="max-w-3xl whitespace-normal">
                             <CommissionBlock applicationId={app.id} disbursementId={c.disbursement.id} amount={c.disbursement.amount} commission={{ ...c, disbursementId: c.disbursement.id }} />
                           </div>

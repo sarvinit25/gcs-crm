@@ -1,3 +1,4 @@
+import { CommissionStatement } from "./commission-statement";
 import { dsaSummary, type DsaOption } from "./best-dsa";
 import { SelectWithOther } from "./select-with-other";
 import { withNote } from "../lib/other-label";
@@ -40,7 +41,7 @@ export const SPLIT_STATUS_LABEL: Record<PayoutStatus, string> = {
   PENDING: "To pay",
   CLAIMED: "To pay",
   PARTIAL: "Part paid",
-  PAID: "Paid",
+  PAID: "Completed",
 };
 
 const STAKEHOLDER_ROLES = ["Lead Creator", "RO", "Sales Manager", "Manager"];
@@ -207,10 +208,10 @@ export function CommissionBlock({
           {commission.status !== "PAID" && (
             <>
               <button onClick={() => setDialog("part")} className="btn-ghost !py-1 text-[12px]">
-                Part payment
+                Add part received
               </button>
               <button onClick={() => setDialog("receive")} className="btn-ghost !py-1 text-[12px]">
-                Received in full
+                Mark fully received
               </button>
             </>
           )}
@@ -357,7 +358,7 @@ export function CommissionBlock({
                   <span className="flex shrink-0 items-center gap-1.5">
                     {s.status !== "PAID" && (
                       <button className="btn-ghost !py-1 text-[11px]" onClick={() => setPaying(s)}>
-                        Part payment
+                        Pay part
                       </button>
                     )}
                     <button
@@ -381,6 +382,8 @@ export function CommissionBlock({
             </ul>
           </div>
         )}
+
+        <CommissionStatement commission={commission} />
 
         {paying && (
           <LifecycleModal
@@ -752,6 +755,12 @@ export function CommissionBlock({
               >
                 <Plus className="mr-1 inline h-3 w-3" /> Add split
               </button>
+              {grossPreview > 0 && (
+                <p className="rounded-md bg-bg-light px-3 py-2 text-[13px] text-navy">
+                  Commission {formatAmount(grossPreview)} + extras {formatAmount(extras.reduce((t, x) => t + (Number(x.amount) || 0), 0))} − shares {formatAmount(splitTotal)} ={" "}
+                  <strong>{formatAmount(grossPreview + extras.reduce((t, x) => t + (Number(x.amount) || 0), 0) - splitTotal)} left for GCS</strong>
+                </p>
+              )}
               {splitTotal > grossPreview + 0.01 && (
                 <p className="text-[12px] text-red-600">
                   Splits add up to {formatAmount(splitTotal)} — more than the {formatAmount(grossPreview)} commission.
