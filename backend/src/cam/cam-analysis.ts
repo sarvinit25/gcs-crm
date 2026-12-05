@@ -419,6 +419,16 @@ export function analyse(family: Family, data: CamData, today: Date = new Date())
   // flags
   const flags: Flag[] = [];
   const add = (level: Flag["level"], text: string) => flags.push({ level, text });
+  // The same EMI on two counted loans is usually one loan taken down twice (say from the credit report and again from the statements).
+  const emiSeen = new Map<number, number>();
+  for (const l of loans.filter(isCounted)) {
+    const emi = num(l.emi);
+    if (emi) emiSeen.set(emi, (emiSeen.get(emi) ?? 0) + 1);
+  }
+  const repeated = [...emiSeen].filter(([, n]) => n > 1);
+  if (repeated.length) {
+    add("watch", `Check the running loans: ${repeated.map(([emi, n]) => `an EMI of ₹${emi.toLocaleString("en-IN")} appears ${n} times`).join("; ")}. If it is the same loan entered twice, delete the extra row, or it is counted more than once.`);
+  }
   if (doubtful) add("watch", `The market value entered, ${inr(market!)}, is ${Math.round((1 - market! / agreement!) * 100)}% below the agreement value of ${inr(agreement!)}. Check it: the agreement value is used until a valuer's figure is entered.`);
   if (separateFirm && declared === null && chosen && chosen.key !== "salary") add("watch", "The income shown is the firm's profit. Enter the applicant's own income from their tax return: a partner or director does not receive all of it.");
   if (cibil !== null) {
