@@ -1,45 +1,75 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { api } from "../lib/api";
-import { formatDate } from "../lib/format";
+import { useAuth } from "../lib/auth";
+import { formatDateTime } from "../lib/format";
+import { Modal } from "./modal";
 
-type Request = { id: string; leadNo: number; name: string; phone: string; createdAt: string; notes: string | null };
+type Request = { id: string; name: string; phone: string; email: string | null; receivedAt: string; detail: string | null; lead: { leadNo: number } | null };
 
-/** The last value a repeat enquiry wrote for this label, e.g. "Stage: payment submitted | Bureau: ...". */
-const said = (notes: string | null, label: string) => [...(notes ?? "").matchAll(new RegExp(`${label}:\s*([^|\n]+)`, "g"))].pop()?.[1].trim() ?? "—";
+/** The website sends its answers as "Label: value | Label: value". */
+const answers = (detail: string | null) =>
+  (detail ?? "")
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const at = part.indexOf(":");
+      return at > 0 ? [part.slice(0, at), part.slice(at + 1).trim()] : ["Note", part];
+    });
+const said = (r: Request, label: string) => answers(r.detail).find(([l]) => l === label)?.[1] ?? "—";
 
-/** People who asked for their credit report on the website. */
+/** Every credit report request sent from the website, including repeats from people already in the CRM. */
 export function CibilRequests() {
-  const q = useQuery({ queryKey: ["leads", "cibil-requests"], queryFn: () => api<{ items: Request[]; total: number }>("/leads?source=cibil-report-request") });
+  const { user } = useAuth();
+  const allowed = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const [open, setOpen] = useState<Request | null>(null);
+  const q = useQuery({
+    queryKey: ["cibil-requests"],
+    queryFn: () => api<{ items: Request[]; total: number }>("/website-submissions?form=cibil-report-request"),
+    enabled: allowed,
+  });
   if (!q.data) return q.isError ? <p className="text-[13px] font-medium text-red-700">{(q.error as Error).message}</p> : null;
 
   return (
     <section className="card p-4">
       <h2 className="text-sm font-bold text-navy">Website CIBIL requests ({q.data.total})</h2>
-      <p className="mt-0.5 text-[12px] text-muted">Newest first. "Payment submitted" is what the person told us: check the money has arrived before pulling a report.</p>
+      <p className="mt-0.5 text-[12px] text-muted">Newest first. Tap a request to see what was sent. "Payment submitted" is what the person told us: check the money has arrived before pulling a report.</p>
       {q.data.items.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted">No requests yet.</p>
       ) : (
         <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-line">
           <table className="w-full text-left text-[13px]">
             <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-              <tr>{["Name", "Asked on", "Bureau", "Stage"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
+              <tr>{["Name", "Sent on", "Bureau", "Stage"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
             </thead>
             <tbody>
               {q.data.items.map((r) => (
-                <tr key={r.id} className="border-b border-line/70 align-top last:border-0">
+                <tr key={r.id} onClick={() => setOpen(r)} className="cursor-pointer border-b border-line/70 align-top last:border-0 hover:bg-bg-light/60">
                   <td className="px-3 py-2">
-                    <Link to="/leads/$leadId" params={{ leadId: r.id }} className="font-semibold text-navy underline-offset-2 hover:underline">{r.name}</Link>
-                    <p className="text-[12px] text-muted">{r.phone} · Lead #{r.leadNo}</p>
+                    <button type="button" className="font-semibold text-navy underline-offset-2 hover:underline">{r.name}</button>
+                    <p className="text-[12px] text-muted">{r.phone}</p>
                   </td>
-                  <td className="px-3 py-2">{formatDate(r.createdAt)}</td>
-                  <td className="px-3 py-2">{said(r.notes, "Bureau")}</td>
-                  <td className="px-3 py-2">{said(r.notes, "Stage")}</td>
+                  <td className="px-3 py-2">{formatDateTime(r.receivedAt)}</td>
+                  <td className="px-3 py-2">{said(r, "Bureau")}</td>
+                  <td className="px-3 py-2">{said(r, "Stage")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {open && (
+        <Modal title={open.name} subtitle={`Credit report request · ${formatDateTime(open.receivedAt)}${open.lead ? ` · Lead #${open.lead.leadNo}` : ""}`} onClose={() => setOpen(null)} maxWidth="max-w-lg">
+          <dl className="space-y-2 text-[13px]">
+            {[["Phone", open.phone], ["Email", open.email ?? "—"], ...answers(open.detail)].map(([label, value], i) => (
+              <div key={i} className="grid grid-cols-3 gap-3 border-b border-line/60 pb-2">
+                <dt className="font-semibold text-muted">{label}</dt>
+                <dd className="col-span-2 break-words text-navy">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Modal>
       )}
     </section>
   );
