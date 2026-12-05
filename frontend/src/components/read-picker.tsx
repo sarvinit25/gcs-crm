@@ -7,12 +7,12 @@ import { Modal } from "./modal";
 type Item = { id: string; fileName: string; category: string; needed: boolean; alreadyRead: boolean };
 
 /** Pick exactly which documents the AI reads, or add a new one for it, so nothing is paid for by accident. */
-export function ReadPicker({ url, uploadUrl, busy, onRead }: { url: string; uploadUrl: string; busy: boolean; onRead: (ids: string[]) => void }) {
+export function ReadPicker({ label, url, uploadUrl, busy, onRead }: { label: string; url: string; uploadUrl: string; busy: boolean; onRead: (ids: string[]) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="btn-ghost" onClick={() => setOpen(true)}>
-        <ListChecks className="h-4 w-4" /> Choose documents to read
+        <ListChecks className="h-4 w-4" /> {label}
       </button>
       {open && <Picker url={url} uploadUrl={uploadUrl} busy={busy} onClose={() => setOpen(false)} onRead={(ids) => { onRead(ids); setOpen(false); }} />}
     </>
@@ -20,7 +20,9 @@ export function ReadPicker({ url, uploadUrl, busy, onRead }: { url: string; uplo
 }
 
 function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; uploadUrl: string; busy: boolean; onRead: (ids: string[]) => void; onClose: () => void }) {
-  const [picked, setPicked] = useState<string[]>([]);
+  // null until the person changes anything: the required files not yet read start ticked.
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const [all, setAll] = useState(false);
   const [search, setSearch] = useState("");
   const [confirming, setConfirming] = useState(false);
   const q = useQuery({ queryKey: ["read-plan", url], queryFn: () => api<Item[]>(url), refetchOnWindowFocus: false, gcTime: 0 });
@@ -39,22 +41,26 @@ function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; upload
       setPicked((p) => [...p, ...(after.data ?? []).filter((d) => !before.has(d.id)).map((d) => d.id)]);
     },
   });
+  const required = (q.data ?? []).filter((d) => d.needed && !d.alreadyRead).map((d) => d.id);
+  const picked = chosen ?? required;
+  const setPicked = (next: string[] | ((p: string[]) => string[])) => setChosen((p) => (typeof next === "function" ? next(p ?? required) : next));
   const again = (q.data ?? []).filter((d) => d.alreadyRead && picked.includes(d.id));
   const word = search.trim().toLowerCase();
-  const items = (q.data ?? []).filter((d) => d.category !== "KYC").filter((d) => !word || `${d.fileName} ${d.category}`.toLowerCase().includes(word));
+  const items = (q.data ?? []).filter((d) => d.category !== "KYC").filter((d) => all || word || d.needed || picked.includes(d.id)).filter((d) => !word || `${d.fileName} ${d.category}`.toLowerCase().includes(word));
 
   return (
-    <Modal title="Choose documents to read" subtitle="Each one the AI reads costs money, so tick only what you need" onClose={onClose} maxWidth="max-w-2xl">
+    <Modal title="Documents the AI will read" subtitle="Only the ticked ones are read. Each one costs money." onClose={onClose} maxWidth="max-w-2xl">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <input className="field flex-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search documents" aria-label="Search documents" />
-          <button type="button" className="btn-ghost" onClick={() => setPicked((q.data ?? []).filter((d) => d.needed && !d.alreadyRead).map((d) => d.id))}>
-            Tick required, not yet read
+          <button type="button" className="btn-ghost" onClick={() => setAll((v) => !v)}>
+            {all ? "Show required only" : "Show all documents"}
           </button>
           <button type="button" className="btn-ghost" onClick={() => setPicked([])}>Clear</button>
         </div>
         <ul className="max-h-[45vh] divide-y divide-line overflow-auto rounded-lg border border-line">
           {q.isLoading && <li className="px-3 py-3 text-[13px] text-muted">Loading…</li>}
+          {q.data && !items.length && <li className="px-3 py-3 text-[13px] text-muted">No documents to show here. Use "Show all documents".</li>}
           {items.map((d) => (
             <li key={d.id}>
               <label className="flex cursor-pointer items-start gap-2 px-3 py-2 text-[13px]">

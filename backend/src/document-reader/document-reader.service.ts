@@ -152,7 +152,7 @@ export class DocumentReaderService implements OnModuleInit {
 
   /** "Read into CAM": the required files (identity papers too, on our own server), or exactly the ones picked. */
   async readLeadIntoCam(leadId: string, user: AuthUser, picked?: string[]): Promise<{ started: number }> {
-    const files = (await this.leadPlan(leadId, user)).filter((f) => (picked?.length ? picked.includes(f.id) : f.needed || NEVER_READ_CATEGORIES.includes(f.category)));
+    const files = (await this.leadPlan(leadId, user)).filter((f) => NEVER_READ_CATEGORIES.includes(f.category) || (picked?.length ? picked.includes(f.id) : f.needed));
     for (const f of files)
       void this.inTurn(leadId, () => this.readLeadFile(leadId, f.id, user, Boolean(picked?.length))).catch((e: Error) => this.log.warn(`Could not read ${f.fileName} into the CAM: ${e.message}`));
     return { started: files.length };
@@ -162,7 +162,7 @@ export class DocumentReaderService implements OnModuleInit {
     const app = await this.applicationFor(applicationId, user);
     if (!app.leadId) throw new BadRequestException("This application has no lead, so there is no CAM to put it in.");
     const all = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 300 });
-    const docs = all.filter((d) => (picked?.length ? picked.includes(d.id) : neededForCam(d.category, d.fileName) || NEVER_READ_CATEGORIES.includes(d.category)));
+    const docs = all.filter((d) => NEVER_READ_CATEGORIES.includes(d.category) || (picked?.length ? picked.includes(d.id) : neededForCam(d.category, d.fileName)));
     for (const d of docs) this.queueDocument(app.leadId, { ...d, applicationId }, user, Boolean(picked?.length));
     return { started: docs.length };
   }

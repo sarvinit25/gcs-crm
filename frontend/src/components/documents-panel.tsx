@@ -154,12 +154,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
         </h2>
         <div className="flex flex-wrap justify-end gap-2">
         {(query.data?.length ?? 0) > 0 && (
-          <button className="btn-ghost" disabled={intoCam.isPending} onClick={() => intoCam.mutate(undefined)} title="Fills the CAM's blank boxes from these documents: income, balance sheet, bank and GST months, property. PAN and Aadhaar are read only on our own server, into the applicant's blank details.">
-            {intoCam.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Fill the CAM from required documents
-          </button>
-        )}
-        {(query.data?.length ?? 0) > 0 && (
-          <ReadPicker url={`/applications/${applicationId}/read-into-cam`} uploadUrl={`/applications/${applicationId}/documents`} busy={intoCam.isPending} onRead={(ids) => intoCam.mutate(ids)} />
+          <ReadPicker label="Fill the CAM from required documents" url={`/applications/${applicationId}/read-into-cam`} uploadUrl={`/applications/${applicationId}/documents`} busy={intoCam.isPending} onRead={(ids) => intoCam.mutate(ids)} />
         )}
         </div>
       </div>
