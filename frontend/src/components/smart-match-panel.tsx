@@ -8,6 +8,7 @@ import { useAuth } from "../lib/auth";
 import { formatDateTime } from "../lib/format";
 import type { Lead } from "../lib/types";
 import { ReviewModal } from "../routes/lender-offers";
+import { BestDsa } from "./best-dsa";
 
 type Reason = { code: string; ok: boolean; text: string };
 type Result = {
@@ -303,6 +304,7 @@ export function SmartMatchPanel({ lead, applicationId }: { lead: Lead; applicati
                   ))}
                 </div>
               )}
+              <BestDsa lenders={run.results.filter((r) => categoryOf(r) !== "NOT_MATCHED").map((r) => r.lenderName)} loanType={lead.loanProduct?.name} applicationId={applicationId} />
               {shown.map((r) => (
                 <article key={r.policyId} className="rounded-lg border border-line p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">

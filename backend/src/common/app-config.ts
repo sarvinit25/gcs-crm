@@ -1,4 +1,5 @@
 import { ValidationPipe, type INestApplication } from "@nestjs/common";
+import { json } from "express";
 import helmet from "helmet";
 import { InputCeilingPipe } from "./input-ceiling.pipe";
 
@@ -13,6 +14,8 @@ export function configureApp(app: INestApplication, prefix: string) {
       referrerPolicy: { policy: "no-referrer" },
     }),
   );
+  // A whole payout sheet is saved in one go and is bigger than the usual request.
+  app.use(`${prefix}/dsa-partners/sheets`, json({ limit: "3mb" }));
   app.useGlobalPipes(
     new InputCeilingPipe(),
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),

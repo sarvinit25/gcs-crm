@@ -1,6 +1,7 @@
+import { dsaSummary, type DsaOption } from "./best-dsa";
 import { SelectWithOther } from "./select-with-other";
 import { withNote } from "../lib/other-label";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
@@ -93,6 +94,35 @@ export function CommissionBlock({
     queryFn: () => api<Sanction | null>(`/applications/${applicationId}/sanction`),
     enabled: showForm,
   });
+
+  // What each partner DSA would pass on for this lender; the one chosen on the file fills the rate in.
+  const dsa = useQuery({
+    queryKey: ["dsa-application", applicationId],
+    queryFn: () => api<{ lender: string | null; selected: string | null; options: DsaOption[] }>(`/dsa-partners/for-application/${applicationId}`),
+    enabled: showForm,
+  });
+  const [dsaPick, setDsaPick] = useState<number | null>(null);
+  const dsaOptions = (dsa.data?.options ?? []).filter((o) => o.ourRate !== null);
+  const pickDsa = (i: number) => {
+    const o = dsaOptions[i];
+    setDsaPick(o ? i : null);
+    if (!o) return;
+    setGrossMode("rate");
+    setGrossValue(String(o.ourRate));
+    // the file records which partner it went through
+    void api(`/applications/${applicationId}`, { method: "PATCH", body: JSON.stringify({ dsaChannel: o.partner }) }).then(() =>
+      queryClient.invalidateQueries({ queryKey: ["application", applicationId] }),
+    );
+  };
+  useEffect(() => {
+    // only when exactly one line of the file's partner applies; with more, a person chooses
+    const own = dsaOptions.flatMap((o, i) => (o.partner === dsa.data?.selected ? [i] : []));
+    if (own.length === 1 && !grossValue) {
+      setDsaPick(own[0]);
+      setGrossValue(String(dsaOptions[own[0]].ourRate));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dsa.data]);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["disbursements", applicationId] });
@@ -524,6 +554,20 @@ export function CommissionBlock({
               </p>
             )}
 
+            {dsaOptions.length > 0 && (
+              <div>
+                <select className="field" aria-label="DSA partner" value={dsaPick ?? ""} onChange={(e) => pickDsa(e.target.value === "" ? -1 : Number(e.target.value))}>
+                  <option value="">Through a DSA partner? Choose to fill the rate</option>
+                  {dsaOptions.map((o, i) => (
+                    <option key={i} value={i}>
+                      {o.partner} · {o.product || o.sheet}{o.group ? ` · ${o.group}` : ""} · {o.ourRate}% to us
+                    </option>
+                  ))}
+                </select>
+                {dsaPick !== null && dsaOptions[dsaPick] && <p className="mt-1 text-[12px] text-muted">{dsaSummary(dsaOptions[dsaPick])}</p>}
+              </div>
+            )}
+
             <div className="flex items-center gap-2">
               <select
                 value={grossMode}
@@ -540,7 +584,7 @@ export function CommissionBlock({
                 value={grossValue}
                 onChange={(e) => setGrossValue(e.target.value)}
                 type="number"
-                step="0.01"
+                step={grossMode === "rate" ? "0.0001" : "0.01"}
                 min={0.01}
                 max={grossMode === "rate" ? 100 : payout}
                 required

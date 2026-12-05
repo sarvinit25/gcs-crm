@@ -1,3 +1,4 @@
+import { useAuth } from "../lib/auth";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Pencil, Save } from "lucide-react";
@@ -29,6 +30,13 @@ export function LoginStatusPanel({ applicationId }: { applicationId: string }) {
   const query = useQuery({
     queryKey: ["application", applicationId],
     queryFn: () => api<ApplicationDetail>(`/applications/${applicationId}`),
+  });
+
+  const { user } = useAuth();
+  const partners = useQuery({
+    queryKey: ["dsa-partners"],
+    queryFn: () => api<{ name: string }[]>("/dsa-partners"),
+    enabled: editing && (user?.role === "ADMIN" || user?.role === "MANAGER"),
   });
 
   const save = useMutation({
@@ -206,7 +214,7 @@ export function LoginStatusPanel({ applicationId }: { applicationId: string }) {
               className="field"
             />
             <datalist id="dsa-channels">
-              {DSA_CHANNELS.map((c) => (
+              {[...new Set([...DSA_CHANNELS, ...(partners.data ?? []).map((p) => p.name)])].map((c) => (
                 <option key={c} value={c} />
               ))}
             </datalist>

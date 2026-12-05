@@ -1085,7 +1085,7 @@ model Commission {
   disbursement   Disbursement @relation(fields: [disbursementId], references: [id], onDelete: Cascade)
 
   // What the lender pays GCS on this disbursement.
-  grossRate   Decimal      @db.Decimal(5, 2)
+  grossRate   Decimal      @db.Decimal(7, 4)
   grossAmount Decimal      @db.Decimal(14, 2)
   status      PayoutStatus @default(PENDING)
   receivedAt  DateTime?
@@ -2267,4 +2267,29 @@ model MatchField {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// Partner DSA firms (aggregators) GCS can route a file through, each with its payout sheets.
+model DsaPartner {
+  id           String     @id @default(cuid())
+  name         String     @unique
+  // The part of the listed payout that comes to GCS, e.g. 95 means 95% of it.
+  sharePercent Decimal    @default(100) @db.Decimal(5, 2)
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  sheets       DsaSheet[]
+}
+
+// One editable grid, kept as it was typed or uploaded.
+model DsaSheet {
+  id        String     @id @default(cuid())
+  partnerId String
+  partner   DsaPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  name      String
+  columns   Json
+  rows      Json
+  sortOrder Int        @default(0)
+  updatedAt DateTime   @updatedAt
+
+  @@index([partnerId])
 }
