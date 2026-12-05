@@ -1,7 +1,8 @@
 import { ApplicantTermsEditor, KeyFieldsEditor, type ApplicantTerm, type KeyValues } from "../components/policy-key-fields";
 import { useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, FileText, Loader2, Plus, ScanText, Trash2, Upload } from "lucide-react";
+import { Building2, Check, ContactRound, FileText, Loader2, Plus, ScanText, Trash2, Upload, Users } from "lucide-react";
 import clsx from "clsx";
 import { api, tokenStore } from "../lib/api";
 import { PolicyOnePager } from "../components/policy-one-pager";
@@ -423,6 +424,10 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
   );
 }
 
+type Imported =
+  | { mode: "leads"; found: number; created: number; duplicates: number; invalid: number; results: { row: number; name: string; status: string; message?: string }[] }
+  | { mode: "cards"; found: number; results: { name: string; company: string | null; lender: string | null; status: "added" | "updated" | "no-lender" }[] };
+
 export function LenderOffersPage() {
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -431,6 +436,30 @@ export function LenderOffersPage() {
   const [open, setOpen] = useState<string | null>(null);
   const list = useQuery({ queryKey: ["lender-offers"], queryFn: () => api<Row[]>("/lender-offers") });
   const [notice, setNotice] = useState("");
+  const [choosing, setChoosing] = useState(false);
+  const [imported, setImported] = useState<Imported | null>(null);
+  const [offerDone, setOfferDone] = useState(false);
+
+  const other = useMutation({
+    mutationFn: async (mode: "leads" | "cards") => {
+      const body = new FormData();
+      files.forEach((f) => body.append("files", f));
+      if (text.trim()) body.append("text", text.trim());
+      body.append("mode", mode);
+      const res = await fetch("/crm/api/lender-offers/import", { method: "POST", headers: { Authorization: `Bearer ${tokenStore.get()}` }, body });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(Array.isArray(json?.message) ? json.message.join(", ") : (json?.message ?? "Could not read that"));
+      return json as Imported;
+    },
+    onError: () => setChoosing(false),
+    onSuccess: (r) => {
+      setChoosing(false); setFiles([]); setText(""); setNotice(""); setOfferDone(false);
+      if (fileInput.current) fileInput.current.value = "";
+      setImported(r);
+      void queryClient.invalidateQueries({ queryKey: ["leads"] });
+      void queryClient.invalidateQueries({ queryKey: ["lenders"] });
+    },
+  });
 
   const read = useMutation({
     mutationFn: async () => {
@@ -443,12 +472,14 @@ export function LenderOffersPage() {
       if (!res.ok) throw new Error(Array.isArray(json?.message) ? json.message.join(", ") : (json?.message ?? "Could not read that"));
       return json as Detail[];
     },
+    onError: () => setChoosing(false),
     onSuccess: (made) => {
       setFiles([]); setText("");
       if (fileInput.current) fileInput.current.value = "";
       void queryClient.invalidateQueries({ queryKey: ["lender-offers"] });
       void queryClient.invalidateQueries({ queryKey: ["lender-policies"] });
       const repeats = made.filter((m) => m.duplicate);
+      setChoosing(false); setImported(null); setOfferDone(true);
       setNotice(repeats.length ? `${repeats.length === 1 ? "That was" : `${repeats.length} of those were`} already read before, so nothing was added twice.` : "");
       if (made.length === 1) setOpen(made[0]!.id);
     },
@@ -474,11 +505,32 @@ export function LenderOffersPage() {
               <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={20000} placeholder="Paste a WhatsApp message from a lender or DSA here" className="field mt-2 min-h-[8.5rem] resize-none font-normal" />
             </label>
           </div>
+          {other.isError && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(other.error as Error).message}</p>}
+          {offerDone && !read.isPending && (
+            <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900">
+              Offer read. <Link to="/lender-policies" className="font-bold underline">Open Smart lender match</Link> to see which lenders suit a case.
+            </p>
+          )}
+          {imported && (
+            <div className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900">
+              {imported.mode === "leads" ? (
+                <>
+                  <b>{imported.created}</b> lead{imported.created === 1 ? "" : "s"} added{imported.duplicates ? `, ${imported.duplicates} already in the CRM` : ""}{imported.invalid ? `, ${imported.invalid} skipped` : ""}. <Link to="/leads" className="font-bold underline">Open Leads</Link>
+                  {imported.results.slice(0, 5).map((r, i) => <div key={i} className="text-[12px]">{r.name}: {r.message}</div>)}
+                </>
+              ) : (
+                <>
+                  Visiting cards: {imported.results.filter((r) => r.status === "added").length} added, {imported.results.filter((r) => r.status === "updated").length} updated as relationship managers.
+                  {imported.results.map((r, i) => <div key={i} className="text-[12px]">{r.name}: {r.status === "no-lender" ? `no lender in the CRM matches "${r.company ?? "(no company)"}". Add that lender first, then send the card again.` : `${r.status} under ${r.lender}`}</div>)}
+                </>
+              )}
+            </div>
+          )}
           {read.isError && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(read.error as Error).message}</p>}
           {notice && !read.isPending && <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">{notice}</p>}
           <div className="mt-4 flex items-center justify-end gap-3">
             {read.isPending && <span className="text-[12px] text-muted">Reading. This takes about 10 seconds for each file.</span>}
-            <button type="button" className="btn-primary" disabled={read.isPending || (!files.length && !text.trim())} onClick={() => read.mutate()}>
+            <button type="button" className="btn-primary" disabled={read.isPending || other.isPending || (!files.length && !text.trim())} onClick={() => setChoosing(true)}>
               {read.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanText className="h-4 w-4" />} Read it
             </button>
           </div>
@@ -515,6 +567,24 @@ export function LenderOffersPage() {
           )}
         </section>
       </div>
+      {choosing && (
+        <Modal title="What is this?" subtitle="Tell the reader what you are sending so it goes to the right place." onClose={() => !other.isPending && !read.isPending && setChoosing(false)}>
+          <div className="grid gap-2">
+            {[
+              { icon: Building2, label: "Lender offer", hint: "A flyer or policy. Read into the lender's terms, then check it in Smart lender match.", run: () => read.mutate() },
+              { icon: Users, label: "Leads", hint: "Names and phone numbers of people wanting a loan. Added to the Leads section.", run: () => other.mutate("leads") },
+              { icon: ContactRound, label: "Visiting card", hint: "A card from a lender's person. Saved as a relationship manager under that lender.", run: () => other.mutate("cards") },
+            ].map((o) => (
+              <button key={o.label} type="button" disabled={read.isPending || other.isPending} onClick={o.run} className="flex items-start gap-3 rounded-lg border border-line p-3 text-left transition hover:border-navy/40 disabled:opacity-60">
+                <o.icon className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+                <span><span className="block text-sm font-bold text-navy">{o.label}</span><span className="text-[12px] text-muted">{o.hint}</span></span>
+              </button>
+            ))}
+          </div>
+          {(read.isPending || other.isPending) && <p className="mt-3 flex items-center gap-2 text-[12px] text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Reading. This takes about 10 seconds for each file.</p>}
+          <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are never kept.</p>
+        </Modal>
+      )}
       {open && <ReviewModal id={open} onClose={() => setOpen(null)} />}
     </>
   );
