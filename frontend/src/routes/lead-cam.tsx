@@ -116,8 +116,7 @@ export function LeadCamPage() {
           <div className="flex flex-wrap items-center gap-2">
             {dirty && <span className="text-[12px] font-semibold text-amber-700">Unsaved changes</span>}
             <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => { if (!missingSpecify()) save.mutate(undefined); }}>{save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save</button>
-            <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><FileSpreadsheet className="h-4 w-4" /> Master CAM</button>
-            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download Excel CAM</button>
+            <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(true)}>{download.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Download CAM</button>
           </div>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-light"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${cam.progress}%` }} /></div>
@@ -155,7 +154,7 @@ export function LeadCamPage() {
         <p className={`mb-1 text-[12px] font-semibold ${link.codeTo ? "text-emerald-700" : "text-amber-700"}`}>
           {link.codeTo ? `The link asks for a code, emailed to ${link.codeTo}.` : "This lead has no email, so the link opens without a code. Add the email on the lead to protect it."}
         </p>
-        <p className="text-[12px] text-muted">The customer fills in their own details from the link and you fill in the rest here. Nothing from "Staff assessment" is ever shown to them.</p>
+        <p className="text-[12px] text-muted">The customer fills in their own details from the link and you fill in the rest here. Nothing from "Assessment and recommendation" is ever shown to them.</p>
       </section>
 
       <StatementReader
@@ -185,8 +184,7 @@ export function LeadCamPage() {
 
       <div className="flex justify-end gap-2 pb-6">
         <button className="btn-ghost" disabled={save.isPending || !dirty} onClick={() => { if (!missingSpecify()) save.mutate(undefined); }}><Save className="h-4 w-4" /> Save</button>
-        <button className="btn-ghost" disabled={download.isPending} onClick={() => download.mutate(true)}><Download className="h-4 w-4" /> Master CAM</button>
-        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(false)}><Download className="h-4 w-4" /> Download Excel CAM</button>
+        <button className="btn-primary" disabled={download.isPending} onClick={() => download.mutate(true)}><Download className="h-4 w-4" /> Download CAM</button>
       </div>
     </div>
   );

@@ -49,6 +49,10 @@ export type Section = {
   tables: Table[];
   /** Optional boxes that do not count towards how much of the CAM is filled. */
   extra?: boolean;
+  /** Not asked or shown anywhere; answers already stored are kept. */
+  hidden?: boolean;
+  /** The part of a staff section the customer is asked too, with its own heading. Everything else stays with staff. */
+  ask?: { title: string; fields: string[]; tables: string[]; show?: Cond };
 };
 
 const YES_NO = ["Yes", "No"];
@@ -411,6 +415,7 @@ export const SECTIONS: Section[] = [
   {
     id: "consent",
     title: "Declaration and consent",
+    hidden: true,
     customer: true,
     families: "all",
     fields: [
@@ -422,7 +427,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "valuation",
-    title: "Valuation (staff)",
+    title: "Valuation",
     intro: "From the lender's valuer reports. The lower of the two valuations is the market value that counts.",
     customer: false,
     families: ["HOME", "LAP"],
@@ -443,7 +448,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "bankingDetail",
-    title: "Bank statement analysis, in detail (staff)",
+    title: "Bank statement analysis, in detail",
     intro: "Worked out from the statements, one row per month. The average balance is taken from the balances on the 5th, 10th, 15th and 25th, as lenders do.",
     customer: false,
     families: "all",
@@ -475,7 +480,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "discussion",
-    title: "Personal discussion and visit (staff)",
+    title: "Personal discussion and visit",
     customer: false,
     families: "all",
     fields: [
@@ -494,7 +499,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "checks",
-    title: "Credit checks and verification (staff)",
+    title: "Credit checks and verification",
     intro: "What has been checked and how it came out. A negative or fraud result is raised as a risk.",
     customer: false,
     families: "all",
@@ -525,7 +530,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "documents",
-    title: "Document checklist (staff)",
+    title: "Document checklist",
     intro: "One row per document, per person. Pending items are listed in the Excel under what is still needed.",
     customer: false,
     families: "all",
@@ -547,7 +552,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "remarks",
-    title: "Staff assessment (not shown to the customer)",
+    title: "Assessment and recommendation",
     intro: "Our own findings and the recommendation that goes into the CAM.",
     customer: false,
     families: "all",
@@ -615,8 +620,25 @@ export const visible = (cond: Cond | undefined, data: CamData): boolean => {
 
 /** The sections that apply to a loan family. `forCustomer` leaves out the staff-only ones. */
 export function sectionsFor(family: Family, forCustomer = false): Section[] {
-  const own = SECTIONS.filter((s) => (s.families === "all" || s.families.includes(family)) && (!forCustomer || s.customer));
-  return forCustomer ? own.map((s) => (s.fields.some((f) => f.staffOnly) ? { ...s, fields: s.fields.filter((f) => !f.staffOnly) } : s)) : own;
+  const own = SECTIONS.filter((s) => !s.hidden && (s.families === "all" || s.families.includes(family)) && (!forCustomer || s.customer || s.ask));
+  if (!forCustomer) return own;
+  return own.map(({ ask, ...s }) =>
+    ask
+      ? { ...s, customer: true, title: ask.title, intro: undefined, show: ask.show, fields: s.fields.filter((f) => ask.fields.includes(f.key)), tables: s.tables.filter((t) => ask.tables.includes(t.key)) }
+      : s.fields.some((f) => f.staffOnly) ? { ...s, fields: s.fields.filter((f) => !f.staffOnly) } : s,
+  );
+}
+
+/** Only the answers to questions the customer is asked: nothing staff typed elsewhere in a section goes out. */
+export function answersFor(sections: Section[], data: CamData): CamData {
+  const out: CamData = {};
+  for (const s of sections) {
+    const stored = data[s.id];
+    if (!stored) continue;
+    const asked = new Set([...s.fields.map((f) => f.key), ...s.tables.map((t) => t.key)]);
+    out[s.id] = Object.fromEntries(Object.entries(stored).filter(([k]) => asked.has(k)));
+  }
+  return out;
 }
 
 // ─── cleaning what comes in ────────────────────────────────────────────────

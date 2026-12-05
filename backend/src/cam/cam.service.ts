@@ -2,7 +2,7 @@ import { detailsFromCam } from "../lender-policies/profile-from-lead";
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
 import { camFromFollowUp } from "./cam-from-followup";
-import { consentFrom, istDay, recordConsent } from "../common/consent";
+import { consentFrom } from "../common/consent";
 import { prefillFromQuestionnaire } from "./cam-from-questionnaire";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
@@ -32,6 +32,7 @@ import {
   missingCore,
   progress,
   sectionsFor,
+  answersFor,
   type CamData,
   type Family,
 } from "./cam-schema";
@@ -551,8 +552,7 @@ export class CamService {
     const data = customerData(prefillFromLead(c.lead), stored);
     const secs = sectionsFor(family, true);
     // the customer never receives staff-only answers
-    const visibleData: CamData = {};
-    for (const s of secs) if (data[s.id]) visibleData[s.id] = data[s.id]!;
+    const visibleData = answersFor(secs, data);
     return {
       state: "open" as const,
       company,
@@ -589,10 +589,7 @@ export class CamService {
     const missing = missingCore(family, data, true);
     if (missing.length) throw new BadRequestException(`Please answer: ${missing.slice(0, 5).map((m) => m.label).join("; ")}${missing.length > 5 ? " and more" : ""}`);
     const now = new Date();
-    const given = data.consent?.given === "Yes" || data.consent?.given === "No" ? data.consent.given : null;
-    if (given) next.consent = { given, date: istDay(now), how: "CAM form" };
     await this.prisma.camCase.update({ where: { id: c.id }, data: { data: next as Prisma.InputJsonValue, customerSavedAt: now, customerSubmittedAt: now } });
-    if (given) await recordConsent(this.prisma, c.lead.id, "cam", given).catch((e) => console.error(`Could not keep the consent from the CAM form: ${(e as Error).message}`));
     await this.audit.record({ actor: { id: c.lead.id, name: c.lead.name }, actorType: AuditActorType.CLIENT, action: AuditAction.UPDATE, entity: "Lead", entityId: c.lead.id, entityLabel: `${c.lead.name} · CAM form submitted` });
     this.events?.emit("CAM_SUBMITTED", { leadId: c.lead.id });
     return { ok: true };
