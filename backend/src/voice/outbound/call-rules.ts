@@ -1,9 +1,9 @@
-// The office's own rules for the AI telecaller, kept in the CRM and handed to the Sarvam agent as the `call_rules` variable.
+// The office's own rules for the AI telecaller, kept in the CRM and fetched by the Sarvam agent at the start of each call.
 
 export const RULES_KEY = "voice.callRules";
 export const RULE_TYPES = ["IF_THEN", "NEVER", "ALWAYS", "UPDATE"] as const;
 export type CallRule = { type: (typeof RULE_TYPES)[number]; when: string; text: string; on: boolean };
-export type CallRules = { rules: CallRule[]; sendOutbound: boolean; updatedBy?: string; updatedAt?: string };
+export type CallRules = { rules: CallRule[]; updatedBy?: string; updatedAt?: string };
 
 const line = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 300) : "");
 
@@ -17,7 +17,7 @@ export function cleanRules(value: unknown): CallRules {
     })
     .filter((r) => RULE_TYPES.includes(r.type) && r.text && (r.type !== "IF_THEN" || r.when))
     .slice(0, 30);
-  return { rules, sendOutbound: v.sendOutbound === true, ...(typeof v.updatedBy === "string" && { updatedBy: v.updatedBy }), ...(typeof v.updatedAt === "string" && { updatedAt: v.updatedAt }) };
+  return { rules, ...(typeof v.updatedBy === "string" && { updatedBy: v.updatedBy }), ...(typeof v.updatedAt === "string" && { updatedAt: v.updatedAt }) };
 }
 
 /** The words the agent is given: only the rules switched on. Empty when there are none. */

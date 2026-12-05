@@ -5,8 +5,6 @@ import { appVariables, contactStatus, MAX_BATCH, screenNumbers, type Candidate }
 import { SarvamCampaign, STREAM_LIMIT } from "./sarvam-campaign";
 
 
-import { cleanRules, rulesText, RULES_KEY } from "./call-rules";
-
 @Injectable()
 export class OutboundService {
   private readonly log = new Logger("Outbound");
@@ -60,16 +58,13 @@ export class OutboundService {
       ready.map((r) => this.prisma.outboundContact.create({ data: { batchId: batch.id, phone: r.digits!, name: r.name?.slice(0, 120) || null, city: r.city?.slice(0, 80) || null, loanInterest: r.product?.slice(0, 80) || null, amount: r.amount ?? null } })),
     );
     const allowed = this.campaign.variables();
-    // The office's call rules go with every number, once the agent in Sarvam has been given the `call_rules` variable.
-    const office = cleanRules((await this.prisma.setting?.findUnique({ where: { key: RULES_KEY } }))?.value);
-    const callRules = office.sendOutbound ? rulesText(office.rules) : "";
     let sent = 0;
     let cohortId: string | null = null;
     let problem: string | null = null;
     for (let i = 0; i < contacts.length; i += STREAM_LIMIT) {
       const chunk = contacts.slice(i, i + STREAM_LIMIT);
       try {
-        const r = await this.campaign.stream(`${batch.name} ${i / STREAM_LIMIT + 1}`, chunk.map((c) => ({ user_phone_number: `+91${c.phone}`, user_identifier: c.id, app_variables: { ...appVariables({ name: c.name, city: c.city, product: c.loanInterest, amount: c.amount ? Number(c.amount) : null }, allowed), ...(callRules && { call_rules: callRules }) } })));
+        const r = await this.campaign.stream(`${batch.name} ${i / STREAM_LIMIT + 1}`, chunk.map((c) => ({ user_phone_number: `+91${c.phone}`, user_identifier: c.id, app_variables: appVariables({ name: c.name, city: c.city, product: c.loanInterest, amount: c.amount ? Number(c.amount) : null }, allowed) })));
         cohortId ??= r.cohortId;
         if (r.withoutDetails) problem = "Sarvam did not accept the names and details for this list, so the numbers were sent without them (Ria will ask each person's name).";
         await this.prisma.outboundContact.updateMany({ where: { id: { in: chunk.map((c) => c.id) } }, data: { status: "SENT" } });
