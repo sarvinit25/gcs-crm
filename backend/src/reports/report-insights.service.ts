@@ -260,11 +260,10 @@ export class ReportInsightsService {
   private async overviewExtras(user: AuthUser, range: Range, created: ReturnType<typeof rangeFilter>, withCommission: boolean) {
     const apps = appScope(user);
     const inRange = created && { createdAt: created };
-    const [leads, files, loggedIn, sanctioned, followUps, sanctionRows, disbRows, rejected, commissions, outcomes] =
+    const [leads, files, sanctioned, followUps, sanctionRows, disbRows, rejected, commissions, outcomes] =
       await Promise.all([
         this.prisma.lead.count({ where: { ...leadScope(user), ...inRange } }),
         this.prisma.application.count({ where: { ...apps, ...inRange } }),
-        this.prisma.application.count({ where: { ...apps, bankLoginAt: created ?? { not: null } } }),
         this.prisma.sanction.count({ where: { financialStatus: SanctionStatus.APPROVED, application: apps, ...sanctionedInRange(range) } }),
         this.prisma.followUp.count({ where: { lead: leadScope(user), ...(created && { OR: [{ dueAt: created }, { dueAt: null, createdAt: created }] }) } }),
         this.prisma.sanction.count({ where: { application: apps, ...sanctionedInRange(range) } }),
@@ -295,7 +294,6 @@ export class ReportInsightsService {
         leads,
         callbacks: followUps,
         files,
-        "login-files": loggedIn,
         sanctions: sanctionRows,
         disbursals: disbRows,
         rejects: rejected,
@@ -432,25 +430,23 @@ export class ReportInsightsService {
         }));
       }
 
-      case "files":
-      case "login-files": {
-        const login = kind === "login-files";
+      case "files": {
         const where: Prisma.ApplicationWhereInput = {
           ...appWhere,
-          ...(login ? { bankLoginAt: created ? { ...created } : { not: null } } : created && { createdAt: created }),
+          ...(created && { createdAt: created }),
         };
         const { rows } = await collect(
           (p) =>
             this.prisma.application.findMany({
               where,
-              select: { id: true, createdAt: true, bankLoginAt: true, status: true, requestedAmount: true, loanProduct: { select: { name: true } } },
+              select: { id: true, createdAt: true, status: true, requestedAmount: true, loanProduct: { select: { name: true } } },
               orderBy: { id: "asc" },
               ...p,
             }),
           null,
         );
         return rows.map((r) => ({
-          at: login ? (r.bankLoginAt as Date) : r.createdAt,
+          at: r.createdAt,
           stage: r.status,
           loanType: typeOf(r.loanProduct),
           amount: money(r.requestedAmount),

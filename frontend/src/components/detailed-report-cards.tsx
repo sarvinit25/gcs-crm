@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Banknote, BadgeCheck, FolderOpen, LogIn, PhoneCall, Percent, Users, XCircle } from "lucide-react";
+import { ArrowRight, Banknote, BadgeCheck, FolderOpen, PhoneCall, Percent, Users, XCircle } from "lucide-react";
 import clsx from "clsx";
 import { fillLast } from "../lib/grid-fill";
 import { reportCardText, type ReportCard } from "../lib/reports";
@@ -8,7 +8,6 @@ export const REPORT_ICON: Record<string, typeof Users> = {
   leads: Users,
   callbacks: PhoneCall,
   files: FolderOpen,
-  "login-files": LogIn,
   sanctions: BadgeCheck,
   disbursals: Banknote,
   rejects: XCircle,
@@ -18,7 +17,7 @@ export const REPORT_ICON: Record<string, typeof Users> = {
 const CARD = "card lift group flex min-w-0 items-start gap-3 p-4 text-left";
 
 /**
- * The eight detailed reports as cards, each with the number of records behind it. With `onOpen` a card opens its report in place
+ * The seven detailed reports as cards, each with the number of records behind it. With `onOpen` a card opens its report in place
  * (the Reports page); without it, a card is a link to that report's own page (the Dashboard).
  */
 export function DetailedReportCards({ reports, counts, onOpen }: { reports: ReportCard[]; counts: Record<string, number>; onOpen?: (kind: string) => void }) {

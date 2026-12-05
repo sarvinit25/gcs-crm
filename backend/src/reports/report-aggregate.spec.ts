@@ -115,7 +115,7 @@ describe("commission buckets", () => {
 
 describe("report kinds", () => {
   it("defines the eight reports of the hub, and only commissions is commission-only", () => {
-    expect([...REPORT_KINDS]).toEqual(["leads", "callbacks", "files", "login-files", "sanctions", "disbursals", "rejects", "commissions"]);
+    expect([...REPORT_KINDS]).toEqual(["leads", "callbacks", "files", "sanctions", "disbursals", "rejects", "commissions"]);
     expect(REPORT_KINDS.filter((k) => KINDS[k].commission)).toEqual(["commissions"]);
     expect(isReportKind("files")).toBe(true);
     expect(isReportKind("../etc")).toBe(false);
