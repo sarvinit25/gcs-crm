@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
@@ -35,7 +36,12 @@ export function ChartCard({
   emptyText = "Nothing to chart for this period.",
   children,
   className,
+  to,
+  search,
 }: {
+  /** The page this chart's figures come from; shows an "Open" button on the card. */
+  to?: string;
+  search?: object;
   title: string;
   note?: string;
   empty?: boolean;
@@ -45,7 +51,14 @@ export function ChartCard({
 }) {
   return (
     <section className={clsx("card flex min-w-0 flex-col p-5", className)}>
-      <h2 className="text-sm font-bold text-navy">{title}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-sm font-bold text-navy">{title}</h2>
+        {to && (
+          <Link to={to as never} search={search as never} className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-[12px] font-semibold text-gold-dark hover:border-navy/30 hover:text-navy" aria-label={`Open: ${title}`}>
+            Open →
+          </Link>
+        )}
+      </div>
       {note && <p className="mt-0.5 text-[12px] text-muted">{note}</p>}
       <div className="mt-4 flex flex-1 flex-col justify-center">
         {empty ? <p className="py-10 text-center text-[13px] text-muted">{emptyText}</p> : children}

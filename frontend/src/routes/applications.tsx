@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import clsx from "clsx";
@@ -23,7 +23,9 @@ export function ApplicationsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  // A link from a dashboard chart can open this page already filtered by status.
+  const linked = useSearch({ strict: false }) as { status?: string };
+  const [status, setStatus] = useState(linked.status ?? "");
   const [page, setPage] = useState(1);
   const [showWizard, setShowWizard] = useState(false);
   const [tab, setTab] = useState<"application" | "login">("application");
