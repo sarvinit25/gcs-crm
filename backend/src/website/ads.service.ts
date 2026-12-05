@@ -133,22 +133,22 @@ export class AdsService {
     return { body: await this.storage.get(ad.imageKey), mime: ad.imageMime };
   }
 
-  /** What the public website shows right now: the running ad that started most recently, or none. */
+  /** What the public website shows right now: every running ad, newest first, for the pop-up to take in turns. */
   async live(now: Date = new Date()) {
-    const ad = await this.prisma.websiteAd.findFirst({
+    const running = await this.prisma.websiteAd.findMany({
       where: { paused: false, startsAt: { lte: now }, endsAt: { gte: now } },
       orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+      take: 10,
     });
-    if (!ad) return { ad: null };
-    return {
-      ad: {
-        id: ad.id,
-        title: ad.title,
-        imagePath: `/public/website-ad/${ad.id}/image?v=${ad.updatedAt.getTime()}`,
-        linkUrl: ad.linkUrl,
-        endsAt: ad.endsAt,
-      },
-    };
+    const ads = running.map((ad) => ({
+      id: ad.id,
+      title: ad.title,
+      imagePath: `/public/website-ad/${ad.id}/image?v=${ad.updatedAt.getTime()}`,
+      linkUrl: ad.linkUrl,
+      endsAt: ad.endsAt,
+    }));
+    // `ad` stays for a website that has not been updated yet.
+    return { ad: ads[0] ?? null, ads };
   }
 
   /** Public image: only while the ad is actually running, so a scheduled poster is not exposed early. */
