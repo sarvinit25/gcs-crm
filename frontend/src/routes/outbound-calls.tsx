@@ -191,8 +191,8 @@ export function OutboundPanel() {
             </>
           ) : (
             <>
-              <p className="mt-2 text-[12px] text-muted">One person a line. Just a number is enough, or add a name, city, loan and amount, split by commas. For example: <code>Bhumi, 9326073629, Pune, Car Loan, 800000</code> or <code>9326073629</code>.</p>
-              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={5} placeholder={"Bhumi, 9326073629, Car Loan\n8828001700"} className="field mt-2 w-full max-w-2xl font-mono text-[13px]" aria-label="Numbers to call" />
+              <p className="mt-2 text-[12px] text-muted">One person a line. Just a number is enough, or add a name, city, loan and amount, split by commas.</p>
+              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={5} className="field mt-2 w-full max-w-2xl font-mono text-[13px]" aria-label="Numbers to call" />
               <div>
                 <button onClick={() => check.mutate()} disabled={!parseTyped(typed).length || check.isPending} className="btn-primary mt-2">
                   {check.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Keyboard className="h-4 w-4" />} Check {parseTyped(typed).length || ""} {parseTyped(typed).length === 1 ? "number" : "numbers"}
