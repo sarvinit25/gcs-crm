@@ -58,7 +58,7 @@ export function ReportsHubPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
+        title="Summary"
         subtitle={user?.role === "ADVISOR" ? "Your own business at a glance" : "Your whole loan business at a glance"}
         actions={
           <Link to={"/reports/analysis" as never} className="btn-ghost">
@@ -88,7 +88,7 @@ export function ReportsHubPage() {
           {hub && <p className="ml-auto text-[12px] text-muted">{hub.range.label}</p>}
         </div>
 
-        <div className="mb-4 flex gap-1 border-b border-line" role="tablist" aria-label="Reports">
+        <div className="mb-4 flex gap-1 border-b border-line" role="tablist" aria-label="Summary">
           {([["overview", "Overview"], ["stages", "Stage reports"]] as const).map(([key, label]) => (
             <button
               key={key}
@@ -120,7 +120,7 @@ function HubBody({ hub, onOpen }: { hub: Hub; onOpen: (kind: string) => void }) 
   const k = hub.kpis;
   const cards = [
     { label: "Total leads", value: String(k.leads.total), sub: `${k.leads.thisMonth} this month`, change: k.change.leads },
-    { label: "Active files", value: String(k.activeFiles.total), sub: `${k.activeFiles.loggedIn} logged in with banks` },
+    { label: "Active applications", value: String(k.activeFiles.total), sub: `${k.activeFiles.loggedIn} logged in with banks` },
     { label: "Sanctioned", value: formatCompact(k.sanctioned.amount), sub: `${k.sanctioned.count} sanctions · ${k.sanctioned.thisMonth} this month`, change: k.change.sanctioned },
     { label: "Disbursed", value: formatCompact(k.disbursed.amount), sub: `${formatCompact(k.disbursed.thisMonthAmount)} this month · ${k.disbursed.count} payouts`, change: k.change.disbursed },
     ...(k.commission ? [{ label: "Commission", value: formatCompact(k.commission.total), sub: `${formatCompact(k.commission.pending)} pending`, change: k.change.commission }] : []),
@@ -139,7 +139,7 @@ function HubBody({ hub, onOpen }: { hub: Hub; onOpen: (kind: string) => void }) 
       <HubCharts hub={hub} />
 
       <div>
-        <h2 className="mb-3 text-sm font-bold text-navy">Detailed reports</h2>
+        <h2 className="mb-3 text-sm font-bold text-navy">Details</h2>
         <DetailedReportCards reports={hub.reports} counts={hub.counts} onOpen={onOpen} />
       </div>
     </div>
@@ -178,7 +178,7 @@ function StageReports({ hub, kind, onKind }: { hub: Hub; kind: string; onKind: (
   );
 }
 
-/** Every chart on the hub: trends, pipeline, lenders, commission, funnel, loan types and lost reasons. Also shown on the Dashboard. */
+/** Every chart on the hub: trends, pipeline, lenders, commission, loan types and rejection reasons. Also shown on the Dashboard. */
 export function HubCharts({ hub }: { hub: Hub }) {
   const months = hub.trends.map((t) => t.month);
   const noTrend = hub.trends.every((t) => t.leads + t.files + t.sanctions + t.disbursals === 0);
@@ -187,22 +187,22 @@ export function HubCharts({ hub }: { hub: Hub }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <ChartCard title="Monthly trends" note="Last 6 months" empty={noTrend} emptyText="No leads, files, sanctions or disbursals in the last 6 months.">
+      <ChartCard title="Monthly trends" note="Last 6 months" empty={noTrend} emptyText="No leads, applications, sanctions or disbursals in the last 6 months.">
         <LineChart
           months={months}
           labels={hub.trends.map((t) => t.label)}
-          ariaLabel="Monthly trends for the last 6 months: leads, files, sanctions and disbursals"
+          ariaLabel="Monthly trends for the last 6 months: leads, applications, sanctions and disbursals"
           series={[
             { name: "Leads", color: SERIES[0], values: hub.trends.map((t) => t.leads) },
-            { name: "Files", color: SERIES[1], values: hub.trends.map((t) => t.files) },
+            { name: "Applications", color: SERIES[1], values: hub.trends.map((t) => t.files) },
             { name: "Sanctions", color: SERIES[2], values: hub.trends.map((t) => t.sanctions) },
             { name: "Disbursals", color: SERIES[3], values: hub.trends.map((t) => t.disbursals) },
           ]}
         />
       </ChartCard>
 
-      <ChartCard title="File pipeline" note="Files by stage" empty={hub.pipeline.total === 0} emptyText="No files in this period.">
-        <DonutChart slices={pipelineSlices} centreValue={String(hub.pipeline.total)} centreLabel="files" ariaLabel={`File pipeline: ${hub.pipeline.total} files by stage`} />
+      <ChartCard title="Application pipeline" note="Applications by stage" empty={hub.pipeline.total === 0} emptyText="No applications in this period.">
+        <DonutChart slices={pipelineSlices} centreValue={String(hub.pipeline.total)} centreLabel="applications" ariaLabel={`Application pipeline: ${hub.pipeline.total} files by stage`} />
       </ChartCard>
 
       <ChartCard
@@ -239,45 +239,40 @@ export function HubCharts({ hub }: { hub: Hub }) {
         </ChartCard>
       )}
 
-      <ChartCard title="Conversion funnel" note="From enquiry to payout" empty={hub.funnel[0].count === 0} emptyText="No leads in this period.">
-        <HBarChart
-          ariaLabel="Conversion funnel: leads, files opened, logged in with a bank, sanctioned and disbursed"
-          rows={hub.funnel.map((st) => ({
-            key: st.key,
-            label: st.label,
-            value: st.count,
-            display: String(st.count),
-            sub: st.ofPrevious == null ? undefined : `${st.ofPrevious}% of the step before`,
-          }))}
+      <ChartCard title="Money by lender" note="Amount disbursed through each lender" empty={hub.lenderMoney.length === 0} emptyText="Nothing disbursed in this period.">
+        <DonutChart
+          slices={hub.lenderMoney.map((l, i) => ({ key: `${i}`, label: l.lender, value: l.amount, display: formatCompact(l.amount) }))}
+          centreValue={formatCompact(hub.lenderMoney.reduce((n, l) => n + l.amount, 0))}
+          centreLabel="disbursed"
+          ariaLabel={`Money disbursed by lender: ${hub.lenderMoney.map((l) => `${l.lender} ${formatCompact(l.amount)}`).join(", ")}`}
         />
       </ChartCard>
 
-      <ChartCard title="Loan type breakdown" note="Files by loan type" empty={hub.loanTypes.length === 0} emptyText="No files in this period.">
+      {hub.lenderBook && (
+        <>
+          <ChartCard title="Lender policies" note={`${hub.lenderBook.policies.total} policies recorded, by loan type`} empty={hub.lenderBook.policies.byProduct.length === 0} emptyText="No lender policies recorded yet.">
+            <HBarChart
+              ariaLabel="Lender policies by loan type"
+              rows={hub.lenderBook.policies.byProduct.map((p) => ({ key: p.name, label: p.name, value: p.count, display: String(p.count) }))}
+            />
+          </ChartCard>
+
+        </>
+      )}
+
+      <ChartCard title="Loan type breakdown" note="Applications by loan type" empty={hub.loanTypes.length === 0} emptyText="No applications in this period.">
         <DonutChart
           slices={hub.loanTypes.map((t, i) => ({ key: `${i}`, label: t.name, value: t.count, display: `${t.count} · ${formatCompact(t.amount)}` }))}
           centreValue={String(hub.loanTypes.reduce((n, t) => n + t.count, 0))}
-          centreLabel="files"
-          ariaLabel={`Files by loan type: ${hub.loanTypes.map((t) => `${t.name} ${t.count}`).join(", ")}`}
-        />
-      </ChartCard>
-
-      <ChartCard
-        title="Why enquiries are lost"
-        note="Reasons recorded when a lead is closed"
-        empty={hub.lostReasons.length === 0}
-        emptyText="No lost leads in this period."
-        className={hub.rejectionReasons.length ? undefined : "lg:col-span-2"}
-      >
-        <HBarChart
-          ariaLabel="Reasons leads were lost"
-          rows={hub.lostReasons.map((r) => ({ key: r.reason, label: r.reason, value: r.count, display: String(r.count) }))}
+          centreLabel="applications"
+          ariaLabel={`Applications by loan type: ${hub.loanTypes.map((t) => `${t.name} ${t.count}`).join(", ")}`}
         />
       </ChartCard>
 
       {hub.rejectionReasons.length > 0 && (
-        <ChartCard title="Why files get rejected" note="Lender reasons recorded on rejected cases">
+        <ChartCard title="Why applications get rejected" note="Lender reasons recorded on rejected cases">
           <HBarChart
-            ariaLabel="Reasons lenders rejected files"
+            ariaLabel="Reasons lenders rejected applications"
             rows={hub.rejectionReasons.map((r) => ({ key: r.reason, label: r.reason, value: r.count, display: String(r.count) }))}
           />
         </ChartCard>

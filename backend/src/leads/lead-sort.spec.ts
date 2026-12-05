@@ -1,8 +1,8 @@
 import { LEAD_SORTS, leadOrderBy } from "./lead-sort";
 
 describe("lead list order", () => {
-  it("keeps the usual priority order when nothing is chosen", () => {
-    expect(leadOrderBy(undefined)).toEqual(leadOrderBy("priority"));
+  it("shows the newest lead first when nothing is chosen", () => {
+    expect(leadOrderBy(undefined)).toEqual([{ leadNo: "desc" }]);
     expect(leadOrderBy("priority")).toEqual([
       { segment: { sort: "asc", nulls: "last" } },
       { nextFollowUpAt: { sort: "asc", nulls: "last" } },

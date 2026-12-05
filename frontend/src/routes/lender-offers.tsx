@@ -1,3 +1,4 @@
+import { ApplicantTermsEditor, KeyFieldsEditor, type ApplicantTerm, type KeyValues } from "../components/policy-key-fields";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, FileText, Loader2, Plus, ScanText, Trash2, Upload } from "lucide-react";
@@ -10,6 +11,9 @@ import { Modal } from "../components/modal";
 import { OfferOriginal } from "../components/offer-original";
 import { ask } from "../components/confirm";
 import { ProgramTables, type ProgramTable } from "../components/program-tables";
+import { ConditionsEditor, type Conditions } from "../components/policy-extras-editor";
+import { PolicyEditor, type PolicyRow } from "../components/lender-policies";
+import { useAuth } from "../lib/auth";
 
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 type Contact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
@@ -20,6 +24,9 @@ type Terms = {
   processingFee: string | null; employmentTypes: string[]; gstRequired: boolean | null; minCreditScore: number | null;
   allIndia: boolean | null; cities: string[]; ltv: string | null; documents: string[]; charges: string | null; turnaround: string | null; notes: string | null;
   evidence?: Record<string, string>;
+  propertyTypes?: string[]; applicantTerms?: ApplicantTerm[]; keyFields?: KeyValues;
+  foirPct?: number | null; loginFee?: string | null; minAge?: number | null; maxAge?: number | null; minTurnover?: number | null;
+  minVintageMonths?: number | null; who?: string | null; conditions?: Conditions;
 };
 type Flag = { scheme: string; field: string; label: string; reason: string; readingA?: string | null; readingB?: string | null; evidence?: string | null };
 type Checks = { readings: 1 | 2; input: "text" | "pdf" | "image"; flags: Flag[] };
@@ -109,24 +116,37 @@ function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; prod
         <button type="button" onClick={onRemove} className="btn-ghost text-red-600" aria-label="Remove this product"><Trash2 size={14} /></button>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3">
-        <ProofList t={t} />
-        <label className={LABEL}>Name on the flyer<input className={FIELD} value={t.scheme ?? ""} onChange={(e) => set("scheme", e.target.value || null)} /></label>
-        <label className={LABEL}>Product version on the page<input className={FIELD} placeholder="For example HL Prime" maxLength={40} value={t.productLine ?? ""} onChange={(e) => set("productLine", e.target.value || null)} /></label>
-        <label className={LABEL}>Our loan type
+        <div className="grid gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-2.5 sm:col-span-3 sm:grid-cols-3">
+          <p className="text-[13px] font-bold text-navy sm:col-span-3">Priority fields</p>
+        <label className={LABEL}>Product (our loan type)
           <select className={FIELD} value={t.productSlug ?? ""} onChange={(e) => set("productSlug", e.target.value || null)}>
             <option value="">Not one of ours (will be skipped)</option>
             {products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
           </select>
         </label>
-        <label className={LABEL}>Amount from (₹)<input className={FIELD} type="number" min={0} value={t.minAmount ?? ""} onChange={(e) => set("minAmount", numOrNull(e.target.value))} /></label>
-        <label className={LABEL}>Amount up to (₹)<input className={FIELD} type="number" min={0} value={t.maxAmount ?? ""} onChange={(e) => set("maxAmount", numOrNull(e.target.value))} /></label>
+        <label className={LABEL}>Applicant Type<input className={FIELD} placeholder="Salaried, Self-employed" value={t.employmentTypes.join(", ")} onChange={(e) => set("employmentTypes", csv(e.target.value))} /></label>
+          <label className={LABEL}>Property Type<input key={(t.propertyTypes ?? []).join()} className={FIELD} placeholder="Residential, Commercial, Industrial" defaultValue={(t.propertyTypes ?? []).join(", ")} onBlur={(e) => set("propertyTypes", csv(e.target.value))} /></label>
+        <label className={LABEL}>Loan amount from (₹)<input className={FIELD} type="number" min={0} value={t.minAmount ?? ""} onChange={(e) => set("minAmount", numOrNull(e.target.value))} /></label>
+        <label className={LABEL}>Loan amount up to (₹)<input className={FIELD} type="number" min={0} value={t.maxAmount ?? ""} onChange={(e) => set("maxAmount", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>Applicant Age from<input className={FIELD} type="number" min={0} value={t.minAge ?? ""} onChange={(e) => set("minAge", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>Applicant Age up to<input className={FIELD} type="number" min={0} value={t.maxAge ?? ""} onChange={(e) => set("maxAge", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>CIBIL Score<input className={FIELD} type="number" min={0} value={t.minCreditScore ?? ""} onChange={(e) => set("minCreditScore", numOrNull(e.target.value))} /></label>
+        <label className={LABEL}>Rate from (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.minRate ?? ""} onChange={(e) => set("minRate", numOrNull(e.target.value))} /></label>
+        <label className={LABEL}>Rate up to (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.maxRate ?? ""} onChange={(e) => set("maxRate", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>FOIR (%)<input className={FIELD} type="number" min={0} max={100} value={t.foirPct ?? ""} onChange={(e) => set("foirPct", numOrNull(e.target.value))} /></label>
+          <label className={LABEL}>LTV<input className={FIELD} value={t.ltv ?? ""} onChange={(e) => set("ltv", e.target.value || null)} /></label>
+          <div className="sm:col-span-3"><ApplicantTermsEditor value={t.applicantTerms ?? []} onChange={(v) => set("applicantTerms", v)} /></div>
+          <KeyFieldsEditor className="sm:col-span-3" priority value={t.keyFields ?? {}} onChange={(v) => set("keyFields", v)} />
+        </div>
+        <p className="text-[13px] font-bold text-navy sm:col-span-3">Other fields</p>
+        <ProofList t={t} />
+        <label className={LABEL}>Name on the flyer<input className={FIELD} value={t.scheme ?? ""} onChange={(e) => set("scheme", e.target.value || null)} /></label>
+        <label className={LABEL}>Product version on the page<input className={FIELD} placeholder="For example HL Prime" maxLength={40} value={t.productLine ?? ""} onChange={(e) => set("productLine", e.target.value || null)} /></label>
         <label className={LABEL}>Rate type
           <select className={FIELD} value={t.rateType ?? ""} onChange={(e) => set("rateType", (e.target.value || null) as Terms["rateType"])}>
             <option value="">Not stated</option><option value="FIXED">Fixed</option><option value="FLOATING">Floating</option>
           </select>
         </label>
-        <label className={LABEL}>Rate from (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.minRate ?? ""} onChange={(e) => set("minRate", numOrNull(e.target.value))} /></label>
-        <label className={LABEL}>Rate up to (% a year)<input className={FIELD} type="number" step="0.01" min={0} max={100} value={t.maxRate ?? ""} onChange={(e) => set("maxRate", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Processing fee<input className={FIELD} value={t.processingFee ?? ""} onChange={(e) => set("processingFee", e.target.value || null)} /></label>
         <label className={LABEL}>Tenure from (months)<input className={FIELD} type="number" min={1} value={t.minTenureMonths ?? ""} onChange={(e) => set("minTenureMonths", numOrNull(e.target.value))} /></label>
         <label className={LABEL}>Tenure up to (months)<input className={FIELD} type="number" min={1} value={t.maxTenureMonths ?? ""} onChange={(e) => set("maxTenureMonths", numOrNull(e.target.value))} /></label>
@@ -135,13 +155,21 @@ function TermsEditor({ t, products, held, onChange, onRemove }: { t: Terms; prod
             <option value="">Not stated</option><option value="true">Yes</option><option value="false">No</option>
           </select>
         </label>
-        <label className={LABEL}>Who can apply<input className={FIELD} placeholder="Salaried, Self-employed" value={t.employmentTypes.join(", ")} onChange={(e) => set("employmentTypes", csv(e.target.value))} /></label>
         <label className={LABEL}>Cities<input className={FIELD} placeholder="Mumbai, Pune" value={t.cities.join(", ")} onChange={(e) => set("cities", csv(e.target.value))} /></label>
         <label className={LABEL}>All India
           <select className={FIELD} value={t.allIndia === null ? "" : String(t.allIndia)} onChange={(e) => set("allIndia", e.target.value === "" ? null : e.target.value === "true")}>
             <option value="">Not stated</option><option value="true">Yes</option><option value="false">No</option>
           </select>
         </label>
+        <label className={LABEL}>Login fee<input className={FIELD} value={t.loginFee ?? ""} onChange={(e) => set("loginFee", e.target.value || null)} /></label>
+        <label className={LABEL}>Smallest yearly turnover (₹)<input className={FIELD} type="number" min={0} value={t.minTurnover ?? ""} onChange={(e) => set("minTurnover", numOrNull(e.target.value))} /></label>
+        <label className={LABEL}>Business vintage (months)<input className={FIELD} type="number" min={0} value={t.minVintageMonths ?? ""} onChange={(e) => set("minVintageMonths", numOrNull(e.target.value))} /></label>
+        <label className={clsx(LABEL, "sm:col-span-3")}>Who it is for<input className={FIELD} value={t.who ?? ""} onChange={(e) => set("who", e.target.value || null)} /></label>
+        <details className="sm:col-span-3">
+          <summary className="cursor-pointer text-[12px] font-semibold text-navy">More policy fields and conditions</summary>
+          <KeyFieldsEditor className="mt-2" priority={false} value={t.keyFields ?? {}} onChange={(v) => set("keyFields", v)} />
+          <div className="mt-3 grid gap-3 sm:grid-cols-2"><ConditionsEditor value={t.conditions ?? {}} onChange={(v) => set("conditions", v)} /></div>
+        </details>
         <label className={LABEL}>Charges<input className={FIELD} value={t.charges ?? ""} onChange={(e) => set("charges", e.target.value || null)} /></label>
         <label className={LABEL}>Turnaround<input className={FIELD} value={t.turnaround ?? ""} onChange={(e) => set("turnaround", e.target.value || null)} /></label>
         {held.length > 0 && (
@@ -175,6 +203,10 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
   // Held figures the person chose to replace with the flyer's; everything else held stays.
   const [replace, setReplace] = useState<Set<string>>(new Set());
 
+  const { user } = useAuth();
+  // After a flyer is added, its policies can be corrected from here.
+  const [editing, setEditing] = useState<PolicyRow | null>(null);
+  const policies = useQuery({ queryKey: ["lender-policies", "all"], queryFn: () => api<PolicyRow[]>("/lender-policies"), enabled: Boolean(done) || q.data?.status === "APPLIED" });
   const data = q.data;
   // A reading that was added already (by you earlier, or automatically on upload) shows what it changed.
   const result = done ?? (data?.status === "APPLIED" ? data.appliedSummary : null);
@@ -198,6 +230,10 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
   const discard = useMutation({ mutationFn: () => api(`/lender-offers/${id}/discard`, { method: "POST" }), onSuccess: () => { refresh(); onClose(); } });
   // the original flyer sits beside the reading so every figure can be checked against it
   const showOriginal = Boolean(data && (data.hasFile || data.rawText));
+
+  const touched = result ? new Set([...result.created, ...result.unchanged, ...result.changes.map((c) => c.product)]) : null;
+  const toEdit = touched && (user?.role === "ADMIN" || user?.role === "MANAGER") ? (policies.data ?? []).filter((p) => p.lender.name === result!.lender.name && touched.has(p.loanProduct.name)) : [];
+  if (editing) return <PolicyEditor policy={editing} onClose={() => setEditing(null)} />;
 
   return (
     <Modal title={result ? "What was added" : "Review what was read"} subtitle={result ? "This is what this reading added to the lender. Nothing was copied twice." : "Check every figure against the flyer. This one waits: nothing is added to Lender match until you press the button."} onClose={onClose} maxWidth={showOriginal ? "max-w-7xl" : "max-w-3xl"}>
@@ -235,6 +271,12 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
           {(result.sheetDiffers?.length ?? 0) > 0 && <p className="text-amber-800">The flyer says something different for {result.sheetDiffers!.map((d) => `${d.label} (held: ${d.held}, flyer: ${d.flyer})`).join("; ")}. Nothing already held was changed.</p>}
           {(result.created.length > 0 || result.changes.length > 0) && (
             <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">These are marked <strong>not yet verified</strong>. Lender match sends them to a person until you check them against the lender and press Verify on the policy.</p>
+          )}
+          {toEdit.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-navy">Check or change the fields:</span>
+              {toEdit.map((p) => <button key={p.id} type="button" className="btn-ghost" onClick={() => setEditing(p)}>Edit {p.loanProduct.name}</button>)}
+            </div>
           )}
           <div className="flex justify-end"><button className="btn-primary" onClick={onClose}>Done</button></div>
         </div>

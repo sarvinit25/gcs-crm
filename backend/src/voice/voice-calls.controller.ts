@@ -1,9 +1,12 @@
 import { BadGatewayException, Controller, Get, Header, NotFoundException, Param, Query, StreamableFile } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Role } from "@prisma/client";
-import { Roles } from "../auth/auth.decorators";
+import { Throttle } from "@nestjs/throttler";
+import { AuditAction, Role } from "@prisma/client";
+import { AuditService } from "../audit/audit.service";
+import { CurrentUser, Public, Roles, type AuthUser } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
 import { callIds, recordingUrl as sarvamRecordingUrl } from "./sarvam-recording";
+import { SHARE_DAYS, shareQuery, shareValid } from "./share-link";
 
 /** Only a plain web address is ever offered as a recording link. */
 const recordingOf = (payload: unknown): string | null => {
@@ -11,18 +14,37 @@ const recordingOf = (payload: unknown): string | null => {
   return typeof v === "string" && /^https:\/\/\S+$/i.test(v) ? v : null;
 };
 
+/** The workspace key and ids the CRM needs to fetch a call's audio from Sarvam, or null until all three are set. */
+function sarvamKeys(config: ConfigService) {
+  const apiKey = config.get<string>("SARVAM_API_KEY")?.trim();
+  const orgId = config.get<string>("SARVAM_ORG_ID")?.trim();
+  const workspaceId = config.get<string>("SARVAM_WORKSPACE_ID")?.trim();
+  return apiKey && orgId && workspaceId ? { apiKey, orgId, workspaceId } : null;
+}
+
+/** One call's audio, fetched from Sarvam with the server's key. The key never reaches the browser. */
+async function sarvamAudio(sarvam: ReturnType<typeof sarvamKeys>, payload: unknown) {
+  const ids = callIds(payload);
+  if (!sarvam || !ids) throw new NotFoundException("Recordings are not set up yet, or this call has none");
+  let res: Response;
+  try {
+    res = await fetch(sarvamRecordingUrl(sarvam, ids.appId, ids.interactionId), { headers: { "X-API-Key": sarvam.apiKey }, signal: AbortSignal.timeout(30_000) });
+  } catch {
+    throw new BadGatewayException("Could not reach Sarvam. Try again in a moment.");
+  }
+  if (res.status === 404) throw new NotFoundException("Sarvam has no recording for this call (it may have been deleted)");
+  if (!res.ok) throw new BadGatewayException(`Sarvam would not give the recording (${res.status})`);
+  return new StreamableFile(Buffer.from(await res.arrayBuffer()), { type: res.headers.get("content-type") ?? "audio/wav" });
+}
+
 /** Staff view of the calls the AI phone agent made or took: what was said, what came of it, and the lead it made. */
 @Controller("voice-calls")
 @Roles(Role.ADMIN, Role.MANAGER)
 export class VoiceCallsController {
-  constructor(private prisma: PrismaService, private config: ConfigService) {}
+  constructor(private prisma: PrismaService, private config: ConfigService, private audit: AuditService) {}
 
-  /** The workspace key and ids the CRM needs to fetch a call's audio from Sarvam, or null until all three are set. */
   private sarvam() {
-    const apiKey = this.config.get<string>("SARVAM_API_KEY")?.trim();
-    const orgId = this.config.get<string>("SARVAM_ORG_ID")?.trim();
-    const workspaceId = this.config.get<string>("SARVAM_WORKSPACE_ID")?.trim();
-    return apiKey && orgId && workspaceId ? { apiKey, orgId, workspaceId } : null;
+    return sarvamKeys(this.config);
   }
 
   /** Whether a recording can be played: a link came with the call, or Sarvam is set up and the call carries its ids. */
@@ -62,23 +84,41 @@ export class VoiceCallsController {
     return { ...rest, lead, recordingUrl: recordingOf(payload), recordingAvailable: this.hasRecording(payload) };
   }
 
-  /** The call's audio, fetched from Sarvam with the server's key, for signed-in staff only. The key never reaches the browser. */
+  /** A link to this call's recording that works without sign-in for a few days, to pass on. */
+  @Get(":id/share-link")
+  async shareLink(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    const call = await this.prisma.voiceCall.findUnique({ where: { id }, select: { payload: true, phone: true } });
+    if (!call) throw new NotFoundException("Call not found");
+    if (!this.sarvam() || !callIds(call.payload)) throw new NotFoundException("Recordings are not set up yet, or this call has none");
+    const { query } = shareQuery(this.config.getOrThrow<string>("JWT_SECRET"), id);
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "VoiceCall", entityId: id, entityLabel: `Recording link made for a call${call.phone ? ` ending ${call.phone.slice(-4)}` : ""}` });
+    return { path: `/crm/api/shared-recordings/${encodeURIComponent(id)}?${query}`, days: SHARE_DAYS };
+  }
+
+  /** The call's audio for signed-in staff. */
   @Get(":id/recording")
   @Header("Cache-Control", "private, no-store")
   async recording(@Param("id") id: string) {
     const call = await this.prisma.voiceCall.findUnique({ where: { id }, select: { payload: true } });
     if (!call) throw new NotFoundException("Call not found");
-    const sarvam = this.sarvam();
-    const ids = callIds(call.payload);
-    if (!sarvam || !ids) throw new NotFoundException("Recordings are not set up yet, or this call has none");
-    let res: Response;
-    try {
-      res = await fetch(sarvamRecordingUrl(sarvam, ids.appId, ids.interactionId), { headers: { "X-API-Key": sarvam.apiKey }, signal: AbortSignal.timeout(30_000) });
-    } catch {
-      throw new BadGatewayException("Could not reach Sarvam. Try again in a moment.");
-    }
-    if (res.status === 404) throw new NotFoundException("Sarvam has no recording for this call (it may have been deleted)");
-    if (!res.ok) throw new BadGatewayException(`Sarvam would not give the recording (${res.status})`);
-    return new StreamableFile(Buffer.from(await res.arrayBuffer()), { type: res.headers.get("content-type") ?? "audio/wav" });
+    return sarvamAudio(this.sarvam(), call.payload);
+  }
+}
+
+/** Opens one recording from a shared link: no sign-in, but only with an unexpired signature for that call. */
+@Controller("shared-recordings")
+export class SharedRecordingController {
+  constructor(private prisma: PrismaService, private config: ConfigService) {}
+
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Get(":id")
+  @Header("Cache-Control", "private, no-store")
+  @Header("X-Robots-Tag", "noindex")
+  async open(@Param("id") id: string, @Query("e") e?: string, @Query("s") s?: string) {
+    if (!shareValid(this.config.getOrThrow<string>("JWT_SECRET"), id, e, s)) throw new NotFoundException("This link has expired or is not valid");
+    const call = await this.prisma.voiceCall.findUnique({ where: { id }, select: { payload: true } });
+    if (!call) throw new NotFoundException("This link has expired or is not valid");
+    return sarvamAudio(sarvamKeys(this.config), call.payload);
   }
 }

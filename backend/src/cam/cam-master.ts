@@ -7,6 +7,7 @@ import type { CamData } from "./cam-schema";
 import { FIN_HEADS } from "./cam-master-schema";
 import { appendSheets, dropOutline } from "./cam-copy-sheets";
 import { addGuide } from "./cam-guide";
+import { fillFormulaResults } from "./formula-results";
 
 export const MASTER_TEMPLATE = join(__dirname, "..", "..", "assets", "master-cam.xlsx");
 
@@ -335,9 +336,11 @@ export async function buildMasterCam(i: MasterInput): Promise<Buffer> {
   if (i.crmSheets) await appendSheets(wb, i.crmSheets);
 
   wb.worksheets.forEach(dropOutline);
+  // the answers are saved beside the formulas too: a phone, e-mail preview or Protected View shows blank boxes without them
+  fillFormulaResults(wb);
   addGuide(wb);
 
-  // formulas carry no stored results: the spreadsheet works them all out when the file is opened
+  // the spreadsheet still works every formula out afresh when the file is opened
   wb.calcProperties = { fullCalcOnLoad: true };
   wb.creator = "Growth Capital Services";
   return Buffer.from(await wb.xlsx.writeBuffer());

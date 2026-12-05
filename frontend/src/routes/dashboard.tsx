@@ -19,13 +19,13 @@ import { HubCharts } from "./reports-hub";
 import { DetailedReportCards } from "../components/detailed-report-cards";
 import type { Hub } from "../lib/reports";
 import { CountUp } from "../components/count-up";
-import { TodayList } from "../components/today-list";
 import { DashboardAnalytics } from "../components/dashboard-analytics";
 import { stageShares } from "../lib/dashboard-analytics";
 import { Link } from "@tanstack/react-router";
 import { DashboardSkeleton } from "../components/skeleton";
 import { PeriodSelect } from "../components/period-select";
 import { todayIST } from "../lib/date";
+import { DatePicker } from "../components/date-picker";
 
 type Summary = {
   range: string;
@@ -124,9 +124,10 @@ function exportSummary(d: Summary) {
 
 /** Where every lead stands: one stacked bar for the whole picture, then a tile per stage with its count and share. */
 function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<string, number | undefined> }) {
-  const stages = stageShares(byStatus, total);
-  const converted = stages.find((s) => s.key === "CONVERTED")!;
-  const lost = stages.find((s) => s.key === "LOST")!;
+  const all = stageShares(byStatus, total);
+  const stages = all.filter((s) => s.key === "NEW" || s.key === "CONVERTED");
+  const converted = all.find((s) => s.key === "CONVERTED")!;
+  const lost = all.find((s) => s.key === "LOST")!;
   return (
     <section className="card flex flex-col p-5" aria-label="Lead pipeline">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -152,7 +153,7 @@ function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<str
               ))}
           </div>
 
-          <ul className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-3">
             {stages.map((s) => (
               <li key={s.key} className="flex">
                 <Link
@@ -177,9 +178,6 @@ function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<str
           <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[13px] text-muted">
             <span>
               Converted <span className="font-bold text-emerald-600">{converted.percent}%</span>
-            </span>
-            <span>
-              Lost <span className="font-bold text-red-500">{lost.percent}%</span>
             </span>
             <span>
               Still open <span className="font-bold text-navy">{total - converted.count - lost.count}</span>
@@ -208,17 +206,22 @@ function Meter({ label, pct, hint }: { label: string; pct: number; hint?: string
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const [range, setRange] = useState("all");
+  const [period, setPeriod] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  // Either a named period, or the From and To days typed in (the period then reads "Custom range").
+  const custom = period === "custom";
+  const range = custom ? `range=custom${from ? `&from=${from}` : ""}${to ? `&to=${to}` : ""}` : `range=${period}`;
   const query = useQuery({
     queryKey: ["dashboard", range],
-    queryFn: () => api<Summary>(`/dashboard/summary?range=${range}`),
+    queryFn: () => api<Summary>(`/dashboard/summary?${range}`),
     placeholderData: (prev) => prev,
   });
 
   // The same charts as the Reports page, for the period chosen above.
   const overview = useQuery({
     queryKey: ["dashboard-overview", range],
-    queryFn: () => api<Hub>(`/reports/hub?range=${range}`),
+    queryFn: () => api<Hub>(`/reports/hub?${range}`),
     placeholderData: (prev) => prev,
   });
 
@@ -231,7 +234,9 @@ export function DashboardPage() {
         }
         actions={
           <div className="flex items-center gap-2">
-            <PeriodSelect value={range} onChange={setRange} className="field h-9 w-56" />
+            <PeriodSelect value={period} onChange={(v) => { setPeriod(v); if (v !== "custom") { setFrom(""); setTo(""); } }} allowCustom className="field h-9 w-56" />
+            <DatePicker value={from} onChange={(v) => { setFrom(v); setPeriod("custom"); if (to && v > to) setTo(v); }} max={to || todayIST()} placeholder="From" className="h-9 w-36" />
+            <DatePicker value={to} onChange={(v) => { setTo(v); setPeriod("custom"); }} min={from || undefined} max={todayIST()} placeholder="To" className="h-9 w-36" />
             <button
               onClick={() => query.data && exportSummary(query.data)}
               disabled={!query.data}
@@ -298,10 +303,8 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="mt-5">
               <LeadPipeline total={query.data.leads.total} byStatus={query.data.leads.byStatus} />
-
-              <TodayList title={user?.role === "ADVISOR" ? "My day" : "Needs attention"} limit={5} />
             </div>
 
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
@@ -388,7 +391,7 @@ export function DashboardPage() {
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="text-sm font-bold text-navy">Business overview</h2>
                   <Link to={"/reports" as never} className="text-[13px] font-semibold text-gold-dark hover:text-navy">
-                    All reports →
+                    Summary →
                   </Link>
                 </div>
                 <HubCharts hub={overview.data} />

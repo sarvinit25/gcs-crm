@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 /**
- * The orders the lead list can be put in. "priority" is the long-standing default: Hot, Warm, Follow-up, Cold
+ * The orders the lead list can be put in. The default is newest lead first. "priority" is Hot, Warm, Follow-up, Cold
  * (the segment enum's own order), then the soonest follow-up, then the newest enquiry.
  */
 export const LEAD_SORTS = [
@@ -17,6 +17,8 @@ export type LeadSort = (typeof LEAD_SORTS)[number];
  */
 export function leadOrderBy(sort: LeadSort | undefined): Prisma.LeadOrderByWithRelationInput[] {
   switch (sort) {
+    case "priority":
+      return [{ segment: { sort: "asc", nulls: "last" } }, { nextFollowUpAt: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }, { leadNo: "desc" }];
     case "priority_cold":
       return [{ segment: { sort: "desc", nulls: "last" } }, { nextFollowUpAt: { sort: "asc", nulls: "last" } }, { leadNo: "desc" }];
     case "number_new":
@@ -67,6 +69,6 @@ export function leadOrderBy(sort: LeadSort | undefined): Prisma.LeadOrderByWithR
     case "status_flow_rev":
       return [{ status: "desc" }, { leadNo: "desc" }];
     default:
-      return [{ segment: { sort: "asc", nulls: "last" } }, { nextFollowUpAt: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }, { leadNo: "desc" }];
+      return [{ leadNo: "desc" }];
   }
 }

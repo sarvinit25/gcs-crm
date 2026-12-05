@@ -77,6 +77,8 @@ model User {
   @@index([role, active])
   leaveRequests LeaveRequest[] @relation("LeaveRequester")
   leavesDecided LeaveRequest[] @relation("LeaveDecider")
+  timeCorrections TimeCorrectionRequest[] @relation("CorrectionRequester")
+  correctionsDecided TimeCorrectionRequest[] @relation("CorrectionDecider")
 }
 
 // ─── Teams ──────────────────────────────────────────────────
@@ -1181,6 +1183,27 @@ model LeaveRequest {
   @@index([status, createdAt])
 }
 
+/// A staff member asks for their clock times on one day to be corrected (a check-out tapped by mistake). The Super Admin approves it, which sets the times.
+model TimeCorrectionRequest {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation("CorrectionRequester", fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime    @db.Date
+  /// India time, HH:MM: the correct check-in ("from") and check-out ("to").
+  fromTime     String
+  toTime       String
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  decidedById  String?
+  decidedBy    User?       @relation("CorrectionDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  decisionNote String?
+  createdAt    DateTime    @default(now())
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
 model Attendance {
   id         String           @id @default(cuid())
   userId     String
@@ -1726,6 +1749,9 @@ model LenderPolicy {
   // Money rules. Each band is { upTo: number | null, value: number } in rupees / percent.
   foirBands             Json?
   ltvBands              Json?
+  // FOIR and rate per applicant type, and the policy master sheet's fields.
+  applicantTerms Json?
+  keyFields Json?
   acceptedPropertyTypes String[]
 
   // Where it is available. Blank cities on a non-all-India policy means "not confirmed".

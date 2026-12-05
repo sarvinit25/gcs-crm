@@ -4,6 +4,8 @@ import { MAX_NOTES, cleanConditions, cleanPrograms, cleanTables, commonCondition
 // What a flyer, poster or forwarded message says about a lender, as plain data. The AI only reads; everything it returns
 // passes through `normalizeExtraction` here, so a bad or invented value is dropped before a person ever sees it.
 
+import { applicantTypeOf, cleanApplicantTerms, cleanKeyFields, combineKeyFields, keyFieldsFromText, mergeApplicantTerms, mergeKeyFields, propertyTypesFromText, type ApplicantTerm, type KeyValues } from "../lender-policies/key-fields";
+
 export type OfferKind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 
 export type OfferContact = { name: string | null; designation: string | null; phone: string | null; altPhone?: string | null; email: string | null };
@@ -37,6 +39,10 @@ export type OfferTerms = {
   allIndia: boolean | null;
   cities: string[];
   propertyTypes?: string[];
+  /** FOIR and rate where the page states them separately for a type of applicant. */
+  applicantTerms?: ApplicantTerm[];
+  /** The policy master sheet's fields, as the page words them. */
+  keyFields?: KeyValues;
   ltv: string | null;
   documents: string[];
   charges: string | null;
@@ -203,8 +209,10 @@ function terms(raw: Record<string, unknown>, slugs: ReadonlySet<string>): OfferT
     allIndia: typeof raw.allIndia === "boolean" ? raw.allIndia : null,
     cities: list(raw.cities, 40, 60),
     propertyTypes: propertyCategories(list(raw.propertyTypes, 20, 80)),
+    applicantTerms: cleanApplicantTerms(raw.applicantTerms),
+    keyFields: cleanKeyFields(raw.keyFields),
     // LTV is a percentage; a property type or document list put here by mistake is dropped.
-    ltv: ((t) => (t && /\d\s*%/.test(t) ? t : null))(text(raw.ltv, 120)),
+    ltv: ((t) => (t && /\d\s*%/.test(t) ? t : null))(text(raw.ltv, 700)),
     documents: list(raw.documents, 20, 120),
     charges: text(raw.charges, 300),
     turnaround: text(raw.turnaround, 120),
@@ -270,6 +278,17 @@ export function withTextFixes(x: Extraction, pasted: string | undefined, slugs: 
   let offers = x.offers.map((o) => {
     const quote = o.evidence?.minRate ?? "";
     return o.minRate !== null && o.maxRate === o.minRate && /onwards?|upwards|starting|\+/i.test(quote) ? { ...o, maxRate: null } : o;
+  });
+  // What the scheme's own words say, where the reading left the box empty.
+  offers = offers.map((o) => {
+    const own = [o.notes, o.who].filter(Boolean).join("\n");
+    const onlyOne = new Set(offers.map((x) => x.productSlug)).size === 1;
+    const page = onlyOne && pasted ? `${own}\n${pasted}` : own;
+    return {
+      ...o,
+      propertyTypes: o.propertyTypes?.length ? o.propertyTypes : propertyTypesFromText(page),
+      keyFields: mergeKeyFields(o.keyFields ?? {}, keyFieldsFromText(offers.length === 1 ? page : own)).values,
+    };
   });
   const rows = pasted ? programRowsFromText(pasted) : [];
   const first = offers.find((o) => o.productSlug);
@@ -377,6 +396,8 @@ export type PolicyDraft = {
   allIndia: boolean;
   cities: string[];
   propertyTypes?: string[];
+  applicantTerms?: ApplicantTerm[];
+  keyFields?: KeyValues;
   notes: string | null;
   schemes: number;
   minAge: number | null;
@@ -399,9 +420,17 @@ const programName = (g: OfferTerms) => {
 };
 /** Our four applicant types as the two a program records. */
 const programTypes = (types: string[] = []) => [...new Set(types.map((t) => (t === "Salaried" ? "SALARIED" : "SELF_EMPLOYED")))];
+/** The FOIR and rate rows of one scheme: those it states per applicant type, else its own figures when it is for one type only. */
+function applicantRows(g: OfferTerms): ApplicantTerm[] {
+  if (g.applicantTerms?.length) return g.applicantTerms;
+  const only = g.employmentTypes.length === 1 ? g.employmentTypes[0]! : null;
+  const named = applicantTypeOf(g.scheme);
+  const type = named ?? (only === "Professional" ? "SEP" : applicantTypeOf(only));
+  return type ? cleanApplicantTerms([{ applicantType: type, foirPct: g.foirPct, minRate: g.minRate, maxRate: g.maxRate }]) : [];
+}
 const programOf = (g: OfferTerms): Program | null =>
   programName(g)
-    ? cleanPrograms([{ name: programName(g), employmentTypes: programTypes(g.employmentTypes), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.minTurnover ? `Minimum turnover ₹${g.minTurnover.toLocaleString("en-IN")}` : null, g.notes, conditionsText(g.conditions ?? {})].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
+    ? cleanPrograms([{ name: programName(g), propertyTypes: g.propertyTypes, employmentTypes: programTypes(g.employmentTypes), tables: g.tables, maxFoirPct: g.foirPct, minCreditScore: g.minCreditScore, minBusinessVintageMonths: g.minVintageMonths, minAmount: g.minAmount, maxAmount: g.maxAmount, minRate: g.minRate, maxRate: g.maxRate, minTenureMonths: g.minTenureMonths, maxTenureMonths: g.maxTenureMonths, ltv: g.ltv, minAge: g.minAge, maxAge: g.maxAge, who: g.who, documents: g.documents, conditions: [g.minTurnover ? `Minimum turnover ₹${g.minTurnover.toLocaleString("en-IN")}` : null, g.notes, conditionsText(g.conditions ?? {})].filter(Boolean).join("; ").slice(0, 500) || null, fee: g.processingFee }])[0] ?? null
     : null;
 
 /**
@@ -412,7 +441,7 @@ const programOf = (g: OfferTerms): Program | null =>
 export const hasTerms = (o: OfferTerms) =>
   [o.minAmount, o.maxAmount, o.minRate, o.maxRate, o.minTenureMonths, o.maxTenureMonths, o.minCreditScore].some((n) => n !== null) ||
   Boolean(o.processingFee || o.loginFee || o.ltv || o.charges || o.turnaround || o.notes || o.rateType) ||
-  o.employmentTypes.length > 0 || o.documents.length > 0 || o.cities.length > 0 || o.gstRequired !== null || o.allIndia !== null ||
+  o.employmentTypes.length > 0 || Boolean(o.applicantTerms?.length) || Object.keys(o.keyFields ?? {}).length > 0 || Boolean(o.propertyTypes?.length) || o.documents.length > 0 || o.cities.length > 0 || o.gstRequired !== null || o.allIndia !== null ||
   [o.minAge, o.maxAge, o.minTurnover, o.minVintageMonths, o.foirPct].some((n) => n !== null) || Boolean(o.who) || Boolean(o.tables?.length) || Object.keys(o.conditions ?? {}).length > 0;
 
 /** A reading stored before a field existed has no value for it: that is "not stated", not a missing value. */
@@ -444,7 +473,7 @@ const complete = (o: OfferTerms): OfferTerms => ({ ...(NOT_STATED as OfferTerms)
  */
 const ofVersion = (p: PolicyDraft): PolicyDraft => ({
   ...p, versioned: true, minAmount: null, minTenureMonths: null, maxTenureMonths: null, minCreditScore: null, foirPct: null, minAge: null, maxAge: null,
-  minAnnualTurnover: null, minBusinessVintageMonths: null, employmentTypes: [], gstRequired: false, conditions: {},
+  minAnnualTurnover: null, minBusinessVintageMonths: null, employmentTypes: [], applicantTerms: [], gstRequired: false, conditions: {},
 });
 
 export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; skipped: number; empty: number } {
@@ -509,6 +538,8 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
       allIndia: group.some((g) => g.allIndia === true),
       cities: [...new Set(group.flatMap((g) => g.cities))].slice(0, 40),
       propertyTypes: [...new Set(group.flatMap((g) => g.propertyTypes ?? []))],
+      applicantTerms: cleanApplicantTerms(group.flatMap(applicantRows)),
+      keyFields: combineKeyFields(group.map((g) => g.keyFields ?? {})),
       notes: notes || null,
       schemes: group.length,
       minAge: whenAllState(group.reduce<number | null>((a, g) => lo(a, g.minAge), null), (g) => g.minAge),
@@ -526,6 +557,8 @@ export function mergeOffers(offers: OfferTerms[]): { policies: PolicyDraft[]; sk
 
 /** What a policy already holds, in the shapes this file works with. */
 export type ExistingPolicy = {
+  applicantTerms?: ApplicantTerm[];
+  keyFields?: KeyValues;
   minAmount: number | null;
   maxAmount: number | null;
   minRate: number | null;
@@ -646,6 +679,16 @@ export function mergeIntoPolicy(existing: ExistingPolicy, draft: PolicyDraft, to
     if (progs.added.length) changes.push(`programs added: ${progs.added.join(", ")}`);
     if (progs.filled.length) changes.push(`programs completed: ${progs.filled.join(", ")}`);
     if (progs.updated.length) changes.push(`programs updated from the flyer: ${progs.updated.join(", ")}`);
+  }
+  const applicants = mergeApplicantTerms(existing.applicantTerms ?? [], draft.applicantTerms ?? []);
+  if (applicants.added.length) {
+    fields.applicantTerms = applicants.rows;
+    changes.push(`FOIR and rate added for: ${applicants.added.join(", ")}`);
+  }
+  const keys = mergeKeyFields(existing.keyFields ?? {}, draft.keyFields ?? {});
+  if (keys.added.length) {
+    fields.keyFields = keys.values;
+    changes.push(`policy fields added: ${keys.added.join(", ")}`);
   }
   const conds = mergeConditions(existing.conditions, draft.conditions);
   if (conds.filled.length) {

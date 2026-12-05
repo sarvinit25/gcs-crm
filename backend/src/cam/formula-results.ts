@@ -10,7 +10,7 @@ class FormulaError extends Error {}
 
 type Node = () => Value;
 
-const TOKEN = /\s*(?:("(?:[^"]|"")*")|((?:'[^']+'|[A-Za-z][A-Za-z0-9_]*)!)?(\$?[A-Z]{1,2}\$?\d+)(?::(\$?[A-Z]{1,2}\$?\d+))?|([A-Z][A-Z0-9.]*)\(|(\d+(?:\.\d+)?)|(TRUE|FALSE)|(<>|<=|>=|[-+*\/^&=<>(),]))/y;
+const TOKEN = /\s*(?:("(?:[^"]|"")*")|((?:'[^']+'|[A-Za-z][A-Za-z0-9_]*)!)?(\$?[A-Z]{1,2}\$?\d+)(?::(\$?[A-Z]{1,2}\$?\d+))?|([A-Z][A-Z0-9.]*)\(|(\d+(?:\.\d+)?%?)|(TRUE|FALSE)|(<>|<=|>=|[-+*\/^&=<>(),]))/y;
 
 const num = (v: Scalar): number => {
   if (v === null || v === "") return 0;
@@ -99,6 +99,33 @@ const FUNCTIONS: Record<string, (args: Node[]) => Value> = {
   PV: ([r, n, pmt]) => finite(-num(one(pmt!())) * annuity(num(one(r!())), num(one(n!())))),
   TEXT: ([a]) => Math.round(num(one(a!()))).toLocaleString("en-IN"),
 };
+
+// Excel keeps a date as the number of days; 25569 is 1 Jan 1970.
+const dateOf = (v: Value) => new Date((num(one(v)) - 25_569) * 86_400_000);
+const serialOf = (ms: number) => ms / 86_400_000 + 25_569;
+Object.assign(FUNCTIONS, {
+  INT: ([a]) => Math.floor(num(one(a!()))),
+  TODAY: () => Math.floor(serialOf(Date.now())),
+  YEAR: ([a]) => dateOf(a!()).getUTCFullYear(),
+  MONTH: ([a]) => dateOf(a!()).getUTCMonth() + 1,
+  EDATE: ([a, m]) => {
+    const d = dateOf(a!());
+    const months = d.getUTCMonth() + num(one(m!()));
+    const last = new Date(Date.UTC(d.getUTCFullYear(), months + 1, 0)).getUTCDate();
+    return serialOf(Date.UTC(d.getUTCFullYear(), months, Math.min(d.getUTCDate(), last)));
+  },
+  RIGHT: ([a, n]) => {
+    const text = String(one(a!()) ?? "");
+    const take = n ? num(one(n())) : 1;
+    return take > 0 ? text.slice(-take) : "";
+  },
+  SUMIF: ([range, want, total]) => {
+    const keys = flat([range!()]);
+    const values = total ? flat([total()]) : keys;
+    const w = one(want!());
+    return keys.reduce<number>((s, k, i) => (compare(k, "=", w) && typeof values[i] === "number" ? s + (values[i] as number) : s), 0);
+  },
+} satisfies typeof FUNCTIONS);
 
 const column = (letters: string) => [...letters].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 const address = (a: string) => {
@@ -190,7 +217,7 @@ export function fillFormulaResults(wb: ExcelJS.Workbook): { worked: number; left
         return () => f(args);
       }
       if (t[6] !== undefined) {
-        const n = Number(t[6]);
+        const n = t[6].endsWith("%") ? Number(t[6].slice(0, -1)) / 100 : Number(t[6]);
         return () => n;
       }
       if (t[7] !== undefined) return () => t[7] === "TRUE";

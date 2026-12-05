@@ -71,14 +71,21 @@ describe("amount shorthand", () => {
   });
 });
 
-import { loanTimes } from "./questionnaire";
+import { loanTimes, rowsOf } from "./questionnaire";
 describe("loan times", () => {
   const now = new Date(2026, 11, 3);
-  it("works out running and remaining from start date and tenure", () => {
-    expect(loanTimes("2024-09-03", "5", now)).toEqual({ ran: "2 yr 3 mo", left: "2 yr 9 mo" });
-    expect(loanTimes("2024-09-20", "5", now)).toEqual({ ran: "2 yr 2 mo", left: "2 yr 10 mo" });
-    expect(loanTimes("2020-01-01", "3", now).left).toBe("Completed");
-    expect(loanTimes("", "5", now)).toEqual({ ran: "", left: "" });
+  it("works out months completed and remaining from start date and tenure in months", () => {
+    expect(loanTimes("2023-02-05", "180", now)).toEqual({ ran: "45", left: "135" });
+    expect(loanTimes("2024-09-03", "60", now)).toEqual({ ran: "27", left: "33" });
+    expect(loanTimes("2024-09-20", "60", now)).toEqual({ ran: "26", left: "34" });
+    expect(loanTimes("2020-01-01", "36", now).left).toBe("0");
+    expect(loanTimes("", "60", now)).toEqual({ ran: "", left: "" });
+  });
+  it("turns tenure saved earlier into months", () => {
+    const loans = TABLES.find((x) => x.id === "loans")!;
+    const read = (orig: string) => rowsOf(loans, { v: {}, tables: { loans: { cols: [], rows: [{ orig }] } } })[0];
+    expect(read("2.5")).toEqual({ months: "30" });
+    expect(read("180")).toEqual({ months: "180" });
   });
 });
 

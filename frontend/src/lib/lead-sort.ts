@@ -1,8 +1,8 @@
 /** The orders the Leads list can be put in. The server does the sorting, so the order holds across pages. */
 export const LEAD_SORTS = [
+  { value: "number_new", label: "Lead number: newest first" },
   { value: "priority", label: "Priority: Hot to Cold" },
   { value: "priority_cold", label: "Priority: Cold to Hot" },
-  { value: "number_new", label: "Lead number: newest first" },
   { value: "number_old", label: "Lead number: oldest first" },
   { value: "name_az", label: "Name: A to Z" },
   { value: "name_za", label: "Name: Z to A" },
@@ -58,7 +58,7 @@ export function columnDirection(column: string, current: LeadSortValue): "first"
 }
 
 export type LeadSortValue = (typeof LEAD_SORTS)[number]["value"];
-export const DEFAULT_LEAD_SORT: LeadSortValue = "priority";
+export const DEFAULT_LEAD_SORT: LeadSortValue = "number_new";
 
 /** The value to send to the server: nothing for the default, so the address stays as it always was. */
 export const sortParam = (sort: LeadSortValue): LeadSortValue | undefined => (sort === DEFAULT_LEAD_SORT ? undefined : sort);

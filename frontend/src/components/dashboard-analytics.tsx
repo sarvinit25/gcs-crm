@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Flame, Globe, Headphones, MessageCircle, Phone, Scale, TrendingUp, UserX, Users, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowRight, Flame, TrendingUp, UserX, Users, UsersRound, type LucideIcon } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
 import { formatAmount, formatCompact } from "../lib/format";
 import { SERIES } from "../lib/charts";
 import { formName, openLeads, prioritySlices, sourceSlices, type Analytics } from "../lib/dashboard-analytics";
 import { leadsLink } from "../lib/lead-filters";
-import { formatDuration, type TelephonyStats } from "../lib/telephony";
 import { ChartCard, DonutChart, HBarChart, LineChart } from "./charts";
 
-type TabId = "leads" | "team" | "channels";
+type TabId = "leads" | "team";
 
 /** Each module keeps one colour wherever it appears on the Dashboard: a tile, a card edge, a tab. */
 const TONE = {
@@ -241,103 +240,18 @@ function TeamTab({ rows }: { rows: NonNullable<Analytics["team"]> }) {
   );
 }
 
-function ChannelsTab({ data, range }: { data: NonNullable<Analytics["channels"]>; range: string }) {
-  const calls = useQuery({
-    queryKey: ["dashboard-telecaller", range],
-    queryFn: () => api<TelephonyStats>(`/telephony/stats?range=${range}`),
-    retry: false,
-    staleTime: 60_000,
-  });
-  const w = data.website;
-  const t = calls.data?.totals;
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <ChannelCard
-        icon={Globe}
-        title="Website enquiries"
-        tone="blue"
-        to="/website"
-        stats={[
-          { label: "Received", value: w.received },
-          { label: "Became new leads", value: w.newLeads },
-          { label: "CA & Legal", value: w.caLegal },
-        ]}
-      >
-        {w.byForm.length === 0 ? (
-          <p className="text-[12px] text-muted">Nothing has come in from the website in this period.</p>
-        ) : (
-          <HBarChart ariaLabel="Website entries by form" color={SERIES[0]} rows={w.byForm.map((f) => ({ key: f.form, label: formName(f.form), value: f.count, display: String(f.count) }))} />
-        )}
-      </ChannelCard>
-
-      <ChannelCard
-        icon={MessageCircle}
-        title="WhatsApp"
-        tone="green"
-        to="/whatsapp"
-        stats={[
-          { label: "Need a person", value: data.whatsapp.needsHuman },
-          { label: "Unread messages", value: data.whatsapp.unread },
-          { label: "Messages in / out", value: `${data.whatsapp.received} / ${data.whatsapp.sent}` },
-        ]}
-      >
-        <p className="text-[12px] text-muted">{data.whatsapp.needsHuman ? "Chats waiting for a person to answer are flagged in the inbox." : "No chat is waiting for a person."}</p>
-      </ChannelCard>
-
-      <ChannelCard
-        icon={Headphones}
-        title="AI phone calls"
-        tone="rose"
-        to="/voice-calls"
-        stats={[
-          { label: "Calls", value: data.voice.calls },
-          { label: "Leads created", value: data.voice.leadsCreated },
-          { label: "Average call", value: data.voice.avgSeconds ? formatDuration(data.voice.avgSeconds) : "—" },
-        ]}
-      />
-
-      <ChannelCard
-        icon={Phone}
-        title="Telecaller (Plivo)"
-        tone="teal"
-        to="/telephony"
-        stats={[
-          { label: "Calls", value: t ? t.calls : "—" },
-          { label: "Pick-up rate", value: t ? `${t.answerRate}%` : "—" },
-          { label: "Talk time", value: t ? formatDuration(t.totalSeconds) : "—" },
-        ]}
-      >
-        <p className="text-[12px] text-muted">
-          {calls.isPending
-            ? "Reading call records from Plivo…"
-            : calls.isError
-              ? "Plivo is not connected yet. Open Telecaller to see what is needed."
-              : range === "all"
-                ? "Showing the last 30 days; Plivo cannot list every call ever made."
-                : "From Plivo's call records for the period chosen above."}
-        </p>
-      </ChannelCard>
-    </div>
-  );
-}
-
-/** The Dashboard's per-module analytics: leads for everyone, team and channels for managers and admins. */
+/** The Dashboard's per-module analytics: leads for everyone, team for managers and admins. */
 export function DashboardAnalytics({ range, staff }: { range: string; staff: boolean }) {
   const [tab, setTab] = useState<TabId>("leads");
   const query = useQuery({
     queryKey: ["dashboard-analytics", range],
-    queryFn: () => api<Analytics>(`/dashboard/analytics?range=${range}`),
+    queryFn: () => api<Analytics>(`/dashboard/analytics?${range}`),
     placeholderData: (prev) => prev,
   });
 
   const tabs: { id: TabId; label: string; icon: LucideIcon; tone: Tone }[] = [
     { id: "leads", label: "Leads", icon: Users, tone: "sky" },
-    ...(staff
-      ? ([
-          { id: "team", label: "Team", icon: UsersRound, tone: "indigo" },
-          { id: "channels", label: "Channels", icon: Scale, tone: "teal" },
-        ] as const)
-      : []),
+    ...(staff ? ([{ id: "team", label: "Team", icon: UsersRound, tone: "indigo" }] as const) : []),
   ];
   const d = query.data;
 
@@ -374,7 +288,6 @@ export function DashboardAnalytics({ range, staff }: { range: string; staff: boo
         <>
           {tab === "leads" && <LeadsTab data={d.leads} staff={staff} />}
           {tab === "team" && staff && d.team && <TeamTab rows={d.team} />}
-          {tab === "channels" && staff && d.channels && <ChannelsTab data={d.channels} range={range} />}
         </>
       )}
     </section>

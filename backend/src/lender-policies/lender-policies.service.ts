@@ -23,6 +23,8 @@ import type {
   UpdatePolicyDto,
   VerifyPolicyDto,
 } from "./dto/policy.dto";
+import { cleanApplicantTerms, cleanKeyFields } from "./key-fields";
+import { neededDetails } from "./match-facts";
 
 const DAY = 86_400_000;
 const num = (d: Prisma.Decimal | null | undefined) => (d === null || d === undefined ? null : d.toNumber());
@@ -86,6 +88,8 @@ export function toRule(p: PolicyRow): PolicyRule {
     allIndia: p.allIndia,
     cities: p.cities,
     programs: cleanPrograms(p.programs),
+    applicantTerms: cleanApplicantTerms(p.applicantTerms),
+    keyFields: cleanKeyFields(p.keyFields),
     criteria: (p.criteria as Criteria | null) ?? null,
   };
 }
@@ -130,7 +134,7 @@ export class LenderPoliciesService {
   }
 
   private data(dto: PolicyFieldsDto, fields: MatchFieldDef[]) {
-    const { foirBands, ltvBands, programs, conditions, criteria, effectiveFrom, effectiveTo, ...rest } = dto;
+    const { foirBands, ltvBands, programs, conditions, criteria, applicantTerms, keyFields, effectiveFrom, effectiveTo, ...rest } = dto;
     if (dto.minAmount != null && dto.maxAmount != null && dto.minAmount > dto.maxAmount) {
       throw new BadRequestException("Minimum amount is above the maximum");
     }
@@ -151,6 +155,8 @@ export class LenderPoliciesService {
       ...(ltvBands !== undefined && { ltvBands: bands(ltvBands, 100) }),
       ...(programs !== undefined && { programs: programs === null || !cleanPrograms(programs).length ? Prisma.DbNull : json(cleanPrograms(programs)) }),
       ...(conditions !== undefined && { conditions: conditions === null || !Object.keys(cleanConditions(conditions)).length ? Prisma.DbNull : json(cleanConditions(conditions)) }),
+      ...(applicantTerms !== undefined && { applicantTerms: cleanApplicantTerms(applicantTerms).length ? json(cleanApplicantTerms(applicantTerms)) : Prisma.DbNull }),
+      ...(keyFields !== undefined && { keyFields: Object.keys(cleanKeyFields(keyFields)).length ? json(cleanKeyFields(keyFields)) : Prisma.DbNull }),
       ...(criteria !== undefined && { criteria: criteria === null || !Object.keys(cleanCriteria(criteria, fields)).length ? Prisma.DbNull : json(cleanCriteria(criteria, fields)) }),
       ...(effectiveFrom && { effectiveFrom: new Date(effectiveFrom) }),
       ...(effectiveTo !== undefined && { effectiveTo: effectiveTo ? new Date(effectiveTo) : null }),
@@ -191,13 +197,26 @@ export class LenderPoliciesService {
   async fillFromFlyers(actor: AuthUser, ip?: string) {
     const policies = await this.prisma.lenderPolicy.findMany({ include: { lender: { select: { name: true } }, loanProduct: { select: { slug: true } } } });
     const sheets = await this.prisma.lenderPolicySheet.findMany({ select: { lenderId: true, data: true } });
+    // What each lender's added flyers say, kept apart by loan type; the whole message counts for property types.
+    const offers = await this.prisma.lenderOffer.findMany({ where: { status: "APPLIED", appliedLenderId: { not: null } }, select: { appliedLenderId: true, rawText: true, extracted: true } });
+    const flyersOf = (lenderId: string, slug: string) => {
+      const own: string[] = [];
+      const whole: string[] = [];
+      for (const o of offers.filter((x) => x.appliedLenderId === lenderId)) {
+        const read = ((o.extracted as { offers?: Record<string, unknown>[] } | null)?.offers ?? []).filter((t) => t.productSlug === slug);
+        if (!read.length) continue;
+        for (const t of read) own.push([t.scheme, t.who, t.notes, t.minAge && t.maxAge ? `Age ${t.minAge} to ${t.maxAge} years` : null, Array.isArray(t.propertyTypes) && t.propertyTypes.length ? `Property types: ${t.propertyTypes.join(", ")}` : null].filter(Boolean).join("\n"));
+        if (o.rawText) whole.push(o.rawText);
+      }
+      return { flyerText: own.join("\n"), pageText: whole.join("\n") };
+    };
     const counts: Record<string, number> = {};
     let updated = 0;
     for (const p of policies) {
       const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
       const { patch, filled } = rulesFromFlyers(
-        { product: p.loanProduct.slug, notes: p.notes, specialScheme: p.specialScheme, sheet: (sheets.find((s) => s.lenderId === p.lenderId)?.data ?? null) as Record<string, unknown> | null },
-        { minAmount: n(p.minAmount), maxAmount: n(p.maxAmount), minRate: n(p.minRate), maxRate: n(p.maxRate), maxTenureMonths: p.maxTenureMonths, minCreditScore: p.minCreditScore, minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, foirBands: p.foirBands, ltvBands: p.ltvBands },
+        { product: p.loanProduct.slug, ...flyersOf(p.lenderId, p.loanProduct.slug), programs: cleanPrograms(p.programs), notes: p.notes, specialScheme: p.specialScheme, sheet: (sheets.find((s) => s.lenderId === p.lenderId)?.data ?? null) as Record<string, unknown> | null },
+        { minAmount: n(p.minAmount), maxAmount: n(p.maxAmount), minRate: n(p.minRate), maxRate: n(p.maxRate), maxTenureMonths: p.maxTenureMonths, minCreditScore: p.minCreditScore, minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, foirBands: p.foirBands, ltvBands: p.ltvBands, acceptedPropertyTypes: p.acceptedPropertyTypes, applicantTerms: cleanApplicantTerms(p.applicantTerms), keyFields: cleanKeyFields(p.keyFields) },
       );
       if (!filled.length) continue;
       await this.prisma.lenderPolicy.update({ where: { id: p.id }, data: { ...(patch as unknown as Prisma.LenderPolicyUncheckedUpdateInput), version: { increment: 1 } } });
@@ -457,7 +476,7 @@ export class LenderPoliciesService {
         createdByName: actor.name,
       },
     });
-    return { id: run.id, reviewStatus: run.reviewStatus, noPolicies: policies.length === 0, results: withNotes, missingFields: missingMandatory(defs, profile.fields, { product: profile.product, employmentType: profile.employmentType }).map((f) => ({ key: f.key, label: f.label })) };
+    return { id: run.id, reviewStatus: run.reviewStatus, needed: neededDetails(policies.map(toRule), profile), noPolicies: policies.length === 0, results: withNotes, missingFields: missingMandatory(defs, profile.fields, { product: profile.product, employmentType: profile.employmentType }).map((f) => ({ key: f.key, label: f.label })) };
   }
 
   /** The same matching as runMatch, without saving a run: for a report that only needs to show the shortlist. */

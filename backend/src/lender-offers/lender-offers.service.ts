@@ -17,6 +17,7 @@ import { cleanSheet, SHEET_FIELDS, type SheetData } from "../lender-policies/pol
 import { cleanConditions, cleanPrograms } from "../lender-policies/policy-extras";
 import { sheetFromTerms } from "../lender-policies/policy-sheet-from-terms";
 import { bestLender, cleanPhone, fillContact, mergeIntoPolicy, mergeOffers, normalizedForHash, normalizeExtraction, offerEnded, similarLenders, type ExistingPolicy, type Extraction, type PolicyDraft } from "./offer-extraction";
+import { cleanApplicantTerms, cleanKeyFields } from "../lender-policies/key-fields";
 
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -39,6 +40,7 @@ function existingOf(p: Prisma.LenderPolicyGetPayload<object>): ExistingPolicy {
     minAge: p.minAge, maxAgeAtMaturity: p.maxAgeAtMaturity, minAnnualTurnover: n(p.minAnnualTurnover), minBusinessVintageMonths: p.minBusinessVintageMonths,
     hasFoir: Array.isArray(p.foirBands) && p.foirBands.length > 0,
     programs: cleanPrograms(p.programs), conditions: cleanConditions(p.conditions),
+    applicantTerms: cleanApplicantTerms(p.applicantTerms), keyFields: cleanKeyFields(p.keyFields),
   };
 }
 
@@ -415,6 +417,8 @@ export class LenderOffersService {
     set("minBusinessVintageMonths", p.minBusinessVintageMonths);
     if (p.foirPct !== null) out.foirBands = [{ upTo: null, value: p.foirPct }];
     if (p.programs.length) out.programs = p.programs;
+    set("applicantTerms", p.applicantTerms);
+    if (Object.keys(p.keyFields ?? {}).length) out.keyFields = p.keyFields;
     if (Object.keys(p.conditions).length) out.conditions = p.conditions;
     if (p.notes) out.notes = `From flyer ${TODAY()}: ${p.notes}`.slice(0, 5000);
     return out;

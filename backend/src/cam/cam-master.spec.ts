@@ -31,6 +31,9 @@ describe("the Master CAM", () => {
   }, 60_000);
   const v = (sheet: string, ref: string) => book.getWorksheet(sheet)!.getCell(ref).value;
 
+  it("saves the answers with the formulas, so a preview is not blank", () => {
+    expect(v("Fin Snap", "H4")).toMatchObject({ formula: "+FinCons!B7*100000", result: expect.any(Number) });
+  });
   it("keeps the team's sheets in their order", () => {
     expect(book.worksheets.map((w) => w.name)).toEqual(["Case Details", "PD Sheet", "Fin1", "Fin2", "Fin3", "FinCons", "Fin Snap", "Vanilla", "Vanilla Final", "GP", "Gross Turnover", "Banking", "RTR", "DSCR", "Pendency", "Amortisation Table", "Guide"]);
   });

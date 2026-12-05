@@ -51,3 +51,18 @@ describe("evidenceSupports", () => {
     expect(evidenceSupports("rupees", 5_000_000, "up to 5 Lakh")).toBe(false);
   });
 });
+
+describe("an LTV table summed up differently by the two readings", () => {
+  const tables = [{ title: null, columns: ["Usage", "LTV"], rows: [["Residential", "80%"], ["Commercial", "70%"], ["Plot", "50%"]] }];
+  const long = "80% Residential; 70% Commercial; 50% Plot";
+  it("keeps the fuller one when both tables hold its figures", () => {
+    const r = verifyReadings(read([o({ ltv: "80% up to 50%", tables })]), read([o({ ltv: long, tables })]), "image");
+    expect(r.offers[0]!.ltv).toBe(long);
+    expect(r.offers[0]!.keyFields?.ltvRule).toBe(long);
+    expect(r.checks!.flags).toHaveLength(0);
+  });
+  it("still blanks figures that really differ", () => {
+    const r = verifyReadings(read([o({ ltv: "75%", tables })]), read([o({ ltv: long, tables })]), "image");
+    expect(r.offers[0]!.ltv).toBeNull();
+  });
+});

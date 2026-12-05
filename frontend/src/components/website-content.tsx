@@ -166,6 +166,8 @@ type ListSpec = {
   hint: string;
   fields: ListField[];
   fixed?: boolean;
+  /** The most items the website shows. */
+  max?: number;
 };
 type ListItem = Record<string, string>;
 type Lists = Record<string, ListItem[]>;
@@ -2028,6 +2030,10 @@ function ListsEditor({
       </div>
       <p className="text-[12px] text-muted">{spec.hint}</p>
 
+      {spec.max !== undefined && items.length > spec.max && (
+        <p className="text-[12px] font-semibold text-red-600">The website shows the first {spec.max} only. Remove or move up the ones you want seen.</p>
+      )}
+
       <div className="space-y-3">
         {items.map((item, i) => (
           <div key={i} className="rounded-lg border border-line p-3">
@@ -2078,9 +2084,12 @@ function ListsEditor({
         ))}
       </div>
       {!spec.fixed && (
-        <button onClick={() => set([...items, blank()])} className="btn-ghost">
-          <Plus className="h-4 w-4" /> Add item
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={() => set([...items, blank()])} disabled={spec.max !== undefined && items.length >= spec.max} className="btn-ghost disabled:opacity-40">
+            <Plus className="h-4 w-4" /> Add item
+          </button>
+          {spec.max !== undefined && <span className="text-[12px] text-muted">{items.length} of {spec.max} used</span>}
+        </div>
       )}
       {spec.fixed && (
         <p className="text-[12px] text-muted">The items here are fixed by the page, so you can reword and reorder them but not add or remove.</p>

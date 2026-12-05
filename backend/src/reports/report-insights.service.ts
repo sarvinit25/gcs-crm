@@ -32,6 +32,28 @@ export class ReportInsightsService {
     private reports: ReportsService,
   ) {}
 
+  /** Money disbursed through each lender in the period: the biggest eight, the rest grouped as Others. */
+  async lenderMoney(f: ReportRange, user: AuthUser) {
+    const rows = (await this.reports.byLender(f, user)).filter((l) => l.disbursedAmount > 0).sort((a, b) => b.disbursedAmount - a.disbursedAmount);
+    const top = rows.slice(0, 8).map((l) => ({ lender: l.lender, amount: l.disbursedAmount }));
+    const rest = rows.slice(8).reduce((n, l) => n + l.disbursedAmount, 0);
+    return rest > 0 ? [...top, { lender: "Others", amount: rest }] : top;
+  }
+
+  /** The lender side of the business: banks and NBFCs, the policies recorded for them, and the offers read in. Not tied to the date range. */
+  async lenderBook() {
+    const visible = { active: true, hiddenAt: null };
+    const [policyRows, products] = await Promise.all([
+      this.prisma.lenderPolicy.groupBy({ by: ["loanProductId"], where: { active: true, lender: visible }, _count: { _all: true } }),
+      this.prisma.loanProduct.findMany({ select: { id: true, name: true } }),
+    ]);
+    const name = new Map(products.map((p) => [p.id, p.name]));
+    const policies = policyRows.map((r) => ({ name: name.get(r.loanProductId) ?? "Other", count: r._count._all })).sort((a, b) => b.count - a.count);
+    return {
+      policies: { total: policies.reduce((t, p) => t + p.count, 0), byProduct: policies.slice(0, 8) },
+    };
+  }
+
   /** The hub's cards: which detailed reports exist for this person. */
   kindsFor(user: AuthUser) {
     return REPORT_KINDS.filter((k) => !KINDS[k].commission || canSeeCommission(user.role)).map((k) => ({
@@ -121,6 +143,7 @@ export class ReportInsightsService {
           count: pipeline.find((r) => r.status === key)?._count._all ?? 0,
         })),
       },
+      lenderMoney: await this.lenderMoney(f, user),
       lenders: (await this.reports.byLender(f, user))
         .filter((l) => l.sanctionedAmount > 0)
         .sort((a, b) => b.sanctionedAmount - a.sanctionedAmount)
@@ -136,6 +159,7 @@ export class ReportInsightsService {
       funnel,
       loanTypes,
       lostReasons,
+      lenderBook: user.role === "ADVISOR" ? null : await this.lenderBook(),
       commission,
       reports: this.kindsFor(user),
     };
@@ -175,7 +199,7 @@ export class ReportInsightsService {
 
     const steps = [
       { key: "leads", label: "Leads", count: leads },
-      { key: "files", label: "Files opened", count: fileCount },
+      { key: "files", label: "Applications opened", count: fileCount },
       { key: "logged-in", label: "Logged in with a bank", count: loggedIn },
       { key: "sanctioned", label: "Sanctioned", count: sanctions },
       { key: "disbursed", label: "Disbursed", count: disbursedFiles.length },

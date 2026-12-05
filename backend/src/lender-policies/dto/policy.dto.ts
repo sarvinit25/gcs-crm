@@ -58,6 +58,10 @@ export class PolicyFieldsDto {
   @IsOptional() @IsArray() @ArrayMaxSize(40) programs?: unknown[] | null;
   /** Rules that are not amounts or rates; only known keys are kept. */
   @IsOptional() @IsObject() conditions?: Record<string, unknown> | null;
+  /** FOIR and rate by applicant type; cleaned on the way in. */
+  @IsOptional() @IsArray() @ArrayMaxSize(8) applicantTerms?: unknown[] | null;
+  /** The policy master sheet's fields; only known keys are kept. */
+  @IsOptional() @IsObject() keyFields?: Record<string, unknown> | null;
   /** Tests on staff-defined match fields; cleaned against the defined fields on the way in. */
   @IsOptional() @IsObject() criteria?: Record<string, unknown> | null;
   @apply(list()) acceptedPropertyTypes?: string[];
@@ -128,6 +132,10 @@ export class MatchProfileDto {
   @IsOptional() @IsNumber() @Min(0) agreementValue?: number;
   @IsOptional() @IsNumber() @Min(0) stampDuty?: number;
   @IsOptional() @IsString() @Length(0, 40) industry?: string;
+  @IsOptional() @IsIn(["SALARIED", "SEP", "SENP"]) applicantCategory?: string;
+  @IsOptional() @IsIn(["Self-occupied", "Rented", "Vacant"]) propertyUsage?: string;
+  @IsOptional() @IsIn(["Yes", "No"]) dpd12?: string;
+  @IsOptional() @IsInt() @Min(0) @Max(600) rtrMonths?: number;
   /** Answers to staff-defined match fields, by field key. */
   @IsOptional() @IsObject() fields?: Record<string, string | number | boolean>;
 }

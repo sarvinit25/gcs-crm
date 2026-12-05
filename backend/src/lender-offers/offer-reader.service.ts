@@ -1,3 +1,4 @@
+import { KEY_FIELDS } from "../lender-policies/key-fields";
 import { verifyReadings, type Checks } from "./offer-verify";
 import { BadGatewayException, BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -61,6 +62,9 @@ JSON shape:
     "minCreditScore": number | null,
     "allIndia": true | false | null, "cities": [string],
     "propertyTypes": [string],
+    "applicantTerms": [{"applicantType": "Salaried" | "SEP" | "SENP" | "Self-employed", "foirPct": percent or null, "minRate": percent a year or null, "maxRate": percent a year or null}], one row for each applicant type the page gives its own FOIR or rate; [] otherwise,
+    "keyFields": an object with ONLY these keys, each a short text copied from the page and only when the page states it:
+${KEY_FIELDS.map((k) => `      "${k.key}": ${k.label}`).join("\n")},
     "ltv": string | null, "documents": [string], "charges": string | null, "turnaround": string | null, "notes": string | null,
     "minAge": years or null, "maxAge": years or null,
     "minTurnover": the amount exactly as printed with its unit, for example "50 Cr" or "75 Cr", or null, "minVintageMonths": number or null, "foirPct": percent or null,
@@ -90,6 +94,8 @@ Rules:
 - A scheme with no figures or conditions at all, only a name, still goes in, but only when the page lists it as a product.
 - Several photos or screenshots can be pages of one document: read each page on its own and fill in what that page says.
 - Phone numbers and emails exactly as printed. A person with two numbers ("8983442557 / 8830154968") gets the first in "phone" and the second in "altPhone", one number in each, never both in one field. A number after a phone or mobile mark (the phone emoji, "Mob", "Cell") is that person's number: the contact named at the bottom or signature of the message owns it. Do not copy a fax number as a phone number.
+- The policy fields in "keyFields" matter most. Look for every one of them on every page: the program (Income, Banking, Gross Margin, RTR, Commercial Purchase, Low LTV, GST), eligible or minimum monthly income, FOIR, ABB and the period it is taken over, industry (Service, Manufacturing, Trading, Other), margins by industry, LTV, any DPD or bounce rule for the last 12 months, RTR months on book, and the multiplier on an existing EMI. Still give the other fields above and "notes" as before; keyFields is in addition.
+- "SEP" is a self-employed professional (doctor, CA, architect); "SENP" is self-employed non-professional. When FOIR or rate differs between salaried, SEP and SENP, give each its own row in "applicantTerms".
 - "propertyTypes" lists the kinds of property the page says it funds, one short entry per kind as printed ("Residential", "Commercial", "Industrial", "NA plot", "Nursing home", "Warehouse", "Banquet hall"), from lists such as "Eligible collateral properties". It is not the same as "documents". Use [] when the page names none. Never invent one.
 - "Login fee", "Login fees" or "Initial login fee" (the fee paid when the file is logged in) go in "loginFee", never in "processingFee". "Processing fee" is the fee charged on the loan and stays in "processingFee". "Legal and valuation charges" and similar go in "charges". "4 days" or "24 to 48 hours" goes in "turnaround".
 - The policy one-pager: "policySheet" is for Home Loan and Loan Against Property policy details a lender states. Fill a key only from what is printed, as printed (amounts in rupees as numbers, percents as numbers, text as written). Do not copy a general statement into several keys, and do not turn a Home Loan figure into a LAP figure or the other way round. A rate quoted as "x% onwards" or as a range goes in the ROI text key as written. "productsOpen" lists only products the page says are open or available; a product the page says is NOT offered goes in none of the keys, and "productsOpenOther" is only for an extra product that IS open. Keys:

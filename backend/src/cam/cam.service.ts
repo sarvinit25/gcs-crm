@@ -1,3 +1,4 @@
+import { detailsFromCam } from "../lender-policies/profile-from-lead";
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
 import { camFromFollowUp } from "./cam-from-followup";
@@ -416,7 +417,8 @@ export class CamService {
         existingEmi: analysis.existingEmi,
         ...(analysis.cibil !== null && { creditScore: analysis.cibil }),
         ...(analysis.property.value !== null && { propertyValue: analysis.property.value }),
-        ...(typeof data.property?.type === "string" && { propertyType: data.property.type }),
+        // the CAM's words ("Residential flat") brought to the names lenders' rules use, with use, ABB, DPD and the rest
+        ...detailsFromCam(data),
         ...(typeof data.income?.constitution === "string" && { constitution: data.income.constitution }),
         ...(typeof data.income?.vintageYears === "number" && { businessVintageMonths: Math.round(data.income.vintageYears * 12) }),
         ...(analysis.financials[0]?.turnover != null && { annualTurnover: analysis.financials[0].turnover }),

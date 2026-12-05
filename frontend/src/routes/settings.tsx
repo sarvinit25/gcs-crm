@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import clsx from "clsx";
@@ -474,6 +474,18 @@ export function SettingsPage() {
             </div>
           )}
           <nav className="space-y-3" aria-label="Settings sections">
+            {(!needle || "loan types document types".includes(needle)) && (
+              <div className="rounded-xl border border-line bg-white">
+                <p className="px-3.5 py-2.5">
+                  <span className="block text-[13px] font-bold text-navy">Loan setup</span>
+                  <span className="block text-[11px] text-muted">The loans offered and the documents asked for</span>
+                </p>
+                <ul className="border-t border-line p-1.5">
+                  <li><Link to="/loan-types" className="block rounded-lg px-2.5 py-1.5 text-[13px] text-slate-700 hover:bg-bg-light hover:text-navy">Loan types →</Link></li>
+                  <li><Link to="/document-types" className="block rounded-lg px-2.5 py-1.5 text-[13px] text-slate-700 hover:bg-bg-light hover:text-navy">Document types →</Link></li>
+                </ul>
+              </div>
+            )}
             {categories.map((cat) => {
               const items = needle ? cat.items.filter((g) => g.toLowerCase().includes(needle)) : cat.items;
               if (!items.length) return null;
@@ -505,7 +517,7 @@ export function SettingsPage() {
                 </div>
               );
             })}
-            {needle && !categories.some((c) => c.items.some((g) => g.toLowerCase().includes(needle))) && matchingSettings.length === 0 && <p className="px-1 text-[13px] text-muted">Nothing matches "{find}".</p>}
+            {needle && !"loan types document types".includes(needle) && !categories.some((c) => c.items.some((g) => g.toLowerCase().includes(needle))) && matchingSettings.length === 0 && <p className="px-1 text-[13px] text-muted">Nothing matches "{find}".</p>}
           </nav>
         </aside>
 

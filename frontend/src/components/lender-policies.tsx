@@ -13,6 +13,7 @@ import { PageHeader } from "./app-shell";
 import { TableSkeleton } from "./skeleton";
 import { ask } from "./confirm";
 import { PolicyFlyers, useLenderFlyers } from "./policy-flyers";
+import { ApplicantTermsEditor, KeyFieldsEditor, KeyFieldsView, type ApplicantTerm, type KeyValues } from "./policy-key-fields";
 
 type Freshness = "OK" | "DUE" | "STALE" | "NEVER";
 type Band = { upTo: number | null; value: number };
@@ -56,6 +57,8 @@ export type PolicyRow = {
   notes: string | null;
   programs?: Program[] | null;
   conditions?: Conditions | null;
+  applicantTerms?: ApplicantTerm[] | null;
+  keyFields?: KeyValues | null;
   criteria?: Criteria | null;
   freshness: Freshness;
   _count?: { exceptions: number };
@@ -170,7 +173,7 @@ function Fold({ title, open = false, children }: { title: string; open?: boolean
 }
 
 /** Add or change one lender's rules for one loan product. Blank means "not recorded", never "no limit". */
-function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => void }) {
+export function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => void }) {
   const queryClient = useQueryClient();
   const lenders = useLenders();
   const products = useProducts();
@@ -179,6 +182,8 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
   const [programs, setPrograms] = useState<Program[]>(policy?.programs ?? []);
   const [conditions, setConditions] = useState<Conditions>(policy?.conditions ?? {});
   const [criteria, setCriteria] = useState<Criteria>(policy?.criteria ?? {});
+  const [applicantTerms, setApplicantTerms] = useState<ApplicantTerm[]>(policy?.applicantTerms ?? []);
+  const [keyFields, setKeyFields] = useState<KeyValues>(policy?.keyFields ?? {});
   // For a new policy these follow what is picked in the form, so the right flyer comes up beside it.
   const [lenderId, setLenderId] = useState(policy?.lenderId ?? "");
   const [productId, setProductId] = useState(policy?.loanProductId ?? "");
@@ -238,6 +243,8 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
       programs: programs.filter((p) => p.name.trim()).length ? programs.filter((p) => p.name.trim()) : null,
       conditions: Object.keys(conditions).length ? conditions : null,
       criteria: Object.keys(criteria).length ? criteria : null,
+      applicantTerms: applicantTerms.length ? applicantTerms : null,
+      keyFields: Object.keys(keyFields).length ? keyFields : null,
       ...(policy ? { reason: text("reason") || undefined } : {}),
     };
     save.mutate(body);
@@ -280,6 +287,38 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
             </label>
           </>
         )}
+        <Fold title="Priority fields" open>
+        <fieldset className="sm:col-span-2">
+          <legend className="text-[13px] font-semibold text-navy">Applicant types accepted (none ticked = not recorded)</legend>
+          <div className="mt-1.5 flex gap-1.5">
+            {[["SALARIED", "Salaried"], ["SELF_EMPLOYED", "Self-employed"]].map(([v, l]) => (
+              <button type="button" key={v} aria-pressed={employment.includes(v!)} onClick={() => toggleEmp(v!)} className={clsx("rounded-full border px-2.5 py-1 text-[12px] font-semibold transition", employment.includes(v!) ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40")}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="sm:col-span-2">
+          <p className="mb-1 text-[12px] text-muted">FOIR and rate for each applicant type. Lender match uses these before the general figures.</p>
+          <ApplicantTermsEditor value={applicantTerms} onChange={setApplicantTerms} />
+        </div>
+        <label className="text-[13px] font-semibold text-navy sm:col-span-2">
+          Property Type
+          <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial, Industrial" className="field mt-1.5 font-normal" />
+        </label>
+        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
+        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
+        <NumField name="minCreditScore" label="Minimum credit score" value={policy?.minCreditScore} />
+        <NumField name="minAge" label="Minimum age" value={policy?.minAge} />
+        <NumField name="maxAgeAtApplication" label="Maximum age at application" value={policy?.maxAgeAtApplication} />
+        <NumField name="maxAgeAtMaturity" label="Maximum age when loan ends" value={policy?.maxAgeAtMaturity} />
+        <KeyFieldsEditor className="sm:col-span-2" priority value={keyFields} onChange={setKeyFields} />
+        </Fold>
+
+        <Fold title="More policy fields" open={Object.keys(keyFields).length > 0}>
+          <KeyFieldsEditor className="sm:col-span-2" priority={false} value={keyFields} onChange={setKeyFields} />
+        </Fold>
+
         <label className="text-[13px] font-semibold text-navy">
           Where these rules came from
           <input name="source" defaultValue={policy?.source ?? ""} placeholder="e.g. RM email 12 Oct, policy circular" className="field mt-1.5 font-normal" />
@@ -299,29 +338,13 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
         </label>
 
         <Fold title="What the lender offers" open>
-        <NumField name="minAmount" label="Minimum loan (₹)" value={policy?.minAmount?.replace(/\.00$/, "")} />
-        <NumField name="maxAmount" label="Maximum loan (₹)" value={policy?.maxAmount?.replace(/\.00$/, "")} />
         <NumField name="minRate" label="Rate from (% p.a.)" value={policy?.minRate} />
         <NumField name="maxRate" label="Rate up to (% p.a.)" value={policy?.maxRate} />
         <NumField name="maxTenureMonths" label="Longest tenure (months)" value={policy?.maxTenureMonths} />
         </Fold>
 
         <Fold title="Who it is for" open>
-        <fieldset className="sm:col-span-2">
-          <legend className="text-[13px] font-semibold text-navy">Applicant types accepted (none ticked = not recorded)</legend>
-          <div className="mt-1.5 flex gap-1.5">
-            {[["SALARIED", "Salaried"], ["SELF_EMPLOYED", "Self-employed"]].map(([v, l]) => (
-              <button type="button" key={v} aria-pressed={employment.includes(v!)} onClick={() => toggleEmp(v!)} className={clsx("rounded-full border px-2.5 py-1 text-[12px] font-semibold transition", employment.includes(v!) ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40")}>
-                {l}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <NumField name="minAge" label="Minimum age" value={policy?.minAge} />
-        <NumField name="maxAgeAtApplication" label="Maximum age at application" value={policy?.maxAgeAtApplication} />
-        <NumField name="maxAgeAtMaturity" label="Maximum age when loan ends" value={policy?.maxAgeAtMaturity} />
         <NumField name="minMonthlyIncome" label="Minimum monthly income (₹)" value={policy?.minMonthlyIncome?.replace(/\.00$/, "")} />
-        <NumField name="minCreditScore" label="Minimum credit score" value={policy?.minCreditScore} />
         <NumField name="minBusinessVintageMonths" label="Minimum years in business (in months)" value={policy?.minBusinessVintageMonths} />
         <NumField name="minAnnualTurnover" label="Minimum yearly turnover (₹)" value={policy?.minAnnualTurnover?.replace(/\.00$/, "")} />
         <NumField name="minAnnualProfit" label="Minimum yearly profit (₹)" value={policy?.minAnnualProfit?.replace(/\.00$/, "")} />
@@ -339,10 +362,6 @@ function PolicyEditor({ policy, onClose }: { policy?: PolicyRow; onClose: () => 
         <Fold title="Money rules" open>
         <BandsField name="foirBands" label="Most of the income that may go to EMIs (FOIR)" unit="%" limitLabel="FOIR limit" hint="Add a row per income level. Leave the amount blank for 'any income'." initial={policy?.foirBands ?? null} />
         <BandsField name="ltvBands" label="Most of the property value that can be lent (LTV)" unit="%" limitLabel="LTV limit" hint="Add a row per property-value level. Leave the amount blank for 'any value'." initial={policy?.ltvBands ?? null} />
-        <label className="text-[13px] font-semibold text-navy sm:col-span-2">
-          Property types accepted
-          <input name="acceptedPropertyTypes" defaultValue={policy?.acceptedPropertyTypes.join(", ")} placeholder="Residential, Commercial" className="field mt-1.5 font-normal" />
-        </label>
         </Fold>
 
         <Fold title="Where it is available" open>
@@ -433,6 +452,24 @@ function PolicyView({ policy: p, onClose, onSameProduct }: { policy: PolicyRow; 
           <FreshnessBadge value={p.freshness} />
           <button type="button" className="text-[12px] font-semibold text-navy underline" onClick={onSameProduct}>Show every lender for {p.loanProduct.name}</button>
         </div>
+        <KeyFieldsView
+          rows={p.applicantTerms ?? []}
+          values={{
+            ...p.keyFields,
+            ...(!p.keyFields?.foirRule && bandText(p.foirBands, "monthly income") ? { foirRule: bandText(p.foirBands, "monthly income")! } : {}),
+            ...(!p.keyFields?.ltvRule && bandText(p.ltvBands, "property value") ? { ltvRule: bandText(p.ltvBands, "property value")! } : {}),
+            ...(!p.keyFields?.eligibleMonthlyIncome && money(p.minMonthlyIncome) ? { eligibleMonthlyIncome: money(p.minMonthlyIncome)! } : {}),
+          }}
+          known={{
+            Lender: p.lender.name,
+            Product: p.loanProduct.name,
+            "Applicant Type": p.applicantTerms?.length ? p.applicantTerms.map((r) => r.applicantType).join(", ") : p.employmentTypes.length ? p.employmentTypes.map(humanize).join(", ") : null,
+            "Loan Amount": p.minAmount || p.maxAmount ? `${money(p.minAmount) ?? "?"} to ${money(p.maxAmount) ?? "?"}` : null,
+            "Property Type": p.acceptedPropertyTypes.length ? p.acceptedPropertyTypes.join(", ") : null,
+            "Applicant Age": [p.minAge ? `from ${p.minAge}` : null, p.maxAgeAtApplication ? `up to ${p.maxAgeAtApplication} at application` : null, p.maxAgeAtMaturity ? `up to ${p.maxAgeAtMaturity} when the loan ends` : null].filter(Boolean).join(", ") || null,
+            "CIBIL Score": p.minCreditScore ? String(p.minCreditScore) : null,
+          }}
+        />
         {known.length > 0 ? (
           <dl className="divide-y divide-line/70 rounded-lg border border-line">
             {known.map(([k, v]) => (
@@ -726,6 +763,10 @@ export function LenderPoliciesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const canEdit = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const fill = useMutation({
+    mutationFn: () => api<{ updated: number }>("/lender-policies/fill-from-flyers", { method: "POST" }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["lender-policies"] }),
+  });
   const [tab, setTab] = useState<"policies" | "outcomes" | "fields">("policies");
   const products = useProducts();
   const [lenderId, setLenderId] = useState("");
@@ -774,7 +815,16 @@ export function LenderPoliciesPage() {
       <PageHeader
         title="Lender policies"
         subtitle="What each bank and NBFC will do, per loan product. The matcher only trusts rules that were checked recently."
-        actions={canEdit && tab === "policies" ? <button className="btn-primary" onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add policy</button> : undefined}
+        actions={canEdit && tab === "policies" ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {fill.data && <span className="text-[12px] text-muted">{fill.data.updated ? `${fill.data.updated} policies filled` : "Nothing more to fill"}</span>}
+            {fill.isError && <span className="text-[12px] text-red-700">{(fill.error as Error).message}</span>}
+            <button className="btn-ghost" disabled={fill.isPending} title="Fills only empty boxes from the flyers and messages already added" onClick={async () => (await ask("Fill the empty boxes of every policy from the flyers already added? Nothing already entered is changed.")) && fill.mutate()}>
+              {fill.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Fill from flyers
+            </button>
+            <button className="btn-primary" onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add policy</button>
+          </div>
+        ) : undefined}
       />
       <div className="space-y-5 px-6 py-5">
         <div className="flex flex-wrap items-center gap-2">

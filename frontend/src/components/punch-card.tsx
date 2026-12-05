@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Loader2, LogIn, LogOut } from "lucide-react";
 import { api } from "../lib/api";
 import { formatTimeIST } from "../lib/date";
+import { CorrectionRequestButton, CorrectionRow } from "./time-correction";
 
 type Today = {
   date: string;
@@ -27,6 +28,7 @@ const STATUS_LABEL: Record<string, string> = {
 export function PunchCard() {
   const queryClient = useQueryClient();
   const [now, setNow] = useState(() => new Date());
+  const [correcting, setCorrecting] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30_000);
@@ -91,7 +93,8 @@ export function PunchCard() {
         {punch.isError && <p className="text-[12px] text-red-600">{(punch.error as Error).message}</p>}
       </div>
 
-      <div className="ml-auto">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        {checkedIn && !blocked && <CorrectionRequestButton date={t.date} open={correcting} onToggle={() => setCorrecting((v) => !v)} />}
         {!t.selfCheckIn ? (
           <p className="text-[12px] text-muted">Self check-in is off — ask an admin.</p>
         ) : blocked || checkedOut ? null : (
@@ -111,6 +114,7 @@ export function PunchCard() {
           </button>
         )}
       </div>
+      {correcting && checkedIn && !blocked && <CorrectionRow date={t.date} checkInAt={t.checkInAt} checkOutAt={t.checkOutAt} onDone={() => setCorrecting(false)} />}
     </section>
   );
 }
