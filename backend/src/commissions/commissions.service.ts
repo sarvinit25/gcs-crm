@@ -1,3 +1,6 @@
+import { StorageService } from "../documents/storage.service";
+import { detectFile, safeFileName } from "../documents/file-sniff";
+import { randomUUID } from "crypto";
 import { otherNote } from "../common/other-note";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
@@ -49,6 +52,7 @@ export class CommissionsService {
     private audit: AuditService,
     private settings: SettingsService,
     private events?: EventsService,
+    private storage?: StorageService,
   ) {}
 
   private scopeFor(user: AuthUser): Prisma.ApplicationWhereInput {
@@ -408,7 +412,7 @@ export class CommissionsService {
   }
 
   /** Records one payment to a person; the share is marked paid once the payments add up to it. */
-  async paySplit(commissionId: string, splitId: string, dto: PaySplitDto, user: AuthUser, ip?: string) {
+  async paySplit(commissionId: string, splitId: string, dto: PaySplitDto, user: AuthUser, ip?: string, file?: { originalname: string; size: number; buffer: Buffer }) {
     const split = await this.prisma.commissionSplit.findFirst({
       where: { id: splitId, commissionId, commission: { disbursement: { application: this.scopeFor(user) } } },
       include: { payments: true, commission: { include: { disbursement: { include: { application: { select: { seq: true, createdAt: true } } } } } } },
@@ -420,12 +424,15 @@ export class CommissionsService {
     if (amount > due + 0.01) throw new BadRequestException(`Only ${due.toFixed(2)} is still to be paid on this share`);
     const settled = already + amount >= Number(split.amount) - 0.01;
     const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
+    // The screenshot is filed first, so one that is refused leaves nothing half recorded. It is kept apart from the
+    // application's documents, which a customer can see.
+    const proof = file ? await this.storeProof(splitId, file) : {};
     const updated = await this.prisma.commissionSplit.update({
       where: { id: splitId },
       data: {
         status: settled ? PayoutStatus.PAID : PayoutStatus.PARTIAL,
         paidAt: settled ? paidAt : null,
-        payments: { create: { amount, paidAt, reference: dto.reference || null } },
+        payments: { create: { amount, paidAt, reference: dto.reference || null, fromAccount: dto.fromAccount?.trim() || null, toAccount: dto.toAccount?.trim() || null, ...proof } },
       },
       include: SPLIT_INCLUDE,
     });
@@ -438,6 +445,23 @@ export class CommissionsService {
       ip,
     });
     return updated;
+  }
+
+  private async storeProof(splitId: string, file: { originalname: string; size: number; buffer: Buffer }) {
+    const detected = detectFile(file.buffer);
+    if (!detected) throw new BadRequestException("The payment screenshot must be a picture or a PDF");
+    const proofKey = `payments/${splitId}/${randomUUID()}${detected.extension}`;
+    await this.storage!.put(proofKey, file.buffer, detected.mime);
+    return { proofKey, proofName: safeFileName(file.originalname, detected.extension), proofMime: detected.mime };
+  }
+
+  async proofUrl(commissionId: string, paymentId: string, user: AuthUser) {
+    const payment = await this.prisma.splitPayment.findFirst({
+      where: { id: paymentId, split: { commissionId, commission: { disbursement: { application: this.scopeFor(user) } } } },
+    });
+    if (!payment?.proofKey) throw new NotFoundException("No screenshot on this payment");
+    const minutes = this.settings.get<number>("documents.downloadLinkMinutes");
+    return { url: await this.storage!.signedDownloadUrl(payment.proofKey, payment.proofName!, minutes * 60, payment.proofMime!) };
   }
 
   private buildWhere(query: ListCommissionsQuery, user: AuthUser): Prisma.CommissionWhereInput {

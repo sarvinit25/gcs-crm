@@ -427,7 +427,7 @@ export type CommissionSplit = {
   payments?: SplitPaymentRow[];
 };
 
-export type SplitPaymentRow = { id: string; amount: string; paidAt: string; reference: string | null };
+export type SplitPaymentRow = { id: string; amount: string; paidAt: string; reference: string | null; fromAccount?: string | null; toAccount?: string | null; proofName?: string | null };
 
 export type Commission = {
   id: string;

@@ -1115,6 +1115,12 @@ model SplitPayment {
   amount    Decimal         @db.Decimal(14, 2)
   paidAt    DateTime
   reference String?
+  // GCS's account it was paid from, the account it went into, and the screenshot of the payment.
+  fromAccount String?
+  toAccount   String?
+  proofKey    String?
+  proofName   String?
+  proofMime   String?
   createdAt DateTime        @default(now())
 
   @@index([splitId])

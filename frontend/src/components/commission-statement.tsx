@@ -1,3 +1,4 @@
+import { api } from "../lib/api";
 import { formatAmount, formatDate } from "../lib/format";
 import { EXTRA_SOURCE_LABEL } from "../lib/types";
 import type { Commission } from "../lib/types";
@@ -10,23 +11,33 @@ export function CommissionStatement({ commission }: { commission: Commission }) 
     { what: "Commission from lender", amount: gross, done: received, dates: (commission.receipts ?? []).map((p) => `${formatDate(p.receivedAt)}: ${formatAmount(p.amount)}${p.reference ? ` (ref ${p.reference})` : ""}`) },
     ...commission.extras.map((e) => ({ what: `Extra: ${EXTRA_SOURCE_LABEL[e.source]}${e.note ? ` (${e.note})` : ""}`, amount: Number(e.amount), done: e.status === "PAID" ? Number(e.amount) : 0, dates: e.receivedAt ? [formatDate(e.receivedAt)] : [] })),
   ];
+  const openProof = async (id: string) => {
+    const { url } = await api<{ url: string }>(`/commissions/${commission.id}/payments/${id}/proof`);
+    window.open(url, "_blank", "noopener");
+  };
   const outgoing = commission.splits.map((s) => ({
+    proofs: (s.payments ?? []).filter((p) => p.proofName),
     what: `${s.user?.name ?? s.sourcingPartner?.name ?? "—"} · ${s.user ? "Staff" : "Partner"}${s.stakeholderRole ? `, ${s.stakeholderRole}` : ""} · ${Number(s.sharePercent)}%`,
     amount: Number(s.amount),
     done: s.status === "PAID" ? Number(s.amount) : (s.payments ?? []).reduce((t, p) => t + Number(p.amount), 0),
-    dates: (s.payments ?? []).map((p) => `${formatDate(p.paidAt)}: ${formatAmount(p.amount)}${p.reference ? ` (ref ${p.reference})` : ""}`),
+    dates: (s.payments ?? []).map((p) => `${formatDate(p.paidAt)}: ${formatAmount(p.amount)}${p.reference ? ` (ref ${p.reference})` : ""}${p.fromAccount ? ` · from ${p.fromAccount}` : ""}${p.toAccount ? ` · into ${p.toAccount}` : ""}`),
   }));
   const sum = (rows: { amount: number; done: number }[], key: "amount" | "done") => rows.reduce((t, r) => t + r[key], 0);
   const left = sum(incoming, "amount") - sum(outgoing, "amount");
   const inHand = sum(incoming, "done") - sum(outgoing, "done");
 
-  const rows = (list: typeof incoming) =>
+  const rows = (list: (typeof incoming[number] & { proofs?: { id: string; paidAt: string }[] })[]) =>
     list.map((r, i) => (
       <tr key={i} className="border-t border-line/60 align-top">
         <td className="px-2 py-1.5">
           <span className="text-navy">{r.what}</span>
           {r.dates.map((d, j) => (
             <span key={j} className="block text-[11px] text-muted">{d}</span>
+          ))}
+          {r.proofs?.map((p) => (
+            <button key={p.id} type="button" onClick={() => void openProof(p.id)} className="mr-2 text-[11px] font-semibold text-gold-dark underline hover:text-navy">
+              Screenshot {formatDate(p.paidAt)}
+            </button>
           ))}
         </td>
         <td className="px-2 py-1.5 text-right tabular-nums">{formatAmount(r.amount)}</td>

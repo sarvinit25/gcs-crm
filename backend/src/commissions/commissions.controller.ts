@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { CommissionsService } from "./commissions.service";
@@ -99,8 +100,15 @@ export class CommissionsController {
 
   @Post(":id/splits/:splitId/payments")
   @Roles(Role.ADMIN, Role.MANAGER)
-  paySplit(@Param("id") id: string, @Param("splitId") splitId: string, @Body() dto: PaySplitDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.commissions.paySplit(id, splitId, dto, user, ip);
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 10 * 1024 * 1024 } }))
+  paySplit(@Param("id") id: string, @Param("splitId") splitId: string, @Body() dto: PaySplitDto, @CurrentUser() user: AuthUser, @Ip() ip: string, @UploadedFile() file?: Express.Multer.File) {
+    return this.commissions.paySplit(id, splitId, dto, user, ip, file);
+  }
+
+  @Get(":id/payments/:paymentId/proof")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  proof(@Param("id") id: string, @Param("paymentId") paymentId: string, @CurrentUser() user: AuthUser) {
+    return this.commissions.proofUrl(id, paymentId, user);
   }
 
   @Patch(":id/splits/:splitId")

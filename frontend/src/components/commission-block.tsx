@@ -145,8 +145,8 @@ export function CommissionBlock({
   });
 
   const send = useMutation({
-    mutationFn: ({ path, method, body }: { path: string; method: string; body?: Record<string, unknown> }) =>
-      api(path, { method, ...(body && { body: JSON.stringify(body) }) }),
+    mutationFn: ({ path, method, body, form }: { path: string; method: string; body?: Record<string, unknown>; form?: FormData }) =>
+      api(path, { method, ...(body && { body: JSON.stringify(body) }), ...(form && { body: form }) }),
     onSuccess: () => {
       setDialog(null);
       invalidate();
@@ -393,24 +393,25 @@ export function CommissionBlock({
             pending={send.isPending}
             error={send.isError ? (send.error as Error).message : undefined}
             onClose={() => setPaying(null)}
-            onSubmit={(f) =>
-              send.mutate(
-                {
-                  path: `${base}/splits/${paying.id}/payments`,
-                  method: "POST",
-                  body: {
-                    amount: Number(f.get("amount")),
-                    paidAt: f.get("date") ? new Date(f.get("date") as string).toISOString() : undefined,
-                    reference: (f.get("reference") as string) || undefined,
-                  },
-                },
-                { onSuccess: () => setPaying(null) },
-              )
-            }
+            onSubmit={(f) => {
+              const body = new FormData();
+              body.append("amount", String(f.get("amount")));
+              if (f.get("date")) body.append("paidAt", new Date(f.get("date") as string).toISOString());
+              for (const key of ["reference", "fromAccount", "toAccount"]) if (f.get(key)) body.append(key, String(f.get(key)));
+              const file = f.get("file");
+              if (file instanceof File && file.size) body.append("file", file);
+              send.mutate({ path: `${base}/splits/${paying.id}/payments`, method: "POST", form: body }, { onSuccess: () => setPaying(null) });
+            }}
           >
             <input name="amount" type="number" step="0.01" min={0.01} required placeholder="Amount paid" className="field" />
             <DatePicker name="date" defaultValue={today()} placeholder="Date paid" />
             <input name="reference" placeholder="UTR / reference" className="field" />
+            <input name="fromAccount" maxLength={120} placeholder="Paid from (our bank account)" className="field" />
+            <input name="toAccount" maxLength={120} placeholder="Received into (their bank account or UPI)" className="field" />
+            <label className="block text-[12px] font-semibold text-navy">
+              Payment screenshot
+              <input name="file" type="file" accept=".pdf,image/*" className="field mt-1" />
+            </label>
           </LifecycleModal>
         )}
 

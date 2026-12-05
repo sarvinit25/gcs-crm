@@ -92,7 +92,9 @@ export class ListCommissionsQuery {
 }
 
 export class PaySplitDto {
-  @IsNumber() @Min(0.01) amount!: number;
+  @Type(() => Number) @IsNumber() @Min(0.01) amount!: number;
   @IsOptional() @DateInput() paidAt?: string;
-  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+  @IsOptional() @IsString() @Length(0, 120) fromAccount?: string;
+  @IsOptional() @IsString() @Length(0, 120) toAccount?: string;
 }
