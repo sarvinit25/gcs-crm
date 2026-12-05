@@ -225,7 +225,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
       </ChartCard>
 
       {c && (
-        <ChartCard title="Commission breakdown" to="/commissions" note="Due, claimed and received" empty={c.total === 0} emptyText="No commission in this period.">
+        <ChartCard title="Commission breakdown" to="/commissions" note="Due, claimed and received, with extra commissions" empty={c.total === 0} emptyText="No commission in this period.">
           <DonutChart
             slices={[
               { key: "due", label: "Due", value: c.due, display: formatCompact(c.due) },

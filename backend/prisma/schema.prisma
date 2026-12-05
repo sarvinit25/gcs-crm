@@ -1107,6 +1107,19 @@ model Commission {
 
 // Money GCS earns on a payout from someone other than the lender's commission
 // — subvention, insurance, cross-sell.
+/// One payment made to a person against their share; it may be paid in several parts.
+model SplitPayment {
+  id        String          @id @default(cuid())
+  splitId   String
+  split     CommissionSplit @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  amount    Decimal         @db.Decimal(14, 2)
+  paidAt    DateTime
+  reference String?
+  createdAt DateTime        @default(now())
+
+  @@index([splitId])
+}
+
 /// One payment received from the lender; a commission may arrive in several parts.
 model CommissionReceipt {
   id           String     @id @default(cuid())
@@ -1155,6 +1168,7 @@ model CommissionSplit {
   amount       Decimal      @db.Decimal(14, 2)
   status       PayoutStatus @default(PENDING)
   paidAt       DateTime?
+  payments     SplitPayment[]
 
   @@index([commissionId])
 }

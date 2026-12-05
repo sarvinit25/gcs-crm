@@ -424,7 +424,10 @@ export type CommissionSplit = {
   paidAt: string | null;
   user: Named | null;
   sourcingPartner: Named | null;
+  payments?: SplitPaymentRow[];
 };
+
+export type SplitPaymentRow = { id: string; amount: string; paidAt: string; reference: string | null };
 
 export type Commission = {
   id: string;

@@ -5,7 +5,7 @@ import type { AuthUser } from "../auth/auth.decorators";
 import { describeRange, rangeFilter, resolveRange, type RangeInput } from "../common/date.util";
 import { lastMonths } from "../reports/report-aggregate";
 import { addTo, leadTrend, leaderboard, segmentMix, topSources } from "./dashboard-analytics";
-import { receivedOf } from "../commissions/commission-overview";
+import { paidOf, receivedOf } from "../commissions/commission-overview";
 
 @Injectable()
 export class DashboardService {
@@ -87,10 +87,16 @@ export class DashboardService {
         ? []
         : await this.prisma.commission.findMany({
             where: { disbursement: { application: ownerScope }, ...within("createdAt") },
-            select: { status: true, grossAmount: true, receivedAmount: true },
+            select: { status: true, grossAmount: true, receivedAmount: true, extras: { select: { amount: true, status: true } }, splits: { select: { amount: true, status: true, payments: { select: { amount: true } } } } },
           });
-    const commissionReceived = commissionRows.reduce((t, c) => t + receivedOf(c), 0);
-    const commissionPending = commissionRows.reduce((t, c) => t + (c.status === "PAID" ? 0 : Math.max(0, Number(c.grossAmount) - receivedOf(c))), 0);
+    // Extra earnings count as commission too; each is either still due or received.
+    const extras = commissionRows.flatMap((c) => c.extras ?? []);
+    const extrasTotal = extras.reduce((t, e) => t + Number(e.amount), 0);
+    const extrasReceived = extras.reduce((t, e) => t + (e.status === "PAID" ? Number(e.amount) : 0), 0);
+    const commissionReceived = commissionRows.reduce((t, c) => t + receivedOf(c), 0) + extrasReceived;
+    const commissionPending =
+      commissionRows.reduce((t, c) => t + (c.status === "PAID" ? 0 : Math.max(0, Number(c.grossAmount) - receivedOf(c))), 0) + extrasTotal - extrasReceived;
+    const paidOut = commissionRows.flatMap((c) => c.splits ?? []).reduce((t, x) => t + paidOf(x), 0);
 
     const productName = new Map(products.map((p) => [p.id, p.name]));
     const loanDistribution = byProduct
@@ -114,7 +120,8 @@ export class DashboardService {
       applications,
       sanctions,
       disbursements: { count: disbursedAgg._count, amount: disbursedAgg._sum.amount ?? 0 },
-      commissionEarned: user.role === Role.ADVISOR ? null : (commissionAgg._sum.grossAmount ?? 0),
+      commissionEarned: user.role === Role.ADVISOR ? null : Math.round((Number(commissionAgg._sum.grossAmount ?? 0) + extrasTotal) * 100) / 100,
+      commissionPaidOut: user.role === Role.ADVISOR ? null : Math.round(paidOut * 100) / 100,
       commissionReceived: user.role === Role.ADVISOR ? null : Math.round(commissionReceived * 100) / 100,
       commissionPending: user.role === Role.ADVISOR ? null : Math.round(commissionPending * 100) / 100,
       loanDistribution,

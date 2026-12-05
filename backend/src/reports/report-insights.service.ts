@@ -342,11 +342,13 @@ export class ReportInsightsService {
     const disbursedAt = rangeFilter(range);
     const rows = await this.prisma.commission.findMany({
       where: { ...(disbursedAt && { disbursement: { disbursedAt } }) },
-      select: { status: true, grossAmount: true, receivedAmount: true },
+      select: { status: true, grossAmount: true, receivedAmount: true, extras: { select: { amount: true, status: true } } },
     });
-    return commissionBuckets(
-      rows.map((r) => ({ stage: r.status, amount: Number(r.grossAmount), received: r.receivedAmount == null ? undefined : Number(r.receivedAmount) })),
-    );
+    return commissionBuckets([
+      ...rows.map((r) => ({ stage: r.status, amount: Number(r.grossAmount), received: r.receivedAmount == null ? undefined : Number(r.receivedAmount) })),
+      // Extra earnings (subvention, insurance, cross-sell) are commission too: due until marked received.
+      ...rows.flatMap((r) => (r.extras ?? []).map((e) => ({ stage: e.status, amount: Number(e.amount) }))),
+    ]);
   }
 
   /**

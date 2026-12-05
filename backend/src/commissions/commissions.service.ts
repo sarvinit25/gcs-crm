@@ -16,6 +16,7 @@ import {
   UpdateCommissionDto,
   UpdateExtraDto,
   UpdateSplitDto,
+  PaySplitDto,
 } from "./dto/commission.dto";
 import { percentOf, round2 } from "../common/loan-math";
 import { commissionOverview, type OverviewRow } from "./commission-overview";
@@ -23,6 +24,7 @@ import { commissionOverview, type OverviewRow } from "./commission-overview";
 const SPLIT_INCLUDE = {
   user: { select: { id: true, name: true } },
   sourcingPartner: { select: { id: true, name: true } },
+  payments: { orderBy: { paidAt: "asc" as const } },
 };
 
 const COMMISSION_INCLUDE = { splits: { include: SPLIT_INCLUDE }, extras: true, receipts: { orderBy: { receivedAt: "asc" as const } } };
@@ -405,6 +407,39 @@ export class CommissionsService {
     return updated;
   }
 
+  /** Records one payment to a person; the share is marked paid once the payments add up to it. */
+  async paySplit(commissionId: string, splitId: string, dto: PaySplitDto, user: AuthUser, ip?: string) {
+    const split = await this.prisma.commissionSplit.findFirst({
+      where: { id: splitId, commissionId, commission: { disbursement: { application: this.scopeFor(user) } } },
+      include: { payments: true, commission: { include: { disbursement: { include: { application: { select: { seq: true, createdAt: true } } } } } } },
+    });
+    if (!split) throw new NotFoundException("Commission split not found");
+    const already = round2(split.payments.reduce((t, p) => t + Number(p.amount), 0));
+    const due = split.status === PayoutStatus.PAID ? 0 : round2(Number(split.amount) - already);
+    const amount = round2(dto.amount);
+    if (amount > due + 0.01) throw new BadRequestException(`Only ${due.toFixed(2)} is still to be paid on this share`);
+    const settled = already + amount >= Number(split.amount) - 0.01;
+    const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
+    const updated = await this.prisma.commissionSplit.update({
+      where: { id: splitId },
+      data: {
+        status: settled ? PayoutStatus.PAID : PayoutStatus.PARTIAL,
+        paidAt: settled ? paidAt : null,
+        payments: { create: { amount, paidAt, reference: dto.reference || null } },
+      },
+      include: SPLIT_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "CommissionSplit",
+      entityId: splitId,
+      entityLabel: this.applicationNo(split.commission.disbursement.application),
+      changes: { paidAmount: { from: already, to: round2(already + amount) } },
+      ip,
+    });
+    return updated;
+  }
+
   private buildWhere(query: ListCommissionsQuery, user: AuthUser): Prisma.CommissionWhereInput {
     const seqFromSearch = query.search ? Number(query.search.replace(/^.*-/, "")) : NaN;
 
@@ -457,6 +492,7 @@ export class CommissionsService {
             extras: true,
             splits: {
               include: {
+                payments: true,
                 user: { select: { id: true, name: true } },
                 sourcingPartner: { select: { id: true, name: true, bankName: true, accountNumber: true, ifsc: true } },
               },

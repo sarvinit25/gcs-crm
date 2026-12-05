@@ -49,6 +49,7 @@ type Summary = {
   commissionEarned: string | number | null;
   commissionReceived: number | null;
   commissionPending: number | null;
+  commissionPaidOut: number | null;
 };
 
 function Stat({
@@ -122,6 +123,7 @@ function exportSummary(d: Summary) {
     ["Commission earned", Number(d.commissionEarned)],
     ["Commission received", Number(d.commissionReceived)],
     ["Commission pending", Number(d.commissionPending)],
+    ["Paid out to people", Number(d.commissionPaidOut)],
     ["Lead to application %", d.performance.leadToApplicationPct],
     ["Application to sanction %", d.performance.applicationToSanctionPct],
     ["Application to rejected %", d.performance.applicationRejectedPct],
@@ -308,7 +310,7 @@ export function DashboardPage() {
                   to="/commissions"
                   value={<CountUp value={Number(query.data.commissionEarned)} format={formatCompact} />}
                   title={formatAmount(query.data.commissionEarned)}
-                  sub={`${formatCompact(query.data.commissionReceived ?? 0)} received · ${formatCompact(query.data.commissionPending ?? 0)} pending`}
+                  sub={`${formatCompact(query.data.commissionReceived ?? 0)} received · ${formatCompact(query.data.commissionPending ?? 0)} pending · ${formatCompact(query.data.commissionPaidOut ?? 0)} paid out`}
                   className="col-span-2 lg:col-span-1"
                   icon={BadgeIndianRupee}
                   tint="bg-gold-pale/60 text-gold-dark"

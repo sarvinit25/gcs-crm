@@ -90,3 +90,9 @@ export class ListCommissionsQuery {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) pageSize?: number;
 }
+
+export class PaySplitDto {
+  @IsNumber() @Min(0.01) amount!: number;
+  @IsOptional() @DateInput() paidAt?: string;
+  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+}

@@ -32,6 +32,7 @@ export type OverviewRow = {
       sharePercent: Money;
       status: Status;
       stakeholderRole: string | null;
+      payments?: { amount: Money }[];
       user: Party;
       sourcingPartner: (NonNullable<Party> & { bankName?: string | null; accountNumber?: string | null; ifsc?: string | null }) | null;
     }[];
@@ -45,6 +46,10 @@ const days = (since: Date, now: Date) => Math.max(0, Math.floor((now.getTime() -
 /** What has actually arrived: the amounts recorded, or the whole figure where it was marked received by hand. */
 export const receivedOf = (c: { status: Status; grossAmount: Money; receivedAmount: Money }) =>
   c.receivedAmount == null ? (c.status === "PAID" ? num(c.grossAmount) : 0) : num(c.receivedAmount);
+
+/** What has been paid to a person: the part payments recorded, or the whole share where it was marked paid. */
+export const paidOf = (s: { status: Status; amount: Money; payments?: { amount: Money }[] }) =>
+  s.status === "PAID" ? num(s.amount) : Math.min(num(s.amount), (s.payments ?? []).reduce((t, p) => t + num(p.amount), 0));
 
 export function commissionOverview(rows: OverviewRow[], now = new Date()) {
   const totals = {
@@ -129,7 +134,9 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
       const amount = num(s.amount);
       const paid = s.status === "PAID";
       totals.payouts += amount;
-      totals[paid ? "payoutsPaid" : "payoutsDue"] += amount;
+      const already = paidOf(s);
+      totals.payoutsPaid += already;
+      totals.payoutsDue += amount - already;
       const person = s.sourcingPartner ?? s.user;
       const kind = s.sourcingPartner ? "partner" : "staff";
       const id = `${kind}:${person?.id ?? "unknown"}`;
@@ -148,9 +155,13 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
       };
       payees.set(id, payee);
       const funded = c.status === "PAID";
-      payee[paid ? "paid" : "due"] += amount;
+      payee.paid += already;
+      payee.due += amount - already;
       // With part payments, each person's share of what has arrived is ready to pay.
-      if (!paid) payee.ready += funded || gross <= 0 ? (funded ? amount : 0) : (amount * Math.min(received, gross)) / gross;
+      if (!paid) {
+        const covered = funded ? amount : gross > 0 ? (amount * Math.min(received, gross)) / gross : 0;
+        payee.ready += Math.max(0, covered - already);
+      }
       payee.lines.push({ splitId: s.id, commissionId: c.id, applicationId: app.id, applicationNo: app.applicationNo, applicant: app.applicant, role: s.stakeholderRole, sharePercent: num(s.sharePercent), amount, status: s.status, funded });
     }
   }

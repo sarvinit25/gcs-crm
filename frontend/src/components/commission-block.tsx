@@ -45,10 +45,6 @@ export const SPLIT_STATUS_LABEL: Record<PayoutStatus, string> = {
 const STAKEHOLDER_ROLES = ["Lead Creator", "RO", "Sales Manager", "Manager"];
 const EXTRA_SOURCES = Object.keys(EXTRA_SOURCE_LABEL) as ExtraCommissionSource[];
 
-/** Splits and extras use plain pending / part / paid; the lender's commission has its own claim step. */
-const nextSplitStatus = (status: PayoutStatus): PayoutStatus =>
-  status === "PENDING" ? "PARTIAL" : status === "PARTIAL" ? "PAID" : "PENDING";
-
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -79,6 +75,7 @@ export function CommissionBlock({
     { kind: "user", id: "", mode: "percent", value: "", stakeholderRole: "" },
   ]);
   const [extras, setExtras] = useState<ExtraRow[]>([]);
+  const [paying, setPaying] = useState<Commission["splits"][number] | null>(null);
 
   const staffQuery = useQuery({
     queryKey: ["team-assignable"],
@@ -133,6 +130,8 @@ export function CommissionBlock({
   const payments = commission?.receipts ?? [];
   const paymentsTotal = payments.reduce((sum, p) => sum + Number(p.amount), 0);
 
+  const paidOn = (s: Commission["splits"][number]) =>
+    s.status === "PAID" ? Number(s.amount) : (s.payments ?? []).reduce((t, p) => t + Number(p.amount), 0);
   const nameOf = (s: Commission["splits"][number]) => s.user?.name ?? s.sourcingPartner?.name ?? "—";
 
   const payout = Number(amount);
@@ -315,23 +314,71 @@ export function CommissionBlock({
                         {formatAmount((Number(s.amount) * outstanding) / gross)}
                       </span>
                     )}
+                    <span className="block font-semibold text-navy">
+                      Paid {formatAmount(paidOn(s))} · pending {formatAmount(Math.max(Number(s.amount) - paidOn(s), 0))}
+                    </span>
+                    {(s.payments ?? []).map((p) => (
+                      <span key={p.id} className="block pl-3">
+                        {formatDate(p.paidAt)} · {formatAmount(p.amount)}
+                        {p.reference && ` · ref ${p.reference}`}
+                      </span>
+                    ))}
                   </span>
-                  <button
-                    onClick={() =>
-                      send.mutate({
-                        path: `${base}/splits/${s.id}`,
-                        method: "PATCH",
-                        body: { status: nextSplitStatus(s.status) },
-                      })
-                    }
-                    className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold", STATUS_STYLE[s.status])}
-                  >
-                    {SPLIT_STATUS_LABEL[s.status]}
-                  </button>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {s.status !== "PAID" && (
+                      <button className="btn-ghost !py-1 text-[11px]" onClick={() => setPaying(s)}>
+                        Part payment
+                      </button>
+                    )}
+                    <button
+                      // Once payments are recorded the status follows them; by hand it only flips between to pay and paid.
+                      disabled={(s.payments ?? []).length > 0}
+                      title={(s.payments ?? []).length > 0 ? "Set by the payments recorded" : s.status === "PAID" ? "Mark as not paid" : "Mark as paid in full"}
+                      onClick={() =>
+                        send.mutate({
+                          path: `${base}/splits/${s.id}`,
+                          method: "PATCH",
+                          body: { status: s.status === "PAID" ? "PENDING" : "PAID" },
+                        })
+                      }
+                      className={clsx("rounded-full px-2 py-0.5 text-[10px] font-bold", STATUS_STYLE[s.status])}
+                    >
+                      {SPLIT_STATUS_LABEL[s.status]}
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
+        )}
+
+        {paying && (
+          <LifecycleModal
+            title={`Pay ${nameOf(paying)}`}
+            subtitle={`${formatAmount(Math.max(Number(paying.amount) - paidOn(paying), 0))} still to be paid on this share`}
+            submitLabel="Record payment"
+            pending={send.isPending}
+            error={send.isError ? (send.error as Error).message : undefined}
+            onClose={() => setPaying(null)}
+            onSubmit={(f) =>
+              send.mutate(
+                {
+                  path: `${base}/splits/${paying.id}/payments`,
+                  method: "POST",
+                  body: {
+                    amount: Number(f.get("amount")),
+                    paidAt: f.get("date") ? new Date(f.get("date") as string).toISOString() : undefined,
+                    reference: (f.get("reference") as string) || undefined,
+                  },
+                },
+                { onSuccess: () => setPaying(null) },
+              )
+            }
+          >
+            <input name="amount" type="number" step="0.01" min={0.01} required placeholder="Amount paid" className="field" />
+            <DatePicker name="date" defaultValue={today()} placeholder="Date paid" />
+            <input name="reference" placeholder="UTR / reference" className="field" />
+          </LifecycleModal>
         )}
 
         {dialog === "claim" && (

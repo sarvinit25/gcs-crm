@@ -11,6 +11,7 @@ import {
   UpdateCommissionDto,
   UpdateExtraDto,
   UpdateSplitDto,
+  PaySplitDto,
 } from "./dto/commission.dto";
 
 @Controller("commissions")
@@ -94,6 +95,12 @@ export class CommissionsController {
     @Ip() ip: string,
   ) {
     return this.commissions.removeExtra(id, extraId, user, ip);
+  }
+
+  @Post(":id/splits/:splitId/payments")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  paySplit(@Param("id") id: string, @Param("splitId") splitId: string, @Body() dto: PaySplitDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.paySplit(id, splitId, dto, user, ip);
   }
 
   @Patch(":id/splits/:splitId")
