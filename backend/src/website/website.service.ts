@@ -8,6 +8,11 @@ import { LeadsService } from "../leads/leads.service";
 import type { AuthUser } from "../auth/auth.decorators";
 
 /** The inbox of everything that arrived through the public intake (website forms, WhatsApp, telecaller). */
+function leadWithScore<T extends { camCase?: { data: unknown } | null }>({ camCase, ...lead }: T) {
+  const score = (camCase?.data as { obligations?: { cibilScore?: unknown } } | null | undefined)?.obligations?.cibilScore;
+  return { ...lead, cibilScore: score ? Number(score) : null };
+}
+
 @Injectable()
 export class WebsiteService {
   constructor(
@@ -70,7 +75,7 @@ export class WebsiteService {
         take: pageSize,
         include: {
           lead: {
-            select: { id: true, leadNo: true, name: true, status: true, assignedOfficer: { select: { id: true, name: true } } },
+            select: { id: true, leadNo: true, name: true, status: true, assignedOfficer: { select: { id: true, name: true } }, camCase: { select: { data: true } } },
           },
         },
       }),
@@ -89,7 +94,8 @@ export class WebsiteService {
 
     const count = (o: SubmissionOutcome) => byOutcome.find((r) => r.outcome === o)?._count.id ?? 0;
     return {
-      items: items.map((i) => ({ ...i, others: Math.max(0, (perLead.find((r) => r.leadId === i.leadId)?._count.id ?? 1) - 1) })),
+      // only the score leaves the CAM, never the rest of it
+      items: items.map((i) => ({ ...i, ...(i.lead && { lead: leadWithScore(i.lead) }), others: Math.max(0, (perLead.find((r) => r.leadId === i.leadId)?._count.id ?? 1) - 1) })),
       total,
       page,
       pageSize,

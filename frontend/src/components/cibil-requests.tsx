@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDateTime } from "../lib/format";
 import { Modal } from "./modal";
 
-type Request = { id: string; name: string; phone: string; email: string | null; receivedAt: string; detail: string | null; lead: { leadNo: number } | null };
+type Request = { id: string; name: string; phone: string; email: string | null; receivedAt: string; detail: string | null; lead: { id: string; leadNo: number; cibilScore: number | null } | null };
 
 /** The website sends its answers as "Label: value | Label: value". */
 const answers = (detail: string | null) =>
@@ -18,6 +18,40 @@ const answers = (detail: string | null) =>
       return at > 0 ? [part.slice(0, at), part.slice(at + 1).trim()] : ["Note", part];
     });
 const said = (r: Request, label: string) => answers(r.detail).find(([l]) => l === label)?.[1] ?? "—";
+
+/** The score is kept on the person's CAM, so it works before there is any application. */
+function RecordScore({ leadId, current, done }: { leadId: string; current: number | null; done: () => void }) {
+  const queryClient = useQueryClient();
+  const [score, setScore] = useState(current ? String(current) : "");
+  const [date, setDate] = useState(new Date().toLocaleDateString("en-CA"));
+  const save = useMutation({
+    mutationFn: () => api(`/leads/${leadId}/cam`, { method: "PUT", body: JSON.stringify({ data: { obligations: { cibilScore: Number(score), cibilDate: date } } }) }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["cibil-requests"] });
+      done();
+    },
+  });
+  return (
+    <form
+      className="mt-4 flex flex-wrap items-end gap-2 border-t border-line pt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <label className="text-[12px] font-semibold text-navy">
+        CIBIL score *
+        <input className="field mt-1 w-28" type="number" min={300} max={900} required value={score} onChange={(e) => setScore(e.target.value)} />
+      </label>
+      <label className="text-[12px] font-semibold text-navy">
+        Report date *
+        <input className="field mt-1 w-40" type="date" required max={new Date().toLocaleDateString("en-CA")} value={date} onChange={(e) => setDate(e.target.value)} />
+      </label>
+      <button className="btn-primary" disabled={save.isPending}>Save score</button>
+      {save.isError && <p className="w-full text-[12px] font-medium text-red-700">{(save.error as Error).message}</p>}
+    </form>
+  );
+}
 
 /** Every credit report request sent from the website, including repeats from people already in the CRM. */
 export function CibilRequests() {
@@ -41,7 +75,7 @@ export function CibilRequests() {
         <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-line">
           <table className="w-full text-left text-[13px]">
             <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-              <tr>{["Name", "Sent on", "Bureau", "Stage"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
+              <tr>{["Name", "Sent on", "Bureau", "Stage", "Score"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
             </thead>
             <tbody>
               {q.data.items.map((r) => (
@@ -53,6 +87,7 @@ export function CibilRequests() {
                   <td className="px-3 py-2">{formatDateTime(r.receivedAt)}</td>
                   <td className="px-3 py-2">{said(r, "Bureau")}</td>
                   <td className="px-3 py-2">{said(r, "Stage")}</td>
+                  <td className="px-3 py-2 font-semibold text-navy">{r.lead?.cibilScore ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -69,6 +104,7 @@ export function CibilRequests() {
               </div>
             ))}
           </dl>
+          {open.lead && <RecordScore key={open.id} leadId={open.lead.id} current={open.lead.cibilScore} done={() => setOpen(null)} />}
         </Modal>
       )}
     </section>
