@@ -106,6 +106,10 @@ export class PartnersService {
       orderBy: [{ active: "desc" }, { name: "asc" }],
       select: ROSTER_SELECT,
     });
+    // A partner who came in through the website's Freelance Associate form carries that tag.
+    const freelancers = new Set(
+      (await this.prisma.partnerApplication.findMany({ where: { kind: "freelancer", partnerId: { not: null } }, select: { partnerId: true } })).map((a) => a.partnerId),
+    );
 
     const [leadCounts, convertedCounts] = await this.prisma.$transaction([
       this.prisma.lead.groupBy({
@@ -127,6 +131,7 @@ export class PartnersService {
 
     return partners.map((p) => ({
       ...withPortalFlag(p),
+      freelancer: freelancers.has(p.id),
       leadCount: leads.get(p.id) ?? 0,
       convertedCount: converted.get(p.id) ?? 0,
     }));
