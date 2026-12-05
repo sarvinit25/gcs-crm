@@ -25,7 +25,7 @@ const SPLIT_INCLUDE = {
   sourcingPartner: { select: { id: true, name: true } },
 };
 
-const COMMISSION_INCLUDE = { splits: { include: SPLIT_INCLUDE }, extras: true };
+const COMMISSION_INCLUDE = { splits: { include: SPLIT_INCLUDE }, extras: true, receipts: { orderBy: { receivedAt: "asc" as const } } };
 
 const APPLICATION_SUMMARY = {
   select: {
@@ -275,6 +275,7 @@ export class CommissionsService {
         status,
         receivedAmount: total,
         receivedAt: dto.receivedAt ?? new Date(),
+        receipts: { create: { amount, receivedAt: dto.receivedAt ?? new Date(), reference: dto.reference || null } },
         ...(dto.reference && { receivedRef: dto.reference }),
       },
       include: COMMISSION_INCLUDE,

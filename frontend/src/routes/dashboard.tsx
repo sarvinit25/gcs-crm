@@ -47,6 +47,8 @@ type Summary = {
   sanctions: number;
   disbursements: { count: number; amount: string | number };
   commissionEarned: string | number | null;
+  commissionReceived: number | null;
+  commissionPending: number | null;
 };
 
 function Stat({
@@ -57,9 +59,12 @@ function Stat({
   tint,
   className = "",
   to,
+  sub,
 }: {
   label: string;
   value: React.ReactNode;
+  /** A short line under the figure. */
+  sub?: string;
   /** Full figure, for when the displayed value is abbreviated. */
   title?: string;
   icon: LucideIcon;
@@ -76,6 +81,7 @@ function Stat({
       <div className="min-w-0">
         <p className="truncate text-[10px] font-bold tracking-normal text-muted uppercase sm:text-[11px] sm:tracking-wide">{label}</p>
         <p className="mt-0.5 truncate text-xl font-bold text-navy">{value}</p>
+        {sub && <p className="text-[11px] leading-tight text-muted">{sub}</p>}
       </div>
     </>
   );
@@ -114,6 +120,8 @@ function exportSummary(d: Summary) {
     ["Disbursements (count)", d.disbursements.count],
     ["Disbursed amount", Number(d.disbursements.amount)],
     ["Commission earned", Number(d.commissionEarned)],
+    ["Commission received", Number(d.commissionReceived)],
+    ["Commission pending", Number(d.commissionPending)],
     ["Lead to application %", d.performance.leadToApplicationPct],
     ["Application to sanction %", d.performance.applicationToSanctionPct],
     ["Application to rejected %", d.performance.applicationRejectedPct],
@@ -300,6 +308,7 @@ export function DashboardPage() {
                   to="/commissions"
                   value={<CountUp value={Number(query.data.commissionEarned)} format={formatCompact} />}
                   title={formatAmount(query.data.commissionEarned)}
+                  sub={`${formatCompact(query.data.commissionReceived ?? 0)} received · ${formatCompact(query.data.commissionPending ?? 0)} pending`}
                   className="col-span-2 lg:col-span-1"
                   icon={BadgeIndianRupee}
                   tint="bg-gold-pale/60 text-gold-dark"

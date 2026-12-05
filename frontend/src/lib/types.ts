@@ -440,6 +440,7 @@ export type Commission = {
   createdAt: string;
   splits: CommissionSplit[];
   extras: CommissionExtra[];
+  receipts?: { id: string; amount: string; receivedAt: string; reference: string | null }[];
 };
 
 export type RoiType = "FIXED" | "FLOATING";

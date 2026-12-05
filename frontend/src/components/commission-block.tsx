@@ -72,7 +72,7 @@ export function CommissionBlock({
 }) {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
-  const [dialog, setDialog] = useState<"claim" | "receive" | "extra" | null>(null);
+  const [dialog, setDialog] = useState<"claim" | "part" | "receive" | "extra" | null>(null);
   const [grossMode, setGrossMode] = useState<"rate" | "amount">("rate");
   const [grossValue, setGrossValue] = useState("");
   const [rows, setRows] = useState<SplitRow[]>([
@@ -130,6 +130,11 @@ export function CommissionBlock({
   const received = Number(commission?.receivedAmount ?? (commission?.status === "PAID" ? gross : 0));
   const outstanding = Math.max(gross - received, 0);
 
+  const payments = commission?.receipts ?? [];
+  const paymentsTotal = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+
+  const nameOf = (s: Commission["splits"][number]) => s.user?.name ?? s.sourcingPartner?.name ?? "—";
+
   const payout = Number(amount);
   const offered =
     sanction.data?.commissionPercent != null
@@ -171,9 +176,14 @@ export function CommissionBlock({
             </button>
           )}
           {commission.status !== "PAID" && (
-            <button onClick={() => setDialog("receive")} className="btn-ghost !py-1 text-[12px]">
-              Record receipt
-            </button>
+            <>
+              <button onClick={() => setDialog("part")} className="btn-ghost !py-1 text-[12px]">
+                Part payment
+              </button>
+              <button onClick={() => setDialog("receive")} className="btn-ghost !py-1 text-[12px]">
+                Received in full
+              </button>
+            </>
           )}
           <button
             onClick={() =>
@@ -199,6 +209,29 @@ export function CommissionBlock({
           </button>
         </div>
         {send.isError && <p className="mt-1 text-[12px] text-red-600">{(send.error as Error).message}</p>}
+
+        {received > 0 && (
+          <div className="mt-3 border-t border-gold/20 pt-2">
+            <p className="text-[11px] font-bold tracking-wide text-muted uppercase">
+              Payments received · {formatAmount(outstanding)} pending
+            </p>
+            <ul className="mt-1 space-y-0.5 text-[12px] text-muted">
+              {received - paymentsTotal > 0.009 && <li>{formatAmount(received - paymentsTotal)} recorded earlier</li>}
+              {payments.map((p) => (
+                <li key={p.id}>
+                  {formatDate(p.receivedAt)} · <span className="font-semibold text-navy">{formatAmount(p.amount)}</span>
+                  {p.reference && ` · ref ${p.reference}`}
+                  {commission.splits.length > 0 && gross > 0 && (
+                    <span className="block pl-3">
+                      Share of this payment:{" "}
+                      {commission.splits.map((s) => `${nameOf(s)} ${formatAmount((Number(s.amount) * Number(p.amount)) / gross)}`).join(" · ")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="mt-3 border-t border-gold/20 pt-2">
           <div className="flex items-center justify-between">
@@ -259,6 +292,12 @@ export function CommissionBlock({
         {commission.splits.length > 0 && (
           <div className="mt-3 border-t border-gold/20 pt-2">
             <p className="text-[11px] font-bold tracking-wide text-muted uppercase">Payouts</p>
+            {gross > 0 && received > 0 && (
+              <p className="mt-0.5 text-[11px] text-muted">
+                Of {formatAmount(received)} received, GCS keeps{" "}
+                {formatAmount((Math.max(gross - commission.splits.reduce((t, s) => t + Number(s.amount), 0), 0) * Math.min(received, gross)) / gross)}.
+              </p>
+            )}
             <ul className="mt-1.5 space-y-1.5">
               {commission.splits.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-2 text-[12px]">
@@ -270,6 +309,12 @@ export function CommissionBlock({
                     )}
                     {s.user?.name ?? s.sourcingPartner?.name ?? "—"} · {s.sharePercent}% ·{" "}
                     {formatAmount(s.amount)}
+                    {gross > 0 && received > 0 && (
+                      <span className="block">
+                        From money received: {formatAmount((Number(s.amount) * Math.min(received, gross)) / gross)} · still to come:{" "}
+                        {formatAmount((Number(s.amount) * outstanding) / gross)}
+                      </span>
+                    )}
                   </span>
                   <button
                     onClick={() =>
@@ -313,11 +358,12 @@ export function CommissionBlock({
           </LifecycleModal>
         )}
 
-        {dialog === "receive" && (
+        {(dialog === "receive" || dialog === "part") && (
           <LifecycleModal
-            title="Record receipt"
+            key={dialog}
+            title={dialog === "part" ? "Record a part payment" : "Record receipt"}
             subtitle={`${formatAmount(outstanding)} still outstanding from the lender`}
-            submitLabel="Record receipt"
+            submitLabel={dialog === "part" ? "Record part payment" : "Record receipt"}
             pending={send.isPending}
             error={send.isError ? (send.error as Error).message : undefined}
             onClose={() => setDialog(null)}
@@ -339,7 +385,8 @@ export function CommissionBlock({
               step="0.01"
               min={0.01}
               max={outstanding || undefined}
-              defaultValue={outstanding || undefined}
+              defaultValue={dialog === "part" ? undefined : outstanding || undefined}
+              required={dialog === "part"}
               placeholder="Amount received"
               className="field"
             />

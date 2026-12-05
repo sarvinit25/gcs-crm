@@ -5,6 +5,7 @@ import type { AuthUser } from "../auth/auth.decorators";
 import { describeRange, rangeFilter, resolveRange, type RangeInput } from "../common/date.util";
 import { lastMonths } from "../reports/report-aggregate";
 import { addTo, leadTrend, leaderboard, segmentMix, topSources } from "./dashboard-analytics";
+import { receivedOf } from "../commissions/commission-overview";
 
 @Injectable()
 export class DashboardService {
@@ -80,6 +81,17 @@ export class DashboardService {
     // Files turned down by a lender without ever being sanctioned.
     const rejected = await this.prisma.application.count({ where: { ...appScope, status: "REJECTED", sanction: { is: null } } });
 
+    // How much of that commission has actually arrived, counting every part payment.
+    const commissionRows =
+      user.role === Role.ADVISOR
+        ? []
+        : await this.prisma.commission.findMany({
+            where: { disbursement: { application: ownerScope }, ...within("createdAt") },
+            select: { status: true, grossAmount: true, receivedAmount: true },
+          });
+    const commissionReceived = commissionRows.reduce((t, c) => t + receivedOf(c), 0);
+    const commissionPending = commissionRows.reduce((t, c) => t + (c.status === "PAID" ? 0 : Math.max(0, Number(c.grossAmount) - receivedOf(c))), 0);
+
     const productName = new Map(products.map((p) => [p.id, p.name]));
     const loanDistribution = byProduct
       .map((r) => ({
@@ -103,6 +115,8 @@ export class DashboardService {
       sanctions,
       disbursements: { count: disbursedAgg._count, amount: disbursedAgg._sum.amount ?? 0 },
       commissionEarned: user.role === Role.ADVISOR ? null : (commissionAgg._sum.grossAmount ?? 0),
+      commissionReceived: user.role === Role.ADVISOR ? null : Math.round(commissionReceived * 100) / 100,
+      commissionPending: user.role === Role.ADVISOR ? null : Math.round(commissionPending * 100) / 100,
       loanDistribution,
       performance: {
         leadToApplicationPct: pct(Number(statusCount.CONVERTED ?? 0), totalLeads),

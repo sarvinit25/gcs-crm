@@ -149,7 +149,8 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
       payees.set(id, payee);
       const funded = c.status === "PAID";
       payee[paid ? "paid" : "due"] += amount;
-      if (!paid && funded) payee.ready += amount;
+      // With part payments, each person's share of what has arrived is ready to pay.
+      if (!paid) payee.ready += funded || gross <= 0 ? (funded ? amount : 0) : (amount * Math.min(received, gross)) / gross;
       payee.lines.push({ splitId: s.id, commissionId: c.id, applicationId: app.id, applicationNo: app.applicationNo, applicant: app.applicant, role: s.stakeholderRole, sharePercent: num(s.sharePercent), amount, status: s.status, funded });
     }
   }

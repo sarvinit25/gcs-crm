@@ -1100,12 +1100,26 @@ model Commission {
 
   splits CommissionSplit[]
   extras CommissionExtra[]
+  receipts CommissionReceipt[]
 
   @@index([createdAt])
 }
 
 // Money GCS earns on a payout from someone other than the lender's commission
 // — subvention, insurance, cross-sell.
+/// One payment received from the lender; a commission may arrive in several parts.
+model CommissionReceipt {
+  id           String     @id @default(cuid())
+  commissionId String
+  commission   Commission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
+  amount       Decimal    @db.Decimal(14, 2)
+  receivedAt   DateTime
+  reference    String?
+  createdAt    DateTime   @default(now())
+
+  @@index([commissionId])
+}
+
 model CommissionExtra {
   id           String                @id @default(cuid())
   commissionId String

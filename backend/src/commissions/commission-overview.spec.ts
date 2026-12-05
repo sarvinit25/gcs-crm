@@ -37,7 +37,7 @@ describe("the commission overview", () => {
   });
   it("groups payouts by person, marks what the lender has funded, and masks the account", () => {
     const p = o.payees[0]!;
-    expect(p).toMatchObject({ name: "Partner One", due: 5000, ready: 1000, paid: 0, bank: "SBI · A/c ••••9012 · SBIN0000001" });
+    expect(p).toMatchObject({ name: "Partner One", due: 5000, ready: 2000, paid: 0, bank: "SBI · A/c ••••9012 · SBIN0000001" });
     expect(JSON.stringify(o)).not.toContain("123456789012");
     expect(o.payees[1]).toMatchObject({ name: "Staff", kind: "staff", paid: 500, due: 0 });
   });
