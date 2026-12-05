@@ -77,6 +77,9 @@ export class DashboardService {
       this.prisma.loanProduct.findMany({ select: { id: true, name: true } }),
     ]);
 
+    // Files turned down by a lender without ever being sanctioned.
+    const rejected = await this.prisma.application.count({ where: { ...appScope, status: "REJECTED", sanction: { is: null } } });
+
     const productName = new Map(products.map((p) => [p.id, p.name]));
     const loanDistribution = byProduct
       .map((r) => ({
@@ -104,6 +107,8 @@ export class DashboardService {
       performance: {
         leadToApplicationPct: pct(Number(statusCount.CONVERTED ?? 0), totalLeads),
         applicationToSanctionPct: pct(sanctions, applications),
+        applicationRejectedPct: pct(rejected, applications),
+        rejectedApplications: rejected,
         sanctionedToDisbursedPct: pct(disbursed, sanctioned),
         averageTicket: applications ? Math.round(requested / applications) : 0,
         requestedAmount: requested,

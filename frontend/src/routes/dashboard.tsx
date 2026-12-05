@@ -34,6 +34,8 @@ type Summary = {
   performance: {
     leadToApplicationPct: number;
     applicationToSanctionPct: number;
+    applicationRejectedPct: number;
+    rejectedApplications: number;
     sanctionedToDisbursedPct: number;
     averageTicket: number;
     requestedAmount: number;
@@ -114,6 +116,8 @@ function exportSummary(d: Summary) {
     ["Commission earned", Number(d.commissionEarned)],
     ["Lead to application %", d.performance.leadToApplicationPct],
     ["Application to sanction %", d.performance.applicationToSanctionPct],
+    ["Application to rejected %", d.performance.applicationRejectedPct],
+    ["Rejected without sanction", d.performance.rejectedApplications],
     ["Sanctioned to disbursed %", d.performance.sanctionedToDisbursedPct],
     ["Average ticket", d.performance.averageTicket],
     [],
@@ -189,15 +193,15 @@ function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<str
   );
 }
 
-function Meter({ label, pct, hint }: { label: string; pct: number; hint?: string }) {
+function Meter({ label, pct, hint, red }: { label: string; pct: number; hint?: string; red?: boolean }) {
   return (
     <div>
       <div className="flex items-baseline justify-between text-[12px]">
         <span className="text-muted">{label}</span>
-        <span className="font-semibold text-navy">{pct}%</span>
+        <span className={`font-semibold ${red ? "text-red-600" : "text-navy"}`}>{pct}%</span>
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-bg-light">
-        <div className="bar-grow h-full rounded-full bg-teal-500 transition-all" style={{ width: `${Math.min(pct, 100)}%` }} />
+        <div className={`bar-grow h-full rounded-full transition-all ${red ? "bg-red-500" : "bg-teal-500"}`} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
       {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
     </div>
@@ -321,6 +325,12 @@ export function DashboardPage() {
                     label="Application → sanction"
                     pct={query.data.performance.applicationToSanctionPct}
                     hint={`${query.data.sanctions} sanctions from ${query.data.applications} applications`}
+                  />
+                  <Meter
+                    red
+                    label="Application → rejected"
+                    pct={query.data.performance.applicationRejectedPct}
+                    hint={`${query.data.performance.rejectedApplications} of ${query.data.applications} applications rejected without a sanction`}
                   />
                   <Meter
                     label="Sanctioned → disbursed"
