@@ -51,7 +51,7 @@ export class OutboundController {
     const next = { ...cleanRules(body), updatedBy: user.name, updatedAt: new Date().toISOString() };
     const value = next as unknown as Prisma.InputJsonValue;
     await this.prisma.setting.upsert({ where: { key: RULES_KEY }, create: { key: RULES_KEY, value }, update: { value } });
-    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Setting", entityId: RULES_KEY, entityLabel: `Telecaller call rules saved: ${next.rules.filter((r) => r.on).length} on${next.sendOutbound ? ", sent with outbound calls" : ""}` });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Setting", entityId: RULES_KEY, entityLabel: `Telecaller call rules saved: ${next.rules.filter((r) => r.on).length} on` });
     return { ...next, text: rulesText(next.rules) };
   }
 

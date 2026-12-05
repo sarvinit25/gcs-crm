@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 
 type Rule = { type: "IF_THEN" | "NEVER" | "ALWAYS" | "UPDATE"; when: string; text: string; on: boolean };
-type Saved = { rules: Rule[]; sendOutbound: boolean; text: string; updatedBy?: string; updatedAt?: string };
+type Saved = { rules: Rule[]; text: string; updatedBy?: string; updatedAt?: string };
 
 const TYPES: Record<Rule["type"], { label: string; hint: string }> = {
   IF_THEN: { label: "If this, then that", hint: "What the AI should say or do" },
@@ -25,10 +25,8 @@ export function CallRulesPanel() {
 function Editor({ saved }: { saved: Saved }) {
   const queryClient = useQueryClient();
   const [rules, setRules] = useState<Rule[]>(saved.rules);
-  const [send, setSend] = useState(saved.sendOutbound);
-  const [copied, setCopied] = useState("");
   const save = useMutation({
-    mutationFn: () => api<Saved>("/outbound-calls/rules", { method: "PUT", body: JSON.stringify({ rules, sendOutbound: send }) }),
+    mutationFn: () => api<Saved>("/outbound-calls/rules", { method: "PUT", body: JSON.stringify({ rules }) }),
     onSuccess: (data) => {
       queryClient.setQueryData(["call-rules"], data);
       setRules(data.rules);
@@ -36,9 +34,8 @@ function Editor({ saved }: { saved: Saved }) {
   });
   const change = (i: number, patch: Partial<Rule>) => setRules((all) => all.map((r, n) => (n === i ? { ...r, ...patch } : r)));
   const incomplete = rules.some((r) => !r.text.trim() || (r.type === "IF_THEN" && !r.when.trim()));
-  const dirty = JSON.stringify(rules) !== JSON.stringify(saved.rules) || send !== saved.sendOutbound;
+  const dirty = JSON.stringify(rules) !== JSON.stringify(saved.rules);
   const last = save.data ?? saved;
-  const copy = async () => setCopied(await navigator.clipboard.writeText(last.text).then(() => "Copied. Paste it into the inbound agent in Sarvam.", () => "Could not copy. Select the text below and copy it."));
 
   return (
     <div className="max-w-3xl space-y-3 px-4 py-4 lg:px-6">
@@ -68,12 +65,6 @@ function Editor({ saved }: { saved: Saved }) {
       </section>
 
       <section className="card space-y-2 p-5">
-        <label className="flex items-start gap-2 text-[13px] font-semibold text-navy">
-          <input type="checkbox" className="mt-1" checked={send} onChange={(e) => setSend(e.target.checked)} /> Send these rules with outbound calls
-        </label>
-        <p className="text-[12px] text-muted">
-          Turn this on only after the outbound agent in Sarvam has a variable named <b>call_rules</b> and this line in its script: “Follow these office rules: {"{{call_rules}}"}” (use Sarvam's own way of inserting a variable).
-        </p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="btn-primary" disabled={save.isPending || incomplete || !dirty} onClick={() => save.mutate()}>Save rules</button>
           {incomplete && <span className="text-[12px] text-red-700">Fill in every rule, or remove it.</span>}
@@ -82,15 +73,16 @@ function Editor({ saved }: { saved: Saved }) {
         </div>
       </section>
 
-      {last.text && (
-        <section className="card space-y-2 p-5">
-          <h2 className="text-sm font-bold text-navy">For incoming calls</h2>
-          <p className="text-[12px] text-muted">Incoming calls do not get these by themselves. After each change, copy the saved text into the inbound agent in Sarvam.</p>
-          <button type="button" className="btn-ghost" disabled={dirty} onClick={() => void copy()}>Copy rules</button>
-          {copied && <p className="text-[12px] text-muted">{copied}</p>}
-          <pre className="rounded-md bg-bg-light p-3 text-[12px] whitespace-pre-wrap text-navy">{last.text}</pre>
-        </section>
-      )}
+      <section className="card space-y-2 p-5 text-[12px] text-muted">
+        <h2 className="text-sm font-bold text-navy">One-time setup in Sarvam (inbound and outbound agents)</h2>
+        <ol className="list-decimal space-y-1 pl-4">
+          <li>Add an agent variable named <b>call_rules</b>.</li>
+          <li>Add an API tool that runs <b>on start</b>, method GET, address <code className="break-all">{`${window.location.origin}/crm/api/public/voice/rules?key=`}</code> followed by the same key that is in your Sarvam webhook address.</li>
+          <li>Save the reply field <b>call_rules</b> into the variable <b>call_rules</b>.</li>
+          <li>In the script, add: “Follow these office rules over anything else:” and insert the <b>call_rules</b> variable.</li>
+        </ol>
+        <p>After that, every saved change applies from the next call.</p>
+      </section>
     </div>
   );
 }
