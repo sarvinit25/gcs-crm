@@ -125,10 +125,6 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
     onSuccess: refreshReadings,
     onSettled: () => setReadingId(null),
   });
-  const readAll = useMutation({
-    mutationFn: () => api<{ read: number; failed: { fileName: string; error: string }[]; left: number }>(`/applications/${applicationId}/document-readings/read-all`, { method: "POST" }),
-    onSuccess: refreshReadings,
-  });
   const addToCam = useMutation({
     mutationFn: (id: string) => api(`/applications/${applicationId}/document-readings/${id}/add-to-cam`, { method: "POST" }),
     onSuccess: () => {
@@ -148,8 +144,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
   const counts = new Map<string, number>();
   for (const d of query.data ?? []) counts.set(d.category, (counts.get(d.category) ?? 0) + 1);
   const shown = (query.data ?? []).filter((d) => tab === "All" || d.category === tab);
-  const readable = (query.data ?? []).filter((d) => !NEVER_READ.includes(d.category) && !found.has(d.id)).length;
-  const readError = (readOne.error ?? readAll.error ?? addToCam.error ?? intoCam.error) as Error | null;
+  const readError = (readOne.error ?? addToCam.error ?? intoCam.error) as Error | null;
 
   return (
     <section className="card p-5">
@@ -166,20 +161,10 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
         {(query.data?.length ?? 0) > 0 && (
           <ReadPicker url={`/applications/${applicationId}/read-into-cam`} uploadUrl={`/applications/${applicationId}/documents`} busy={intoCam.isPending} onRead={(ids) => intoCam.mutate(ids)} />
         )}
-        {readings.data?.aiEnabled && readable > 0 && (
-          <button className="btn-ghost" disabled={readAll.isPending} onClick={() => readAll.mutate()} title="Reads the documents not yet read. Identity papers (KYC) are skipped.">
-            {readAll.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Read required with AI
-          </button>
-        )}
         </div>
       </div>
       {intoCam.data && <p className="mb-3 rounded-md bg-sky-50 px-3 py-2 text-[12px] text-sky-800">Reading {intoCam.data.started} document{intoCam.data.started === 1 ? "" : "s"} into the CAM. Give it a few minutes, then open or download the CAM.</p>}
       {readError && <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{readError.message}</p>}
-      {readAll.data && (readAll.data.failed.length > 0 || readAll.data.left > 0) && (
-        <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
-          Read {readAll.data.read}.{readAll.data.failed.length ? ` Could not read: ${readAll.data.failed.map((f) => `${f.fileName} (${f.error})`).join("; ")}.` : ""}{readAll.data.left ? ` ${readAll.data.left} more are left: press the button again.` : ""}
-        </p>
-      )}
       {(query.data?.length ?? 0) > 0 && (
         <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Document kinds">
           {["All", ...[...counts.keys()]].map((t) => (
@@ -252,7 +237,7 @@ export function DocumentsPanel({ applicationId }: { applicationId: string }) {
             </div>
             <div className="flex shrink-0 gap-1">
               {readings.data?.aiEnabled && !NEVER_READ.includes(doc.category) && (
-                <button onClick={() => readOne.mutate(doc.id)} disabled={readOne.isPending} title={r ? "Read again" : "Read this document"}
+                <button onClick={() => (!r || window.confirm(`${doc.fileName} is already read. Reading it again costs money again. Read again?`)) && readOne.mutate(doc.id)} disabled={readOne.isPending} title={r ? "Read again" : "Read this document"}
                   className="rounded p-1.5 text-muted transition hover:bg-bg-light hover:text-navy">
                   {readingId === doc.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ScanText className="h-3.5 w-3.5" />}
                 </button>

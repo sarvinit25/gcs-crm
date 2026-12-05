@@ -888,6 +888,8 @@ model LeadFile {
   leadId    String
   lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
   fileName  String
+  // When the paid AI reader last read this file, so it is not paid for twice by accident.
+  aiReadAt DateTime?
   objectKey String   @unique
   mimeType  String
   sizeBytes Int
@@ -908,6 +910,8 @@ model Document {
   // The checklist line it was uploaded under on the customer form; blank for other uploads.
   checklistItem String?
   fileName     String
+  // When the paid AI reader last read this file, so it is not paid for twice by accident.
+  aiReadAt DateTime?
   objectKey    String             @unique
   mimeType     String
   sizeBytes    Int

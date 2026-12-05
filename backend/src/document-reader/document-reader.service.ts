@@ -91,7 +91,9 @@ export class DocumentReaderService implements OnModuleInit {
     if (!local) {
       if (!this.aiEnabled) return skip("The reader is switched off");
       if (!picked && !neededForCam(file.category, file.fileName)) return skip("Not a required document, so it was not sent to the AI");
+      if (!picked && (await this.readBefore(file.objectKey))) return skip("Already read by the AI, so it was not read again");
       const reading = (await this.readWithAi(buffer, file.mimeType, file.fileName)).reading;
+      await this.markRead(file.objectKey);
       patch = reading.cam ? limitToFileKind(reading.cam, file.category) : null;
       // A letter about the loan being given is not a running loan, whatever the reader called it.
       if (patch?.obligations && isNewLoanPaper(file.fileName)) delete patch.obligations;
@@ -135,17 +137,17 @@ export class DocumentReaderService implements OnModuleInit {
   async leadPlan(leadId: string, user: AuthUser) {
     const lead = await this.prisma.lead.findFirst({ where: { id: leadId, ...(user.role === Role.ADVISOR ? { assignedOfficerId: user.id } : {}) }, select: { id: true } });
     if (!lead) throw new NotFoundException("Lead not found");
-    const files = await this.prisma.leadFile.findMany({ where: { leadId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, caption: true } });
+    const files = await this.prisma.leadFile.findMany({ where: { leadId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, caption: true, aiReadAt: true } });
     return files.map((f) => {
       const category = classifyDocument(f.fileName, f.caption);
-      return { id: f.id, fileName: f.fileName, category, needed: neededForCam(category, f.fileName), alreadyRead: false };
+      return { id: f.id, fileName: f.fileName, category, needed: neededForCam(category, f.fileName), alreadyRead: Boolean(f.aiReadAt) };
     });
   }
 
   async applicationPlan(applicationId: string, user: AuthUser) {
     await this.applicationFor(applicationId, user);
-    const docs = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, category: true, reading: { select: { documentId: true } } } });
-    return docs.map((d) => ({ id: d.id, fileName: d.fileName, category: d.category, needed: neededForCam(d.category, d.fileName), alreadyRead: Boolean(d.reading) }));
+    const docs = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, category: true, aiReadAt: true, reading: { select: { documentId: true } } } });
+    return docs.map((d) => ({ id: d.id, fileName: d.fileName, category: d.category, needed: neededForCam(d.category, d.fileName), alreadyRead: Boolean(d.aiReadAt || d.reading) }));
   }
 
   /** "Read into CAM": the required files (identity papers too, on our own server), or exactly the ones picked. */
@@ -375,6 +377,7 @@ export class DocumentReaderService implements OnModuleInit {
         if (looksLikeIdentityPaper(seen)) throw new BadRequestException("This looks like an identity paper, so it is not read by the AI.");
       }
       const ai = await this.readWithAi(buffer, doc.mimeType, doc.fileName);
+      await this.markRead(doc.objectKey);
       reading = ai.reading;
       cam = ai.reading.cam;
       model = ai.model;
@@ -402,9 +405,21 @@ export class DocumentReaderService implements OnModuleInit {
     return { read: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok), left: (await this.unreadNeeded(applicationId)).length };
   }
 
+  /** The same stored file can sit on a lead and on its application, so both are looked at. */
+  private async readBefore(objectKey: string) {
+    const where = { objectKey, aiReadAt: { not: null } };
+    const [a, b] = await Promise.all([this.prisma.document?.findFirst?.({ where, select: { id: true } }), this.prisma.leadFile?.findFirst?.({ where, select: { id: true } })]);
+    return Boolean(a || b);
+  }
+
+  private async markRead(objectKey: string) {
+    const args = { where: { objectKey }, data: { aiReadAt: new Date() } };
+    await Promise.all([this.prisma.document?.updateMany?.(args), this.prisma.leadFile?.updateMany?.(args)]);
+  }
+
   private async unreadNeeded(applicationId: string) {
     const docs = (await this.prisma.document.findMany({ where: { applicationId, category: { notIn: NEVER_READ_CATEGORIES }, reading: null }, orderBy: { createdAt: "asc" } })) ?? [];
-    return docs.filter((d) => neededForCam(d.category, d.fileName));
+    return docs.filter((d) => !d.aiReadAt && neededForCam(d.category, d.fileName));
   }
 
   /** Puts what was read into the lead's CAM. Staff pressed the button, so these boxes take the document's figures. */

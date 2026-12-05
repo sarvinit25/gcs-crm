@@ -22,6 +22,7 @@ export function ReadPicker({ url, uploadUrl, busy, onRead }: { url: string; uplo
 function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; uploadUrl: string; busy: boolean; onRead: (ids: string[]) => void; onClose: () => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const q = useQuery({ queryKey: ["read-plan", url], queryFn: () => api<Item[]>(url), refetchOnWindowFocus: false, gcTime: 0 });
   const upload = useMutation({
     mutationFn: async (file: File) => {
@@ -38,6 +39,7 @@ function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; upload
       setPicked((p) => [...p, ...(after.data ?? []).filter((d) => !before.has(d.id)).map((d) => d.id)]);
     },
   });
+  const again = (q.data ?? []).filter((d) => d.alreadyRead && picked.includes(d.id));
   const word = search.trim().toLowerCase();
   const items = (q.data ?? []).filter((d) => d.category !== "KYC").filter((d) => !word || `${d.fileName} ${d.category}`.toLowerCase().includes(word));
 
@@ -70,11 +72,25 @@ function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; upload
           <input className="field mt-1" type="file" accept=".pdf,image/*" disabled={upload.isPending} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload.mutate(f); }} />
         </label>
         {(q.error || upload.error) && <p className="text-[12px] font-medium text-red-700">{((q.error ?? upload.error) as Error).message}</p>}
-        <div className="flex justify-end">
-          <button type="button" className="btn-primary" disabled={!picked.length || busy || upload.isPending} onClick={() => onRead(picked)}>
-            Read ticked into CAM ({picked.length})
-          </button>
-        </div>
+        {confirming && again.length > 0 ? (
+          <div role="alert" className="space-y-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+            <p>
+              {again.length === 1 ? "This file is" : `These ${again.length} files are`} already read: {again.map((d) => d.fileName).join(", ")}. Reading again costs money again. Read again?
+            </p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={() => { setPicked((p) => p.filter((id) => !again.some((d) => d.id === id))); setConfirming(false); }}>
+                No, untick {again.length === 1 ? "it" : "them"}
+              </button>
+              <button type="button" className="btn-primary" disabled={busy} onClick={() => onRead(picked)}>Yes, read again</button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-end">
+            <button type="button" className="btn-primary" disabled={!picked.length || busy || upload.isPending} onClick={() => (again.length ? setConfirming(true) : onRead(picked))}>
+              Read ticked into CAM ({picked.length})
+            </button>
+          </div>
+        )}
       </div>
     </Modal>
   );
