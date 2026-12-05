@@ -62,6 +62,7 @@ const SELF = ["Self-employed professional", "Self-employed business"];
 export const SECTIONS: Section[] = [
   {
     id: "applicant",
+    intro: "Who is applying: personal and contact details.",
     title: "Applicant details",
     customer: true,
     families: "all",
@@ -91,6 +92,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "loanRequest",
+    intro: "The loan being asked for: amount, period, purpose and anyone applying alongside.",
     title: "Loan requirement",
     customer: true,
     families: "all",
@@ -130,6 +132,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "income",
+    intro: "Work or business and what is earned. The income used for eligibility comes from here.",
     title: "Employment and income",
     customer: true,
     families: ["HOME", "LAP", "BUSINESS", "OTHER"],
@@ -209,6 +212,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "obligations",
+    intro: "Loans and card dues already running. Their instalments reduce what can be borrowed, so enter each loan once.",
     title: "Existing loans and credit score",
     customer: true,
     families: "all",
@@ -316,6 +320,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "property",
+    intro: "The property offered or being bought: what it is, where it is and what it costs.",
     title: "Property",
     customer: true,
     families: ["HOME", "LAP"],
@@ -343,6 +348,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "education",
+    intro: "The course, the institute and its cost.",
     title: "Course and education costs",
     customer: true,
     families: ["EDUCATION"],
@@ -372,6 +378,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "assets",
+    intro: "What is owned, which shows financial strength beyond income.",
     title: "Assets and savings",
     customer: true,
     families: "all",
@@ -393,6 +400,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "references",
+    intro: "People who can be contacted about the applicant.",
     title: "References",
     customer: true,
     families: "all",
@@ -480,6 +488,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "discussion",
+    intro: "What was learnt from talking to the customer and visiting.",
     title: "Personal discussion and visit",
     customer: false,
     families: "all",
