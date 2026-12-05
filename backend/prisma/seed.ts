@@ -184,7 +184,7 @@ async function main() {
   for (const [i, [slug, name, category]] of PRODUCTS.entries()) {
     await prisma.loanProduct.upsert({
       where: { slug },
-      update: { name, category, sortOrder: i },
+      update: { name, category }, // the order is set to match the website menu; a re-seed leaves it alone
       create: { slug, name, category, sortOrder: i },
     });
   }

@@ -205,12 +205,14 @@ export class ApplicationsService {
     });
     const names = await this.prisma.loanProduct.findMany({
       where: { id: { in: rows.map((r) => r.loanProductId) } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, sortOrder: true },
     });
     const nameOf = new Map(names.map((n) => [n.id, n.name]));
+    // Same order as the website's menu, as in every loan type dropdown.
+    const orderOf = new Map(names.map((n) => [n.id, n.sortOrder]));
     const items = rows
       .map((r) => ({ id: r.loanProductId, name: nameOf.get(r.loanProductId) ?? "Other", count: r._count._all }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      .sort((a, b) => (orderOf.get(a.id) ?? 999) - (orderOf.get(b.id) ?? 999) || a.name.localeCompare(b.name));
     return { total: items.reduce((n, i) => n + i.count, 0), items };
   }
 
