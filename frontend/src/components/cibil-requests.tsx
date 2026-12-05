@@ -72,27 +72,34 @@ export function CibilRequests() {
   const { user } = useAuth();
   const allowed = user?.role === "ADMIN" || user?.role === "MANAGER";
   const [open, setOpen] = useState<Request | null>(null);
+  const [search, setSearch] = useState("");
   const q = useQuery({
     queryKey: ["cibil-requests"],
-    queryFn: () => api<{ items: Request[]; total: number }>("/website-submissions?form=cibil-report-request"),
+    queryFn: () => api<{ items: Request[]; total: number }>("/website-submissions?form=cibil-report-request&pageSize=100"),
     enabled: allowed,
   });
   if (!q.data) return q.isError ? <p className="text-[13px] font-medium text-red-700">{(q.error as Error).message}</p> : null;
+
+  // name, phone, email, lead number, payment number or anything else that was sent
+  const word = search.trim().toLowerCase();
+  const shown = q.data.items.filter((r) => !word || [r.name, r.phone, r.email, r.detail, r.lead && `#${r.lead.leadNo}`].join(" ").toLowerCase().includes(word));
 
   return (
     <section className="card p-4">
       <h2 className="text-sm font-bold text-navy">Website CIBIL requests ({q.data.total})</h2>
       <p className="mt-0.5 text-[12px] text-muted">Newest first. Tap a request to see what was sent. "Payment submitted" is what the person told us: check the money has arrived before pulling a report.</p>
+      <input className="field mt-3 w-full max-w-sm" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone, email or UTR number" aria-label="Search CIBIL requests" />
+      {word && <p className="mt-1 text-[12px] text-muted">{shown.length} found</p>}
       {q.data.items.length === 0 ? (
         <p className="mt-3 text-[13px] text-muted">No requests yet.</p>
       ) : (
         <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-line">
           <table className="w-full text-left text-[13px]">
             <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-              <tr>{["Name", "Sent on", "Bureau", "Stage", "Score"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
+              <tr>{["Name", "Sent on", "Bureau", "Stage", "UTR (payment no.)", "Score"].map((h) => <th key={h} className="px-3 py-2 font-bold">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {q.data.items.map((r) => (
+              {shown.map((r) => (
                 <tr key={r.id} onClick={() => setOpen(r)} className="cursor-pointer border-b border-line/70 align-top last:border-0 hover:bg-bg-light/60">
                   <td className="px-3 py-2">
                     <button type="button" className="font-semibold text-navy underline-offset-2 hover:underline">{r.name}</button>
@@ -101,6 +108,10 @@ export function CibilRequests() {
                   <td className="px-3 py-2">{formatDateTime(r.receivedAt)}</td>
                   <td className="px-3 py-2">{said(r, "Bureau")}</td>
                   <td className="px-3 py-2">{said(r, "Stage")}</td>
+                  <td className="px-3 py-2">
+                    <span className="font-mono">{said(r, "UTR")}</span>
+                    {said(r, "Paid") !== "—" && <p className="text-[12px] text-muted">{said(r, "Paid")}</p>}
+                  </td>
                   <td className="px-3 py-2 font-semibold text-navy">{r.lead?.cibilScore ?? "—"}</td>
                 </tr>
               ))}

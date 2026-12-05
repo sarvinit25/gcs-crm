@@ -16,15 +16,16 @@ import { SanctionStatusBadge } from "../components/status-badge";
 import { DisbursalBadge } from "../components/sanction-panel";
 import { TableSkeleton } from "../components/skeleton";
 
-/** The sanction letter: view it, or upload it (the AI then reads it and fills the blank sanction details). */
+/** The sanction letters: view each, or add more (the AI then reads it and fills the blank sanction details). */
 function LetterCell({ s }: { s: Sanction }) {
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
-  const letter = s.application.documents?.[0];
+  const letters = s.application.documents ?? [];
   const applicationId = s.application.id;
 
   const upload = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (files: File[]) => {
+     for (const file of files) {
       const body = new FormData();
       body.append("file", file);
       body.append("category", "Sanction letter");
@@ -32,18 +33,20 @@ function LetterCell({ s }: { s: Sanction }) {
       const res = await fetch(`/crm/api/applications/${applicationId}/documents`, { method: "POST", headers: { Authorization: `Bearer ${tokenStore.get()}` }, body });
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error((Array.isArray(err?.message) ? err.message.join(", ") : err?.message) ?? "Upload failed");
+        throw new Error(`${file.name}: ${(Array.isArray(err?.message) ? err.message.join(", ") : err?.message) ?? "Upload failed"}`);
       }
+     }
     },
-    onSuccess: () => {
+    // also after a failure: the files before it did go up
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["sanctions"] });
       // the letter is read in the background: look again shortly, so the figures it filled appear
       setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["sanctions"] }), 8000);
     },
   });
   const view = useMutation({
-    mutationFn: async () => {
-      const { url } = await api<{ url: string }>(`/applications/${applicationId}/documents/${letter!.id}/download`);
+    mutationFn: async (id: string) => {
+      const { url } = await api<{ url: string }>(`/applications/${applicationId}/documents/${id}/download`);
       window.open(url, "_blank", "noopener");
     },
   });
@@ -51,26 +54,27 @@ function LetterCell({ s }: { s: Sanction }) {
 
   return (
     <div className="flex flex-col items-start gap-1">
-      {letter && (
-        <button type="button" onClick={() => view.mutate()} disabled={view.isPending} title={letter.fileName} className="inline-flex max-w-[12rem] items-center gap-1 text-[12px] font-semibold text-navy hover:text-gold-dark">
+      {letters.map((letter) => (
+        <button key={letter.id} type="button" onClick={() => view.mutate(letter.id)} disabled={view.isPending} title={letter.fileName} className="inline-flex max-w-[12rem] items-center gap-1 text-[12px] font-semibold text-navy hover:text-gold-dark">
           {view.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate">{letter.fileName}</span>
         </button>
-      )}
+      ))}
       <input
+        multiple
         ref={input}
         type="file"
         accept="application/pdf,image/*"
         className="hidden"
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) upload.mutate(f);
+          const files = [...(e.target.files ?? [])];
+          if (files.length) upload.mutate(files);
           e.target.value = "";
         }}
       />
       <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} className="inline-flex items-center gap-1 text-[12px] font-semibold text-muted hover:text-navy">
         {upload.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-        {letter ? "Replace" : "Upload letter"}
+        {letters.length ? "Add more files" : "Upload letters"}
       </button>
       {error && <p className="max-w-[12rem] text-[11px] text-red-600">{error.message}</p>}
     </div>
