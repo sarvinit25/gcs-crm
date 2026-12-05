@@ -273,6 +273,8 @@ export class LeadsService implements OnApplicationBootstrap {
       };
       if (!isFuller(incoming, stored)) {
         await log(SubmissionOutcome.DUPLICATE_KEPT, same.id);
+        // A partner form is still a sign-up, even from someone whose lead already holds these details.
+        await this.recordPartnerApplication(tx, dto, same.id, mergeAnswers(dto.answers, answersFromDetail(dto.detail)));
         return { id: same.id, leadNo: same.leadNo };
       }
 
