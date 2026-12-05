@@ -447,6 +447,34 @@ export class CommissionsService {
     return updated;
   }
 
+  /** Takes back a payment recorded by mistake; the share's status follows what is left. */
+  async removeSplitPayment(commissionId: string, splitId: string, paymentId: string, user: AuthUser, ip?: string) {
+    const split = await this.prisma.commissionSplit.findFirst({
+      where: { id: splitId, commissionId, commission: { disbursement: { application: this.scopeFor(user) } } },
+      include: { payments: true, commission: { include: { disbursement: { include: { application: { select: { seq: true, createdAt: true } } } } } } },
+    });
+    const payment = split?.payments.find((p) => p.id === paymentId);
+    if (!split || !payment) throw new NotFoundException("Payment not found");
+    const before = round2(split.payments.reduce((t, p) => t + Number(p.amount), 0));
+    const left = round2(before - Number(payment.amount));
+    const settled = left >= Number(split.amount) - 0.01;
+    await this.prisma.splitPayment.delete({ where: { id: paymentId } });
+    const updated = await this.prisma.commissionSplit.update({
+      where: { id: splitId },
+      data: { status: settled ? PayoutStatus.PAID : left > 0 ? PayoutStatus.PARTIAL : PayoutStatus.PENDING, ...(!settled && { paidAt: null }) },
+      include: SPLIT_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "CommissionSplit",
+      entityId: splitId,
+      entityLabel: this.applicationNo(split.commission.disbursement.application),
+      changes: { paidAmount: { from: before, to: left } },
+      ip,
+    });
+    return updated;
+  }
+
   private async storeProof(splitId: string, file: { originalname: string; size: number; buffer: Buffer }) {
     const detected = detectFile(file.buffer);
     if (!detected) throw new BadRequestException("The payment screenshot must be a picture or a PDF");

@@ -1,3 +1,5 @@
+import { exact } from "../lib/exact";
+import { ask } from "./confirm";
 import { CommissionStatement } from "./commission-statement";
 import { dsaSummary, type DsaOption } from "./best-dsa";
 import { SelectWithOther } from "./select-with-other";
@@ -346,12 +348,22 @@ export function CommissionBlock({
                       </span>
                     )}
                     <span className="block font-semibold text-navy">
-                      Paid {formatAmount(paidOn(s))} · pending {formatAmount(Math.max(Number(s.amount) - paidOn(s), 0))}
+                      Paid {exact(paidOn(s))} · pending {exact(Math.max(Number(s.amount) - paidOn(s), 0))}
                     </span>
                     {(s.payments ?? []).map((p) => (
                       <span key={p.id} className="block pl-3">
                         {formatDate(p.paidAt)} · {formatAmount(p.amount)}
                         {p.reference && ` · ref ${p.reference}`}
+                        <button
+                          type="button"
+                          className="ml-2 font-semibold text-red-600 underline"
+                          onClick={async () => {
+                            if (await ask(`Delete the payment of ${exact(p.amount)} to ${nameOf(s)}? You can then record it again correctly.`))
+                              send.mutate({ path: `${base}/splits/${s.id}/payments/${p.id}`, method: "DELETE" });
+                          }}
+                        >
+                          Remove
+                        </button>
                       </span>
                     ))}
                   </span>
@@ -388,7 +400,7 @@ export function CommissionBlock({
         {paying && (
           <LifecycleModal
             title={`Pay ${nameOf(paying)}`}
-            subtitle={`${formatAmount(Math.max(Number(paying.amount) - paidOn(paying), 0))} still to be paid on this share`}
+            subtitle={`${exact(Math.max(Number(paying.amount) - paidOn(paying), 0))} still to be paid on this share`}
             submitLabel="Record payment"
             pending={send.isPending}
             error={send.isError ? (send.error as Error).message : undefined}

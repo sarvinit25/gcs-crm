@@ -105,6 +105,12 @@ export class CommissionsController {
     return this.commissions.paySplit(id, splitId, dto, user, ip, file);
   }
 
+  @Delete(":id/splits/:splitId/payments/:paymentId")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  removeSplitPayment(@Param("id") id: string, @Param("splitId") splitId: string, @Param("paymentId") paymentId: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.removeSplitPayment(id, splitId, paymentId, user, ip);
+  }
+
   @Get(":id/payments/:paymentId/proof")
   @Roles(Role.ADMIN, Role.MANAGER)
   proof(@Param("id") id: string, @Param("paymentId") paymentId: string, @CurrentUser() user: AuthUser) {
