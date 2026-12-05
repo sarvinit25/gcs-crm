@@ -89,8 +89,11 @@ export function LeadCamPage() {
       const a = document.createElement("a");
       a.href = url;
       a.download = name;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      // released later: some browsers have not started saving yet when the click returns
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     },
     onMutate: () => setDownloadError(null),
     onError: (e: Error) => setDownloadError(e.message),
