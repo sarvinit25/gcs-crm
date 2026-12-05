@@ -40,9 +40,9 @@ export const STATUS_STYLE: Record<PayoutStatus, string> = {
 };
 
 export const SPLIT_STATUS_LABEL: Record<PayoutStatus, string> = {
-  PENDING: "To pay",
-  CLAIMED: "To pay",
-  PARTIAL: "Part paid",
+  PENDING: "Pending",
+  CLAIMED: "Pending",
+  PARTIAL: "Partly completed",
   PAID: "Completed",
 };
 
@@ -370,7 +370,7 @@ export function CommissionBlock({
                   <span className="flex shrink-0 items-center gap-1.5">
                     {s.status !== "PAID" && (
                       <button className="btn-ghost !py-1 text-[11px]" onClick={() => setPaying(s)}>
-                        Pay part
+                        Record payment
                       </button>
                     )}
                     <button
