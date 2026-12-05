@@ -20,17 +20,23 @@ export function useOtherAnswers(leadId: string) {
 }
 const PRODUCTS = SEGMENTS[1]!.qs[0]!.options ?? [];
 
-/** A text answer that grows to show everything typed (and the whole example), instead of scrolling inside one line. */
+/** A text answer that opens up while you type in it (to at least four lines, and taller as the text grows) and folds back to one line when you click away. */
 function GrowText({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const [open, setOpen] = useState(false);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!open) {
+      el.style.height = "";
+      return;
+    }
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [value, placeholder]);
+    el.style.height = `${Math.max(el.scrollHeight, 104)}px`;
+  }, [value, placeholder, open]);
   return (
-    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug focus:min-h-24"
+    <textarea ref={ref} rows={1} value={value} maxLength={300} placeholder={placeholder} className="field resize-none overflow-hidden font-normal leading-snug"
+      onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
       onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
   );
 }

@@ -1,6 +1,6 @@
 # Outbound calls: the AI agent phones a list of numbers
 
-Upload a list in the CRM (**Telecaller**, then the **Outbound** switch at the top). The numbers are checked, sent to a Sarvam campaign, and the AI phone agent calls them, talks about our loans, finds the loan that suits each person and books a call with an expert. Every call comes back to the CRM the same way an inbound call does: a lead (or an update to an existing lead), the transcript, the loans asked for, and the follow-up email to the team.
+Upload a list in the CRM (**Telecaller**, then the **Outbound** switch at the top). The numbers are checked, sent to a Sarvam campaign, and the AI phone agent calls them, first asks the same basic questions every enquiry gets (name, service, amount, city, kind of work), then, if the person is happy to go on, the detailed second-form questions for the loan that suits them, and books a call with an expert. Every call comes back to the CRM the same way an inbound call does: a lead (or an update to an existing lead), the transcript, the loans asked for, and the follow-up email to the team.
 
 ## How it fits together
 - **Sarvam does the calling.** A campaign (the agent, the phone number, the calling hours, the retries) is made once in the Sarvam dashboard. Sarvam documents a "Stream cohort" call that adds numbers to a running campaign; the CRM uses it.
@@ -8,7 +8,7 @@ Upload a list in the CRM (**Telecaller**, then the **Outbound** switch at the to
 - **Results come back by the webhook you already set up** (`docs/VOICE.md`). Nothing new is needed there. The CRM shows, per list, how many are waiting, spoke, did not answer or failed, and how many became leads.
 
 ## One-time set up
-1. **A separate outbound agent in Sarvam.** Create a new agent for outbound calls (do not reuse the inbound one) and paste `docs/SARVAM-OUTBOUND-PROMPT.txt` as its prompt. Add the post-call fields from `docs/SARVAM-POST-CALL-FIELDS.md`.
+1. **A separate outbound agent in Sarvam.** Create a new agent for outbound calls (do not reuse the inbound one) and paste `docs/SARVAM-OUTBOUND-PROMPT.txt` as its prompt (it is the inbound agent's prompt with an outbound opening: Round 1 basic questions, then Round 2 core list and the loan's own list; it is long, about 45,000 characters, so check Sarvam accepts it). Add the post-call fields from `docs/SARVAM-POST-CALL-FIELDS.md`.
 2. **Agent variables.** Give the agent these variables (the names must match): `customer_name`, `city` and `loan_interest` (add `loan_amount` too if you want, and list it in `SARVAM_OUTBOUND_VARIABLES`). If you use different names, set `SARVAM_OUTBOUND_VARIABLES` (a comma list) on the server to the ones that exist: the CRM only sends those.
 3. **Create the campaign** in the Sarvam dashboard (Deploy → Campaigns): the outbound agent, your phone number, the calling days and hours, the retries (busy and no answer are worth a second try), and the webhook URL from `docs/VOICE.md`. Start it. It can start with no numbers; the CRM adds them.
 4. **Tell the CRM about the campaign.** Set these on the server (never paste them in chat): `SARVAM_API_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID` and `SARVAM_CAMPAIGN_ID`. Restart.
