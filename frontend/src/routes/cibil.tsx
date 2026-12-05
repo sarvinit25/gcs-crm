@@ -7,6 +7,7 @@ import { api, qs } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDate } from "../lib/format";
 import { BAND_STYLE, BUREAU_SITES, KIND_LABEL, missingForCheck, type CheckRecord, type CreditList, type CreditRow, type CreditStatus } from "../lib/credit";
+import { CibilRequests } from "../components/cibil-requests";
 import { PageHeader } from "../components/app-shell";
 import { Modal } from "../components/modal";
 import { TableSkeleton } from "../components/skeleton";
@@ -170,6 +171,8 @@ export function CibilPage() {
             <Tile label="Checks this month" value={String(s.checksThisMonth)} />
           </div>
         )}
+
+        <CibilRequests />
 
         <section className="card p-4">
           <h2 className="text-sm font-bold text-navy">Check a credit report</h2>
