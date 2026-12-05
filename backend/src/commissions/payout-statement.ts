@@ -22,9 +22,17 @@ export type Source = {
   commission: number;
 };
 
-export const EDITABLE = ["Customer name", "Branch", "State", "File number", "Product", "GST"];
-export const FIRM_COLUMNS = [["Agent name", "agent"], ["PAN no.", "pan"], ["GST no.", "gstin"], ["Account number", "account"], ["IFSC code", "ifsc"]] as const;
-const MONEY = ["Total disbursed", "Commission", "GST", "Total bill", "TDS", "Net payable"];
+export const FIRM_COLUMNS = [["Agent Name", "agent"], ["PAN NO.", "pan"], ["GST NO.", "gstin"], ["Account Number", "account"], ["IFSC code", "ifsc"]] as const;
+// the columns, in the order of the statement the banks use
+export const BASE = [...FIRM_COLUMNS.map(([label]) => label), "RECON", "Customer Name", "BRANCH", "State name", "FILE NUMBER", "PRODUCT", "DISB DATE", "TOTAL DISB.", "RATE", "Commission Amount", "GST", "Total Bill", "TDS", "Net Payable"];
+export const MONEY = ["TOTAL DISB.", "Commission Amount", "GST", "Total Bill", "TDS", "Net Payable"];
+
+/** A typed figure ("6,188.00", "₹124", "0.90%"), or null when the box does not hold one. */
+export const figure = (typed: string | undefined) => {
+  const t = (typed ?? "").replace(/[₹,%\s]/g, "");
+  return t !== "" && Number.isFinite(Number(t)) ? Number(t) : null;
+};
+const paise = (n: number) => Math.round(n * 100) / 100;
 
 export const defaults = (): StatementSettings => ({ firm: { agent: "", pan: "", gstin: "", account: "", ifsc: "" }, tdsPercent: 2, gstPercent: 0, columns: [], cells: {} });
 
@@ -41,7 +49,7 @@ export function clean(input: unknown): StatementSettings {
     .map((c) => text(c, 40))
     .filter((c) => c && !taken.has(c.toLowerCase()) && !["__proto__", "constructor"].includes(c) && taken.add(c.toLowerCase()))
     .slice(0, 15);
-  const allowed = new Set([...EDITABLE, ...d.columns]);
+  const allowed = new Set([...BASE, ...d.columns]);
   for (const [id, row] of Object.entries(v.cells ?? {}).slice(0, 5000)) {
     const kept = Object.entries(row ?? {}).filter(([c, x]) => allowed.has(c) && text(x) !== "");
     if (kept.length) d.cells[id] = Object.fromEntries(kept.map(([c, x]) => [c, text(x)]));
@@ -50,33 +58,39 @@ export function clean(input: unknown): StatementSettings {
 }
 
 export function table(s: StatementSettings, rows: Source[]) {
-  const columns = [...FIRM_COLUMNS.map(([label]) => label), "Customer name", "Branch", "State", "File number", "Product", "Disbursement date", "Total disbursed", "Rate %", "Commission", "GST", "Total bill", "TDS", "Net payable", ...s.columns];
+  const columns = [...BASE, ...s.columns];
   const lines = rows.map((r) => {
     const own = s.cells[r.id] ?? {};
-    const typed = own["GST"]?.replace(/,/g, "");
-    const gst = typed && Number.isFinite(Number(typed)) ? Number(typed) : Math.round(r.commission * s.gstPercent) / 100;
-    const bill = Math.round((r.commission + gst) * 100) / 100;
+    // every box can be typed over; a figure left alone is worked out from the ones before it
+    const money = (column: string, otherwise: number) => figure(own[column]) ?? otherwise;
+    const disbursed = money("TOTAL DISB.", r.disbursed);
+    const commission = money("Commission Amount", r.commission);
+    const gst = money("GST", paise((commission * s.gstPercent) / 100));
+    const bill = money("Total Bill", paise(commission + gst));
     // TDS is on the commission, not on the GST, and in whole rupees
-    const tds = Math.round((r.commission * s.tdsPercent) / 100);
-    const values: Record<string, string | number> = {
+    const tds = money("TDS", Math.round((commission * s.tdsPercent) / 100));
+    const filled: Record<string, string | number> = {
       ...Object.fromEntries(FIRM_COLUMNS.map(([label, key]) => [label, s.firm[key]])),
-      "Customer name": own["Customer name"] ?? r.customer,
-      Branch: own["Branch"] ?? r.branch,
-      State: own["State"] ?? r.state,
-      "File number": own["File number"] ?? (r.fileNumber || r.applicationNo),
-      Product: own["Product"] ?? r.product,
-      "Disbursement date": r.disbursedAt.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" }),
-      "Total disbursed": r.disbursed,
-      "Rate %": r.rate,
-      Commission: r.commission,
+      RECON: 0,
+      "Customer Name": r.customer,
+      BRANCH: r.branch,
+      "State name": r.state,
+      "FILE NUMBER": r.fileNumber || r.applicationNo,
+      PRODUCT: r.product,
+      "DISB DATE": r.disbursedAt.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" }).replace(/\//g, "-"),
+    };
+    const values: Record<string, string | number> = {
+      ...Object.fromEntries(columns.map((c) => [c, own[c] ?? filled[c] ?? ""])),
+      "TOTAL DISB.": disbursed,
+      RATE: money("RATE", r.rate),
+      "Commission Amount": commission,
       GST: gst,
-      "Total bill": bill,
+      "Total Bill": bill,
       TDS: tds,
-      "Net payable": Math.round((bill - tds) * 100) / 100,
-      ...Object.fromEntries(s.columns.map((c) => [c, own[c] ?? ""])),
+      "Net Payable": money("Net Payable", paise(bill - tds)),
     };
     return { id: r.id, values };
   });
-  const totals = Object.fromEntries(MONEY.map((c) => [c, Math.round(lines.reduce((t, l) => t + Number(l.values[c]), 0) * 100) / 100]));
-  return { columns, editable: [...EDITABLE, ...s.columns], lines, totals };
+  const totals = Object.fromEntries(MONEY.map((c) => [c, paise(lines.reduce((t, l) => t + Number(l.values[c]), 0))]));
+  return { columns, lines, totals };
 }

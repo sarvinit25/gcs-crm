@@ -5,7 +5,7 @@ import { AuditService } from "../audit/audit.service";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
 import { SettingsService } from "../settings/settings.service";
-import { clean, table } from "./payout-statement";
+import { clean, MONEY, table } from "./payout-statement";
 
 const ID = "default";
 
@@ -77,25 +77,34 @@ export class PayoutStatementController {
 
   @Get("export")
   @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-  async export(@Query("month") month?: string) {
-    const { columns, lines, totals } = await this.build(month);
+  async export(@Query("month") month?: string, @Query("ids") ids?: string) {
+    const built = await this.build(month);
+    const picked = new Set((ids ?? "").split(",").filter(Boolean));
+    const { columns, settings } = built;
+    const lines = picked.size ? built.lines.filter((l) => picked.has(l.id)) : built.lines;
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Payout statement", { views: [{ state: "frozen", ySplit: 1 }] });
-    ws.addRow(columns);
+    ws.getRow(1).values = columns.map((c) => (c === "TDS" ? `TDS@${settings.tdsPercent}%` : c));
     // text stays text: a typed value is never read as a formula, and long account numbers keep every digit
     for (const l of lines) ws.addRow(columns.map((c) => l.values[c]));
-    ws.addRow(columns.map((c, i) => (i === 0 ? "TOTAL" : (totals[c] ?? ""))));
-    ws.getRow(1).eachCell((cell) => {
+    // one payment goes out as the one line; a total only means something across several
+    if (lines.length > 1) {
+      ws.addRow(columns.map((c, i) => (i === 0 ? "TOTAL" : MONEY.includes(c) ? Math.round(lines.reduce((t, l) => t + Number(l.values[c]), 0) * 100) / 100 : "")));
+      ws.getRow(ws.rowCount).font = { bold: true };
+    }
+    const green = columns.indexOf("PRODUCT") + 1;
+    ws.getRow(1).eachCell((cell, col) => {
       cell.font = { bold: true };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC000" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: col >= green ? "FF92D050" : "FFFFC000" } };
     });
-    ws.getRow(ws.rowCount).font = { bold: true };
+    const side = { style: "thin" as const };
+    ws.eachRow((row) => row.eachCell({ includeEmpty: true }, (cell) => (cell.border = { top: side, bottom: side, left: side, right: side })));
     columns.forEach((c, i) => {
       const column = ws.getColumn(i + 1);
-      column.width = Math.min(34, Math.max(12, c.length + 4, ...lines.map((l) => String(l.values[c] ?? "").length + 2)));
-      if (c in totals) column.numFmt = "#,##,##0.00";
+      column.width = Math.min(48, Math.max(10, c.length + 4, ...lines.map((l) => String(l.values[c] ?? "").length + 3)));
+      if (MONEY.includes(c)) column.numFmt = "#,##,##0.00";
+      if (c === "RATE") column.numFmt = '0.00"%"';
     });
-    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
     return new StreamableFile(Buffer.from(await wb.xlsx.writeBuffer()), { disposition: `attachment; filename="Payout-statement-${/^\d{4}-\d{2}$/.test(month ?? "") ? month : "all"}.xlsx"` });
   }
 }
