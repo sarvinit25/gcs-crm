@@ -10,10 +10,22 @@ export type SegmentMix = Record<(typeof SEGMENT_KEYS)[number] | "NONE", number>;
 /** Words that keep their own capitalisation when a source name is tidied. */
 const WORDS: Record<string, string> = { whatsapp: "WhatsApp", ai: "AI", ca: "CA", cibil: "CIBIL", sms: "SMS", utm: "UTM", crm: "CRM", emi: "EMI" };
 
-/** "home-enquiry" -> "Home enquiry", "ca-legal-enquiry" -> "CA legal enquiry"; a blank source reads "Unknown". */
+/** Sources the team reads by a plainer name than the stored one. Keys are the stored name in lower case, dashes as spaces. */
+const NAMES: Record<string, string> = {
+  "home enquiry": "Website home page",
+  "contact enquiry": "Website contact page",
+  "checklist download": "Website checklist download",
+  "cibil report request": "Website CIBIL request",
+  manual: "Added by hand",
+  "manual entry": "Added by hand",
+};
+
+/** "home-enquiry" -> "Website home page", "ca-legal-enquiry" -> "CA legal enquiry"; a blank source reads "Unknown". */
 export function sourceLabel(source: string | null | undefined): string {
   const words = (source ?? "").replace(/[-_]+/g, " ").trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return "Unknown";
+  const named = NAMES[words.join(" ")];
+  if (named) return named;
   return words.map((w, i) => WORDS[w] ?? (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(" ");
 }
 
