@@ -240,7 +240,8 @@ export class ApplicationsService {
         loanProduct: { select: { id: true, name: true, slug: true } },
         lender: { select: { id: true, name: true } },
         owner: { select: { id: true, name: true } },
-        lead: { select: { id: true, leadNo: true, name: true, source: true } },
+        // The partner is read from the lead, so assigning or changing it there shows here at once.
+        lead: { select: { id: true, leadNo: true, name: true, source: true, sourcingPartner: { select: { name: true, code: true, applications: { select: { kind: true }, take: 1, orderBy: { createdAt: "desc" } } } } } },
         applicants: { orderBy: { isPrimary: "desc" } },
         references: true,
         documents: { orderBy: { createdAt: "desc" } },

@@ -299,7 +299,7 @@ export type ApplicationDetail = Application & {
   /** The parts of the file the customer may see in the portal. */
   portalShared: string[];
   references: Reference[];
-  lead: { id: string; leadNo: number; name: string; source: string } | null;
+  lead: { id: string; leadNo: number; name: string; source: string; sourcingPartner?: { name: string; code: string | null; applications: { kind: string }[] } | null } | null;
   sanction: unknown | null;
   disbursements: unknown[];
   /** Money on the file; commission is null for advisors, who do not see it. */

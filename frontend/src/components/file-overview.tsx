@@ -6,6 +6,16 @@ import { whatsappLink } from "../lib/customer-form";
 import { APPLICATION_STATUS_LABEL, CONSTITUTION_LABEL, EMPLOYMENT_TYPE_LABEL, type ApplicationDetail, type ApplicationStatus } from "../lib/types";
 import { ApplicationStatusBadge } from "./status-badge";
 
+const PARTNER_KIND: Record<string, string> = { agent: "Agent", builder: "Builder", freelancer: "Freelancer" };
+const CAME_THROUGH: Record<string, string> = { "ai-telecaller": "AI telecaller", "manual-entry": "Added by hand", whatsapp: "WhatsApp", "home-enquiry": "Website home page" };
+type LeadPartner = { name: string; code: string | null; applications: { kind: string }[] };
+/** "Name (Freelancer · GCS-BSA-002)" when a sourcing partner is on the lead, otherwise the firm's own. */
+function sourcedBy(p: LeadPartner | null | undefined) {
+  if (!p) return "Direct (no partner)";
+  const kind = PARTNER_KIND[p.applications[0]?.kind ?? ""] ?? "Sourcing partner";
+  return `${p.name} (${[kind, p.code].filter(Boolean).join(" · ")})`;
+}
+
 /** The usual road of a file. Rejected and Withdrawn end it early, so they are shown as a banner, not a stage. */
 const STAGES: ApplicationStatus[] = ["DRAFT", "SUBMITTED", "BANK_LOGIN", "UNDER_REVIEW", "SANCTIONED", "DISBURSED"];
 
@@ -181,7 +191,8 @@ export function FileAtAGlance({ app }: { app: ApplicationDetail }) {
         <Item label="Employer / business">{a?.employerName}</Item>
       </>)}
       {block("Internal", <>
-        <Item label="Sourced by">{app.lead ? humanize(app.lead.source) : "Direct"}</Item>
+        <Item label="Sourced by">{sourcedBy(app.lead?.sourcingPartner)}</Item>
+        <Item label="Came in through">{app.lead ? (CAME_THROUGH[app.lead.source] ?? humanize(app.lead.source)) : "Direct"}</Item>
         <Item label="Assigned to">{app.owner?.name}</Item>
         <Item label="Created on">{formatDate(app.createdAt)}</Item>
         <Item label="Stage">{APPLICATION_STATUS_LABEL[app.status]}</Item>
