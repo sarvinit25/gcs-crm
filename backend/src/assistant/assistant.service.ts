@@ -86,6 +86,14 @@ ${VIEW_CATALOG}`,
   {
     type: "function",
     function: {
+      name: "find_data_issues",
+      description: "Data clean-up check on open leads this person can see: leads sharing one phone number (possible duplicates), leads missing a phone, city, loan type or owner, and open leads whose follow-up date is long past. Returns counts and examples with lead numbers. Use for 'clean up', 'duplicates', 'what is missing'.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "export_table",
       description: "Make a downloadable Excel file from one read-only SQL SELECT over the ai_ views (up to 2000 rows), for when someone wants a report, a list or a table as a file. Same rules as run_query. Give a short title. Say in your reply what the file holds; the person gets the download button.",
       parameters: { type: "object", properties: { sql: { type: "string" }, title: { type: "string" } }, required: ["sql", "title"] },
@@ -418,6 +426,7 @@ export class AssistantService {
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "For 'clean up', 'duplicates' or 'what data is missing' call find_data_issues, summarise by type with lead numbers, and offer to propose fixes (for Super Admin: propose_lead_update for each lead, one card each). For a reminder ('remind me to call him Friday'), Super Admin gets propose_follow_up_note with dueAt as the ISO date worked out from today's date; others should set the follow-up date on the lead screen.",
       "For 'which lenders suit this lead' call lender_match and give the best few with one reason each and what is missing. For a report, list or table someone wants as a file or Excel, use export_table, then say what the file holds. Never claim a lender will approve.",
       "To draft a message (WhatsApp, SMS or email) to a client: first call get_lead for their name, loan, stage and recent follow-ups. Write it ready to copy: a short, warm, plain message in the language they used (English, Hindi or Marathi), addressed by first name, mentioning only what the file shows, with one clear next step, signed with the company name. Never include PAN, Aadhaar, bank numbers or OTPs, never promise approval, rate or timing, and never say it was sent: you cannot send it, the person copies it. Offer a shorter or more formal version only if asked.",
       "Write amounts in rupees in the Indian style (for example ₹25,00,000). Keep answers short and plain, with short lists for several items. Mention lead numbers (like #12) and application numbers so staff can find the file.",
@@ -646,6 +655,25 @@ export class AssistantService {
         if (out.buffer.length > 8 * 1024 * 1024) return { error: "That table is too big for a file. Narrow it down." };
         ctx.downloads.push({ fileName: out.fileName, mime: out.mime, base64: out.buffer.toString("base64") });
         return { status: "file_ready", rows: r.rows.length, columns: cols, cutAt2000: r.rows.length === 2000 };
+      }
+      case "find_data_issues": {
+        const base = { ...leadScope, archivedAt: null, status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } };
+        const sample = { leadNo: true, name: true, phone: true, city: true, status: true } as const;
+        const dupPhones = await this.prisma.lead.groupBy({ by: ["phone"], where: { ...base, phone: { not: "" } }, having: { phone: { _count: { gt: 1 } } }, _count: { phone: true }, orderBy: { _count: { phone: "desc" } }, take: 10 });
+        const dupLeads = dupPhones.length ? await this.prisma.lead.findMany({ where: { ...base, phone: { in: dupPhones.map((d) => d.phone) } }, orderBy: [{ phone: "asc" }, { leadNo: "asc" }], take: 40, select: sample }) : [];
+        const gap = async (where: Record<string, unknown>) => ({
+          total: await this.prisma.lead.count({ where: { ...base, ...where } }),
+          examples: await this.prisma.lead.findMany({ where: { ...base, ...where }, orderBy: { leadNo: "desc" }, take: 6, select: sample }),
+        });
+        const overdue = new Date(Date.now() - 14 * 86_400_000);
+        return {
+          duplicatePhones: { groups: dupPhones.length, leads: dupLeads },
+          missingCity: await gap({ OR: [{ city: null }, { city: "" }] }),
+          missingLoanType: await gap({ loanProductId: null }),
+          noOwner: await gap({ assignedOfficerId: null }),
+          followUpOverdue14Days: await gap({ nextFollowUpAt: { lt: overdue } }),
+          note: "Duplicates are only possible duplicates: two people can share a phone. Never merge or delete; propose edits one lead at a time.",
+        };
       }
       case "lender_match": {
         let id = typeof args["id"] === "string" ? args["id"] : "";

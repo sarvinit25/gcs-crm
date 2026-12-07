@@ -24,6 +24,7 @@ const saveFile = (d: { fileName: string; mime: string; base64: string }) => {
 const SUGGESTIONS = [
   "Give me my brief for today",
   "Draft a WhatsApp follow-up for lead #1",
+  "Check my leads for duplicates and missing details",
   "Which lenders suit lead #1?",
   "Excel of disbursals by lender this month",
   "Which follow-ups are due today?",
@@ -101,6 +102,17 @@ export function AskAi() {
     mutationFn: (token: string) => api("/assistant/approve", { method: "POST", body: JSON.stringify({ token }) }).then(() => token),
     onSuccess: (token) => { setPending(token, "done"); setError(""); },
     onError: (e) => setError((e as Error).message),
+  });
+
+  const approveAll = useMutation({
+    mutationFn: async (tokens: string[]) => {
+      for (const t of tokens) {
+        await api("/assistant/approve", { method: "POST", body: JSON.stringify({ token: t }) });
+        setPending(t, "done");
+      }
+    },
+    onSuccess: () => setError(""),
+    onError: (e) => setError(`Stopped: ${(e as Error).message}`),
   });
 
   const fileInput = useRef<HTMLInputElement>(null);
@@ -258,6 +270,14 @@ export function AskAi() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Looking it up…
               </p>
             )}
+            {(() => {
+              const waiting = messages.flatMap((m) => m.pending ?? []).filter((p) => !p.state);
+              return waiting.length > 1 ? (
+                <button type="button" className="btn-primary w-full px-3 py-2 text-[12px]" disabled={approveAll.isPending || approve.isPending} onClick={() => approveAll.mutate(waiting.map((p) => p.token))}>
+                  {approveAll.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : `Approve all ${waiting.length} changes`}
+                </button>
+              ) : null;
+            })()}
             {messages.flatMap((m) => m.pending ?? []).map((p) => (
               <div key={p.token} className="rounded-md border border-gold/60 bg-amber-50 px-3 py-2 text-navy">
                 <p className="font-semibold">{p.title}</p>
