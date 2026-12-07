@@ -19,6 +19,9 @@ const answers = (detail: string | null) =>
     });
 const said = (r: Request, label: string) => answers(r.detail).find(([l]) => l === label)?.[1] ?? "—";
 
+/** Under 650 is red, 650 to 699 amber, 700 and above green. */
+const scoreTone = (n: number | null | undefined) => (!n ? "text-navy" : n < 650 ? "text-red-600" : n < 700 ? "text-amber-600" : "text-emerald-600");
+
 /** The score is kept on the person's CAM, so it works before there is any application. */
 function RecordScore({ leadId, current, done }: { leadId: string; current: number | null; done: () => void }) {
   const queryClient = useQueryClient();
@@ -112,7 +115,7 @@ export function CibilRequests() {
                     <span className="font-mono">{said(r, "UTR")}</span>
                     {said(r, "Paid") !== "—" && <p className="text-[12px] text-muted">{said(r, "Paid")}</p>}
                   </td>
-                  <td className="px-3 py-2 font-semibold text-navy">{r.lead?.cibilScore ?? "—"}</td>
+                  <td className={`px-3 py-2 font-bold ${scoreTone(r.lead?.cibilScore)}`}>{r.lead?.cibilScore ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
