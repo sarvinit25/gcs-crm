@@ -42,3 +42,10 @@ describe("checkQuery", () => {
     ok("SELECT * FROM ai_leads WHERE notes ILIKE '%update later%' OR source = 'set up call'");
   });
 });
+
+describe("forecast query", () => {
+  it("passes the guard", () => {
+    const sql = "SELECT a.lender AS lender, COUNT(*) AS files, COALESCE(SUM(a.sanctioned_amount),0) AS sanctioned, MAX(l.default_commission) AS commission_pct FROM ai_applications a LEFT JOIN ai_lenders l ON l.name = a.lender WHERE a.status = 'SANCTIONED' AND NOT a.archived GROUP BY a.lender ORDER BY sanctioned DESC";
+    expect("error" in checkQuery(sql)).toBe(false);
+  });
+});
