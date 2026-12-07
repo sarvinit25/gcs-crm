@@ -108,6 +108,17 @@ export class PayrollController {
 }
 
 /** Anyone signed in can read their own paid payslips. */
+/** One payslip as a document: an admin may open any, and everyone their own once paid. */
+@Controller("payroll/payslip")
+export class PayslipController {
+  constructor(private payroll: PayrollService) {}
+
+  @Get(":id")
+  one(@Param("id") id: string, @CurrentUser() user: AuthUser) {
+    return this.payroll.payslip(id, user);
+  }
+}
+
 @Controller("payroll/mine")
 export class MyPayslipController {
   constructor(private payroll: PayrollService) {}

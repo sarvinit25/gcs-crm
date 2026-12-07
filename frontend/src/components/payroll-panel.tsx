@@ -4,10 +4,11 @@ import { AlertTriangle, Download, Loader2, RefreshCw } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
 import { formatAmount } from "../lib/format";
+import { PayslipView } from "./payslip-view";
 
 type Figures = { daysInMonth: number; present: number; halfDays: number; leave: number; paidLeave: number; unpaidLeave: number; holidays: number; absent: number; unmarked: number; unpaidDays: number; payableDays: number; perDay: number; lossOfPay: number };
 type Slip = { id: string; payableDays: number | null; baseSalary: number; incentives: number; deductions: number; lossOfPay: number; otherDeductions: number; netPay: number; status: "PENDING" | "CLAIMED" | "PARTIAL" | "PAID"; note: string | null };
-type Row = { id: string; name: string; designation: string | null; monthlySalary: number | null; figures: Figures | null; payroll: Slip | null };
+type Row = { id: string; name: string; designation: string | null; monthlySalary: number | null; commissionShare?: number; figures: Figures | null; payroll: Slip | null };
 type Data = { rows: Row[]; totals: { salaries: number; net: number; paid: number; withoutSalary: number; unmarkedDays: number } };
 export type Payslip = { id: string; month: number; year: number; baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number; payableDays: number | null; unpaidDays: number | null; paidAt: string | null; note: string | null };
 
@@ -44,7 +45,7 @@ function SalaryCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
 }
 
 /** Incentives, other deductions and a note for one person's month; the pay cut itself comes from attendance. */
-function AdjustForm({ row, month, year, locked, onSaved }: { row: Row; month: number; year: number; locked: boolean; onSaved: () => void }) {
+function AdjustForm({ row, month, year, locked, onSaved, onSlip }: { row: Row; month: number; year: number; locked: boolean; onSaved: () => void; onSlip: () => void }) {
   const p = row.payroll;
   const [incentives, setIncentives] = useState(p ? String(p.incentives || "") : "");
   const [other, setOther] = useState(p ? String(p.otherDeductions || "") : "");
@@ -62,6 +63,11 @@ function AdjustForm({ row, month, year, locked, onSaved }: { row: Row; month: nu
       className="flex flex-wrap items-center gap-1.5"
     >
       <input type="number" min={0} value={incentives} onChange={(e) => setIncentives(e.target.value)} disabled={locked} placeholder="Incentive" aria-label="Incentive" className="field w-24" />
+      {!locked && !!row.commissionShare && Number(incentives || 0) !== row.commissionShare && (
+        <button type="button" className="text-[11px] font-semibold text-navy underline" title="Their share of commission on files disbursed this month" onClick={() => setIncentives(String(row.commissionShare))}>
+          Commission share {formatAmount(row.commissionShare)} — use
+        </button>
+      )}
       <input type="number" min={0} value={other} onChange={(e) => setOther(e.target.value)} disabled={locked} placeholder="Other cut" aria-label="Other deduction" className="field w-24" />
       <input value={note} onChange={(e) => setNote(e.target.value)} disabled={locked} maxLength={300} placeholder="Note" aria-label="Note" className="field w-32" />
       {!locked && (
@@ -69,6 +75,7 @@ function AdjustForm({ row, month, year, locked, onSaved }: { row: Row; month: nu
           {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : p ? "Update" : "Work out"}
         </button>
       )}
+      {p && <button type="button" className="btn-ghost" onClick={onSlip}>Payslip</button>}
       {save.isError && <span className="w-full text-[12px] text-red-700">{(save.error as Error).message}</span>}
     </form>
   );
@@ -77,6 +84,7 @@ function AdjustForm({ row, month, year, locked, onSaved }: { row: Row; month: nu
 export function PayrollPanel({ month, year }: { month: number; year: number }) {
   const queryClient = useQueryClient();
   const q = useQuery({ queryKey: ["payroll", month, year], queryFn: () => api<Data>(`/payroll?month=${month}&year=${year}`) });
+  const [slip, setSlip] = useState<string | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["payroll"] });
   const generate = useMutation({ mutationFn: () => api<{ done: number; skipped: number }>("/payroll/generate", { method: "POST", body: JSON.stringify({ month, year }) }), onSuccess: refresh });
   const status = useMutation({ mutationFn: (v: { id: string; status: "PAID" | "PENDING" }) => api(`/payroll/${v.id}/status`, { method: "PATCH", body: JSON.stringify({ status: v.status }) }), onSuccess: refresh });
@@ -175,7 +183,7 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
                       <span className="text-muted">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3"><AdjustForm key={`${r.id}-${r.payroll?.id}-${r.payroll?.netPay}`} row={r} month={month} year={year} locked={paid} onSaved={refresh} /></td>
+                  <td className="px-4 py-3"><AdjustForm key={`${r.id}-${r.payroll?.id}-${r.payroll?.netPay}`} row={r} month={month} year={year} locked={paid} onSaved={refresh} onSlip={() => setSlip(r.payroll!.id)} /></td>
                   <td className="px-4 py-3 font-bold text-navy">{net == null ? "—" : formatAmount(net)}{!r.payroll && net != null && <p className="text-[11px] font-normal text-muted">not saved yet</p>}</td>
                   <td className="px-4 py-3">
                     {paid ? (
@@ -198,12 +206,14 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
       <p className="mt-3 text-[12px] text-muted">
         Pay for {MONTHS[month - 1]} {year}: salary ÷ days in the month is one day's pay. A day is cut for each absence, half for a half day, and for past working days nobody marked. Sundays and holidays are paid, and so is leave up to the paid leaves allowed in a month (set in the Settings tab); leave beyond that is cut. Add incentives or other deductions on each row. Paid months are locked until reopened.
       </p>
+      {slip && <PayslipView id={slip} onClose={() => setSlip(null)} />}
     </div>
   );
 }
 
 /** Your own payslips, for anyone signed in. */
 export function MyPayslips() {
+  const [slip, setSlip] = useState<string | null>(null);
   const q = useQuery({ queryKey: ["my-payslips"], queryFn: () => api<Payslip[]>("/payroll/mine") });
   if (q.isPending) return null;
   return (
@@ -225,11 +235,12 @@ export function MyPayslips() {
                 </p>
                 {s.note && <p className="text-[12px] text-muted">{s.note}</p>}
               </div>
-              <p className="text-base font-bold text-navy">{formatAmount(s.netPay)}</p>
+              <div className="flex items-center gap-3"><p className="text-base font-bold text-navy">{formatAmount(s.netPay)}</p><button className="btn-ghost" onClick={() => setSlip(s.id)}>View</button></div>
             </div>
           ))}
         </div>
       )}
+      {slip && <PayslipView id={slip} onClose={() => setSlip(null)} />}
     </section>
   );
 }

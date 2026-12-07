@@ -7,6 +7,8 @@ import { SettingsService } from "../settings/settings.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { MonthQuery, PayrollStatusDto, SavePayrollDto } from "./dto/attendance.dto";
 import { payrollFigures, type DayStatus } from "./payroll-calc";
+import { rupeesInWords } from "../invoices/invoice-calc";
+import { cleanSettings, SETTINGS_KEY } from "../invoices/invoices.service";
 
 const n = (v: unknown) => (v == null ? 0 : Number(v));
 const r2 = (x: number) => Math.round(x * 100) / 100;
@@ -54,6 +56,7 @@ export class PayrollService {
       this.marksFor(staff.map((s) => s.id), query),
     ]);
     const byUser = new Map(records.map((r) => [r.userId, r]));
+    const shares = await this.commissionShares(staff.map((s) => s.id), query);
     const today = this.today();
     const rows = staff.map((s) => {
       const salary = s.monthlySalary == null ? null : n(s.monthlySalary);
@@ -64,6 +67,7 @@ export class PayrollService {
         name: s.name,
         designation: s.designation,
         monthlySalary: salary,
+        commissionShare: shares.get(s.id) ?? 0,
         figures,
         payroll: record && { ...record, incentives: n(record.incentives), deductions: n(record.deductions), lossOfPay: n(record.lossOfPay), baseSalary: n(record.baseSalary), netPay: n(record.netPay), otherDeductions: r2(n(record.deductions) - n(record.lossOfPay)) },
       };
@@ -78,6 +82,36 @@ export class PayrollService {
         withoutSalary: rows.filter((r) => r.monthlySalary == null).length,
         unmarkedDays: rows.reduce((t, r) => t + (r.figures?.unmarked ?? 0), 0),
       },
+    };
+  }
+
+  /** What each person was given as their share of commission on files disbursed in the month, to help set their incentive. */
+  private async commissionShares(userIds: string[], { month, year }: MonthQuery) {
+    const start = new Date(`${year}-${String(month).padStart(2, "0")}-01T00:00:00+05:30`);
+    const end = new Date(Date.UTC(year, month, 1) - 5.5 * 3_600_000);
+    const rows = await this.prisma.commissionSplit.findMany({
+      where: { userId: { in: userIds }, commission: { disbursement: { disbursedAt: { gte: start, lt: end } } } },
+      select: { userId: true, amount: true },
+    });
+    const out = new Map<string, number>();
+    for (const r of rows) if (r.userId) out.set(r.userId, r2((out.get(r.userId) ?? 0) + n(r.amount)));
+    return out;
+  }
+
+  /** One month's payslip as a document: the person's own, or any person's for an admin. */
+  async payslip(id: string, actor: AuthUser) {
+    const rec = await this.prisma.payrollRecord.findUnique({ where: { id }, include: { user: { select: { id: true, name: true, designation: true, employeeCode: true, joinedAt: true } } } });
+    if (!rec) throw new NotFoundException("Payslip not found");
+    if (actor.role !== "ADMIN" && (rec.userId !== actor.id || rec.status !== PayoutStatus.PAID)) throw new NotFoundException("Payslip not found");
+    const company = cleanSettings((await this.prisma.setting.findUnique({ where: { key: SETTINGS_KEY } }))?.value);
+    const net = n(rec.netPay);
+    return {
+      id: rec.id, month: rec.month, year: rec.year, status: rec.status, paidAt: rec.paidAt, note: rec.note,
+      employee: { name: rec.user.name, designation: rec.user.designation, employeeCode: rec.user.employeeCode, joinedAt: rec.user.joinedAt },
+      company: { name: company.companyName, address: company.address, pan: company.pan },
+      baseSalary: n(rec.baseSalary), incentives: n(rec.incentives), lossOfPay: n(rec.lossOfPay), otherDeductions: r2(n(rec.deductions) - n(rec.lossOfPay)),
+      netPay: net, payableDays: rec.payableDays == null ? null : n(rec.payableDays), unpaidDays: rec.unpaidDays == null ? null : n(rec.unpaidDays),
+      words: rupeesInWords(net),
     };
   }
 
