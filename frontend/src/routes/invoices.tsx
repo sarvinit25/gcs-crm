@@ -136,7 +136,9 @@ function SettingsForm({ initial }: { initial: Settings }) {
       {text("address", "Address", undefined, true)}
       {text("phone", "Phone")}
       {text("email", "Email")}
-      {number("gstRate", "GST rate %")}
+      {number("cgstRate", "CGST %", "Charged with SGST when the party is in the same state.")}
+      {number("sgstRate", "SGST %")}
+      {number("gstRate", "IGST %", "Charged instead of CGST and SGST when the party is in another state. This is the total GST rate on an invoice.")}
       {number("tdsRate", "TDS rate %", "The usual rate; it can be changed on each invoice.")}
       {text("prefix", "Invoice number starts with", "For example GCS-")}
       {number("nextNumber", "Next invoice number", "The next invoice issued gets this number.")}

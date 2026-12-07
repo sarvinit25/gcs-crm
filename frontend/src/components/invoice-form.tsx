@@ -7,7 +7,7 @@ import { exact } from "../lib/exact";
 import { lineAmount, sameState, totals } from "../lib/invoice-calc";
 import { Modal } from "./modal";
 
-export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
+export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; cgstRate: number; sgstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
 type Party = { partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null; lenderId: string | null; partnerId: string | null };
 type FormLine = { description: string; loanAmount: string; ratePercent: string; amount: string };
 export type InvoiceFull = {
@@ -37,7 +37,7 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
   const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
 
   const parsed = lines.map((l) => ({ description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
-  const sums = totals({ lines: parsed, sameState: sameState(settings.stateCode || settings.gstin, party.state || party.gstin), gstRate: Number(gst) || 0, tdsRate: Number(tds) || 0, reverseCharge: reverse });
+  const sums = totals({ lines: parsed, sameState: sameState(settings.stateCode || settings.gstin, party.state || party.gstin), gstRate: Number(gst) || 0, tdsRate: Number(tds) || 0, reverseCharge: reverse, cgstShare: settings.cgstRate + settings.sgstRate > 0 ? settings.cgstRate / (settings.cgstRate + settings.sgstRate) : 0.5 });
   const pickParty = (name: string) => {
     const known = parties.data?.find((p) => p.partyName.toLowerCase() === name.trim().toLowerCase());
     setParty((p) => (known ? { name: known.partyName, gstin: known.partyGstin ?? "", pan: known.partyPan ?? "", state: known.partyStateCode ?? "", address: known.partyAddress ?? "", lenderId: known.lenderId ?? "", partnerId: known.partnerId ?? "" } : { ...p, name }));

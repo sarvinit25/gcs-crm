@@ -18,7 +18,10 @@ export type InvoiceSettings = {
   email: string;
   phone: string;
   sacCode: string;
+  /** The tax on one invoice: CGST and SGST are charged within the state, IGST across states. gstRate is the total charged (the IGST rate). */
   gstRate: number;
+  cgstRate: number;
+  sgstRate: number;
   tdsRate: number;
   prefix: string;
   nextNumber: number;
@@ -36,6 +39,8 @@ export const DEFAULT_SETTINGS: InvoiceSettings = {
   phone: "",
   sacCode: "997119",
   gstRate: 18,
+  cgstRate: 9,
+  sgstRate: 9,
   tdsRate: 2,
   prefix: "GCS-",
   nextNumber: 2610,
@@ -58,7 +63,9 @@ export function cleanSettings(raw: unknown): InvoiceSettings {
     email: str(o.email, 120),
     phone: str(o.phone, 40),
     sacCode: str(o.sacCode, 12) || d.sacCode,
-    gstRate: Math.min(100, Math.max(0, num(o.gstRate, d.gstRate))),
+    gstRate: Math.min(100, Math.max(0, num(o.igstRate, num(o.gstRate, d.gstRate)))),
+    cgstRate: Math.min(100, Math.max(0, num(o.cgstRate, d.cgstRate))),
+    sgstRate: Math.min(100, Math.max(0, num(o.sgstRate, d.sgstRate))),
     tdsRate: Math.min(100, Math.max(0, num(o.tdsRate, d.tdsRate))),
     prefix: str(o.prefix, 12),
     nextNumber: Math.max(1, Math.floor(num(o.nextNumber, d.nextNumber))),
@@ -131,7 +138,7 @@ export class InvoicesService {
     if (!lines.length) throw new BadRequestException("Add at least one line.");
     const gstRate = input.gstRate ?? base.gstRate;
     const tdsRate = input.tdsRate ?? base.tdsRate;
-    const sums = totals({ lines, sameState: sameState(base.stateCode || base.gstin, input.partyStateCode || input.partyGstin), gstRate, tdsRate, reverseCharge: Boolean(input.reverseCharge) });
+    const sums = totals({ lines, sameState: sameState(base.stateCode || base.gstin, input.partyStateCode || input.partyGstin), gstRate, tdsRate, reverseCharge: Boolean(input.reverseCharge), cgstShare: base.cgstRate + base.sgstRate > 0 ? base.cgstRate / (base.cgstRate + base.sgstRate) : 0.5 });
     return { lines, gstRate, tdsRate, sums };
   }
 

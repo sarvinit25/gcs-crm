@@ -16,11 +16,13 @@ export type Totals = { subtotal: number; cgst: number; sgst: number; igst: numbe
  * GST is split into CGST and SGST when the invoice is within one state, and charged as IGST across states. Under reverse
  * charge no GST is put on the invoice. TDS is taken on the amount before GST. The net is what is actually paid.
  */
-export function totals(opts: { lines: LineInput[]; sameState: boolean; gstRate: number; tdsRate: number; reverseCharge: boolean }): Totals {
+export function totals(opts: { lines: LineInput[]; sameState: boolean; gstRate: number; tdsRate: number; reverseCharge: boolean; cgstShare?: number }): Totals {
   const subtotal = round2(opts.lines.reduce((sum, l) => sum + lineAmount(l), 0));
   const rate = opts.reverseCharge ? 0 : Math.max(0, opts.gstRate);
-  const cgst = opts.sameState ? round2((subtotal * rate) / 200) : 0;
-  const sgst = opts.sameState ? round2((subtotal * rate) / 200) : 0;
+  const share = Math.min(1, Math.max(0, opts.cgstShare ?? 0.5));
+  const gstAmount = round2((subtotal * rate) / 100);
+  const cgst = opts.sameState ? round2(gstAmount * share) : 0;
+  const sgst = opts.sameState ? round2(gstAmount - cgst) : 0;
   const igst = opts.sameState ? 0 : round2((subtotal * rate) / 100);
   const total = round2(subtotal + cgst + sgst + igst);
   const tds = round2((subtotal * Math.max(0, opts.tdsRate)) / 100);

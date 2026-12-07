@@ -111,7 +111,7 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
         </table>
         <dl className="mt-3 ml-auto grid max-w-xs grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-bg-light/70 p-3">
           <dt>Total before GST</dt><dd className="text-right">{exact(inv.subtotal)}</dd>
-          {inv.cgst > 0 && (<><dt>CGST {inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.cgst)}</dd><dt>SGST {inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.sgst)}</dd></>)}
+          {inv.cgst > 0 && (<><dt>CGST {inv.subtotal ? Math.round((inv.cgst / inv.subtotal) * 10000) / 100 : inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.cgst)}</dd><dt>SGST {inv.subtotal ? Math.round((inv.sgst / inv.subtotal) * 10000) / 100 : inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.sgst)}</dd></>)}
           {inv.igst > 0 && (<><dt>IGST {inv.gstRate}%</dt><dd className="text-right">{exact(inv.igst)}</dd></>)}
           <dt className="font-bold">Invoice total</dt><dd className="text-right font-bold">{exact(inv.total)}</dd>
           {inv.tds > 0 && (<><dt>Less TDS {inv.tdsRate}%</dt><dd className="text-right">−{exact(inv.tds)}</dd></>)}
