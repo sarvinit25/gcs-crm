@@ -1,0 +1,174 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Plus, X } from "lucide-react";
+import { api } from "../lib/api";
+import { PageHeader } from "../components/app-shell";
+import { TableSkeleton } from "../components/skeleton";
+
+type Column = { id: string; label: string; date?: string };
+type Table = { columns: Column[]; rows: { id: string; label: string }[]; cells: Record<string, string> };
+type Sheet = { weekly: Table; sources: Table };
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+const num = (v: string | undefined) => {
+  const n = Number((v ?? "").replace(/[₹,\s]/g, ""));
+  return v?.trim() && Number.isFinite(n) ? n : null;
+};
+
+/** Worked out from the rows above, for each column; shows a dash when a figure it needs is missing. */
+const CALCULATED: [string, string, string, "money" | "percent"][] = [
+  ["Cost per lead (₹)", "spend", "leads", "money"],
+  ["Cost per qualified lead (₹)", "spend", "qualified", "money"],
+  ["Lead-to-qualified rate", "qualified", "leads", "percent"],
+  ["Qualified-to-application rate", "applications", "qualified", "percent"],
+  ["Application-to-sanction rate", "sanctions", "applications", "percent"],
+  ["Sanction-to-disbursement rate", "disbursements", "sanctions", "percent"],
+];
+
+function work(table: Table, col: string, top: string, bottom: string, kind: "money" | "percent") {
+  const a = num(table.cells[`${top}|${col}`]);
+  const b = num(table.cells[`${bottom}|${col}`]);
+  if (a == null || !b) return "—";
+  return kind === "money" ? `₹${(a / b).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : `${((a / b) * 100).toFixed(1)}%`;
+}
+
+function Grid({ title, first, rowWord, columnWord, table, dated, calculated, onChange }: { title: string; first: string; rowWord: string; columnWord: string; table: Table; dated?: boolean; calculated?: boolean; onChange: (t: Table) => void }) {
+  const removeRow = (id: string) => window.confirm(`Remove this ${rowWord} and what is typed in it?`) && onChange({ ...table, rows: table.rows.filter((r) => r.id !== id) });
+  const removeColumn = (id: string) => window.confirm(`Remove this ${columnWord} and what is typed in it?`) && onChange({ ...table, columns: table.columns.filter((c) => c.id !== id) });
+  const setColumn = (id: string, patch: Partial<Column>) => onChange({ ...table, columns: table.columns.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+  return (
+    <section className="card p-4">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto text-sm font-bold text-navy">{title}</h2>
+        <button className="btn-ghost" onClick={() => onChange({ ...table, rows: [...table.rows, { id: newId(), label: "" }] })}><Plus className="h-4 w-4" /> Add {rowWord}</button>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            const column = { id: newId(), label: dated ? `Week ${table.columns.filter((c) => c.id !== "notes").length + 1}` : "" };
+            const notes = table.columns.findIndex((c) => c.id === "notes");
+            const columns = [...table.columns];
+            columns.splice(notes < 0 ? columns.length : notes, 0, column);
+            onChange({ ...table, columns });
+          }}
+        ><Plus className="h-4 w-4" /> Add {columnWord}</button>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[13px]">
+          <thead>
+            <tr className="bg-bg-light/60">
+              <th className="min-w-56 border border-line px-2 py-2 text-left text-[11px] font-bold text-muted uppercase">{first}</th>
+              {table.columns.map((c) => (
+                <th key={c.id} className="min-w-32 border border-line p-1 align-top">
+                  <div className="flex items-center gap-1">
+                    <input value={c.label} onChange={(e) => setColumn(c.id, { label: e.target.value })} aria-label="Column name" placeholder="Name" className="w-full bg-transparent px-1 font-bold text-navy outline-none focus:bg-white" />
+                    <button onClick={() => removeColumn(c.id)} aria-label={`Remove ${c.label}`} className="text-muted/60 hover:text-red-600"><X className="h-3.5 w-3.5" /></button>
+                  </div>
+                  {dated && c.id !== "notes" && <input type="date" value={c.date ?? ""} onChange={(e) => setColumn(c.id, { date: e.target.value })} aria-label={`Date for ${c.label}`} className="mt-1 w-full bg-transparent px-1 text-[11px] font-normal text-muted" />}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr key={r.id}>
+                <td className="border border-line p-1">
+                  <div className="flex items-center gap-1">
+                    <input value={r.label} onChange={(e) => onChange({ ...table, rows: table.rows.map((x) => (x.id === r.id ? { ...x, label: e.target.value } : x)) })} aria-label="Row name" placeholder={`Type the ${rowWord} name`} className="w-full px-1 py-1 font-semibold text-navy outline-none" />
+                    <button onClick={() => removeRow(r.id)} aria-label={`Remove ${r.label}`} className="text-muted/60 hover:text-red-600"><X className="h-3.5 w-3.5" /></button>
+                  </div>
+                </td>
+                {table.columns.map((c) => (
+                  <td key={c.id} className="border border-line p-0">
+                    <input value={table.cells[`${r.id}|${c.id}`] ?? ""} onChange={(e) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: e.target.value } })} aria-label={`${r.label} ${c.label}`} className="w-full px-2 py-2 outline-none focus:bg-sky-50" />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {calculated && CALCULATED.map(([label, top, bottom, kind]) => (
+              <tr key={label} className="bg-bg-light/40">
+                <td className="border border-line px-2 py-1.5 font-semibold text-muted">{label}</td>
+                {table.columns.map((c) => <td key={c.id} className="border border-line px-2 py-1.5 text-muted">{c.id === "notes" ? "" : work(table, c.id, top, bottom, kind)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!table.rows.length && <p className="py-4 text-center text-[13px] text-muted">Nothing here yet. Press Add {rowWord}.</p>}
+      </div>
+    </section>
+  );
+}
+
+function downloadCsv(sheet: Sheet) {
+  const lines: string[][] = [];
+  for (const [first, t, calc] of [["Metric", sheet.weekly, true], ["Lead source", sheet.sources, false]] as const) {
+    lines.push([first, ...t.columns.map((c) => (c.date ? `${c.label} (${c.date})` : c.label))]);
+    for (const r of t.rows) lines.push([r.label, ...t.columns.map((c) => t.cells[`${r.id}|${c.id}`] ?? "")]);
+    if (calc) for (const [label, top, bottom, kind] of CALCULATED) lines.push([label, ...t.columns.map((c) => (c.id === "notes" ? "" : work(t, c.id, top, bottom, kind)))]);
+    lines.push([]);
+  }
+  // A leading = + - @ would be run as a formula by Excel.
+  const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lines.map((l) => l.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = "marketing-sales-kpi.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/** Weekly marketing and sales figures the team types in. */
+export function MarketingKpiPage() {
+  const queryClient = useQueryClient();
+  const q = useQuery({ queryKey: ["marketing-kpi"], queryFn: () => api<Sheet>("/marketing-kpi"), refetchOnWindowFocus: false });
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (q.data && !dirty) setSheet(q.data);
+  }, [q.data, dirty]);
+  const save = useMutation({
+    mutationFn: (v: Sheet) => api<Sheet>("/marketing-kpi", { method: "PUT", body: JSON.stringify(v) }),
+    onSuccess: (data, sent) => {
+      queryClient.setQueryData(["marketing-kpi"], data);
+      // Anything typed while saving stays on screen, still to be saved.
+      setSheet((now) => {
+        if (now === sent) setDirty(false);
+        return now;
+      });
+    },
+  });
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const change = (next: Sheet) => {
+    setSheet(next);
+    setDirty(true);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Marketing & sales KPIs"
+        subtitle="Weekly figures by metric and lead source"
+        actions={
+          sheet ? (
+            <div className="flex items-center gap-2">
+              <button className="btn-ghost" onClick={() => downloadCsv(sheet)}><Download className="h-4 w-4" /> Download</button>
+              <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate(sheet)}>{save.isPending ? "Saving…" : dirty ? "Save" : "Saved"}</button>
+            </div>
+          ) : undefined
+        }
+      />
+      <div className="space-y-4 px-4 py-4 lg:px-6">
+        {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
+        {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !sheet ? <TableSkeleton /> : (
+          <>
+            <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated onChange={(weekly) => change({ ...sheet, weekly })} />
+            <Grid title="By lead source" first="Lead source" rowWord="source" columnWord="column" table={sheet.sources} onChange={(sources) => change({ ...sheet, sources })} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
