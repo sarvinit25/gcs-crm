@@ -2313,3 +2313,72 @@ model PayoutStatement {
   data      Json
   updatedAt DateTime @updatedAt
 }
+
+// ─── Invoices ───────────────────────────────────────────────
+// RAISED: GCS bills a lender or another party. RECEIVED: a partner, freelancer or supplier bills GCS.
+
+model Invoice {
+  id             String   @id @default(cuid())
+  direction      String
+  // For RAISED invoices the number is given when the draft is issued, in sequence. RECEIVED ones carry the sender's own number.
+  number         String?
+  status         String   @default("DRAFT")
+  invoiceDate    DateTime @db.Date
+  dueDate        DateTime? @db.Date
+  partyName      String
+  partyGstin     String?
+  partyPan       String?
+  partyStateCode String?
+  partyAddress   String?
+  lenderId       String?
+  partnerId      String?
+  sacCode        String?
+  reverseCharge  Boolean  @default(false)
+  gstRate        Decimal  @default(18) @db.Decimal(5, 2)
+  tdsRate        Decimal  @default(2) @db.Decimal(5, 2)
+  subtotal       Decimal  @default(0) @db.Decimal(14, 2)
+  cgst           Decimal  @default(0) @db.Decimal(14, 2)
+  sgst           Decimal  @default(0) @db.Decimal(14, 2)
+  igst           Decimal  @default(0) @db.Decimal(14, 2)
+  total          Decimal  @default(0) @db.Decimal(14, 2)
+  tds            Decimal  @default(0) @db.Decimal(14, 2)
+  net            Decimal  @default(0) @db.Decimal(14, 2)
+  notes          String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  lines    InvoiceLine[]
+  payments InvoicePayment[]
+
+  @@unique([direction, number])
+  @@index([direction, invoiceDate])
+}
+
+model InvoiceLine {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  srNo        Int
+  description String
+  loanAmount  Decimal? @db.Decimal(14, 2)
+  ratePercent Decimal? @db.Decimal(8, 4)
+  amount      Decimal  @db.Decimal(14, 2)
+
+  @@index([invoiceId])
+}
+
+model InvoicePayment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount      Decimal  @db.Decimal(14, 2)
+  paidOn      DateTime @db.Date
+  mode        String?
+  reference   String?
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([invoiceId])
+}
