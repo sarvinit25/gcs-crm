@@ -9,7 +9,7 @@ import { fitted, panelStyle, saveSpot, savedSpot, spotAt } from "../lib/float-sp
 // `content` is what is shown. `raw` is what goes back to the assistant as history: it still holds placeholders where
 // a PAN or date of birth was shown, so those numbers are never sent to the AI service.
 type Pending = { token: string; title: string; lines: string[]; state?: "done" | "cancelled" };
-type Message = { role: "user" | "assistant"; content: string; raw?: string; pending?: Pending[]; download?: { fileName: string; mime: string; base64: string } };
+type Message = { role: "user" | "assistant"; content: string; raw?: string; pending?: Pending[]; downloads?: { fileName: string; mime: string; base64: string }[]; download?: { fileName: string; mime: string; base64: string } };
 type FileReply = { needsConfirm: true; pages: number; message: string } | { needsConfirm: false; fill: true; pending: Pending; trimmed: boolean } | { needsConfirm: false; fill?: undefined; fileName: string; mime: string; base64: string; preview: string; trimmed: boolean };
 const FORMATS = [["txt", "Text"], ["md", "Markdown"], ["docx", "Word"], ["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"], ["json", "JSON"]] as const;
 
@@ -24,6 +24,8 @@ const saveFile = (d: { fileName: string; mime: string; base64: string }) => {
 const SUGGESTIONS = [
   "Give me my brief for today",
   "Draft a WhatsApp follow-up for lead #1",
+  "Which lenders suit lead #1?",
+  "Excel of disbursals by lender this month",
   "Which follow-ups are due today?",
   "Show the newest leads",
   "How is my pipeline?",
@@ -82,12 +84,12 @@ export function AskAi() {
 
   const ask = useMutation({
     mutationFn: (history: Message[]) =>
-      api<{ reply: string; raw?: string; pending?: Pending[] }>("/assistant/ask", {
+      api<{ reply: string; raw?: string; pending?: Pending[]; downloads?: { fileName: string; mime: string; base64: string }[] }>("/assistant/ask", {
         method: "POST",
         body: JSON.stringify({ messages: history.filter((m) => m.raw !== "").map((m) => ({ role: m.role, content: m.raw ?? m.content })) }),
       }),
-    onSuccess: ({ reply, raw, pending }) => {
-      setMessages((m) => [...m, { role: "assistant", content: reply, raw: raw ?? reply, ...(pending?.length && { pending }) }]);
+    onSuccess: ({ reply, raw, pending, downloads }) => {
+      setMessages((m) => [...m, { role: "assistant", content: reply, raw: raw ?? reply, ...(pending?.length && { pending }), ...(downloads?.length && { downloads }) }]);
       setFlare(true);
     },
     onError: (e) => setError((e as Error).message),
@@ -238,6 +240,11 @@ export function AskAi() {
                       <Copy className="h-3 w-3" /> Copy
                     </button>
                   )}
+                  {m.downloads?.map((d) => (
+                    <button key={d.fileName} type="button" onClick={() => saveFile(d)} className="mt-2 flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1.5 text-[12px] font-semibold text-white">
+                      <Download className="h-3.5 w-3.5" /> Download {d.fileName}
+                    </button>
+                  ))}
                   {m.download && (
                     <button type="button" onClick={() => saveFile(m.download!)} className="mt-2 flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1.5 text-[12px] font-semibold text-white">
                       <Download className="h-3.5 w-3.5" /> Download {m.download.fileName}
