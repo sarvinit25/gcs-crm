@@ -10,7 +10,7 @@ import { fitted, panelStyle, saveSpot, savedSpot, spotAt } from "../lib/float-sp
 // a PAN or date of birth was shown, so those numbers are never sent to the AI service.
 type Pending = { token: string; title: string; lines: string[]; state?: "done" | "cancelled" };
 type Message = { role: "user" | "assistant"; content: string; raw?: string; pending?: Pending[]; download?: { fileName: string; mime: string; base64: string } };
-type FileReply = { needsConfirm: true; pages: number; message: string } | { needsConfirm: false; fileName: string; mime: string; base64: string; preview: string; trimmed: boolean };
+type FileReply = { needsConfirm: true; pages: number; message: string } | { needsConfirm: false; fill: true; pending: Pending; trimmed: boolean } | { needsConfirm: false; fill?: undefined; fileName: string; mime: string; base64: string; preview: string; trimmed: boolean };
 const FORMATS = [["txt", "Text"], ["md", "Markdown"], ["docx", "Word"], ["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"], ["json", "JSON"]] as const;
 
 const saveFile = (d: { fileName: string; mime: string; base64: string }) => {
@@ -75,7 +75,7 @@ export function AskAi() {
 
   const status = useQuery({
     queryKey: ["assistant-status"],
-    queryFn: () => api<{ enabled: boolean; canUpload?: boolean }>("/assistant/status"),
+    queryFn: () => api<{ enabled: boolean; canUpload?: boolean; canEdit?: boolean }>("/assistant/status"),
     staleTime: 5 * 60_000,
     enabled: open,
   });
@@ -104,6 +104,7 @@ export function AskAi() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<string>("txt");
+  const [fillNo, setFillNo] = useState("");
   const [large, setLarge] = useState<{ pages: number; message: string; instruction: string } | null>(null);
 
   const work = useMutation({
@@ -113,6 +114,7 @@ export function AskAi() {
       body.append("instruction", v.instruction);
       body.append("format", format);
       if (v.confirm) body.append("confirmLarge", "true");
+      if (fillNo.trim()) body.append("fillLeadNo", fillNo.trim());
       const res = await fetch("/crm/api/assistant/file", { method: "POST", headers: { Authorization: `Bearer ${tokenStore.get()}` }, body });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(Array.isArray(json?.message) ? json.message.join(", ") : (json?.message ?? "Ria could not do that"));
@@ -123,8 +125,12 @@ export function AskAi() {
         setLarge({ pages: reply.pages, message: reply.message, instruction });
         return;
       }
-      setLarge(null); setFile(null);
+      setLarge(null); setFile(null); setFillNo("");
       if (fileInput.current) fileInput.current.value = "";
+      if (reply.fill) {
+        setMessages((m) => [...m, { role: "assistant", content: "Here is what I read from the paper. Nothing is saved until you approve.", raw: "", pending: [reply.pending] }]);
+        return;
+      }
       setMessages((m) => [...m, { role: "assistant", content: `${reply.preview}${reply.preview.length >= 600 ? "…" : ""}${reply.trimmed ? "\n\n(The file was long, so only the first part was used.)" : ""}`, raw: "", download: { fileName: reply.fileName, mime: reply.mime, base64: reply.base64 } }]);
       setFlare(true);
     },
@@ -134,7 +140,7 @@ export function AskAi() {
   const sendFile = (instruction: string, confirm = false) => {
     const text = instruction.trim();
     if (!file || !text || work.isPending) return;
-    if (!confirm) setMessages((m) => [...m, { role: "user", content: `📎 ${file.name} → ${format.toUpperCase()}\n${text}`, raw: "" }]);
+    if (!confirm) setMessages((m) => [...m, { role: "user", content: `📎 ${file.name} → ${fillNo.trim() ? `lead #${fillNo.trim()}` : format.toUpperCase()}\n${text}`, raw: "" }]);
     setDraft(""); setError(""); setLarge(null);
     work.mutate({ instruction: text, confirm });
   };
@@ -299,6 +305,11 @@ export function AskAi() {
             {file && (
               <div className="flex w-full items-center gap-2 text-[12px] text-navy">
                 <span className="min-w-0 flex-1 truncate font-semibold">📎 {file.name}</span>
+                {status.data?.canEdit && (
+                  <label className="flex items-center gap-1 text-muted" title="Optional: read the paper and propose filling this lead's job and income">Fill lead #
+                    <input value={fillNo} onChange={(e) => setFillNo(e.target.value.replace(/\D/g, "").slice(0, 8))} className="field w-16 py-1 text-[12px]" inputMode="numeric" />
+                  </label>
+                )}
                 <label className="flex items-center gap-1 text-muted">Give back as
                   <select value={format} onChange={(e) => setFormat(e.target.value)} className="field py-1 text-[12px]">
                     {FORMATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

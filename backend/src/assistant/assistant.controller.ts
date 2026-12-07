@@ -22,15 +22,15 @@ export class AssistantController {
   /** Whether the assistant is set up, so the screen can say so instead of failing. */
   @Get("status")
   async status(@CurrentUser() user: AuthUser) {
-    return { enabled: this.assistant.enabled, canUpload: await this.assistant.canUploadFiles(user) };
+    return { enabled: this.assistant.enabled, canEdit: user.role === "ADMIN", canUpload: await this.assistant.canUploadFiles(user) };
   }
 
   /** One file plus an instruction, answered with a file. Only for staff an admin has allowed. */
   @Post("file")
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 20 * 1024 * 1024 } }))
-  file(@UploadedFile() file: Express.Multer.File | undefined, @Body() body: { instruction?: string; format?: string; confirmLarge?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.assistant.work(file, body?.instruction ?? "", body?.format ?? "txt", body?.confirmLarge === "true", user, ip);
+  file(@UploadedFile() file: Express.Multer.File | undefined, @Body() body: { instruction?: string; format?: string; confirmLarge?: string; fillLeadNo?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.assistant.work(file, body?.instruction ?? "", body?.format ?? "txt", body?.confirmLarge === "true", user, ip, Number(body?.fillLeadNo) > 0 ? Number(body.fillLeadNo) : undefined);
   }
 
   /** The Super Admin taps Approve on a change Ria proposed. */
