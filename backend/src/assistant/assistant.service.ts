@@ -12,6 +12,7 @@ import type { AuthUser } from "../auth/auth.decorators";
 import { PLACEHOLDER, redact } from "./redact";
 import { FORMAT_HINT, LARGE_PAGES, MAX_CHARS, OUTPUT_FORMATS, buildOutput, isBlockedVideo, prepare, type OutputFormat } from "./file-work";
 import { APP_EDITABLE, DOC_FIELDS, LEAD_EDITABLE, LEAD_NEW, checkProposal, openProposal, sealProposal, type ActionKind } from "./ria-actions";
+import { ChecklistService } from "../checklist/checklist.service";
 import { LenderPoliciesService } from "../lender-policies/lender-policies.service";
 import { checkQuery, MAX_ROWS, VIEW_CATALOG } from "./sql-guard";
 
@@ -94,6 +95,14 @@ ${VIEW_CATALOG}`,
   {
     type: "function",
     function: {
+      name: "file_gaps",
+      description: "What is still pending on one loan application: the document checklist lines not yet received, so staff know what to chase. Use the application id from search. Use for 'what is pending on this file', 'what documents are missing'.",
+      parameters: { type: "object", properties: { application_id: { type: "string" } }, required: ["application_id"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "export_table",
       description: "Make a downloadable Excel file from one read-only SQL SELECT over the ai_ views (up to 2000 rows), for when someone wants a report, a list or a table as a file. Same rules as run_query. Give a short title. Say in your reply what the file holds; the person gets the download button.",
       parameters: { type: "object", properties: { sql: { type: "string" }, title: { type: "string" } }, required: ["sql", "title"] },
@@ -170,6 +179,15 @@ const WRITE_TOOLS = [
   },
 ] as const;
 
+const FORECAST_TOOL = {
+  type: "function",
+  function: {
+    name: "forecast",
+    description: "Managers and admins: money still to come. Sanctioned but not yet disbursed, by lender, with the commission that would be earned at each lender's default rate, plus the files in progress and their requested amounts. Use for 'forecast', 'expected commission', 'what is in the pipeline in rupees'.",
+    parameters: { type: "object", properties: {} },
+  },
+} as const;
+
 const TEAM_TOOL = {
   type: "function",
   function: {
@@ -200,6 +218,7 @@ export class AssistantService {
     private audit: AuditService,
     private settings: SettingsService,
     private policies: LenderPoliciesService,
+    private checklist: ChecklistService,
   ) {}
 
   get enabled() {
@@ -343,7 +362,7 @@ export class AssistantService {
     const messages: ModelMessage[] = [{ role: "system", content: this.systemPrompt(user) }, ...turns];
     const pending: PendingChange[] = [];
     const downloads: Download[] = [];
-    const tools = user.role === Role.ADMIN ? [...TOOLS, TEAM_TOOL, ...WRITE_TOOLS] : user.role === Role.MANAGER ? [...TOOLS, TEAM_TOOL] : TOOLS;
+    const tools = user.role === Role.ADMIN ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL, ...WRITE_TOOLS] : user.role === Role.MANAGER ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL] : TOOLS;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const reply = await this.complete(messages, tools);
@@ -435,6 +454,7 @@ export class AssistantService {
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "For 'what is pending on this file' use search for the application id, then file_gaps and list the missing documents. For 'forecast' or 'expected commission' (managers and admins) use forecast and say it is an estimate.",
       "For 'how is the team doing' or 'who is behind' (managers and admins) call team_workload and give a short ranked list, naming who needs help first.",
       "For 'clean up', 'duplicates' or 'what data is missing' call find_data_issues, summarise by type with lead numbers, and offer to propose fixes (for Super Admin: propose_lead_update for each lead, one card each). For a reminder ('remind me to call him Friday'), Super Admin gets propose_follow_up_note with dueAt as the ISO date worked out from today's date; others should set the follow-up date on the lead screen.",
       "For 'which lenders suit this lead' call lender_match and give the best few with one reason each and what is missing. For a report, list or table someone wants as a file or Excel, use export_table, then say what the file holds. Never claim a lender will approve.",
@@ -683,6 +703,37 @@ export class AssistantService {
           .map((u) => ({ staff: u.name, role: u.role, openLeads: openN.get(u.id) ?? 0, followUpsDueOrOverdue: dueN.get(u.id) ?? 0, leadsUntouched3Days: coldN.get(u.id) ?? 0, applicationsStuck7Days: stuck.get(u.id) ?? 0 }))
           .filter((r) => r.openLeads || r.applicationsStuck7Days)
           .sort((a, b) => b.followUpsDueOrOverdue - a.followUpsDueOrOverdue);
+      }
+      case "file_gaps": {
+        const id = typeof args["application_id"] === "string" ? args["application_id"] : "";
+        if (!id) return { error: "Not found." };
+        const c = await this.checklist.forApplication(id, user);
+        const pending = c.items.filter((i) => i.status !== "GIVEN");
+        return { received: c.given, total: c.total, pending: pending.map((i) => ({ document: i.label, group: i.category, state: i.status })) };
+      }
+      case "forecast": {
+        if (staff) return { error: "Not available." };
+        const lenders = await this.queryRows(
+          "SELECT a.lender AS lender, COUNT(*) AS files, COALESCE(SUM(a.sanctioned_amount),0) AS sanctioned, COALESCE(SUM(a.disbursed_amount),0) AS disbursed, MAX(l.default_commission) AS commission_pct FROM ai_applications a LEFT JOIN ai_lenders l ON l.name = a.lender WHERE a.status = 'SANCTIONED' AND NOT a.archived GROUP BY a.lender ORDER BY sanctioned DESC",
+          user, 100,
+        );
+        if ("error" in lenders) return lenders;
+        const pipeline = await this.queryRows(
+          "SELECT status, COUNT(*) AS files, COALESCE(SUM(requested_amount),0) AS requested FROM ai_applications WHERE status IN ('SUBMITTED','BANK_LOGIN','UNDER_REVIEW') AND NOT archived GROUP BY status",
+          user, 10,
+        );
+        const rows = lenders.rows.map((r) => {
+          const toCome = Math.max(Number(r["sanctioned"]) - Number(r["disbursed"]), 0);
+          const pct = r["commission_pct"] === null ? null : Number(r["commission_pct"]);
+          return { lender: r["lender"], files: Number(r["files"]), sanctioned: Number(r["sanctioned"]), disbursed: Number(r["disbursed"]), stillToDisburse: toCome, commissionPct: pct, expectedCommission: pct === null ? null : Math.round((toCome * pct) / 100) };
+        });
+        return {
+          sanctionedNotDisbursed: rows,
+          totalExpectedCommission: rows.reduce((t, r) => t + (r.expectedCommission ?? 0), 0),
+          lendersWithoutRate: rows.filter((r) => r.commissionPct === null).map((r) => r.lender),
+          inProgress: "error" in pipeline ? [] : pipeline.rows.map((r) => ({ status: r["status"], files: Number(r["files"]), requested: Number(r["requested"]) })),
+          note: "An estimate from each lender's default commission rate, not the agreed rate on each file.",
+        };
       }
       case "find_data_issues": {
         const base = { ...leadScope, archivedAt: null, status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } };
