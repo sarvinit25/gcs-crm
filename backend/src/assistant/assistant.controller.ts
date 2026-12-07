@@ -33,6 +33,13 @@ export class AssistantController {
     return this.assistant.work(file, body?.instruction ?? "", body?.format ?? "txt", body?.confirmLarge === "true", user, ip);
   }
 
+  /** The Super Admin taps Approve on a change Ria proposed. */
+  @Post("approve")
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  approve(@Body() body: { token?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.assistant.approve(body?.token ?? "", user, ip);
+  }
+
   @Post("ask")
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   ask(@Body() dto: AskDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
