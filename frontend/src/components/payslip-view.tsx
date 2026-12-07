@@ -27,7 +27,8 @@ export function PayslipView({ id, onClose }: { id: string; onClose: () => void }
     <Modal title={`Payslip — ${MONTHS[d.month - 1]} ${d.year}`} subtitle={d.employee.name} onClose={onClose} maxWidth="max-w-2xl">
       <div className="mb-3 print:hidden"><button className="btn-ghost" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print / PDF</button></div>
       <div className="print-area rounded-lg border border-line bg-white p-5 text-[13px] text-navy">
-        <div className="border-b border-line pb-3 text-center">
+        <div className="border-b-2 border-gold pb-3 text-center">
+          <img src={`${import.meta.env.BASE_URL}brand/gcs-logo.png`} alt={d.company.name} className="mx-auto h-16 w-auto object-contain" />
           <p className="text-base font-extrabold">{d.company.name}</p>
           {d.company.address && <p className="text-[12px] text-muted">{d.company.address}</p>}
           <p className="mt-2 text-[13px] font-bold tracking-wide uppercase">Payslip for {MONTHS[d.month - 1]} {d.year}</p>

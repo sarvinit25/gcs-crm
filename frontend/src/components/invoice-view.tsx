@@ -72,14 +72,18 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
       {error && <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700 print:hidden">{error}</p>}
 
       <div className="print-area rounded-lg border border-line bg-white p-5 text-[13px] text-navy">
-        <div className="text-center">
-          <p className="text-lg font-extrabold">{inv.company.companyName}</p>
-          {(inv.company.address || inv.company.phone || inv.company.email) && <p className="text-[12px] text-muted">{[inv.company.address, inv.company.phone, inv.company.email].filter(Boolean).join(" | ")}</p>}
-          <p className="text-[12px]">GSTIN: {inv.company.gstin} &nbsp; PAN: {inv.company.pan}</p>
+        <div className="flex items-start justify-between gap-4 border-b-2 border-gold pb-3">
+          <img src={`${import.meta.env.BASE_URL}brand/gcs-logo.png`} alt={inv.company.companyName} className="h-20 w-auto object-contain" />
+          <div className="text-right">
+            <p className="text-lg font-extrabold">{inv.company.companyName}</p>
+            {inv.company.address && <p className="max-w-xs text-[12px] text-muted">{inv.company.address}</p>}
+            {(inv.company.phone || inv.company.email) && <p className="text-[12px] text-muted">{[inv.company.phone, inv.company.email].filter(Boolean).join(" | ")}</p>}
+            <p className="text-[12px]">GSTIN: <b>{inv.company.gstin}</b> &nbsp; PAN: <b>{inv.company.pan}</b></p>
+          </div>
         </div>
         <p className="my-3 bg-navy py-1.5 text-center text-[13px] font-bold tracking-wide text-white">{raised ? (inv.reverseCharge ? "TAX INVOICE (REVERSE CHARGE)" : "TAX INVOICE") : "BILL RECEIVED"}</p>
         <div className="grid grid-cols-2 gap-4">
-          <div>
+          <div className="rounded-md border border-line p-3">
             <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{raised ? "Bill to" : "Billed by"}</p>
             <p className="font-bold">{inv.partyName}</p>
             {inv.partyAddress && <p>{inv.partyAddress}</p>}
@@ -87,7 +91,7 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
             {inv.partyPan && <p>PAN: {inv.partyPan}</p>}
             {inv.partyStateCode && <p>State code: {inv.partyStateCode}</p>}
           </div>
-          <div className="text-right">
+          <div className="rounded-md border border-line p-3 text-right">
             <p>Invoice no.: <b>{inv.number ?? "(draft)"}</b></p>
             <p>Date: <b>{formatDate(inv.invoiceDate)}</b></p>
             {inv.dueDate && <p>Due: <b>{formatDate(inv.dueDate)}</b></p>}
@@ -105,7 +109,7 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
             ))}
           </tbody>
         </table>
-        <dl className="mt-3 ml-auto grid max-w-xs grid-cols-2 gap-x-4 gap-y-1">
+        <dl className="mt-3 ml-auto grid max-w-xs grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-bg-light/70 p-3">
           <dt>Total before GST</dt><dd className="text-right">{exact(inv.subtotal)}</dd>
           {inv.cgst > 0 && (<><dt>CGST {inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.cgst)}</dd><dt>SGST {inv.gstRate / 2}%</dt><dd className="text-right">{exact(inv.sgst)}</dd></>)}
           {inv.igst > 0 && (<><dt>IGST {inv.gstRate}%</dt><dd className="text-right">{exact(inv.igst)}</dd></>)}
@@ -114,7 +118,8 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
           <dt className="font-bold">Amount payable</dt><dd className="text-right font-bold">{exact(inv.net)}</dd>
         </dl>
         <p className="mt-2 text-[12px] italic">{inv.words}</p>
-        {raised && inv.company.bankDetails && <p className="mt-3 text-[12px] whitespace-pre-line"><b>Bank details:</b> {inv.company.bankDetails}</p>}
+        {raised && inv.company.bankDetails && <div className="mt-3 rounded-md border border-line p-3 text-[12px]"><p className="text-[11px] font-bold tracking-wide text-muted uppercase">Bank details</p><p className="whitespace-pre-line">{inv.company.bankDetails}</p></div>}
+        {raised && <div className="mt-8 flex justify-end text-[12px]"><div className="w-56 border-t border-navy pt-1 text-center">For {inv.company.companyName}<br />Authorised signatory</div></div>}
         {inv.notes && <p className="mt-3 text-[12px] whitespace-pre-line">{inv.notes}</p>}
         <p className="mt-4 text-center text-[11px] text-muted">{inv.company.footer}</p>
       </div>
