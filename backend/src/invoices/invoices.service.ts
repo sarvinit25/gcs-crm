@@ -312,6 +312,37 @@ export class InvoicesService {
     return rows.filter((r) => !seen.has(r.partyName.toLowerCase()) && seen.add(r.partyName.toLowerCase()));
   }
 
+  /** All the invoices of the list on screen in one sheet, a row for each customer line, laid out like the Disbursement MIS the team keeps. */
+  async misExcel(direction: string, search?: string, month?: string) {
+    const { items } = await this.list(direction, search, month);
+    const full = await Promise.all(items.filter((i) => i.status !== "CANCELLED").map((i) => this.one(i.id)));
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Disb MIS");
+    const heads = ["SR NO.", "GCS Invoice No.", "Invoice / Bill Date", "Customer Name", "Disbursement Amt", "Finance Institution", "Finance GST NO", "Payout %", "Taxable Value", "CGST", "SGST", "IGST", "TOTAL Invoice Value", "TDS", "Amount Received in Bank", "Pending"];
+    ws.addRow(heads).eachCell((c) => { c.font = { bold: true }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EEF7" } }; c.alignment = { wrapText: true, vertical: "middle" }; });
+    ws.columns = heads.map((h, i) => ({ width: i === 3 ? 34 : i === 5 ? 28 : 16 }));
+    let sr = 0;
+    const r2 = (x: number) => Math.round(x * 100) / 100;
+    for (const inv of full) {
+      inv.lines.forEach((l, idx) => {
+        const share = inv.subtotal ? Number(l.amount) / inv.subtotal : 0;
+        const taxable = Number(l.amount);
+        const cgst = r2(inv.cgst * share), sgst = r2(inv.sgst * share), igst = r2(inv.igst * share), tds = r2(inv.tds * share);
+        const total = r2(taxable + cgst + sgst + igst);
+        const first = idx === 0;
+        ws.addRow([++sr, inv.number ?? "Draft", inv.invoiceDate, l.description, l.loanAmount == null ? null : Number(l.loanAmount), inv.partyName, inv.partyGstin ?? "", l.ratePercent == null ? null : Number(l.ratePercent) / 100, taxable, cgst, sgst, igst, total, tds, first ? inv.paid : null, first ? inv.pending : null]);
+      });
+    }
+    const last = ws.rowCount;
+    ws.addRow(["", "", "", "TOTAL", { formula: `SUM(E2:E${last})` }, "", "", "", ...["I", "J", "K", "L", "M", "N", "O", "P"].map((c) => ({ formula: `SUM(${c}2:${c}${last})` }))]).font = { bold: true };
+    ws.getColumn(3).numFmt = "dd-mmm-yy";
+    ws.getColumn(8).numFmt = "0.00%";
+    for (const c of [5, 9, 10, 11, 12, 13, 14, 15, 16]) ws.getColumn(c).numFmt = "#,##0.00";
+    ws.views = [{ state: "frozen", ySplit: 1 }];
+    const buffer = Buffer.from(await wb.xlsx.writeBuffer());
+    return { buffer, fileName: `Disb MIS - ${month || "all"}.xlsx` };
+  }
+
   /** The invoice as an Excel sheet laid out like a printed tax invoice. */
   async excel(id: string) {
     const inv = await this.one(id);

@@ -30,6 +30,13 @@ export class InvoicesController {
     return this.invoices.list(direction, search, month);
   }
 
+  @Get("mis")
+  @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+  async mis(@Query("direction") direction = "RAISED", @Query("search") search?: string, @Query("month") month?: string) {
+    const { buffer, fileName } = await this.invoices.misExcel(direction, search, month);
+    return new StreamableFile(buffer, { disposition: `attachment; filename="${fileName}"` });
+  }
+
   @Post()
   create(@Body() body: InvoiceInput, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.invoices.create(body ?? {}, user, ip);

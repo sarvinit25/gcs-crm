@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { Download, Plus, Search } from "lucide-react";
 import clsx from "clsx";
-import { api } from "../lib/api";
+import { api, tokenStore } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDate } from "../lib/format";
 import { exact } from "../lib/exact";
@@ -28,6 +28,19 @@ export function InvoicesPage() {
   const settings = useQuery({ queryKey: ["invoice-settings"], queryFn: () => api<Settings>("/invoices/settings"), refetchOnWindowFocus: false });
   const list = useQuery({ queryKey: ["invoices", tab, search, month], enabled: tab !== "SETTINGS", queryFn: () => api<Result>(`/invoices?direction=${tab}&search=${encodeURIComponent(search)}&month=${month}`) });
   const raised = tab === "RAISED";
+  const [exporting, setExporting] = useState(false);
+  const exportMis = async () => {
+    setExporting(true);
+    try {
+      const token = tokenStore.get();
+      const res = await fetch(`/crm/api/invoices/mis?direction=${tab}&search=${encodeURIComponent(search)}&month=${month}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url; a.download = `Disb MIS - ${month || "all"}.xlsx`; a.click();
+      URL.revokeObjectURL(url);
+    } finally { setExporting(false); }
+  };
   const s = list.data?.summary;
 
   return (
@@ -56,6 +69,7 @@ export function InvoicesPage() {
               </div>
               <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="field w-44" aria-label="Month" />
               {month && <button className="btn-ghost" onClick={() => setMonth("")}>All months</button>}
+              <button className="btn-ghost" disabled={exporting} onClick={exportMis}><Download className="h-4 w-4" /> {exporting ? "Preparing…" : "Download MIS (Excel)"}</button>
             </div>
             <div className="card overflow-x-auto">
               {list.isPending ? <TableSkeleton /> : list.isError ? <p className="py-12 text-center text-sm text-red-600">{(list.error as Error).message}</p> : !list.data.items.length ? <p className="py-12 text-center text-sm text-muted">{raised ? "No invoices yet. Press New invoice." : "No bills recorded yet."}</p> : (

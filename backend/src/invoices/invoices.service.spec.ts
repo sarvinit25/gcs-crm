@@ -32,3 +32,17 @@ describe("an invoice", () => {
     expect(text).toEqual(expect.arrayContaining(["GCS-2610", "Suhas Pokharkar - HDFC Bank", "TAX INVOICE"]));
   });
 });
+
+describe("the MIS download", () => {
+  it("has a row for each customer line with the tax shared out", async () => {
+    const prisma = { invoice: { findMany: jest.fn().mockResolvedValue([row]), findUnique: jest.fn().mockResolvedValue(row) }, setting: { findUnique: jest.fn().mockResolvedValue(null) } };
+    const service = new InvoicesService(prisma as never, { record: jest.fn() } as never);
+    const { buffer, fileName } = await service.misExcel("RAISED", undefined, "2026-11");
+    expect(fileName).toBe("Disb MIS - 2026-11.xlsx");
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buffer as never);
+    const ws = wb.worksheets[0]!;
+    expect(ws.getRow(2).getCell(2).value).toBe("GCS-2610");
+    expect(ws.getRow(2).getCell(10).value).toBe(556.9);
+  });
+});
