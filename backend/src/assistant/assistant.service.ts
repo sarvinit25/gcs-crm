@@ -93,6 +93,14 @@ ${VIEW_CATALOG}`,
   {
     type: "function",
     function: {
+      name: "daily_brief",
+      description: "Today's brief for this person: follow-ups due or overdue, new leads nobody has touched in 2+ days, open leads with no next follow-up date, applications stuck 7+ days, and sanctions expiring within 15 days. Use it for 'my day', 'brief', 'what should I do today'.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "recent_leads",
       description: "The newest leads, optionally only those with one status (NEW, CONTACTED, QUALIFIED, CONVERTED, LOST).",
       parameters: { type: "object", properties: { status: { type: "string" }, limit: { type: "number" } } },
@@ -352,6 +360,8 @@ export class AssistantService {
       user.role === Role.ADMIN
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
+      "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "To draft a message (WhatsApp, SMS or email) to a client: first call get_lead for their name, loan, stage and recent follow-ups. Write it ready to copy: a short, warm, plain message in the language they used (English, Hindi or Marathi), addressed by first name, mentioning only what the file shows, with one clear next step, signed with the company name. Never include PAN, Aadhaar, bank numbers or OTPs, never promise approval, rate or timing, and never say it was sent: you cannot send it, the person copies it. Offer a shorter or more formal version only if asked.",
       "Write amounts in rupees in the Indian style (for example ₹25,00,000). Keep answers short and plain, with short lists for several items. Mention lead numbers (like #12) and application numbers so staff can find the file.",
       "Do not give legal, tax or investment advice, and do not promise that any loan will be approved.",
       "PAN, date of birth, address, the last four digits of Aadhaar, GST number, bank account number, IFSC, account holder and loan account number appear in the data as placeholders like [[pan:ckx123abc]]. When asked for one, copy the placeholder into your answer exactly as written, character for character, and do not describe or guess the value. The CRM fills in the real value for staff who may see it.",
@@ -570,6 +580,32 @@ export class AssistantService {
           select: { id: true, leadNo: true, name: true, phone: true, status: true, nextFollowUpAt: true, assignedOfficer: { select: { name: true } } },
         });
         return rows;
+      }
+      case "daily_brief": {
+        const now = new Date();
+        const ago = (d: number) => new Date(now.getTime() - d * 86_400_000);
+        const open = { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] };
+        const base = { ...leadScope, archivedAt: null };
+        const lead = { id: true, leadNo: true, name: true, phone: true, status: true, nextFollowUpAt: true, createdAt: true } as const;
+        const stuckWhere = { ...appScope, status: { in: [ApplicationStatus.SUBMITTED, ApplicationStatus.BANK_LOGIN, ApplicationStatus.UNDER_REVIEW] }, updatedAt: { lt: ago(7) } };
+        const sanctionWhere = { application: { ...appScope, status: ApplicationStatus.SANCTIONED }, validTill: { gte: now, lte: new Date(now.getTime() + 15 * 86_400_000) } };
+        const [due, dueN, untouched, untouchedN, noDateN, stuck, stuckN, sanctions] = await Promise.all([
+          this.prisma.lead.findMany({ where: { ...base, status: open, nextFollowUpAt: { lte: istDayEnd(istParts(now)) } }, orderBy: { nextFollowUpAt: "asc" }, take: 8, select: lead }),
+          this.prisma.lead.count({ where: { ...base, status: open, nextFollowUpAt: { lte: istDayEnd(istParts(now)) } } }),
+          this.prisma.lead.findMany({ where: { ...base, status: LeadStatus.NEW, createdAt: { lt: ago(2) }, followUps: { none: {} } }, orderBy: { createdAt: "asc" }, take: 8, select: lead }),
+          this.prisma.lead.count({ where: { ...base, status: LeadStatus.NEW, createdAt: { lt: ago(2) }, followUps: { none: {} } } }),
+          this.prisma.lead.count({ where: { ...base, status: { in: [LeadStatus.NEW, LeadStatus.CONTACTED, LeadStatus.QUALIFIED] }, nextFollowUpAt: null } }),
+          this.prisma.application.findMany({ where: stuckWhere, orderBy: { updatedAt: "asc" }, take: 8, select: { id: true, seq: true, createdAt: true, status: true, updatedAt: true } }),
+          this.prisma.application.count({ where: stuckWhere }),
+          this.prisma.sanction.findMany({ where: sanctionWhere, orderBy: { validTill: "asc" }, take: 8, select: { validTill: true, application: { select: { id: true, seq: true, createdAt: true } } } }),
+        ]);
+        return {
+          followUpsDue: { total: dueN, top: due },
+          newLeadsUntouched: { total: untouchedN, top: untouched },
+          openLeadsWithNoNextDate: noDateN,
+          applicationsStuck7Days: { total: stuckN, top: stuck.map(({ seq, createdAt, ...a }) => ({ ...a, applicationNo: this.settings.applicationNo(seq, createdAt) })) },
+          sanctionsExpiringIn15Days: sanctions.map((x) => ({ validTill: x.validTill, applicationId: x.application.id, applicationNo: this.settings.applicationNo(x.application.seq, x.application.createdAt) })),
+        };
       }
       case "recent_leads": {
         const status = typeof args["status"] === "string" && (Object.values(LeadStatus) as string[]).includes(args["status"]) ? (args["status"] as LeadStatus) : undefined;
