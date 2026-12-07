@@ -141,7 +141,8 @@ export class ApplicationsService {
       if (dto.leadId) {
         await tx.lead.update({
           where: { id: dto.leadId },
-          data: { status: LeadStatus.CONVERTED },
+          // A converted lead is closed: it leaves the Hot / Warm / Cold priority the same way refreshSegment would put it.
+          data: { status: LeadStatus.CONVERTED, segment: null, segmentNote: "Closed", segmentLocked: false },
         });
       }
       return app;
