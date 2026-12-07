@@ -6,8 +6,7 @@ export type KpiTable = { columns: KpiColumn[]; rows: KpiRow[]; cells: Record<str
 export type KpiSheet = { weekly: KpiTable; sources: KpiTable };
 
 const METRICS: [string, string][] = [
-  ["sessions", "Website sessions"], ["organic", "Organic sessions"], ["paid", "Paid sessions"], ["webLeads", "Website enquiries / leads"],
-  ["leads", "Total leads"], ["qualified", "Qualified leads"], ["docReady", "Document-ready leads"], ["applications", "Applications / lender logins"],
+  ["leads", "Total leads"], ["applications", "Applications"],
   ["sanctions", "Sanctions"], ["disbursements", "Disbursements"], ["disbursedAmount", "Disbursed amount (₹)"], ["spend", "Marketing spend (₹)"],
 ];
 
@@ -19,7 +18,7 @@ export const DEFAULT_SHEET: KpiSheet = {
   },
   // No lead sources are filled in to start with: the team adds the ones they use.
   sources: {
-    columns: [["leads", "Leads"], ["qualified", "Qualified"], ["applications", "Applications"], ["disbursements", "Disbursements"], ["spend", "Spend (₹)"]].map(([id, label]) => ({ id: id!, label: label! })),
+    columns: [["leads", "Leads"], ["applications", "Applications"], ["disbursements", "Disbursements"], ["spend", "Spend (₹)"]].map(([id, label]) => ({ id: id!, label: label! })),
     rows: [],
     cells: {},
   },

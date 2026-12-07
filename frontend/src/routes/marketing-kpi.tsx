@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Plus, X } from "lucide-react";
+import { Download, Plus, RefreshCw, X } from "lucide-react";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
@@ -8,6 +8,24 @@ import { TableSkeleton } from "../components/skeleton";
 type Column = { id: string; label: string; date?: string };
 type Table = { columns: Column[]; rows: { id: string; label: string }[]; cells: Record<string, string> };
 type Sheet = { weekly: Table; sources: Table };
+
+type Figures = { weekly: Record<string, Record<string, number>>; sources: { name: string; values: Record<string, number> }[] };
+
+/** Puts the CRM's counts into the sheet; rows or columns the team has removed are left out. A source not listed yet gets its own row. */
+function withFigures(sheet: Sheet, f: Figures): Sheet {
+  const weekly = { ...sheet.weekly.cells };
+  for (const [col, values] of Object.entries(f.weekly)) for (const [row, v] of Object.entries(values)) weekly[`${row}|${col}`] = String(v);
+  const rows = [...sheet.sources.rows];
+  const cells = { ...sheet.sources.cells };
+  const counted = ["leads", "applications", "disbursements"];
+  for (const r of rows) for (const k of counted) if (f.sources.length) cells[`${r.id}|${k}`] = "0";
+  for (const s of f.sources) {
+    let row = rows.find((r) => r.label.trim().toLowerCase() === s.name.toLowerCase());
+    if (!row) rows.push((row = { id: newId(), label: s.name }));
+    for (const k of counted) cells[`${row.id}|${k}`] = String(s.values[k] ?? 0);
+  }
+  return { weekly: { ...sheet.weekly, cells: weekly }, sources: { ...sheet.sources, rows, cells } };
+}
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 const num = (v: string | undefined) => {
@@ -18,9 +36,7 @@ const num = (v: string | undefined) => {
 /** Worked out from the rows above, for each column; shows a dash when a figure it needs is missing. */
 const CALCULATED: [string, string, string, "money" | "percent"][] = [
   ["Cost per lead (₹)", "spend", "leads", "money"],
-  ["Cost per qualified lead (₹)", "spend", "qualified", "money"],
-  ["Lead-to-qualified rate", "qualified", "leads", "percent"],
-  ["Qualified-to-application rate", "applications", "qualified", "percent"],
+  ["Lead-to-application rate", "applications", "leads", "percent"],
   ["Application-to-sanction rate", "sanctions", "applications", "percent"],
   ["Sanction-to-disbursement rate", "disbursements", "sanctions", "percent"],
 ];
@@ -146,6 +162,13 @@ export function MarketingKpiPage() {
     setDirty(true);
   };
 
+  const fill = useMutation({
+    mutationFn: () => api<Figures>("/marketing-kpi/fill", { method: "POST", body: JSON.stringify({ weeks: sheet!.weekly.columns.filter((c) => c.date).map((c) => ({ id: c.id, date: c.date })) }) }),
+    onSuccess: (f) => {
+      if (sheet) change(withFigures(sheet, f));
+    },
+  });
+
   return (
     <>
       <PageHeader
@@ -154,6 +177,7 @@ export function MarketingKpiPage() {
         actions={
           sheet ? (
             <div className="flex items-center gap-2">
+              <button className="btn-ghost" disabled={fill.isPending} onClick={() => fill.mutate()} title="Fills leads, applications, sanctions and disbursements for each dated week"><RefreshCw className="h-4 w-4" /> {fill.isPending ? "Filling…" : "Fill from CRM"}</button>
               <button className="btn-ghost" onClick={() => downloadCsv(sheet)}><Download className="h-4 w-4" /> Download</button>
               <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate(sheet)}>{save.isPending ? "Saving…" : dirty ? "Save" : "Saved"}</button>
             </div>
@@ -162,6 +186,8 @@ export function MarketingKpiPage() {
       />
       <div className="space-y-4 px-4 py-4 lg:px-6">
         {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
+        {fill.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(fill.error as Error).message}</p>}
+        <p className="text-[12px] text-muted">Put the first day of each week in its date box, then press Fill from CRM (7 days from that date). It overwrites the CRM figures only; marketing spend and notes stay as typed. Check, then Save.</p>
         {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !sheet ? <TableSkeleton /> : (
           <>
             <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated onChange={(weekly) => change({ ...sheet, weekly })} />

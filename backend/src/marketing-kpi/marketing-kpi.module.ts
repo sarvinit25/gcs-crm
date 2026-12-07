@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Module, Put } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Module, Post, Put } from "@nestjs/common";
 import { Role } from "@prisma/client";
 import { Roles } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
 import { cleanSheet } from "./marketing-kpi";
+import { crmFigures } from "./crm-figures";
 
 const KEY = "marketing.kpi";
 
@@ -14,6 +15,16 @@ export class MarketingKpiController {
   @Get()
   async get() {
     return cleanSheet((await this.prisma.setting.findUnique({ where: { key: KEY } }))?.value);
+  }
+
+  /** The CRM's own counts for each dated week, and by lead source over those weeks. Nothing is saved: the page puts them in for the person to check. */
+  @Post("fill")
+  fill(@Body() body: { weeks?: { id?: unknown; date?: unknown }[] }) {
+    const weeks = (Array.isArray(body?.weeks) ? body.weeks : [])
+      .slice(0, 60)
+      .filter((w): w is { id: string; date: string } => typeof w?.id === "string" && typeof w.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && !Number.isNaN(Date.parse(w.date)));
+    if (!weeks.length) throw new BadRequestException("Put a date on at least one week first.");
+    return crmFigures(this.prisma, weeks);
   }
 
   @Put()
