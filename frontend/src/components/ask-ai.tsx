@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, Download, Loader2, Paperclip, Send, X } from "lucide-react";
+import { Check, Copy, Download, Loader2, Paperclip, Send, X } from "lucide-react";
 import clsx from "clsx";
 import { api, tokenStore } from "../lib/api";
 import { GiaOrb, type GiaMood } from "./gia-orb";
@@ -22,6 +22,8 @@ const saveFile = (d: { fileName: string; mime: string; base64: string }) => {
 };
 
 const SUGGESTIONS = [
+  "Give me my brief for today",
+  "Draft a WhatsApp follow-up for lead #1",
   "Which follow-ups are due today?",
   "Show the newest leads",
   "How is my pipeline?",
@@ -225,6 +227,11 @@ export function AskAi() {
                   )}
                 >
                   {m.content}
+                  {m.role === "assistant" && !m.download && m.content.length > 20 && (
+                    <button type="button" onClick={() => void navigator.clipboard?.writeText(m.content)} className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-navy">
+                      <Copy className="h-3 w-3" /> Copy
+                    </button>
+                  )}
                   {m.download && (
                     <button type="button" onClick={() => saveFile(m.download!)} className="mt-2 flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1.5 text-[12px] font-semibold text-white">
                       <Download className="h-3.5 w-3.5" /> Download {m.download.fileName}
