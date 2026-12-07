@@ -60,6 +60,9 @@ model User {
   teamsLed           Team[]    @relation("TeamLead")
   // When auto-assignment last gave this person a lead, so the next one goes to whoever waited longest.
   lastLeadAssignedAt DateTime?
+  // Set by an admin: this person is in the pool new leads are shared out to (any role), and what leads they can see.
+  takesNewLeads      Boolean   @default(false)
+  leadView           String?
 
   leadsAsOfficer   Lead[]              @relation("LeadOfficer")
   leadsAsManager   Lead[]              @relation("LeadManager")

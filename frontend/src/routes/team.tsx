@@ -32,6 +32,8 @@ type Staff = {
   reportsToId: string | null;
   reportsTo: { id: string; name: string } | null;
   totpEnabledAt: string | null;
+  takesNewLeads: boolean;
+  leadView: string | null;
   team: { id: string; name: string } | null;
   workload: { openLeads: number; openApplications: number; partners: number; teamsLed: number };
 };
@@ -404,6 +406,8 @@ function StaffForm({
             joinedAt: f.get("joinedAt") || undefined,
             reportsToId: (f.get("reportsToId") as string) || (isNew ? undefined : ""),
             commissionPercent: commission === "" ? undefined : Number(commission),
+            takesNewLeads: f.get("takesNewLeads") === "on",
+            leadView: (f.get("leadView") as string) || "",
           };
           if (isNew) {
             body.email = f.get("email");
@@ -485,6 +489,18 @@ function StaffForm({
             defaultValue={staff?.commissionPercent != null ? Number(staff.commissionPercent) : ""}
             className="field mt-1"
           />
+        </label>
+        <label className="text-[12px] font-semibold text-muted">
+          Leads this person can see
+          <select name="leadView" defaultValue={staff?.leadView ?? ""} className="field mt-1">
+            <option value="">The usual for their role</option>
+            <option value="OWN">Only leads assigned to them</option>
+            <option value="ALL">Every lead</option>
+          </select>
+        </label>
+        <label className="flex items-start gap-2 text-[12px] font-semibold text-muted sm:self-end">
+          <input type="checkbox" name="takesNewLeads" defaultChecked={staff?.takesNewLeads ?? false} className="mt-0.5" />
+          <span>Gets new leads in turn <span className="block font-normal">Used when "Auto case assignment" is on, for any role.</span></span>
         </label>
         {isNew && (
           <label className="text-[12px] font-semibold text-muted">

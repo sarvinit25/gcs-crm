@@ -40,6 +40,18 @@ export class LeadAssignmentService {
    * with none, any active advisor. The row lock makes two leads arriving together go to two people.
    */
   private async nextInTurn(db: Db) {
+    // People an admin put in the pool come first, whatever their role.
+    const chosen = await db.$queryRaw<{ id: string }[]>`
+      UPDATE "User" SET "lastLeadAssignedAt" = now()
+      WHERE id = (
+        SELECT u.id FROM "User" u
+        WHERE u.active AND u."takesNewLeads"
+        ORDER BY u."lastLeadAssignedAt" ASC NULLS FIRST, u."createdAt" ASC
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING id`;
+    if (chosen[0]) return chosen[0].id;
     for (const onTeam of [true, false]) {
       const rows = await db.$queryRaw<{ id: string }[]>`
         UPDATE "User" SET "lastLeadAssignedAt" = now()

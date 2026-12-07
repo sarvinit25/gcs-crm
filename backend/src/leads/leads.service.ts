@@ -107,9 +107,10 @@ export class LeadsService implements OnApplicationBootstrap {
     private storage: StorageService,
   ) {}
 
-  /** Advisors only ever see their own leads; managers and admins see everything. */
+  /** Advisors see their own leads and managers and admins see everything, unless an admin set a person's view ("OWN" or "ALL"). */
   private scopeFor(user: AuthUser): Prisma.LeadWhereInput {
-    return user.role === Role.ADVISOR ? { assignedOfficerId: user.id } : {};
+    const own = user.leadView === "OWN" || (user.leadView !== "ALL" && user.role === Role.ADVISOR);
+    return own ? { assignedOfficerId: user.id } : {};
   }
 
   private async resolveProductId(slug?: string) {
