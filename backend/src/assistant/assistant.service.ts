@@ -103,6 +103,14 @@ ${VIEW_CATALOG}`,
   {
     type: "function",
     function: {
+      name: "contact_history",
+      description: "What has happened with one lead outside the follow-up notes: recent phone calls (when, how long, the saved summary) and the saved WhatsApp chat reading (summary, mood, next step). Use for 'what did we last talk about', 'did anyone call him', 'what did he say on WhatsApp'.",
+      parameters: { type: "object", properties: { lead_no: { type: "number" }, id: { type: "string" } } },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "export_table",
       description: "Make a downloadable Excel file from one read-only SQL SELECT over the ai_ views (up to 2000 rows), for when someone wants a report, a list or a table as a file. Same rules as run_query. Give a short title. Say in your reply what the file holds; the person gets the download button.",
       parameters: { type: "object", properties: { sql: { type: "string" }, title: { type: "string" } }, required: ["sql", "title"] },
@@ -185,6 +193,15 @@ const FORECAST_TOOL = {
     name: "forecast",
     description: "Managers and admins: money still to come. Sanctioned but not yet disbursed, by lender, with the commission that would be earned at each lender's default rate, plus the files in progress and their requested amounts. Use for 'forecast', 'expected commission', 'what is in the pipeline in rupees'.",
     parameters: { type: "object", properties: {} },
+  },
+} as const;
+
+const LENDER_CONTACTS_TOOL = {
+  type: "function",
+  function: {
+    name: "lender_contacts",
+    description: "Managers and admins: find the people at a lender (relationship managers and directory contacts) with name, designation, phone, email, city and the loan types they handle. Give part of the lender's name; optionally a loan type or city to narrow it. Use for 'who is our RM at HDFC', 'banker contact for LAP in Pune'.",
+    parameters: { type: "object", properties: { lender: { type: "string" }, segment: { type: "string" }, city: { type: "string" } }, required: ["lender"] },
   },
 } as const;
 
@@ -362,7 +379,7 @@ export class AssistantService {
     const messages: ModelMessage[] = [{ role: "system", content: this.systemPrompt(user) }, ...turns];
     const pending: PendingChange[] = [];
     const downloads: Download[] = [];
-    const tools = user.role === Role.ADMIN ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL, ...WRITE_TOOLS] : user.role === Role.MANAGER ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL] : TOOLS;
+    const tools = user.role === Role.ADMIN ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL, LENDER_CONTACTS_TOOL, ...WRITE_TOOLS] : user.role === Role.MANAGER ? [...TOOLS, TEAM_TOOL, FORECAST_TOOL, LENDER_CONTACTS_TOOL] : TOOLS;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const reply = await this.complete(messages, tools);
@@ -454,6 +471,7 @@ export class AssistantService {
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "For 'what did we last talk about', 'did anyone call' or 'what did he say on WhatsApp' use contact_history after finding the lead. For 'who is our RM / banker contact at <lender>' (managers and admins) use lender_contacts. Phone numbers of bankers may be shown to the person asking.",
       "For 'what is pending on this file' use search for the application id, then file_gaps and list the missing documents. For 'forecast' or 'expected commission' (managers and admins) use forecast and say it is an estimate.",
       "For 'how is the team doing' or 'who is behind' (managers and admins) call team_workload and give a short ranked list, naming who needs help first.",
       "For 'clean up', 'duplicates' or 'what data is missing' call find_data_issues, summarise by type with lead numbers, and offer to propose fixes (for Super Admin: propose_lead_update for each lead, one card each). For a reminder ('remind me to call him Friday'), Super Admin gets propose_follow_up_note with dueAt as the ISO date worked out from today's date; others should set the follow-up date on the lead screen.",
@@ -703,6 +721,43 @@ export class AssistantService {
           .map((u) => ({ staff: u.name, role: u.role, openLeads: openN.get(u.id) ?? 0, followUpsDueOrOverdue: dueN.get(u.id) ?? 0, leadsUntouched3Days: coldN.get(u.id) ?? 0, applicationsStuck7Days: stuck.get(u.id) ?? 0 }))
           .filter((r) => r.openLeads || r.applicationsStuck7Days)
           .sort((a, b) => b.followUpsDueOrOverdue - a.followUpsDueOrOverdue);
+      }
+      case "contact_history": {
+        let id = typeof args["id"] === "string" ? args["id"] : "";
+        if (!id && typeof args["lead_no"] === "number") id = (await this.prisma.lead.findFirst({ where: { leadNo: args["lead_no"], ...leadScope }, select: { id: true } }))?.id ?? "";
+        if (!id) return { error: "Not found." };
+        await this.leads.findOne(id, user);
+        const [calls, chats] = await Promise.all([
+          this.prisma.voiceCall.findMany({ where: { leadId: id }, orderBy: { receivedAt: "desc" }, take: 5, select: { receivedAt: true, durationSec: true, status: true, outcome: true, summary: true } }),
+          this.prisma.whatsAppConversation.findMany({ where: { leadId: id }, orderBy: { insightAt: "desc" }, take: 2, select: { insight: true, insightAt: true } }),
+        ]);
+        return {
+          calls: calls.map((c) => ({ when: c.receivedAt, seconds: c.durationSec, status: c.status, outcome: c.outcome, summary: c.summary?.slice(0, 500) ?? null })),
+          whatsapp: chats.filter((c) => c.insight).map((c) => {
+            const i = c.insight as { summary?: string; mood?: string; nextStep?: string; next_step?: string };
+            return { readOn: c.insightAt, summary: i.summary ?? null, mood: i.mood ?? null, nextStep: i.nextStep ?? i.next_step ?? null };
+          }),
+          note: "Saved readings only; a chat that was never read has no summary here.",
+        };
+      }
+      case "lender_contacts": {
+        if (staff) return { error: "Not available." };
+        const name = String(args["lender"] ?? "").trim().slice(0, 80);
+        if (!name) return { error: "Give the lender's name." };
+        const seg = typeof args["segment"] === "string" ? args["segment"].trim().slice(0, 40) : "";
+        const city = typeof args["city"] === "string" ? args["city"].trim().slice(0, 40) : "";
+        const rows = await this.prisma.lenderContact.findMany({
+          where: {
+            active: true,
+            lender: { hiddenAt: null, OR: [{ name: { contains: name, mode: "insensitive" } }, { shortName: { contains: name, mode: "insensitive" } }] },
+            ...(seg && { segments: { hasSome: [seg, seg.toLowerCase(), seg.toUpperCase()] } }),
+            ...(city && { city: { contains: city, mode: "insensitive" } }),
+          },
+          orderBy: [{ kind: "asc" }, { name: "asc" }],
+          take: 15,
+          select: { name: true, designation: true, phone: true, altPhone: true, email: true, city: true, segments: true, kind: true, lender: { select: { name: true } } },
+        });
+        return rows.length ? rows : { error: "No contacts found. Try a shorter lender name or drop the loan type or city." };
       }
       case "file_gaps": {
         const id = typeof args["application_id"] === "string" ? args["application_id"] : "";
