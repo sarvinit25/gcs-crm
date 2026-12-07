@@ -7,10 +7,11 @@ import { formatAmount } from "../lib/format";
 import { PayslipView } from "./payslip-view";
 
 type Figures = { daysInMonth: number; present: number; halfDays: number; leave: number; paidLeave: number; unpaidLeave: number; holidays: number; absent: number; unmarked: number; unpaidDays: number; payableDays: number; perDay: number; lossOfPay: number };
-type Slip = { id: string; payableDays: number | null; baseSalary: number; incentives: number; deductions: number; lossOfPay: number; otherDeductions: number; netPay: number; status: "PENDING" | "CLAIMED" | "PARTIAL" | "PAID"; note: string | null };
+export type SlipLine = { label: string; kind: "EARNING" | "DEDUCTION"; mode: "AMOUNT" | "PERCENT"; value: number; amount?: number };
+type Slip = { lines?: SlipLine[]; id: string; payableDays: number | null; baseSalary: number; incentives: number; deductions: number; lossOfPay: number; otherDeductions: number; netPay: number; status: "PENDING" | "CLAIMED" | "PARTIAL" | "PAID"; note: string | null };
 type Row = { stale?: boolean; id: string; name: string; designation: string | null; monthlySalary: number | null; commissionShare?: number; figures: Figures | null; payroll: Slip | null };
 type Data = { rows: Row[]; monthOver: boolean; totals: { salaries: number; net: number; paid: number; withoutSalary: number; unmarkedDays: number } };
-export type Payslip = { id: string; month: number; year: number; baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number; payableDays: number | null; unpaidDays: number | null; paidAt: string | null; note: string | null };
+export type Payslip = { lines?: SlipLine[]; id: string; month: number; year: number; baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number; payableDays: number | null; unpaidDays: number | null; paidAt: string | null; note: string | null };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const days = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -50,8 +51,11 @@ function AdjustForm({ row, month, year, locked, onSaved, onSlip }: { row: Row; m
   const [incentives, setIncentives] = useState(p ? String(p.incentives || "") : "");
   const [other, setOther] = useState(p ? String(p.otherDeductions || "") : "");
   const [note, setNote] = useState(p?.note ?? "");
+  const [lines, setLines] = useState<SlipLine[]>(p?.lines ?? []);
+  const [showLines, setShowLines] = useState((p?.lines?.length ?? 0) > 0);
+  const setLine = (i: number, patch: Partial<SlipLine>) => setLines(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const save = useMutation({
-    mutationFn: () => api("/payroll", { method: "PUT", body: JSON.stringify({ userId: row.id, month, year, incentives: Number(incentives || 0), otherDeductions: Number(other || 0), note }) }),
+    mutationFn: () => api("/payroll", { method: "PUT", body: JSON.stringify({ userId: row.id, month, year, incentives: Number(incentives || 0), otherDeductions: Number(other || 0), note, lines: lines.filter((l) => l.label.trim() && l.value > 0).map(({ amount: _a, ...l }) => ({ ...l, label: l.label.trim() })) }) }),
     onSuccess: onSaved,
   });
   return (
@@ -70,6 +74,23 @@ function AdjustForm({ row, month, year, locked, onSaved, onSlip }: { row: Row; m
       )}
       <input type="number" min={0} value={other} onChange={(e) => setOther(e.target.value)} disabled={locked} placeholder="Other cut" aria-label="Other deduction" className="field w-24" />
       <input value={note} onChange={(e) => setNote(e.target.value)} disabled={locked} maxLength={300} placeholder="Note" aria-label="Note" className="field w-32" />
+      <button type="button" className="text-[11px] font-semibold text-navy underline" onClick={() => setShowLines(!showLines)}>{showLines ? "Hide extra lines" : lines.length ? `Extra lines (${lines.length})` : "Add PF / other lines"}</button>
+      {showLines && (
+        <div className="w-full space-y-1 rounded-md border border-line bg-bg-light/50 p-2">
+          {lines.map((l, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-1">
+              <input value={l.label} onChange={(e) => setLine(i, { label: e.target.value })} disabled={locked} placeholder="Name, e.g. PF" aria-label="Line name" className="field w-32" />
+              <select value={l.kind} onChange={(e) => setLine(i, { kind: e.target.value as SlipLine["kind"] })} disabled={locked} aria-label="Add or cut" className="field w-24"><option value="EARNING">Add</option><option value="DEDUCTION">Cut</option></select>
+              <select value={l.mode} onChange={(e) => setLine(i, { mode: e.target.value as SlipLine["mode"] })} disabled={locked} aria-label="Amount or percentage" className="field w-28"><option value="AMOUNT">₹ amount</option><option value="PERCENT">% of salary</option></select>
+              <input type="number" min={0} step="any" value={l.value || ""} onChange={(e) => setLine(i, { value: Number(e.target.value) })} disabled={locked} aria-label="Value" className="field w-20" />
+              {l.mode === "PERCENT" && l.value > 0 && row.monthlySalary != null && <span className="text-[11px] text-muted">= {formatAmount((row.monthlySalary * l.value) / 100)}</span>}
+              {!locked && <button type="button" className="text-[12px] text-red-700" onClick={() => setLines(lines.filter((_, j) => j !== i))}>Remove</button>}
+            </div>
+          ))}
+          {!locked && <button type="button" className="text-[12px] font-semibold text-navy" onClick={() => setLines([...lines, { label: "", kind: "DEDUCTION", mode: "PERCENT", value: 0 }])}>+ Add a line</button>}
+          <p className="text-[11px] text-muted">Press Update to save. A percentage is taken on the monthly salary.</p>
+        </div>
+      )}
       {!locked && (
         <button type="submit" disabled={save.isPending || !row.monthlySalary} className="btn-ghost" title={row.monthlySalary ? undefined : "Set the monthly salary first"}>
           {save.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : p ? "Update" : "Work out"}
@@ -240,6 +261,7 @@ export function MyPayslips() {
                   {s.incentives > 0 && ` + incentive ${formatAmount(s.incentives)}`}
                   {s.lossOfPay > 0 && ` − attendance cut ${formatAmount(s.lossOfPay)}`}
                   {s.otherDeductions > 0 && ` − other ${formatAmount(s.otherDeductions)}`}
+                  {s.lines?.map((l) => ` ${l.kind === "EARNING" ? "+" : "−"} ${l.label} ${formatAmount(l.amount ?? 0)}`).join("")}
                 </p>
                 {s.note && <p className="text-[12px] text-muted">{s.note}</p>}
               </div>

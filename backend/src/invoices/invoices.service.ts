@@ -178,7 +178,7 @@ export class InvoicesService {
       await this.audit.record({ actor, action: AuditAction.CREATE, entity: "Invoice", entityId: created.id, entityLabel: `${direction === "RAISED" ? "Invoice drafted" : "Bill recorded"}: ${party}`.slice(0, 190), ip });
       return this.shape(created);
     } catch (e) {
-      if ((e as { code?: string }).code === "P2002") throw new BadRequestException("A bill with that number is already recorded.");
+      if ((e as { code?: string }).code === "P2002") throw new BadRequestException("That number is already used.");
       throw e;
     }
   }

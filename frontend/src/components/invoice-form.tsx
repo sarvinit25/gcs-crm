@@ -61,11 +61,11 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
   });
 
   return (
-    <Modal title={existing ? (received ? "Change this bill" : "Change this draft") : received ? "Record a bill received" : "New invoice"} subtitle={received ? "A bill sent to GCS by a partner, freelancer or supplier" : "Saved as a draft. It gets its number when you issue it"} onClose={onClose} maxWidth="max-w-3xl">
+    <Modal title={existing ? (received ? "Change this invoice" : "Change this draft") : received ? "Record an invoice received" : "New invoice"} subtitle={received ? "An invoice sent to GCS by a partner, freelancer or supplier. The same number may be used again" : "Saved as a draft. It gets its number when you issue it"} onClose={onClose} maxWidth="max-w-3xl">
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-[12px] font-semibold text-muted sm:col-span-2">
-            {received ? "Billed by *" : "Bill to *"}
+            {received ? "Invoice from *" : "Bill to *"}
             <input className="field mt-1 w-full" required list="invoice-parties" value={party.name} onChange={(e) => pickParty(e.target.value)} placeholder={received ? "Partner, freelancer or supplier" : "Lender or company"} />
             <datalist id="invoice-parties">{(parties.data ?? []).map((p) => <option key={p.partyName} value={p.partyName} />)}</datalist>
           </label>
@@ -82,11 +82,11 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
             <input className="field mt-1 w-full" value={party.address} onChange={(e) => setParty({ ...party, address: e.target.value })} />
           </label>
           {received && (
-            <label className="text-[12px] font-semibold text-muted">Number on their bill *
+            <label className="text-[12px] font-semibold text-muted">Number on their invoice *
               <input className="field mt-1 w-full" required value={number} onChange={(e) => setNumber(e.target.value)} />
             </label>
           )}
-          <label className="text-[12px] font-semibold text-muted">{received ? "Date on their bill *" : "Invoice date *"}
+          <label className="text-[12px] font-semibold text-muted">{received ? "Date on their invoice *" : "Invoice date *"}
             <input className="field mt-1 w-full" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="text-[12px] font-semibold text-muted">Due date
@@ -153,7 +153,7 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
         {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn-primary" disabled={save.isPending}>{save.isPending ? "Saving…" : existing ? "Save changes" : received ? "Record bill" : "Save draft"}</button>
+          <button type="submit" className="btn-primary" disabled={save.isPending}>{save.isPending ? "Saving…" : existing ? "Save changes" : received ? "Record invoice" : "Save draft"}</button>
         </div>
       </form>
     </Modal>

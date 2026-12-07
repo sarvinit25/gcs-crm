@@ -45,10 +45,10 @@ export function InvoicesPage() {
 
   return (
     <>
-      <PageHeader title="Invoices" subtitle="Invoices we raise, bills we receive, and what is paid and pending" actions={tab !== "SETTINGS" ? <button className="btn-primary" onClick={() => setCreating(true)} disabled={!settings.data}><Plus className="h-4 w-4" /> {raised ? "New invoice" : "Record a bill"}</button> : undefined} />
+      <PageHeader title="Invoices" subtitle="Invoices we raise, invoices we receive, and what is paid and pending" actions={tab !== "SETTINGS" ? <button className="btn-primary" onClick={() => setCreating(true)} disabled={!settings.data}><Plus className="h-4 w-4" /> {raised ? "New invoice" : "Record an invoice"}</button> : undefined} />
       <div className="space-y-3 px-4 py-4 lg:px-6">
         <div role="tablist" className="inline-flex rounded-lg border border-line bg-white p-1">
-          {([["RAISED", "Invoices we raise"], ["RECEIVED", "Bills we receive"], ...(user?.role === "ADMIN" ? [["SETTINGS", "Invoice settings"]] : [])] as [Tab, string][]).map(([v, label]) => (
+          {([["RAISED", "Invoices we raise"], ["RECEIVED", "Invoices we receive"], ...(user?.role === "ADMIN" ? [["SETTINGS", "Invoice settings"]] : [])] as [Tab, string][]).map(([v, label]) => (
             <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)} className={clsx("rounded-md px-3 py-1.5 text-[13px] font-semibold transition", tab === v ? "bg-navy text-white" : "text-muted hover:text-navy")}>{label}</button>
           ))}
         </div>
@@ -58,7 +58,7 @@ export function InvoicesPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {([[raised ? "Billed" : "Billed to us", s?.billed], ["TDS", s?.tds], [raised ? "Received" : "Paid out", s?.paid], [raised ? "Still to receive" : "Still to pay", s?.pending]] as [string, number | undefined][]).map(([label, v]) => (
+              {([[raised ? "Billed" : "Invoiced to us", s?.billed], ["TDS", s?.tds], [raised ? "Received" : "Paid out", s?.paid], [raised ? "Still to receive" : "Still to pay", s?.pending]] as [string, number | undefined][]).map(([label, v]) => (
                 <div key={label} className="card p-4"><p className="text-[11px] font-bold tracking-wide text-muted uppercase">{label}</p><p className="mt-1 text-xl font-extrabold text-navy">{v === undefined ? "—" : exact(v)}</p></div>
               ))}
             </div>
@@ -72,10 +72,10 @@ export function InvoicesPage() {
               <button className="btn-ghost" disabled={exporting} onClick={exportMis}><Download className="h-4 w-4" /> {exporting ? "Preparing…" : "Download MIS (Excel)"}</button>
             </div>
             <div className="card overflow-x-auto">
-              {list.isPending ? <TableSkeleton /> : list.isError ? <p className="py-12 text-center text-sm text-red-600">{(list.error as Error).message}</p> : !list.data.items.length ? <p className="py-12 text-center text-sm text-muted">{raised ? "No invoices yet. Press New invoice." : "No bills recorded yet."}</p> : (
+              {list.isPending ? <TableSkeleton /> : list.isError ? <p className="py-12 text-center text-sm text-red-600">{(list.error as Error).message}</p> : !list.data.items.length ? <p className="py-12 text-center text-sm text-muted">{raised ? "No invoices yet. Press New invoice." : "No invoices received yet."}</p> : (
                 <table className="w-full text-left text-[13px]">
                   <thead className="border-b border-line bg-bg-light/60 text-[11px] tracking-wide text-muted uppercase">
-                    <tr>{["Number", "Date", raised ? "Billed to" : "Billed by", "Total", "TDS", raised ? "To receive" : "To pay", "Paid", "Pending", "Status"].map((h) => <th key={h} className="px-3 py-2.5 font-bold">{h}</th>)}</tr>
+                    <tr>{["Number", "Date", raised ? "Billed to" : "Invoice from", "Total", "TDS", raised ? "To receive" : "To pay", "Paid", "Pending", "Status"].map((h) => <th key={h} className="px-3 py-2.5 font-bold">{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     {list.data.items.map((r) => (

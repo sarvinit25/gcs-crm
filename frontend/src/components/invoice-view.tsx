@@ -56,7 +56,7 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
   const tone = inv.payState === "Paid" ? "text-emerald-700" : inv.payState === "Cancelled" ? "text-slate-500" : inv.payState === "Draft" ? "text-amber-700" : "text-red-700";
 
   return (
-    <Modal title={raised ? `Invoice ${inv.number ?? "(draft)"}` : `Bill ${inv.number}`} subtitle={inv.partyName} onClose={onClose} maxWidth="max-w-3xl">
+    <Modal title={raised ? `Invoice ${inv.number ?? "(draft)"}` : `Invoice received ${inv.number}`} subtitle={inv.partyName} onClose={onClose} maxWidth="max-w-3xl">
       <div className="mb-3 flex flex-wrap items-center gap-2 print:hidden">
         <span className={`rounded-full bg-bg-light px-3 py-1 text-[12px] font-bold ${tone}`}>{inv.payState}</span>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -81,10 +81,10 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
             <p className="text-[12px]">GSTIN: <b>{inv.company.gstin}</b> &nbsp; PAN: <b>{inv.company.pan}</b></p>
           </div>
         </div>
-        <p className="my-3 bg-navy py-1.5 text-center text-[13px] font-bold tracking-wide text-white">{raised ? (inv.reverseCharge ? "TAX INVOICE (REVERSE CHARGE)" : "TAX INVOICE") : "BILL RECEIVED"}</p>
+        <p className="my-3 bg-navy py-1.5 text-center text-[13px] font-bold tracking-wide text-white">{raised ? (inv.reverseCharge ? "TAX INVOICE (REVERSE CHARGE)" : "TAX INVOICE") : "INVOICE RECEIVED"}</p>
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-md border border-line p-3">
-            <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{raised ? "Bill to" : "Billed by"}</p>
+            <p className="text-[11px] font-bold tracking-wide text-muted uppercase">{raised ? "Bill to" : "Invoice from"}</p>
             <p className="font-bold">{inv.partyName}</p>
             {inv.partyAddress && <p>{inv.partyAddress}</p>}
             {inv.partyGstin && <p>GSTIN: {inv.partyGstin}</p>}

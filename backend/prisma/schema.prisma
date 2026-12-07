@@ -1278,6 +1278,10 @@ model PayrollRecord {
   payableDays      Decimal? @db.Decimal(5, 1)
   unpaidDays       Decimal? @db.Decimal(5, 1)
   note             String?
+  /// Manual "other cut" the Super Admin types, kept apart from the extra lines below.
+  otherCut         Decimal  @default(0) @db.Decimal(12, 2)
+  /// Extra payslip lines: [{ label, kind: "EARNING"|"DEDUCTION", mode: "AMOUNT"|"PERCENT", value }]. A percentage is of the monthly salary.
+  extraLines       Json     @default("[]")
 
   @@unique([userId, month, year])
 }
@@ -2351,7 +2355,8 @@ model Invoice {
   lines    InvoiceLine[]
   payments InvoicePayment[]
 
-  @@unique([direction, number])
+  // Numbers we raise are unique (a partial index in the database); numbers on invoices we receive may repeat.
+  @@index([direction, number])
   @@index([direction, invoiceDate])
 }
 

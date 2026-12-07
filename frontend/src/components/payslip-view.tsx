@@ -10,7 +10,7 @@ type Doc = {
   id: string; month: number; year: number; status: string; paidAt: string | null; note: string | null;
   employee: { name: string; designation: string | null; employeeCode: string | null; joinedAt: string | null };
   company: { name: string; address: string; pan: string };
-  baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number;
+  lines?: { label: string; kind: string; mode: string; value: number; amount: number }[]; baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number;
   payableDays: number | null; unpaidDays: number | null; words: string;
 };
 
@@ -20,7 +20,9 @@ export function PayslipView({ id, onClose }: { id: string; onClose: () => void }
   const d = q.data;
   if (!d) return <Modal title="Payslip" onClose={onClose} maxWidth="max-w-2xl"><p className="text-sm text-muted">{q.isError ? (q.error as Error).message : "Loading…"}</p></Modal>;
   const earn: [string, number][] = [["Monthly salary", d.baseSalary], ...(d.incentives > 0 ? [["Incentive", d.incentives] as [string, number]] : [])];
+  for (const l of d.lines ?? []) if (l.kind === "EARNING") earn.push([l.mode === "PERCENT" ? `${l.label} (${l.value}%)` : l.label, l.amount]);
   const cut: [string, number][] = [...(d.lossOfPay > 0 ? [["Attendance cut", d.lossOfPay] as [string, number]] : []), ...(d.otherDeductions > 0 ? [["Other deductions", d.otherDeductions] as [string, number]] : [])];
+  for (const l of d.lines ?? []) if (l.kind === "DEDUCTION") cut.push([l.mode === "PERCENT" ? `${l.label} (${l.value}%)` : l.label, l.amount]);
   const totalEarn = earn.reduce((a, [, v]) => a + v, 0);
   const totalCut = cut.reduce((a, [, v]) => a + v, 0);
   return (

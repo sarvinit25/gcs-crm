@@ -13,6 +13,16 @@ import { cleanSettings, SETTINGS_KEY } from "../invoices/invoices.service";
 const n = (v: unknown) => (v == null ? 0 : Number(v));
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
+export type ExtraLine = { label: string; kind: "EARNING" | "DEDUCTION"; mode: "AMOUNT" | "PERCENT"; value: number };
+
+/** Reads the saved extra lines and works each one out: a percentage is of the monthly salary. */
+export function resolveLines(raw: unknown, base: number): (ExtraLine & { amount: number })[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((l): l is ExtraLine => !!l && typeof l === "object" && typeof (l as ExtraLine).label === "string" && Number.isFinite(Number((l as ExtraLine).value)))
+    .map((l) => ({ label: l.label.slice(0, 60), kind: l.kind === "DEDUCTION" ? "DEDUCTION" as const : "EARNING" as const, mode: l.mode === "PERCENT" ? "PERCENT" as const : "AMOUNT" as const, value: Math.max(0, Number(l.value)), amount: r2(l.mode === "PERCENT" ? (base * Math.max(0, Number(l.value))) / 100 : Math.max(0, Number(l.value))) }));
+}
+
 /** Payroll: each month's pay worked out from attendance, plus incentives and other deductions the Super Admin adds. */
 @Injectable()
 export class PayrollService {
@@ -73,7 +83,7 @@ export class PayrollService {
         monthlySalary: salary,
         commissionShare: shares.get(s.id) ?? 0,
         figures,
-        payroll: record && { ...record, incentives: n(record.incentives), deductions: n(record.deductions), lossOfPay: n(record.lossOfPay), baseSalary: n(record.baseSalary), netPay: n(record.netPay), otherDeductions: r2(n(record.deductions) - n(record.lossOfPay)) },
+        payroll: record && { ...record, incentives: n(record.incentives), deductions: n(record.deductions), lossOfPay: n(record.lossOfPay), baseSalary: n(record.baseSalary), netPay: n(record.netPay), otherDeductions: n(record.otherCut), lines: resolveLines(record.extraLines, n(record.baseSalary)) },
       };
     });
     const paid = rows.filter((r) => r.payroll?.status === PayoutStatus.PAID);
@@ -119,7 +129,7 @@ export class PayrollService {
       id: rec.id, month: rec.month, year: rec.year, status: rec.status, paidAt: rec.paidAt, note: rec.note,
       employee: { name: rec.user.name, designation: rec.user.designation, employeeCode: rec.user.employeeCode, joinedAt: rec.user.joinedAt },
       company: { name: company.companyName, address: company.address, pan: company.pan },
-      baseSalary: n(rec.baseSalary), incentives: n(rec.incentives), lossOfPay: n(rec.lossOfPay), otherDeductions: r2(n(rec.deductions) - n(rec.lossOfPay)),
+      baseSalary: n(rec.baseSalary), incentives: n(rec.incentives), lossOfPay: n(rec.lossOfPay), otherDeductions: n(rec.otherCut), lines: resolveLines(rec.extraLines, n(rec.baseSalary)),
       netPay: net, payableDays: rec.payableDays == null ? null : n(rec.payableDays), unpaidDays: rec.unpaidDays == null ? null : n(rec.unpaidDays),
       words: rupeesInWords(net),
     };
@@ -134,7 +144,7 @@ export class PayrollService {
   }
 
   /** Works out one person's payslip from attendance and saves it. A paid month is locked: reopen it first. */
-  private async compute(userId: string, query: MonthQuery, extra: { incentives?: number; otherDeductions?: number; note?: string | null }, actor: AuthUser, ip?: string) {
+  private async compute(userId: string, query: MonthQuery, extra: { incentives?: number; otherDeductions?: number; note?: string | null; lines?: ExtraLine[] }, actor: AuthUser, ip?: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, monthlySalary: true } });
     if (!user) throw new NotFoundException("Staff member not found");
     if (user.monthlySalary == null) throw new BadRequestException(`Set ${user.name}'s monthly salary first`);
@@ -146,11 +156,14 @@ export class PayrollService {
     const base = n(user.monthlySalary);
     const f = payrollFigures(base, query.year, query.month, marks, this.today(), this.paidLeaves());
     const incentives = extra.incentives ?? n(before?.incentives);
-    const other = extra.otherDeductions ?? (before ? r2(n(before.deductions) - n(before.lossOfPay)) : 0);
-    const deductions = r2(f.lossOfPay + other);
-    const netPay = r2(base + incentives - deductions);
+    const other = extra.otherDeductions ?? n(before?.otherCut);
+    const lines = resolveLines(extra.lines ?? before?.extraLines, base);
+    const extraEarn = r2(lines.filter((l) => l.kind === "EARNING").reduce((t, l) => t + l.amount, 0));
+    const extraCut = r2(lines.filter((l) => l.kind === "DEDUCTION").reduce((t, l) => t + l.amount, 0));
+    const deductions = r2(f.lossOfPay + other + extraCut);
+    const netPay = r2(base + incentives + extraEarn - deductions);
     if (netPay < 0) throw new BadRequestException("Deductions are more than the salary and incentives");
-    const data = { baseSalary: base, incentives, deductions, lossOfPay: f.lossOfPay, netPay, payableDays: f.payableDays, unpaidDays: f.unpaidDays, note: extra.note === undefined ? (before?.note ?? null) : extra.note || null };
+    const data = { baseSalary: base, incentives, deductions, otherCut: other, extraLines: lines.map(({ amount: _a, ...l }) => l), lossOfPay: f.lossOfPay, netPay, payableDays: f.payableDays, unpaidDays: f.unpaidDays, note: extra.note === undefined ? (before?.note ?? null) : extra.note || null };
     const record = await this.prisma.payrollRecord.upsert({ where: key, create: { userId, month: query.month, year: query.year, ...data }, update: data });
     if (!before || n(before.netPay) !== netPay) {
       await this.audit.record({ actor, action: before ? AuditAction.UPDATE : AuditAction.CREATE, entity: "Payroll", entityId: record.id, entityLabel: `${user.name} · ${query.month}/${query.year}`, changes: { netPay: { from: before?.netPay?.toString() ?? null, to: netPay } }, ip });
@@ -159,7 +172,7 @@ export class PayrollService {
   }
 
   save(dto: SavePayrollDto, actor: AuthUser, ip?: string) {
-    return this.compute(dto.userId, dto, { incentives: dto.incentives, otherDeductions: dto.otherDeductions, note: dto.note }, actor, ip);
+    return this.compute(dto.userId, dto, { incentives: dto.incentives, otherDeductions: dto.otherDeductions, note: dto.note, lines: dto.lines }, actor, ip);
   }
 
   /** Works out everyone with a salary set, leaving paid months and each person's incentives and other deductions as they are. */
@@ -190,6 +203,6 @@ export class PayrollService {
   /** The signed-in person's own payslips, once paid. */
   async mine(user: AuthUser) {
     const rows = await this.prisma.payrollRecord.findMany({ where: { userId: user.id, status: PayoutStatus.PAID }, orderBy: [{ year: "desc" }, { month: "desc" }], take: 24 });
-    return rows.map((r) => ({ id: r.id, month: r.month, year: r.year, baseSalary: n(r.baseSalary), incentives: n(r.incentives), lossOfPay: n(r.lossOfPay), otherDeductions: r2(n(r.deductions) - n(r.lossOfPay)), netPay: n(r.netPay), payableDays: r.payableDays == null ? null : n(r.payableDays), unpaidDays: r.unpaidDays == null ? null : n(r.unpaidDays), paidAt: r.paidAt, note: r.note }));
+    return rows.map((r) => ({ id: r.id, month: r.month, year: r.year, baseSalary: n(r.baseSalary), incentives: n(r.incentives), lossOfPay: n(r.lossOfPay), otherDeductions: n(r.otherCut), lines: resolveLines(r.extraLines, n(r.baseSalary)), netPay: n(r.netPay), payableDays: r.payableDays == null ? null : n(r.payableDays), unpaidDays: r.unpaidDays == null ? null : n(r.unpaidDays), paidAt: r.paidAt, note: r.note }));
   }
 }
