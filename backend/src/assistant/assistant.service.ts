@@ -11,7 +11,7 @@ import { istDayEnd, istParts } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { PLACEHOLDER, redact } from "./redact";
 import { FORMAT_HINT, LARGE_PAGES, MAX_CHARS, OUTPUT_FORMATS, buildOutput, isBlockedVideo, prepare, type OutputFormat } from "./file-work";
-import { LEAD_EDITABLE, LEAD_NEW, checkProposal, openProposal, sealProposal, type ActionKind } from "./ria-actions";
+import { APP_EDITABLE, DOC_FIELDS, LEAD_EDITABLE, LEAD_NEW, checkProposal, openProposal, sealProposal, type ActionKind } from "./ria-actions";
 import { checkQuery, MAX_ROWS, VIEW_CATALOG } from "./sql-guard";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -122,6 +122,14 @@ const WRITE_TOOLS = [
   {
     type: "function",
     function: {
+      name: "propose_application_update",
+      description: `Propose changing fields on one loan application (file). Nothing changes until the person taps Approve. Allowed fields: ${APP_EDITABLE.join(", ")}. status is one of DRAFT, SUBMITTED, BANK_LOGIN, UNDER_REVIEW, SANCTIONED, REJECTED, WITHDRAWN (never DISBURSED); a REJECTED status needs rejectionReason. lenderId comes from a search. Use the application id from search or get_application.`,
+      parameters: obj({ application_id: { type: "string" }, changes: { type: "object" } }, ["application_id", "changes"]),
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "propose_new_lead",
       description: `Propose adding a new lead. Nothing is added until the person taps Approve. Fields: ${LEAD_NEW.join(", ")}. name and a 10-digit phone are required.`,
       parameters: obj({ fields: { type: "object" } }, ["fields"]),
@@ -174,7 +182,7 @@ export class AssistantService {
    * on our side, squeezed and capped, no CRM lookups and no chat history go with it, and the answer is capped too.
    * Over 10 pages nothing is sent until the person has seen the warning and said go ahead.
    */
-  async work(file: { buffer: Buffer; originalname: string; mimetype: string; size: number } | undefined, instruction: string, formatRaw: string, confirmLarge: boolean, user: AuthUser, ip?: string) {
+  async work(file: { buffer: Buffer; originalname: string; mimetype: string; size: number } | undefined, instruction: string, formatRaw: string, confirmLarge: boolean, user: AuthUser, ip?: string, fillLeadNo?: number) {
     if (!this.enabled) throw new ServiceUnavailableException("The AI assistant is not set up yet. Ask your admin to add the OpenAI key to the server.");
     if (!(await this.canUploadFiles(user))) throw new ForbiddenException("File upload in Ria is not switched on for you. Ask your admin to allow it under Allowances.");
     if (!file) throw new BadRequestException("Choose a file to send.");
@@ -196,8 +204,19 @@ export class AssistantService {
         message: `This file is about ${prepared.pages} pages, which is large, and sending all of it can use a lot of tokens. Could you shorten it, or send only the pages that matter? You can also go ahead with the whole file.`,
       };
     }
+    const fill = fillLeadNo !== undefined;
+    if (fill) {
+      if (user.role !== Role.ADMIN) throw new ForbiddenException("Only the Super Admin can have Ria fill a lead from a document.");
+      // Identity papers are never read by the AI: caught here by name or by what the text says, before anything is sent.
+      const idPaper = /aadhaa?r|\bpan\b|passport|voter|driving.?licen|\bkyc\b|आधार/i;
+      if (idPaper.test(file.originalname) || (prepared.kind === "text" && /permanent account number|unique identification authority|election commission|passport|driving licen[cs]e/i.test(prepared.text.slice(0, 4000)))) {
+        throw new BadRequestException("That looks like an identity document (PAN, Aadhaar, passport, licence). Ria does not read those. Send a salary slip or bank statement.");
+      }
+    }
     const cut = prepared.kind === "text" && prepared.text.length > MAX_CHARS;
-    const content: unknown[] = [{ type: "text", text: `${ask}\n\nWrite the result as: ${FORMAT_HINT[format]}` }];
+    const content: unknown[] = [{ type: "text", text: fill
+      ? `${ask}\n\nRead this paper and return one JSON object with ONLY these keys, each only if clearly printed: employerName (text), designation (text), monthlyIncome (net monthly income as a number in rupees), employmentType (SALARIED, SELF_EMPLOYED or PROFESSIONAL), workLocation (city). Never return a PAN, Aadhaar, account number or address. If this is an identity document (PAN, Aadhaar, passport, licence, voter id), return {"refused":true}.`
+      : `${ask}\n\nWrite the result as: ${FORMAT_HINT[format]}` }];
     if (prepared.kind === "text") {
       if (!prepared.text.trim()) throw new BadRequestException("No readable text was found in that file. If it is a scan, send it as a picture.");
       content.push({ type: "text", text: maskIdentity(prepared.text.slice(0, MAX_CHARS)) });
@@ -225,6 +244,7 @@ export class AssistantService {
           model,
           messages: [{ role: "system", content: "Do exactly what is asked with the file. Be brief. Output only the result." }, { role: "user", content }],
           max_completion_tokens: 3000,
+          ...(fill && { response_format: { type: "json_object" } }),
           ...(/^(gpt-5|o\d)/.test(model) && { reasoning_effort: "low" }),
         }),
         signal: AbortSignal.timeout(120_000),
@@ -241,6 +261,23 @@ export class AssistantService {
     let text = (json?.choices?.[0]?.message?.content ?? "").trim();
     if (!text) throw new ServiceUnavailableException("Ria sent back nothing. Try again, or say more clearly what you want.");
     text = text.replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "");
+    if (fill) {
+      let found: Record<string, unknown> = {};
+      try { found = JSON.parse(text) as Record<string, unknown>; } catch { /* handled below */ }
+      if (found["refused"]) throw new BadRequestException("That looks like an identity document. Ria does not read those.");
+      const lead = await this.prisma.lead.findFirst({ where: { leadNo: fillLeadNo }, select: { id: true, leadNo: true, name: true, employerName: true, designation: true, monthlyIncome: true, employmentType: true, workLocation: true } });
+      if (!lead) throw new BadRequestException(`Lead #${fillLeadNo} was not found.`);
+      const only = Object.fromEntries(DOC_FIELDS.filter((k) => found[k] !== undefined && found[k] !== null && found[k] !== "").map((k) => [k, found[k]]));
+      const checked = Object.keys(only).length ? await checkProposal("update_lead", only) : { data: {}, error: "Nothing usable was found on that paper." };
+      if (checked.error) throw new BadRequestException(`Ria could not use that paper: ${checked.error}`);
+      const show = (v: unknown) => (v === null || v === undefined || v === "" ? "(empty)" : String(v));
+      const pending = {
+        token: sealProposal(this.secret(), { uid: user.id, kind: "update_lead", leadId: lead.id, data: checked.data }),
+        title: `Fill ${lead.name} (lead #${lead.leadNo}) from ${file.originalname.slice(0, 40)}`,
+        lines: Object.entries(checked.data).map(([k, v]) => `${k}: ${show((lead as Record<string, unknown>)[k])} → ${show(v)}`),
+      };
+      return { needsConfirm: false as const, fill: true as const, pending, trimmed: cut };
+    }
     const out = await buildOutput(format, text, file.originalname);
     return { needsConfirm: false as const, fileName: out.fileName, mime: out.mime, base64: out.buffer.toString("base64"), preview: text.slice(0, 600), trimmed: cut };
   }
@@ -358,7 +395,7 @@ export class AssistantService {
       "For a single client, file or partner use search, get_lead, get_application or get_partner. For anything counted, totalled, listed or compared across many records, or over a period, use run_query. If a query fails, read the error and try a corrected one. Say which period or filter you used.",
       "Answer only from what the tools return. Never guess a name, number, amount or status; if a tool finds nothing, say so plainly.",
       user.role === Role.ADMIN
-        ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
+        ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
       "To draft a message (WhatsApp, SMS or email) to a client: first call get_lead for their name, loan, stage and recent follow-ups. Write it ready to copy: a short, warm, plain message in the language they used (English, Hindi or Marathi), addressed by first name, mentioning only what the file shows, with one clear next step, signed with the company name. Never include PAN, Aadhaar, bank numbers or OTPs, never promise approval, rate or timing, and never say it was sent: you cannot send it, the person copies it. Offer a shorter or more formal version only if asked.",
@@ -376,13 +413,19 @@ export class AssistantService {
   /** Prepares one change for the person to approve. Looks the lead up and shows exactly what would change. Writes nothing. */
   private async propose(name: string, args: Record<string, unknown>, user: AuthUser, pending: PendingChange[]) {
     if (user.role !== Role.ADMIN) return { error: "Only the Super Admin can make changes through the assistant." };
-    const kind: ActionKind = name === "propose_lead_update" ? "update_lead" : name === "propose_new_lead" ? "create_lead" : "add_follow_up";
-    const body = (kind === "update_lead" ? args["changes"] : kind === "create_lead" ? args["fields"] : args) as Record<string, unknown> | undefined;
+    const kind: ActionKind = name === "propose_lead_update" ? "update_lead" : name === "propose_application_update" ? "update_application" : name === "propose_new_lead" ? "create_lead" : "add_follow_up";
+    const body = (kind === "update_lead" || kind === "update_application" ? args["changes"] : kind === "create_lead" ? args["fields"] : args) as Record<string, unknown> | undefined;
     if (!body || typeof body !== "object") return { error: "Give the values to use." };
 
     let lead: Record<string, unknown> | null = null;
     let leadId: string | undefined;
-    if (kind !== "create_lead") {
+    let app: Record<string, unknown> | null = null;
+    let applicationId: string | undefined;
+    if (kind === "update_application") {
+      applicationId = typeof args["application_id"] === "string" ? args["application_id"] : undefined;
+      app = applicationId ? ((await this.prisma.application.findUnique({ where: { id: applicationId } })) as Record<string, unknown> | null) : null;
+      if (!app) return { error: "Application not found. Search for it first." };
+    } else if (kind !== "create_lead") {
       leadId = typeof args["lead_id"] === "string" ? args["lead_id"] : undefined;
       if (!leadId && typeof args["lead_no"] === "number") leadId = (await this.prisma.lead.findFirst({ where: { leadNo: args["lead_no"] }, select: { id: true } }))?.id;
       if (!leadId) return { error: "Lead not found. Ask which lead they mean." };
@@ -393,13 +436,17 @@ export class AssistantService {
     if (error) return { error: `Not allowed or not valid: ${error}` };
 
     const show = (v: unknown) => (v === null || v === undefined || v === "" ? "(empty)" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
-    const who = lead ? `${String(lead["name"])} (lead #${String(lead["leadNo"])})` : "";
+    const who = lead ? `${String(lead["name"])} (lead #${String(lead["leadNo"])})` : app ? `file ${this.settings.applicationNo(app["seq"] as number, app["createdAt"] as Date)}` : "";
+    if (app && typeof data["lenderId"] === "string") {
+      const l = await this.prisma.lender.findUnique({ where: { id: data["lenderId"] }, select: { id: true } });
+      if (!l) return { error: "That lender was not found. Search for the lender first." };
+    }
     const lines =
-      kind === "update_lead"
-        ? Object.entries(data).map(([k, v]) => `${k}: ${show(lead![k])} → ${show(v)}`)
+      kind === "update_lead" || kind === "update_application"
+        ? Object.entries(data).map(([k, v]) => `${k}: ${show((lead ?? app)![k])} → ${show(v)}`)
         : Object.entries(data).filter(([k]) => k !== "source").map(([k, v]) => `${k}: ${show(v)}`);
-    const title = kind === "update_lead" ? `Change ${who}` : kind === "create_lead" ? "Add a new lead" : `Add a follow-up note to ${who}`;
-    const token = sealProposal(this.secret(), { uid: user.id, kind, ...(leadId && { leadId }), data });
+    const title = kind === "update_lead" || kind === "update_application" ? `Change ${who}` : kind === "create_lead" ? "Add a new lead" : `Add a follow-up note to ${who}`;
+    const token = sealProposal(this.secret(), { uid: user.id, kind, ...(leadId && { leadId }), ...(applicationId && { applicationId }), data });
     pending.push({ token, title, lines });
     return { status: "awaiting_approval", note: "Shown to the person with Approve and Cancel buttons. Tell them what you propose and that nothing changes until they approve." };
   }
@@ -419,13 +466,14 @@ export class AssistantService {
       actor: user,
       action: AuditAction.CREATE,
       entity: "AssistantChange",
-      entityId: p.leadId ?? user.id,
+      entityId: p.leadId ?? p.applicationId ?? user.id,
       entityLabel: `${user.name} approved a change proposed by the AI assistant (${p.kind})`,
       changes: { change: { from: null, to: JSON.stringify(p.data).slice(0, 500) } },
       ...(ip ? { ip } : {}),
     });
     try {
-      if (p.kind === "update_lead") await this.leads.update(p.leadId!, p.data as never, user, ip);
+      if (p.kind === "update_application") await this.applications.update(p.applicationId!, p.data as never, user, ip);
+      else if (p.kind === "update_lead") await this.leads.update(p.leadId!, p.data as never, user, ip);
       else if (p.kind === "create_lead") await this.leads.create(p.data as never, user);
       else await this.leads.addFollowUp(p.leadId!, p.data as never, user);
     } catch (e) {

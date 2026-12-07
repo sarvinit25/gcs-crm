@@ -17,6 +17,15 @@ describe("Ria proposals", () => {
     expect((await checkProposal("add_follow_up", { note: "" })).error).toBeTruthy();
   });
 
+  it("limits application edits", async () => {
+    const ok = await checkProposal("update_application", { status: "UNDER_REVIEW", bankReferenceNo: "B123", ownerId: "x", loginFees: 5 });
+    expect(ok.error).toBeUndefined();
+    expect(ok.data).toEqual({ status: "UNDER_REVIEW", bankReferenceNo: "B123" });
+    expect((await checkProposal("update_application", { status: "DISBURSED" })).error).toBeTruthy();
+    expect((await checkProposal("update_application", { status: "NOPE" })).error).toBeTruthy();
+    expect((await checkProposal("update_application", { ownerId: "x" })).error).toBeTruthy();
+  });
+
   it("seals tokens that cannot be altered or used late", () => {
     const t = sealProposal("secret", { uid: "u1", kind: "update_lead", leadId: "l1", data: { city: "Pune" } }, 1000);
     expect(openProposal("secret", t, 2000)?.data).toEqual({ city: "Pune" });
