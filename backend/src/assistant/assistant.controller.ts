@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Ip, Post } from "@nestjs/common";
+import { Body, Controller, Get, Ip, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { Throttle } from "@nestjs/throttler";
 import { Type } from "class-transformer";
 import { ArrayMaxSize, IsArray, IsIn, IsString, Length, ValidateNested } from "class-validator";
@@ -20,8 +21,16 @@ export class AssistantController {
 
   /** Whether the assistant is set up, so the screen can say so instead of failing. */
   @Get("status")
-  status() {
-    return { enabled: this.assistant.enabled };
+  async status(@CurrentUser() user: AuthUser) {
+    return { enabled: this.assistant.enabled, canUpload: await this.assistant.canUploadFiles(user) };
+  }
+
+  /** One file plus an instruction, answered with a file. Only for staff an admin has allowed. */
+  @Post("file")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 20 * 1024 * 1024 } }))
+  file(@UploadedFile() file: Express.Multer.File | undefined, @Body() body: { instruction?: string; format?: string; confirmLarge?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.assistant.work(file, body?.instruction ?? "", body?.format ?? "txt", body?.confirmLarge === "true", user, ip);
   }
 
   @Post("ask")

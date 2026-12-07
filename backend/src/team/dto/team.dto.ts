@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { DateInput } from "../../common/date-input.decorator";
 
 export class CreateUserDto {
+  @IsOptional() @IsBoolean() riaFiles?: boolean;
   @IsString() @Length(2, 120) name: string;
 
   @IsEmail() email: string;
@@ -32,6 +33,7 @@ export class UpdateUserDto {
   @IsOptional() @IsString() @Length(0, 80) designation?: string;
   @IsOptional() @IsBoolean() active?: boolean;
   @IsOptional() @IsBoolean() takesNewLeads?: boolean;
+  @IsOptional() @IsBoolean() riaFiles?: boolean;
   /** "OWN" (only their own leads), "ALL" (every lead), or "" for the usual rule of their role. */
   @IsOptional() @IsIn(["OWN", "ALL", ""]) leadView?: string;
 

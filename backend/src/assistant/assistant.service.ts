@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApplicationStatus, AuditAction, LeadStatus, Role } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -10,6 +10,7 @@ import { SettingsService } from "../settings/settings.service";
 import { istDayEnd, istParts } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { PLACEHOLDER, redact } from "./redact";
+import { FORMAT_HINT, LARGE_PAGES, MAX_CHARS, OUTPUT_FORMATS, buildOutput, isBlockedVideo, prepare, type OutputFormat } from "./file-work";
 import { checkQuery, MAX_ROWS, VIEW_CATALOG } from "./sql-guard";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -119,6 +120,89 @@ export class AssistantService {
 
   get enabled() {
     return Boolean((this.config.get<string>("OPENAI_API_KEY") ?? "").trim());
+  }
+
+  /** Super Admin always; anyone else only when an admin ticked "Ria files" for them under Allowances. */
+  async canUploadFiles(user: AuthUser) {
+    if (user.role === Role.ADMIN) return true;
+    const u = await this.prisma.user.findUnique({ where: { id: user.id }, select: { riaFiles: true, active: true } });
+    return Boolean(u?.active && u.riaFiles);
+  }
+
+  /**
+   * Hands Ria one file and an instruction, and returns a file in the shape asked for. Cheap by design: the file is read
+   * on our side, squeezed and capped, no CRM lookups and no chat history go with it, and the answer is capped too.
+   * Over 10 pages nothing is sent until the person has seen the warning and said go ahead.
+   */
+  async work(file: { buffer: Buffer; originalname: string; mimetype: string; size: number } | undefined, instruction: string, formatRaw: string, confirmLarge: boolean, user: AuthUser, ip?: string) {
+    if (!this.enabled) throw new ServiceUnavailableException("The AI assistant is not set up yet. Ask your admin to add the OpenAI key to the server.");
+    if (!(await this.canUploadFiles(user))) throw new ForbiddenException("File upload in Ria is not switched on for you. Ask your admin to allow it under Allowances.");
+    if (!file) throw new BadRequestException("Choose a file to send.");
+    if (isBlockedVideo(file.originalname, file.mimetype)) throw new BadRequestException("Video files (mp4 and other videos) cannot be sent to Ria.");
+    const format = (OUTPUT_FORMATS as readonly string[]).includes(formatRaw) ? (formatRaw as OutputFormat) : "txt";
+    const ask = maskIdentity(instruction.trim().slice(0, 1000));
+    if (!ask) throw new BadRequestException("Say what Ria should do with the file.");
+
+    let prepared;
+    try {
+      prepared = await prepare(file.buffer, file.originalname, file.mimetype);
+    } catch (e) {
+      throw new BadRequestException((e as Error).message);
+    }
+    if (prepared.pages > LARGE_PAGES && !confirmLarge) {
+      return {
+        needsConfirm: true as const,
+        pages: prepared.pages,
+        message: `This file is about ${prepared.pages} pages, which is large, and sending all of it can use a lot of tokens. Could you shorten it, or send only the pages that matter? You can also go ahead with the whole file.`,
+      };
+    }
+    const cut = prepared.kind === "text" && prepared.text.length > MAX_CHARS;
+    const content: unknown[] = [{ type: "text", text: `${ask}\n\nWrite the result as: ${FORMAT_HINT[format]}` }];
+    if (prepared.kind === "text") {
+      if (!prepared.text.trim()) throw new BadRequestException("No readable text was found in that file. If it is a scan, send it as a picture.");
+      content.push({ type: "text", text: maskIdentity(prepared.text.slice(0, MAX_CHARS)) });
+    } else {
+      content.push({ type: "image_url", image_url: { url: prepared.dataUri, detail: "low" } });
+    }
+
+    await this.audit.record({
+      actor: user,
+      action: AuditAction.CREATE,
+      entity: "AssistantFile",
+      entityId: user.id,
+      entityLabel: `Ria file: ${file.originalname.slice(0, 80)} (${prepared.pages} page${prepared.pages === 1 ? "" : "s"}, as ${format})`,
+      changes: {},
+      ip,
+    });
+
+    const model = this.config.get<string>("OPENAI_MODEL")?.trim() || this.config.get<string>("AI_MODEL")?.trim() || "gpt-5-nano";
+    let res: Response;
+    try {
+      res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { authorization: `Bearer ${this.config.get<string>("OPENAI_API_KEY")}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: "Do exactly what is asked with the file. Be brief. Output only the result." }, { role: "user", content }],
+          max_completion_tokens: 3000,
+          ...(/^(gpt-5|o\d)/.test(model) && { reasoning_effort: "low" }),
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+    } catch (error) {
+      this.log.error(`Ria file request failed: ${(error as Error).message}`);
+      throw new ServiceUnavailableException("Ria could not be reached just now. Please try again.");
+    }
+    if (!res.ok) {
+      this.log.error(`Ria file: OpenAI answered HTTP ${res.status}`);
+      throw new ServiceUnavailableException("Ria is busy or unavailable. Please try again in a moment.");
+    }
+    const json = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string | null } }[] } | null;
+    let text = (json?.choices?.[0]?.message?.content ?? "").trim();
+    if (!text) throw new ServiceUnavailableException("Ria sent back nothing. Try again, or say more clearly what you want.");
+    text = text.replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "");
+    const out = await buildOutput(format, text, file.originalname);
+    return { needsConfirm: false as const, fileName: out.fileName, mime: out.mime, base64: out.buffer.toString("base64"), preview: text.slice(0, 600), trimmed: cut };
   }
 
   async ask(history: ChatMessage[], user: AuthUser, ip?: string) {
