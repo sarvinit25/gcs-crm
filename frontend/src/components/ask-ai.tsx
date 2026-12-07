@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, Loader2, Paperclip, Send, X } from "lucide-react";
+import { Check, Download, Loader2, Paperclip, Send, X } from "lucide-react";
 import clsx from "clsx";
 import { api, tokenStore } from "../lib/api";
 import { GiaOrb, type GiaMood } from "./gia-orb";
@@ -8,7 +8,8 @@ import { fitted, panelStyle, saveSpot, savedSpot, spotAt } from "../lib/float-sp
 
 // `content` is what is shown. `raw` is what goes back to the assistant as history: it still holds placeholders where
 // a PAN or date of birth was shown, so those numbers are never sent to the AI service.
-type Message = { role: "user" | "assistant"; content: string; raw?: string; download?: { fileName: string; mime: string; base64: string } };
+type Pending = { token: string; title: string; lines: string[]; state?: "done" | "cancelled" };
+type Message = { role: "user" | "assistant"; content: string; raw?: string; pending?: Pending[]; download?: { fileName: string; mime: string; base64: string } };
 type FileReply = { needsConfirm: true; pages: number; message: string } | { needsConfirm: false; fileName: string; mime: string; base64: string; preview: string; trimmed: boolean };
 const FORMATS = [["txt", "Text"], ["md", "Markdown"], ["docx", "Word"], ["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"], ["json", "JSON"]] as const;
 
@@ -79,14 +80,22 @@ export function AskAi() {
 
   const ask = useMutation({
     mutationFn: (history: Message[]) =>
-      api<{ reply: string; raw?: string }>("/assistant/ask", {
+      api<{ reply: string; raw?: string; pending?: Pending[] }>("/assistant/ask", {
         method: "POST",
         body: JSON.stringify({ messages: history.filter((m) => m.raw !== "").map((m) => ({ role: m.role, content: m.raw ?? m.content })) }),
       }),
-    onSuccess: ({ reply, raw }) => {
-      setMessages((m) => [...m, { role: "assistant", content: reply, raw: raw ?? reply }]);
+    onSuccess: ({ reply, raw, pending }) => {
+      setMessages((m) => [...m, { role: "assistant", content: reply, raw: raw ?? reply, ...(pending?.length && { pending }) }]);
       setFlare(true);
     },
+    onError: (e) => setError((e as Error).message),
+  });
+
+  const setPending = (token: string, state: "done" | "cancelled") =>
+    setMessages((ms) => ms.map((m) => (m.pending ? { ...m, pending: m.pending.map((p) => (p.token === token ? { ...p, state } : p)) } : m)));
+  const approve = useMutation({
+    mutationFn: (token: string) => api("/assistant/approve", { method: "POST", body: JSON.stringify({ token }) }).then(() => token),
+    onSuccess: (token) => { setPending(token, "done"); setError(""); },
     onError: (e) => setError((e as Error).message),
   });
 
@@ -187,7 +196,7 @@ export function AskAi() {
             <GiaOrb mood={mood} tone="dark" className="h-[52px] w-[52px]" />
             <div className="min-w-0">
               <p className="text-[14px] leading-tight font-bold">Ria</p>
-              <p className="mt-0.5 text-[11px] text-white/70">Ask about a client or your pipeline. It only reads.</p>
+              <p className="mt-0.5 text-[11px] text-white/70">Ask about a client or your pipeline. Changes always wait for approval.</p>
             </div>
           </div>
 
@@ -229,6 +238,24 @@ export function AskAi() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Looking it up…
               </p>
             )}
+            {messages.flatMap((m) => m.pending ?? []).map((p) => (
+              <div key={p.token} className="rounded-md border border-gold/60 bg-amber-50 px-3 py-2 text-navy">
+                <p className="font-semibold">{p.title}</p>
+                <ul className="mt-1 list-disc pl-4 text-[12px]">{p.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+                {p.state === "done" ? (
+                  <p className="mt-2 flex items-center gap-1 text-[12px] font-semibold text-emerald-700"><Check className="h-3.5 w-3.5" /> Done</p>
+                ) : p.state === "cancelled" ? (
+                  <p className="mt-2 text-[12px] text-muted">Cancelled. Nothing was changed.</p>
+                ) : (
+                  <div className="mt-2 flex gap-2">
+                    <button type="button" className="btn-primary px-3 py-1.5 text-[12px]" disabled={approve.isPending} onClick={() => approve.mutate(p.token)}>
+                      {approve.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Approve and make the change"}
+                    </button>
+                    <button type="button" className="rounded-md border border-line px-3 py-1.5 text-[12px] font-semibold" onClick={() => setPending(p.token, "cancelled")}>Cancel</button>
+                  </div>
+                )}
+              </div>
+            ))}
             {work.isPending && (
               <p className="flex items-center gap-2 text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Ria is working on your file…</p>
             )}

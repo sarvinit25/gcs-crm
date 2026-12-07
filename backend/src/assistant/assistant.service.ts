@@ -11,6 +11,7 @@ import { istDayEnd, istParts } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { PLACEHOLDER, redact } from "./redact";
 import { FORMAT_HINT, LARGE_PAGES, MAX_CHARS, OUTPUT_FORMATS, buildOutput, isBlockedVideo, prepare, type OutputFormat } from "./file-work";
+import { LEAD_EDITABLE, LEAD_NEW, checkProposal, openProposal, sealProposal, type ActionKind } from "./ria-actions";
 import { checkQuery, MAX_ROWS, VIEW_CATALOG } from "./sql-guard";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -98,6 +99,37 @@ ${VIEW_CATALOG}`,
     },
   },
 ] as const;
+
+const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required });
+/** Offered to the Super Admin only. They never change anything: each one asks the person to approve on screen first. */
+const WRITE_TOOLS = [
+  {
+    type: "function",
+    function: {
+      name: "propose_lead_update",
+      description: `Propose changing fields on one existing lead. Nothing changes until the person taps Approve. Allowed fields: ${LEAD_EDITABLE.join(", ")}. Use real values only; status is one of NEW, CONTACTED, QUALIFIED, CONVERTED, LOST. nextFollowUpAt is an ISO date.`,
+      parameters: obj({ lead_id: { type: "string" }, lead_no: { type: "number" }, changes: { type: "object" } }, ["changes"]),
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "propose_new_lead",
+      description: `Propose adding a new lead. Nothing is added until the person taps Approve. Fields: ${LEAD_NEW.join(", ")}. name and a 10-digit phone are required.`,
+      parameters: obj({ fields: { type: "object" } }, ["fields"]),
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "propose_follow_up_note",
+      description: "Propose adding a follow-up note (and optionally the next follow-up date, dueAt as an ISO date) to a lead. Nothing is saved until the person taps Approve.",
+      parameters: obj({ lead_id: { type: "string" }, lead_no: { type: "number" }, note: { type: "string" }, dueAt: { type: "string" } }, ["note"]),
+    },
+  },
+] as const;
+
+export type PendingChange = { token: string; title: string; lines: string[] };
 
 /**
  * A read-only chat for staff: they ask about a client or the pipeline and it answers from the CRM's own data.
@@ -228,19 +260,21 @@ export class AssistantService {
     });
 
     const messages: ModelMessage[] = [{ role: "system", content: this.systemPrompt(user) }, ...turns];
+    const pending: PendingChange[] = [];
+    const tools = user.role === Role.ADMIN ? [...TOOLS, ...WRITE_TOOLS] : TOOLS;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
-      const reply = await this.complete(messages);
+      const reply = await this.complete(messages, tools);
       const calls = reply.tool_calls ?? [];
       if (calls.length === 0) {
         const raw = (reply.content ?? "").trim() || "I could not find an answer to that.";
         // `raw` still holds placeholders and is what goes back to the model on the next question; `reply` is for the screen.
-        return { reply: await this.reveal(raw, user, ip), raw };
+        return { reply: await this.reveal(raw, user, ip), raw, ...(pending.length && { pending }) };
       }
 
       messages.push({ role: "assistant", content: reply.content ?? null, tool_calls: calls });
       for (const call of calls) {
-        messages.push({ role: "tool", tool_call_id: call.id, content: await this.runTool(call, user) });
+        messages.push({ role: "tool", tool_call_id: call.id, content: await this.runTool(call, user, pending) });
       }
     }
     const tooLong = "That needed too many steps. Try asking about one client or one thing at a time.";
@@ -315,7 +349,9 @@ export class AssistantService {
       `Today is ${today}.`,
       "For a single client, file or partner use search, get_lead, get_application or get_partner. For anything counted, totalled, listed or compared across many records, or over a period, use run_query. If a query fails, read the error and try a corrected one. Say which period or filter you used.",
       "Answer only from what the tools return. Never guess a name, number, amount or status; if a tool finds nothing, say so plainly.",
-      "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
+      user.role === Role.ADMIN
+        ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
+        : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "Write amounts in rupees in the Indian style (for example ₹25,00,000). Keep answers short and plain, with short lists for several items. Mention lead numbers (like #12) and application numbers so staff can find the file.",
       "Do not give legal, tax or investment advice, and do not promise that any loan will be approved.",
       "PAN, date of birth, address, the last four digits of Aadhaar, GST number, bank account number, IFSC, account holder and loan account number appear in the data as placeholders like [[pan:ckx123abc]]. When asked for one, copy the placeholder into your answer exactly as written, character for character, and do not describe or guess the value. The CRM fills in the real value for staff who may see it.",
@@ -323,7 +359,73 @@ export class AssistantService {
     ].join("\n");
   }
 
-  private async complete(messages: ModelMessage[]): Promise<{ content: string | null; tool_calls?: ToolCall[] }> {
+  private secret() {
+    return this.config.getOrThrow<string>("JWT_SECRET");
+  }
+
+  /** Prepares one change for the person to approve. Looks the lead up and shows exactly what would change. Writes nothing. */
+  private async propose(name: string, args: Record<string, unknown>, user: AuthUser, pending: PendingChange[]) {
+    if (user.role !== Role.ADMIN) return { error: "Only the Super Admin can make changes through the assistant." };
+    const kind: ActionKind = name === "propose_lead_update" ? "update_lead" : name === "propose_new_lead" ? "create_lead" : "add_follow_up";
+    const body = (kind === "update_lead" ? args["changes"] : kind === "create_lead" ? args["fields"] : args) as Record<string, unknown> | undefined;
+    if (!body || typeof body !== "object") return { error: "Give the values to use." };
+
+    let lead: Record<string, unknown> | null = null;
+    let leadId: string | undefined;
+    if (kind !== "create_lead") {
+      leadId = typeof args["lead_id"] === "string" ? args["lead_id"] : undefined;
+      if (!leadId && typeof args["lead_no"] === "number") leadId = (await this.prisma.lead.findFirst({ where: { leadNo: args["lead_no"] }, select: { id: true } }))?.id;
+      if (!leadId) return { error: "Lead not found. Ask which lead they mean." };
+      lead = (await this.prisma.lead.findUnique({ where: { id: leadId } })) as Record<string, unknown> | null;
+      if (!lead) return { error: "Lead not found." };
+    }
+    const { data, error } = await checkProposal(kind, body);
+    if (error) return { error: `Not allowed or not valid: ${error}` };
+
+    const show = (v: unknown) => (v === null || v === undefined || v === "" ? "(empty)" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
+    const who = lead ? `${String(lead["name"])} (lead #${String(lead["leadNo"])})` : "";
+    const lines =
+      kind === "update_lead"
+        ? Object.entries(data).map(([k, v]) => `${k}: ${show(lead![k])} → ${show(v)}`)
+        : Object.entries(data).filter(([k]) => k !== "source").map(([k, v]) => `${k}: ${show(v)}`);
+    const title = kind === "update_lead" ? `Change ${who}` : kind === "create_lead" ? "Add a new lead" : `Add a follow-up note to ${who}`;
+    const token = sealProposal(this.secret(), { uid: user.id, kind, ...(leadId && { leadId }), data });
+    pending.push({ token, title, lines });
+    return { status: "awaiting_approval", note: "Shown to the person with Approve and Cancel buttons. Tell them what you propose and that nothing changes until they approve." };
+  }
+
+  private readonly used = new Set<string>();
+
+  /** Carries out one approved change. Super Admin only, only for a token Ria made for this same person, once. */
+  async approve(token: string, user: AuthUser, ip?: string) {
+    if (user.role !== Role.ADMIN) throw new ForbiddenException("Only the Super Admin can approve changes made through the assistant.");
+    const p = openProposal(this.secret(), String(token ?? ""));
+    if (!p || p.uid !== user.id) throw new BadRequestException("This change has expired or is not valid. Ask Ria again.");
+    if (this.used.has(p.jti)) throw new BadRequestException("This change was already made.");
+    this.used.add(p.jti);
+    if (this.used.size > 500) this.used.delete(this.used.values().next().value as string);
+
+    await this.audit.record({
+      actor: user,
+      action: AuditAction.CREATE,
+      entity: "AssistantChange",
+      entityId: p.leadId ?? user.id,
+      entityLabel: `${user.name} approved a change proposed by the AI assistant (${p.kind})`,
+      changes: { change: { from: null, to: JSON.stringify(p.data).slice(0, 500) } },
+      ...(ip ? { ip } : {}),
+    });
+    try {
+      if (p.kind === "update_lead") await this.leads.update(p.leadId!, p.data as never, user, ip);
+      else if (p.kind === "create_lead") await this.leads.create(p.data as never, user);
+      else await this.leads.addFollowUp(p.leadId!, p.data as never, user);
+    } catch (e) {
+      this.used.delete(p.jti);
+      throw e;
+    }
+    return { done: true };
+  }
+
+  private async complete(messages: ModelMessage[], tools: readonly unknown[] = TOOLS): Promise<{ content: string | null; tool_calls?: ToolCall[] }> {
     // The same two settings the website chat (Ria) uses, so one key and one model name serve both.
     const model = this.config.get<string>("OPENAI_MODEL")?.trim() || this.config.get<string>("AI_MODEL")?.trim() || "gpt-5-nano";
     let res: Response;
@@ -334,7 +436,7 @@ export class AssistantService {
         body: JSON.stringify({
           model,
           messages,
-          tools: TOOLS,
+          tools,
           tool_choice: "auto",
           max_completion_tokens: 4000,
           // The small reasoning models think at length by default; a short think is enough for a lookup and keeps it cheap.
@@ -357,12 +459,19 @@ export class AssistantService {
     return { content: message?.content ?? null, ...(message?.tool_calls && { tool_calls: message.tool_calls }) };
   }
 
-  private async runTool(call: ToolCall, user: AuthUser): Promise<string> {
+  private async runTool(call: ToolCall, user: AuthUser, pending: PendingChange[] = []): Promise<string> {
     let args: Record<string, unknown> = {};
     try {
       args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
     } catch {
       return JSON.stringify({ error: "Could not read the request." });
+    }
+    if (call.function.name.startsWith("propose_")) {
+      try {
+        return JSON.stringify(await this.propose(call.function.name, args, user, pending));
+      } catch {
+        return JSON.stringify({ error: "That change could not be prepared." });
+      }
     }
     try {
       const data = await this.tool(call.function.name, args, user);
