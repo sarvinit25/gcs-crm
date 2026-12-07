@@ -58,11 +58,15 @@ export class PayrollService {
     const byUser = new Map(records.map((r) => [r.userId, r]));
     const shares = await this.commissionShares(staff.map((s) => s.id), query);
     const today = this.today();
+    const monthOver = this.monthOver(query, today);
     const rows = staff.map((s) => {
       const salary = s.monthlySalary == null ? null : n(s.monthlySalary);
       const figures = salary == null ? null : payrollFigures(salary, query.year, query.month, marks.get(s.id) ?? new Map(), today, this.paidLeaves());
       const record = byUser.get(s.id) ?? null;
+      // Saved figures that no longer match attendance or salary (a day was marked or changed since).
+      const stale = !!record && record.status !== PayoutStatus.PAID && !!figures && (n(record.lossOfPay) !== figures.lossOfPay || n(record.baseSalary) !== salary);
       return {
+        stale,
         id: s.id,
         name: s.name,
         designation: s.designation,
@@ -75,6 +79,7 @@ export class PayrollService {
     const paid = rows.filter((r) => r.payroll?.status === PayoutStatus.PAID);
     return {
       rows,
+      monthOver,
       totals: {
         salaries: r2(rows.reduce((t, r) => t + (r.monthlySalary ?? 0), 0)),
         net: r2(rows.reduce((t, r) => t + (r.payroll?.netPay ?? 0), 0)),
@@ -83,6 +88,11 @@ export class PayrollService {
         unmarkedDays: rows.reduce((t, r) => t + (r.figures?.unmarked ?? 0), 0),
       },
     };
+  }
+
+  private monthOver({ month, year }: MonthQuery, today = this.today()) {
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return today > `${year}-${String(month).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
   }
 
   /** What each person was given as their share of commission on files disbursed in the month, to help set their incentive. */
@@ -171,6 +181,7 @@ export class PayrollService {
   async setStatus(id: string, dto: PayrollStatusDto, actor: AuthUser, ip?: string) {
     const before = await this.prisma.payrollRecord.findUnique({ where: { id }, include: { user: { select: { name: true } } } });
     if (!before) throw new NotFoundException("Payroll record not found");
+    if (dto.status === PayoutStatus.PAID && !this.monthOver(before)) throw new BadRequestException("This month is not over yet, so the pay is not final. Mark it paid after the last day");
     const record = await this.prisma.payrollRecord.update({ where: { id }, data: { status: dto.status, paidAt: dto.status === PayoutStatus.PAID ? (dto.paidAt ?? new Date()) : null } });
     await this.audit.record({ actor, action: AuditAction.UPDATE, entity: "Payroll", entityId: id, entityLabel: `${before.user.name} · ${before.month}/${before.year}`, changes: { status: { from: before.status, to: dto.status } }, ip });
     return record;

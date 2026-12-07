@@ -8,8 +8,8 @@ import { PayslipView } from "./payslip-view";
 
 type Figures = { daysInMonth: number; present: number; halfDays: number; leave: number; paidLeave: number; unpaidLeave: number; holidays: number; absent: number; unmarked: number; unpaidDays: number; payableDays: number; perDay: number; lossOfPay: number };
 type Slip = { id: string; payableDays: number | null; baseSalary: number; incentives: number; deductions: number; lossOfPay: number; otherDeductions: number; netPay: number; status: "PENDING" | "CLAIMED" | "PARTIAL" | "PAID"; note: string | null };
-type Row = { id: string; name: string; designation: string | null; monthlySalary: number | null; commissionShare?: number; figures: Figures | null; payroll: Slip | null };
-type Data = { rows: Row[]; totals: { salaries: number; net: number; paid: number; withoutSalary: number; unmarkedDays: number } };
+type Row = { stale?: boolean; id: string; name: string; designation: string | null; monthlySalary: number | null; commissionShare?: number; figures: Figures | null; payroll: Slip | null };
+type Data = { rows: Row[]; monthOver: boolean; totals: { salaries: number; net: number; paid: number; withoutSalary: number; unmarkedDays: number } };
 export type Payslip = { id: string; month: number; year: number; baseSalary: number; incentives: number; lossOfPay: number; otherDeductions: number; netPay: number; payableDays: number | null; unpaidDays: number | null; paidAt: string | null; note: string | null };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -110,11 +110,16 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
     <div>
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Tile label="Monthly salaries" value={formatAmount(totals.salaries)} />
-        <Tile label="Net payable this month" value={formatAmount(totals.net)} />
+        <Tile label={q.data.monthOver ? "Net payable this month" : "Net payable (running estimate)"} value={formatAmount(totals.net)} />
         <Tile label="Paid out" value={formatAmount(totals.paid)} tone="bg-emerald-50" />
         <Tile label="Still to pay" value={formatAmount(totals.net - totals.paid)} tone="bg-amber-50" />
       </div>
 
+      {!q.data.monthOver && (
+        <p className="mb-4 rounded-md bg-sky-50 px-3 py-2 text-[13px] text-sky-800">
+          {MONTHS[month - 1]} {year} is still running, so these figures are a running estimate: days not yet come are counted as paid, and change as attendance is marked. Mark salaries paid only after the last day of the month.
+        </p>
+      )}
       {(totals.withoutSalary > 0 || totals.unmarkedDays > 0) && (
         <p className="mb-4 flex items-start gap-2 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -176,7 +181,7 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
                   <td className="px-4 py-3 text-[12px]">
                     {f ? (
                       <>
-                        <p className="font-semibold text-navy">{formatAmount(r.payroll ? r.payroll.lossOfPay : f.lossOfPay)}</p>
+                        <p className="font-semibold text-navy">{formatAmount(paid && r.payroll ? r.payroll.lossOfPay : f.lossOfPay)}</p>
                         <p className="text-muted">{days(f.unpaidDays)} {f.unpaidDays === 1 ? "day" : "days"} × {formatAmount(f.perDay)}</p>
                       </>
                     ) : (
@@ -192,7 +197,10 @@ export function PayrollPanel({ month, year }: { month: number; year: number }) {
                         <button onClick={() => status.mutate({ id: r.payroll!.id, status: "PENDING" })} className="mt-1 block text-[12px] font-semibold text-muted hover:text-navy">Reopen</button>
                       </div>
                     ) : r.payroll ? (
-                      <button onClick={() => status.mutate({ id: r.payroll!.id, status: "PAID" })} disabled={status.isPending} className="text-[12px] font-semibold text-navy hover:text-gold-dark">Mark paid</button>
+                      <div>
+                        <button onClick={() => status.mutate({ id: r.payroll!.id, status: "PAID" })} disabled={status.isPending || !q.data.monthOver || r.stale} title={!q.data.monthOver ? "The month is not over yet" : r.stale ? "Press Update first" : undefined} className="text-[12px] font-semibold text-navy hover:text-gold-dark disabled:text-muted/60">Mark paid</button>
+                        {r.stale && <p className="text-[11px] text-amber-700">Out of date — press Update</p>}
+                      </div>
                     ) : (
                       <span className="text-[12px] text-muted">Not worked out</span>
                     )}
