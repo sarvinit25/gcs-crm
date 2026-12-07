@@ -170,6 +170,15 @@ const WRITE_TOOLS = [
   },
 ] as const;
 
+const TEAM_TOOL = {
+  type: "function",
+  function: {
+    name: "team_workload",
+    description: "Managers and admins: for each staff member, their open leads, follow-ups due or overdue, leads untouched for 3+ days, and applications stuck 7+ days. Use for 'how is the team doing', 'who is behind'.",
+    parameters: { type: "object", properties: {} },
+  },
+} as const;
+
 export type Download = { fileName: string; mime: string; base64: string };
 export type PendingChange = { token: string; title: string; lines: string[] };
 
@@ -334,7 +343,7 @@ export class AssistantService {
     const messages: ModelMessage[] = [{ role: "system", content: this.systemPrompt(user) }, ...turns];
     const pending: PendingChange[] = [];
     const downloads: Download[] = [];
-    const tools = user.role === Role.ADMIN ? [...TOOLS, ...WRITE_TOOLS] : TOOLS;
+    const tools = user.role === Role.ADMIN ? [...TOOLS, TEAM_TOOL, ...WRITE_TOOLS] : user.role === Role.MANAGER ? [...TOOLS, TEAM_TOOL] : TOOLS;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const reply = await this.complete(messages, tools);
@@ -426,6 +435,7 @@ export class AssistantService {
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "For 'how is the team doing' or 'who is behind' (managers and admins) call team_workload and give a short ranked list, naming who needs help first.",
       "For 'clean up', 'duplicates' or 'what data is missing' call find_data_issues, summarise by type with lead numbers, and offer to propose fixes (for Super Admin: propose_lead_update for each lead, one card each). For a reminder ('remind me to call him Friday'), Super Admin gets propose_follow_up_note with dueAt as the ISO date worked out from today's date; others should set the follow-up date on the lead screen.",
       "For 'which lenders suit this lead' call lender_match and give the best few with one reason each and what is missing. For a report, list or table someone wants as a file or Excel, use export_table, then say what the file holds. Never claim a lender will approve.",
       "To draft a message (WhatsApp, SMS or email) to a client: first call get_lead for their name, loan, stage and recent follow-ups. Write it ready to copy: a short, warm, plain message in the language they used (English, Hindi or Marathi), addressed by first name, mentioning only what the file shows, with one clear next step, signed with the company name. Never include PAN, Aadhaar, bank numbers or OTPs, never promise approval, rate or timing, and never say it was sent: you cannot send it, the person copies it. Offer a shorter or more formal version only if asked.",
@@ -655,6 +665,24 @@ export class AssistantService {
         if (out.buffer.length > 8 * 1024 * 1024) return { error: "That table is too big for a file. Narrow it down." };
         ctx.downloads.push({ fileName: out.fileName, mime: out.mime, base64: out.buffer.toString("base64") });
         return { status: "file_ready", rows: r.rows.length, columns: cols, cutAt2000: r.rows.length === 2000 };
+      }
+      case "team_workload": {
+        if (staff) return { error: "Not available." };
+        const now = new Date();
+        const open = { archivedAt: null, status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] }, assignedOfficerId: { not: null } };
+        const by = async (extra: Record<string, unknown>) => new Map((await this.prisma.lead.groupBy({ by: ["assignedOfficerId"], where: { ...open, ...extra }, _count: true })).map((r) => [r.assignedOfficerId, r._count]));
+        const [openN, dueN, coldN, stuckRows, users] = await Promise.all([
+          by({}),
+          by({ nextFollowUpAt: { lte: istDayEnd(istParts(now)) } }),
+          by({ updatedAt: { lt: new Date(now.getTime() - 3 * 86_400_000) } }),
+          this.prisma.application.groupBy({ by: ["ownerId"], where: { archivedAt: null, ownerId: { not: null }, status: { in: [ApplicationStatus.SUBMITTED, ApplicationStatus.BANK_LOGIN, ApplicationStatus.UNDER_REVIEW] }, updatedAt: { lt: new Date(now.getTime() - 7 * 86_400_000) } }, _count: true }),
+          this.prisma.user.findMany({ where: { active: true }, select: { id: true, name: true, role: true } }),
+        ]);
+        const stuck = new Map(stuckRows.map((r) => [r.ownerId, r._count]));
+        return users
+          .map((u) => ({ staff: u.name, role: u.role, openLeads: openN.get(u.id) ?? 0, followUpsDueOrOverdue: dueN.get(u.id) ?? 0, leadsUntouched3Days: coldN.get(u.id) ?? 0, applicationsStuck7Days: stuck.get(u.id) ?? 0 }))
+          .filter((r) => r.openLeads || r.applicationsStuck7Days)
+          .sort((a, b) => b.followUpsDueOrOverdue - a.followUpsDueOrOverdue);
       }
       case "find_data_issues": {
         const base = { ...leadScope, archivedAt: null, status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } };
