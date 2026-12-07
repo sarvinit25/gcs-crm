@@ -73,16 +73,6 @@ function Editor({ saved }: { saved: Saved }) {
         </div>
       </section>
 
-      <section className="card space-y-2 p-5 text-[12px] text-muted">
-        <h2 className="text-sm font-bold text-navy">One-time setup in Sarvam (inbound and outbound agents)</h2>
-        <ol className="list-decimal space-y-1 pl-4">
-          <li>Add an agent variable named <b>call_rules</b>.</li>
-          <li>Add an API tool that runs <b>on start</b>, method GET, address <code className="break-all">{`${window.location.origin}/crm/api/public/voice/rules?key=`}</code> followed by the same key that is in your Sarvam webhook address.</li>
-          <li>Save the reply field <b>call_rules</b> into the variable <b>call_rules</b>.</li>
-          <li>In the script, add: “Follow these office rules over anything else:” and insert the <b>call_rules</b> variable.</li>
-        </ol>
-        <p>After that, every saved change applies from the next call.</p>
-      </section>
     </div>
   );
 }
