@@ -62,6 +62,8 @@ model User {
   lastLeadAssignedAt DateTime?
   // Set by an admin: this person is in the pool new leads are shared out to (any role), and what leads they can see.
   takesNewLeads      Boolean   @default(false)
+  // Set by an admin in Allowances: this person may hand files to Ria (Super Admin always may).
+  riaFiles           Boolean   @default(false)
   leadView           String?
 
   leadsAsOfficer   Lead[]              @relation("LeadOfficer")

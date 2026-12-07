@@ -29,6 +29,7 @@ const PUBLIC_FIELDS = {
   team: { select: { id: true, name: true } },
   totpEnabledAt: true,
   takesNewLeads: true,
+  riaFiles: true,
   leadView: true,
 } satisfies Prisma.UserSelect;
 
@@ -162,6 +163,7 @@ export class TeamService {
         reportsToId: dto.reportsToId || undefined,
         passwordHash: await AuthService.hashPassword(dto.password),
         mustChangePassword: true,
+        riaFiles: dto.riaFiles ?? false,
       },
       select: PUBLIC_FIELDS,
     });

@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2, Send, X } from "lucide-react";
+import { Download, Loader2, Paperclip, Send, X } from "lucide-react";
 import clsx from "clsx";
-import { api } from "../lib/api";
+import { api, tokenStore } from "../lib/api";
 import { GiaOrb, type GiaMood } from "./gia-orb";
 import { fitted, panelStyle, saveSpot, savedSpot, spotAt } from "../lib/float-spot";
 
 // `content` is what is shown. `raw` is what goes back to the assistant as history: it still holds placeholders where
 // a PAN or date of birth was shown, so those numbers are never sent to the AI service.
-type Message = { role: "user" | "assistant"; content: string; raw?: string };
+type Message = { role: "user" | "assistant"; content: string; raw?: string; download?: { fileName: string; mime: string; base64: string } };
+type FileReply = { needsConfirm: true; pages: number; message: string } | { needsConfirm: false; fileName: string; mime: string; base64: string; preview: string; trimmed: boolean };
+const FORMATS = [["txt", "Text"], ["md", "Markdown"], ["docx", "Word"], ["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"], ["json", "JSON"]] as const;
+
+const saveFile = (d: { fileName: string; mime: string; base64: string }) => {
+  const bytes = Uint8Array.from(atob(d.base64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+  const a = document.createElement("a");
+  a.href = url; a.download = d.fileName; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
 
 const SUGGESTIONS = [
   "Which follow-ups are due today?",
@@ -62,7 +72,7 @@ export function AskAi() {
 
   const status = useQuery({
     queryKey: ["assistant-status"],
-    queryFn: () => api<{ enabled: boolean }>("/assistant/status"),
+    queryFn: () => api<{ enabled: boolean; canUpload?: boolean }>("/assistant/status"),
     staleTime: 5 * 60_000,
     enabled: open,
   });
@@ -71,7 +81,7 @@ export function AskAi() {
     mutationFn: (history: Message[]) =>
       api<{ reply: string; raw?: string }>("/assistant/ask", {
         method: "POST",
-        body: JSON.stringify({ messages: history.map((m) => ({ role: m.role, content: m.raw ?? m.content })) }),
+        body: JSON.stringify({ messages: history.filter((m) => m.raw !== "").map((m) => ({ role: m.role, content: m.raw ?? m.content })) }),
       }),
     onSuccess: ({ reply, raw }) => {
       setMessages((m) => [...m, { role: "assistant", content: reply, raw: raw ?? reply }]);
@@ -80,9 +90,47 @@ export function AskAi() {
     onError: (e) => setError((e as Error).message),
   });
 
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [format, setFormat] = useState<string>("txt");
+  const [large, setLarge] = useState<{ pages: number; message: string; instruction: string } | null>(null);
+
+  const work = useMutation({
+    mutationFn: async (v: { instruction: string; confirm: boolean }) => {
+      const body = new FormData();
+      body.append("file", file!);
+      body.append("instruction", v.instruction);
+      body.append("format", format);
+      if (v.confirm) body.append("confirmLarge", "true");
+      const res = await fetch("/crm/api/assistant/file", { method: "POST", headers: { Authorization: `Bearer ${tokenStore.get()}` }, body });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(Array.isArray(json?.message) ? json.message.join(", ") : (json?.message ?? "Ria could not do that"));
+      return { reply: json as FileReply, instruction: v.instruction };
+    },
+    onSuccess: ({ reply, instruction }) => {
+      if (reply.needsConfirm) {
+        setLarge({ pages: reply.pages, message: reply.message, instruction });
+        return;
+      }
+      setLarge(null); setFile(null);
+      if (fileInput.current) fileInput.current.value = "";
+      setMessages((m) => [...m, { role: "assistant", content: `${reply.preview}${reply.preview.length >= 600 ? "…" : ""}${reply.trimmed ? "\n\n(The file was long, so only the first part was used.)" : ""}`, raw: "", download: { fileName: reply.fileName, mime: reply.mime, base64: reply.base64 } }]);
+      setFlare(true);
+    },
+    onError: (e) => setError((e as Error).message),
+  });
+
+  const sendFile = (instruction: string, confirm = false) => {
+    const text = instruction.trim();
+    if (!file || !text || work.isPending) return;
+    if (!confirm) setMessages((m) => [...m, { role: "user", content: `📎 ${file.name} → ${format.toUpperCase()}\n${text}`, raw: "" }]);
+    setDraft(""); setError(""); setLarge(null);
+    work.mutate({ instruction: text, confirm });
+  };
+
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messages, ask.isPending, open]);
+  }, [messages, ask.isPending, work.isPending, large, open]);
 
   useEffect(() => {
     if (!flare) return;
@@ -168,6 +216,11 @@ export function AskAi() {
                   )}
                 >
                   {m.content}
+                  {m.download && (
+                    <button type="button" onClick={() => saveFile(m.download!)} className="mt-2 flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1.5 text-[12px] font-semibold text-white">
+                      <Download className="h-3.5 w-3.5" /> Download {m.download.fileName}
+                    </button>
+                  )}
                 </p>
               </div>
             ))}
@@ -176,6 +229,19 @@ export function AskAi() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Looking it up…
               </p>
             )}
+            {work.isPending && (
+              <p className="flex items-center gap-2 text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Ria is working on your file…</p>
+            )}
+            {large && (
+              <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                <p className="font-semibold">This file is large ({large.pages} pages)</p>
+                <p className="mt-1">{large.message}</p>
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className="btn-primary px-3 py-1.5 text-[12px]" onClick={() => sendFile(large.instruction, true)}>Send it anyway</button>
+                  <button type="button" className="rounded-md border border-amber-300 px-3 py-1.5 text-[12px] font-semibold" onClick={() => { setLarge(null); setFile(null); if (fileInput.current) fileInput.current.value = ""; }}>I will shorten it</button>
+                </div>
+              </div>
+            )}
             {error && <p className="rounded-md bg-red-50 px-3 py-2 text-red-700">{error}</p>}
             <div ref={end} />
           </div>
@@ -183,19 +249,39 @@ export function AskAi() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              send(draft);
+              if (file) sendFile(draft);
+              else send(draft);
             }}
-            className="flex items-center gap-2 border-t border-line p-3"
+            className="flex flex-wrap items-center gap-2 border-t border-line p-3"
           >
+            {status.data?.canUpload && (
+              <>
+                <input ref={fileInput} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; if (f && /\.(mp4|m4v|mov|avi|mkv|webm)$/i.test(f.name)) { setError("Video files (mp4 and other videos) cannot be sent to Ria."); e.target.value = ""; return; } setError(""); setFile(f); }} />
+                <button type="button" onClick={() => fileInput.current?.click()} className="rounded-md border border-line p-2 text-navy hover:bg-bg-light" aria-label="Attach a file" title="Attach a file for Ria to work on (any format except mp4)">
+                  <Paperclip className="h-4 w-4" />
+                </button>
+              </>
+            )}
+            {file && (
+              <div className="flex w-full items-center gap-2 text-[12px] text-navy">
+                <span className="min-w-0 flex-1 truncate font-semibold">📎 {file.name}</span>
+                <label className="flex items-center gap-1 text-muted">Give back as
+                  <select value={format} onChange={(e) => setFormat(e.target.value)} className="field py-1 text-[12px]">
+                    {FORMATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                </label>
+                <button type="button" onClick={() => { setFile(null); setLarge(null); if (fileInput.current) fileInput.current.value = ""; }} aria-label="Remove the file"><X className="h-3.5 w-3.5" /></button>
+              </div>
+            )}
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ask a question…"
+              placeholder={file ? "What should Ria do with the file?" : "Ask a question…"}
               maxLength={1000}
               className="field flex-1 py-2 text-[13px]"
               aria-label="Your question"
             />
-            <button className="btn-primary px-3 py-2" disabled={!draft.trim() || ask.isPending} aria-label="Send">
+            <button className="btn-primary px-3 py-2" disabled={!draft.trim() || ask.isPending || work.isPending} aria-label="Send">
               <Send className="h-4 w-4" />
             </button>
           </form>
