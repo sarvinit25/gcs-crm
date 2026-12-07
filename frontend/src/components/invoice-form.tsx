@@ -9,14 +9,14 @@ import { Modal } from "./modal";
 
 export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; cgstRate: number; sgstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
 type Party = { partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null; lenderId: string | null; partnerId: string | null };
-type FormLine = { description: string; loanAmount: string; ratePercent: string; amount: string };
+type FormLine = { billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string };
 export type InvoiceFull = {
   id: string; direction: string; number: string | null; invoiceDate: string; dueDate: string | null; partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null;
   sacCode: string | null; reverseCharge: boolean; gstRate: number; tdsRate: number; notes: string | null;
-  lines: { description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
+  lines: { billNo?: string | null; description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
 };
 
-const blank = (): FormLine => ({ description: "", loanAmount: "", ratePercent: "", amount: "" });
+const blank = (): FormLine => ({ billNo: "", description: "", loanAmount: "", ratePercent: "", amount: "" });
 const n = (v: string) => (v.trim() === "" ? null : Number(v));
 
 /** One form for both directions: an invoice GCS raises (a draft until issued) or a bill someone sent GCS. */
@@ -34,9 +34,9 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
   const [gst, setGst] = useState(String(existing?.gstRate ?? settings.gstRate));
   const [tds, setTds] = useState(String(existing?.tdsRate ?? settings.tdsRate));
   const [notes, setNotes] = useState(existing?.notes ?? "");
-  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
+  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ billNo: l.billNo ?? "", description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
 
-  const parsed = lines.map((l) => ({ description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
+  const parsed = lines.map((l) => ({ billNo: l.billNo.trim(), description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
   const sums = totals({ lines: parsed, sameState: sameState(settings.stateCode || settings.gstin, party.state || party.gstin), gstRate: Number(gst) || 0, tdsRate: Number(tds) || 0, reverseCharge: reverse, cgstShare: settings.cgstRate + settings.sgstRate > 0 ? settings.cgstRate / (settings.cgstRate + settings.sgstRate) : 0.5 });
   const pickParty = (name: string) => {
     const known = parties.data?.find((p) => p.partyName.toLowerCase() === name.trim().toLowerCase());
@@ -100,13 +100,14 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
         <div className="rounded-lg border border-line">
           <table className="w-full text-[13px]">
             <thead className="bg-bg-light/60 text-left text-[11px] tracking-wide text-muted uppercase">
-              <tr><th className="px-2 py-2">Particulars *</th><th className="px-2 py-2">Loan amount</th><th className="px-2 py-2">Rate %</th><th className="px-2 py-2">Amount</th><th /></tr>
+              <tr><th className="px-2 py-2">Bill no.</th><th className="px-2 py-2">Particulars *</th><th className="px-2 py-2">Loan amount</th><th className="px-2 py-2">Rate %</th><th className="px-2 py-2">Amount</th><th /></tr>
             </thead>
             <tbody>
               {lines.map((l, i) => {
                 const auto = Boolean(n(l.loanAmount) && n(l.ratePercent));
                 return (
                   <tr key={i} className="border-t border-line align-top">
+                    <td className="px-2 py-1.5"><input className="field w-28" aria-label="Bill number" value={l.billNo} onChange={(e) => change(i, { billNo: e.target.value })} /></td>
                     <td className="px-2 py-1.5"><input className="field w-full" aria-label="Particulars" placeholder="Customer name and bank" value={l.description} onChange={(e) => change(i, { description: e.target.value })} /></td>
                     <td className="px-2 py-1.5"><input className="field w-32" aria-label="Loan amount" type="number" min={0} step="0.01" value={l.loanAmount} onChange={(e) => change(i, { loanAmount: e.target.value })} /></td>
                     <td className="px-2 py-1.5"><input className="field w-20" aria-label="Rate percent" type="number" min={0} step="0.0001" value={l.ratePercent} onChange={(e) => change(i, { ratePercent: e.target.value })} /></td>
@@ -120,8 +121,8 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
             </tbody>
           </table>
           <div className="border-t border-line p-2">
-            <button type="button" className="btn-ghost" onClick={() => setLines((all) => [...all, blank()])}><Plus className="h-4 w-4" /> Add a line</button>
-            <span className="ml-2 text-[12px] text-muted">Give a loan amount and a rate, and the amount is worked out. Otherwise type the amount.</span>
+            <button type="button" className="btn-ghost" onClick={() => setLines((all) => [...all, { ...blank(), billNo: all[all.length - 1]?.billNo ?? "" }])}><Plus className="h-4 w-4" /> Add a line</button>
+            <span className="ml-2 text-[12px] text-muted">Lines under one bill can have the same bill number or different ones; a new line copies the one above. Give a loan amount and a rate, and the amount is worked out. Otherwise type the amount.</span>
           </div>
         </div>
 

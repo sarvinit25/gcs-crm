@@ -1,6 +1,6 @@
 // The arithmetic of an invoice, kept apart from the screens so it can be tested on its own.
 
-export type LineInput = { description: string; loanAmount?: number | null; ratePercent?: number | null; amount?: number | null };
+export type LineInput = { billNo?: string | null; description: string; loanAmount?: number | null; ratePercent?: number | null; amount?: number | null };
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 

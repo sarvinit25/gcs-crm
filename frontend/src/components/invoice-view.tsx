@@ -101,11 +101,11 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
         </div>
         <table className="mt-3 w-full border-collapse text-[12px]">
           <thead>
-            <tr className="bg-navy text-white"><th className="border border-line px-2 py-1.5 text-left">Sr.</th><th className="border border-line px-2 py-1.5 text-left">Particulars</th><th className="border border-line px-2 py-1.5 text-right">Loan amount</th><th className="border border-line px-2 py-1.5 text-right">Rate %</th><th className="border border-line px-2 py-1.5 text-right">Amount (Rs.)</th></tr>
+            <tr className="bg-navy text-white"><th className="border border-line px-2 py-1.5 text-left">Sr.</th>{inv.lines.some((l) => l.billNo) && <th className="border border-line px-2 py-1.5 text-left">Bill no.</th>}<th className="border border-line px-2 py-1.5 text-left">Particulars</th><th className="border border-line px-2 py-1.5 text-right">Loan amount</th><th className="border border-line px-2 py-1.5 text-right">Rate %</th><th className="border border-line px-2 py-1.5 text-right">Amount (Rs.)</th></tr>
           </thead>
           <tbody>
             {inv.lines.map((l, i) => (
-              <tr key={i}><td className="border border-line px-2 py-1.5">{i + 1}</td><td className="border border-line px-2 py-1.5">{l.description}</td><td className="border border-line px-2 py-1.5 text-right">{l.loanAmount ? exact(l.loanAmount) : ""}</td><td className="border border-line px-2 py-1.5 text-right">{l.ratePercent ?? ""}</td><td className="border border-line px-2 py-1.5 text-right">{exact(l.amount)}</td></tr>
+              <tr key={i}><td className="border border-line px-2 py-1.5">{i + 1}</td>{inv.lines.some((x) => x.billNo) && <td className="border border-line px-2 py-1.5">{l.billNo ?? ""}</td>}<td className="border border-line px-2 py-1.5">{l.description}</td><td className="border border-line px-2 py-1.5 text-right">{l.loanAmount ? exact(l.loanAmount) : ""}</td><td className="border border-line px-2 py-1.5 text-right">{l.ratePercent ?? ""}</td><td className="border border-line px-2 py-1.5 text-right">{exact(l.amount)}</td></tr>
             ))}
           </tbody>
         </table>

@@ -2367,6 +2367,8 @@ model InvoiceLine {
   invoiceId   String
   invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   srNo        Int
+  /// The bill number for this particular; several lines may share one, or each have its own.
+  billNo      String?
   description String
   loanAmount  Decimal? @db.Decimal(14, 2)
   ratePercent Decimal? @db.Decimal(8, 4)

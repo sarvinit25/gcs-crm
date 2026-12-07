@@ -128,7 +128,7 @@ export class InvoicesService {
       paid: Math.round(paid * 100) / 100,
       pending: i.status === "CANCELLED" ? 0 : Math.max(0, Math.round((net - paid) * 100) / 100),
       payState: i.status === "DRAFT" ? "Draft" : i.status === "CANCELLED" ? "Cancelled" : paid <= 0 ? "Pending" : paid + 0.005 >= net ? "Paid" : "Part paid",
-      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
+      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, billNo: l.billNo ?? null, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
       payments: i.payments.map((p) => ({ id: p.id, amount: Number(p.amount), paidOn: p.paidOn, mode: p.mode, reference: p.reference, note: p.note })),
     };
   }
@@ -145,6 +145,7 @@ export class InvoicesService {
   private lineRows(lines: LineInput[]) {
     return lines.map((l, i) => ({
       srNo: i + 1,
+      billNo: str(l.billNo, 60) || null,
       description: str(l.description, 300) || `Item ${i + 1}`,
       loanAmount: l.loanAmount ? new Prisma.Decimal(l.loanAmount) : null,
       ratePercent: l.ratePercent ? new Prisma.Decimal(l.ratePercent) : null,
@@ -337,7 +338,7 @@ export class InvoicesService {
         const cgst = r2(inv.cgst * share), sgst = r2(inv.sgst * share), igst = r2(inv.igst * share), tds = r2(inv.tds * share);
         const total = r2(taxable + cgst + sgst + igst);
         const first = idx === 0;
-        ws.addRow([++sr, inv.number ?? "Draft", inv.invoiceDate, l.description, l.loanAmount == null ? null : Number(l.loanAmount), inv.partyName, inv.partyGstin ?? "", l.ratePercent == null ? null : Number(l.ratePercent) / 100, taxable, cgst, sgst, igst, total, tds, first ? inv.paid : null, first ? inv.pending : null]);
+        ws.addRow([++sr, l.billNo || (inv.number ?? "Draft"), inv.invoiceDate, l.description, l.loanAmount == null ? null : Number(l.loanAmount), inv.partyName, inv.partyGstin ?? "", l.ratePercent == null ? null : Number(l.ratePercent) / 100, taxable, cgst, sgst, igst, total, tds, first ? inv.paid : null, first ? inv.pending : null]);
       });
     }
     const last = ws.rowCount;
@@ -390,7 +391,7 @@ export class InvoicesService {
     let r = head + 1;
     for (const l of inv.lines) {
       put(r, 1, l.srNo, { alignment: { horizontal: "center" } });
-      put(r, 2, l.description, { alignment: { wrapText: true } });
+      put(r, 2, l.billNo ? `Bill no. ${l.billNo} - ${l.description}` : l.description, { alignment: { wrapText: true } });
       if (l.loanAmount !== null) put(r, 3, l.loanAmount, { numFmt: money });
       if (l.ratePercent !== null) put(r, 4, l.ratePercent);
       put(r, 5, l.amount, { numFmt: money });
