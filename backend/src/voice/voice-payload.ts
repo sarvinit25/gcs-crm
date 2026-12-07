@@ -218,16 +218,46 @@ export function amountIn(text: string | null | undefined): number | null {
   return m ? num(m[0]) : null;
 }
 
-/** The name the caller said out loud ("my name is Vineet", "this is Asha speaking", "मेरा नाम विनीत है"), from the caller's own lines. */
+const NOT_NAMES = /^(and|from|calling|speaking|looking|interested|here|self|salaried|in|a|the|needing|want|wanting|ji|sir|fine|good|ok|okay|not|working|ready|busy|sorry|also|already|just|very|really|thinking|trying|asking|employed|business|professional|nri|an|on|at|to|yes|no|hello|hi|haan|ha|one|new|please|actually|currently|basically|for|with|about|regarding|loan)$/i;
+const titled = (words: string[]) => words.slice(0, 2).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ");
+/** Words that can be a name: letters only, and not a filler or an "-ing" word such as "searching". */
+const nameWords = (v: string) => v.split(/\s+/).filter((w) => /^[A-Za-z]{2,}$/.test(w) && !NOT_NAMES.test(w) && !/ing$/i.test(w));
+
+/**
+ * The name the caller said out loud, from the caller's own lines: "my name is Vineet", "मेरा नाम विनीत है", or simply their
+ * answer when the agent had just asked for their name. A loose "I am ..." is read last, and never as a word like "searching".
+ */
 export function nameFromTranscript(transcript: string | null): string | null {
   if (!transcript) return null;
-  for (const line of transcript.split("\n")) {
-    if (!/^(user|customer|caller)\s*:/i.test(line)) continue;
-    const said = line.replace(/^[^:]*:\s*/, "");
-    const m = said.match(/\b(?:my name is|my name's|this is|i am|i'm|name is)\s+([A-Za-z]{2,}(?:\s+[A-Za-z]{2,})?)/i) ?? said.match(/मेरा नाम\s+(\S+(?:\s+\S+)?)/);
-    if (!m) continue;
-    const words = m[1]!.split(/\s+/).filter((w) => !/^(and|from|calling|speaking|looking|interested|here|self|salaried|in|a|the|needing|want|wanting|ji|sir|fine|good|ok|okay|not|working|ready|busy|sorry|also|already|just|very|really|thinking|trying|asking|employed|business|professional|nri|an|on|at|to)$/i.test(w));
-    if (words.length) return words.slice(0, 2).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" ");
+  const lines = transcript.split("\n");
+  const callerSaid = (line: string) => (/^(user|customer|caller)\s*:/i.test(line) ? line.replace(/^[^:]*:\s*/, "") : null);
+  for (const line of lines) {
+    const said = callerSaid(line);
+    if (said === null) continue;
+    const m = said.match(/\b(?:my name is|my name's|name is)\s+([A-Za-z]{2,}(?:\s+[A-Za-z]{2,})?)/i) ?? said.match(/मेरा नाम\s+(\S+(?:\s+\S+)?)/);
+    const words = m ? nameWords(m[1]!) : [];
+    if (words.length) return titled(words);
+  }
+  let asked = false;
+  for (const line of lines) {
+    const said = callerSaid(line);
+    if (said === null) {
+      asked = /^(agent|assistant|bot|ria|riya)\s*:/i.test(line) && /\b(your (full )?name|name please|may i know your name)\b/i.test(line);
+      continue;
+    }
+    if (!asked) continue;
+    asked = false;
+    const reply = said.replace(/[.,!?]+$/g, "").trim();
+    const words = reply.split(/\s+/).length <= 4 ? nameWords(reply) : [];
+    if (words.length) return titled(words);
+  }
+  for (const line of lines) {
+    const said = callerSaid(line);
+    if (said === null) continue;
+    const m = said.match(/\b(?:this is|i am|i'm)\s+([A-Za-z]{2,}(?:\s+[A-Za-z]{2,})?)/i);
+    // the first word after "I am" must itself be a name, so "I'm searching for a loan" gives nothing
+    const words = m && nameWords(m[1]!.split(/\s+/)[0]!).length ? nameWords(m[1]!) : [];
+    if (words.length) return titled(words);
   }
   return null;
 }
