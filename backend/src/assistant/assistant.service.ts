@@ -12,6 +12,7 @@ import type { AuthUser } from "../auth/auth.decorators";
 import { PLACEHOLDER, redact } from "./redact";
 import { FORMAT_HINT, LARGE_PAGES, MAX_CHARS, OUTPUT_FORMATS, buildOutput, isBlockedVideo, prepare, type OutputFormat } from "./file-work";
 import { APP_EDITABLE, DOC_FIELDS, LEAD_EDITABLE, LEAD_NEW, checkProposal, openProposal, sealProposal, type ActionKind } from "./ria-actions";
+import { LenderPoliciesService } from "../lender-policies/lender-policies.service";
 import { checkQuery, MAX_ROWS, VIEW_CATALOG } from "./sql-guard";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -72,6 +73,22 @@ const TOOLS = [
       description: `Answer any question about the CRM's data with one read-only SQL SELECT. Use it for counts, totals, lists, comparisons, rankings and anything over a period, such as "how many leads came from Google this month", "total disbursed by lender", "which advisor has the most open files". You only see what this person is allowed to see.
 ${VIEW_CATALOG}`,
       parameters: { type: "object", properties: { sql: { type: "string", description: "One SELECT statement over the ai_ views." } }, required: ["sql"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "lender_match",
+      description: "Which lenders suit one lead, using the lender policies the CRM holds (the same Smart lender match staff use). Give the lead number or id. Returns the best-fitting lenders with why, and what is missing or fails. The lead needs a loan type set.",
+      parameters: { type: "object", properties: { lead_no: { type: "number" }, id: { type: "string" } } },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "export_table",
+      description: "Make a downloadable Excel file from one read-only SQL SELECT over the ai_ views (up to 2000 rows), for when someone wants a report, a list or a table as a file. Same rules as run_query. Give a short title. Say in your reply what the file holds; the person gets the download button.",
+      parameters: { type: "object", properties: { sql: { type: "string" }, title: { type: "string" } }, required: ["sql", "title"] },
     },
   },
   {
@@ -145,6 +162,7 @@ const WRITE_TOOLS = [
   },
 ] as const;
 
+export type Download = { fileName: string; mime: string; base64: string };
 export type PendingChange = { token: string; title: string; lines: string[] };
 
 /**
@@ -164,6 +182,7 @@ export class AssistantService {
     private search: SearchService,
     private audit: AuditService,
     private settings: SettingsService,
+    private policies: LenderPoliciesService,
   ) {}
 
   get enabled() {
@@ -306,6 +325,7 @@ export class AssistantService {
 
     const messages: ModelMessage[] = [{ role: "system", content: this.systemPrompt(user) }, ...turns];
     const pending: PendingChange[] = [];
+    const downloads: Download[] = [];
     const tools = user.role === Role.ADMIN ? [...TOOLS, ...WRITE_TOOLS] : TOOLS;
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -314,12 +334,12 @@ export class AssistantService {
       if (calls.length === 0) {
         const raw = (reply.content ?? "").trim() || "I could not find an answer to that.";
         // `raw` still holds placeholders and is what goes back to the model on the next question; `reply` is for the screen.
-        return { reply: await this.reveal(raw, user, ip), raw, ...(pending.length && { pending }) };
+        return { reply: await this.reveal(raw, user, ip), raw, ...(pending.length && { pending }), ...(downloads.length && { downloads }) };
       }
 
       messages.push({ role: "assistant", content: reply.content ?? null, tool_calls: calls });
       for (const call of calls) {
-        messages.push({ role: "tool", tool_call_id: call.id, content: await this.runTool(call, user, pending) });
+        messages.push({ role: "tool", tool_call_id: call.id, content: await this.runTool(call, user, pending, downloads) });
       }
     }
     const tooLong = "That needed too many steps. Try asking about one client or one thing at a time.";
@@ -398,6 +418,7 @@ export class AssistantService {
         ? "You can read the CRM, and you can PROPOSE changes with the propose_* tools (edit a lead, edit a loan application, add a lead, add a follow-up note). A proposal changes nothing: the person sees it and must tap Approve. Never say a change is done; say it is waiting for their approval. If anything is unclear (which lead, which value, two people with the same name), ask a short question first and propose only once it is clear. You cannot delete, send messages or change anything else."
         : "You can only read. You cannot change, create, delete or send anything. If asked to, say that staff must do it in the CRM.",
       "For 'my day', 'brief' or 'what should I do today' call daily_brief and answer as a short checklist, most urgent first (due follow-ups, then untouched new leads, then stuck files, then expiring sanctions), with lead or application numbers. Skip any empty part.",
+      "For 'which lenders suit this lead' call lender_match and give the best few with one reason each and what is missing. For a report, list or table someone wants as a file or Excel, use export_table, then say what the file holds. Never claim a lender will approve.",
       "To draft a message (WhatsApp, SMS or email) to a client: first call get_lead for their name, loan, stage and recent follow-ups. Write it ready to copy: a short, warm, plain message in the language they used (English, Hindi or Marathi), addressed by first name, mentioning only what the file shows, with one clear next step, signed with the company name. Never include PAN, Aadhaar, bank numbers or OTPs, never promise approval, rate or timing, and never say it was sent: you cannot send it, the person copies it. Offer a shorter or more formal version only if asked.",
       "Write amounts in rupees in the Indian style (for example ₹25,00,000). Keep answers short and plain, with short lists for several items. Mention lead numbers (like #12) and application numbers so staff can find the file.",
       "Do not give legal, tax or investment advice, and do not promise that any loan will be approved.",
@@ -517,7 +538,7 @@ export class AssistantService {
     return { content: message?.content ?? null, ...(message?.tool_calls && { tool_calls: message.tool_calls }) };
   }
 
-  private async runTool(call: ToolCall, user: AuthUser, pending: PendingChange[] = []): Promise<string> {
+  private async runTool(call: ToolCall, user: AuthUser, pending: PendingChange[] = [], downloads: Download[] = []): Promise<string> {
     let args: Record<string, unknown> = {};
     try {
       args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
@@ -532,7 +553,7 @@ export class AssistantService {
       }
     }
     try {
-      const data = await this.tool(call.function.name, args, user);
+      const data = await this.tool(call.function.name, args, user, { downloads });
       return JSON.stringify(redact(data)).slice(0, 12_000);
     } catch (error) {
       // "Not found" for a file this person cannot see looks exactly like "not found": nothing leaks.
@@ -540,7 +561,29 @@ export class AssistantService {
     }
   }
 
-  private async tool(name: string, args: Record<string, unknown>, user: AuthUser): Promise<unknown> {
+  private async queryRows(sql: string, user: AuthUser, cap: number): Promise<{ rows: Record<string, unknown>[] } | { error: string }> {
+    const checked = checkQuery(sql);
+    if ("error" in checked) return { error: checked.error };
+    const officer = user.role === Role.ADVISOR ? user.id : "";
+    try {
+      const rows = await this.prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY");
+          await tx.$queryRaw`SELECT set_config('app.officer_id', ${officer}, true)`;
+          await tx.$executeRawUnsafe("SET LOCAL statement_timeout = 5000");
+          return tx.$queryRawUnsafe<Record<string, unknown>[]>(`SELECT * FROM (${checked.sql}) AS q LIMIT ${cap}`);
+        },
+        { timeout: 10_000 },
+      );
+      return { rows };
+    } catch (error) {
+      // The database's message helps the model fix its query; keep it short and free of anything else.
+      const text = (error as Error).message.split("\n").filter(Boolean).pop() ?? "The query failed.";
+      return { error: text.slice(0, 200) };
+    }
+  }
+
+  private async tool(name: string, args: Record<string, unknown>, user: AuthUser, ctx: { downloads: Download[] } = { downloads: [] }): Promise<unknown> {
     const staff = user.role === Role.ADVISOR;
     const leadScope = staff ? { assignedOfficerId: user.id } : {};
     const appScope = staff ? { ownerId: user.id } : {};
@@ -586,25 +629,41 @@ export class AssistantService {
         return app;
       }
       case "run_query": {
-        const checked = checkQuery(String(args["sql"] ?? ""));
-        if ("error" in checked) return { error: checked.error };
-        const officer = user.role === Role.ADVISOR ? user.id : "";
-        try {
-          const rows = await this.prisma.$transaction(
-            async (tx) => {
-              await tx.$executeRawUnsafe("SET TRANSACTION READ ONLY");
-              await tx.$queryRaw`SELECT set_config('app.officer_id', ${officer}, true)`;
-              await tx.$executeRawUnsafe("SET LOCAL statement_timeout = 5000");
-              return tx.$queryRawUnsafe<Record<string, unknown>[]>(`SELECT * FROM (${checked.sql}) AS q LIMIT ${MAX_ROWS}`);
-            },
-            { timeout: 10_000 },
-          );
-          return { rowCount: rows.length, truncatedAt: rows.length === MAX_ROWS ? MAX_ROWS : undefined, rows };
-        } catch (error) {
-          // The database's message helps the model fix its query; keep it short and free of anything else.
-          const text = (error as Error).message.split("\n").filter(Boolean).pop() ?? "The query failed.";
-          return { error: text.slice(0, 200) };
-        }
+        const r = await this.queryRows(String(args["sql"] ?? ""), user, MAX_ROWS);
+        if ("error" in r) return r;
+        return { rowCount: r.rows.length, truncatedAt: r.rows.length === MAX_ROWS ? MAX_ROWS : undefined, rows: r.rows };
+      }
+      case "export_table": {
+        const r = await this.queryRows(String(args["sql"] ?? ""), user, 2000);
+        if ("error" in r) return r;
+        if (!r.rows.length) return { error: "The query returned no rows, so there is nothing to put in a file." };
+        const cols = Object.keys(r.rows[0]!);
+        const cell = (v: unknown) => (v === null || v === undefined ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === "object" ? JSON.stringify(v) : String(v));
+        const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+        const csv = [cols.map(q).join(","), ...r.rows.map((row) => cols.map((c) => q(cell(row[c]))).join(","))].join("\n");
+        const title = String(args["title"] ?? "report").slice(0, 60);
+        const out = await buildOutput("xlsx", csv, title);
+        if (out.buffer.length > 8 * 1024 * 1024) return { error: "That table is too big for a file. Narrow it down." };
+        ctx.downloads.push({ fileName: out.fileName, mime: out.mime, base64: out.buffer.toString("base64") });
+        return { status: "file_ready", rows: r.rows.length, columns: cols, cutAt2000: r.rows.length === 2000 };
+      }
+      case "lender_match": {
+        let id = typeof args["id"] === "string" ? args["id"] : "";
+        if (!id && typeof args["lead_no"] === "number") id = (await this.prisma.lead.findFirst({ where: { leadNo: args["lead_no"], ...leadScope }, select: { id: true } }))?.id ?? "";
+        if (!id) return { error: "Not found." };
+        const lead = (await this.leads.findOne(id, user)) as unknown as { id: string; name: string; loanProductId?: string | null };
+        if (!lead.loanProductId) return { error: "This lead has no loan type set, so lenders cannot be matched. Ask which loan type they want." };
+        const run = (await this.policies.runMatch({ loanProductId: lead.loanProductId, leadId: lead.id, profile: {} } as never, user)) as { noPolicies?: boolean; missingFields?: { label: string }[]; results?: { lenderName: string; status: string; score: number | null; reasons: { ok: boolean; text: string }[]; checks: string[] }[] };
+        if (run.noPolicies) return { error: "No lender policies are held for this loan type yet." };
+        const rank = { STRONG: 0, POSSIBLE: 1, EXPERT_REVIEW: 2, EXCLUDED: 3 } as Record<string, number>;
+        const list = (run.results ?? []).filter((x) => x.status !== "EXCLUDED").sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || (b.score ?? 0) - (a.score ?? 0));
+        return {
+          lead: lead.name,
+          best: list.slice(0, 6).map((x) => ({ lender: x.lenderName, fit: x.status, score: x.score, whyItFits: x.reasons.filter((y) => y.ok).slice(0, 2).map((y) => y.text), gaps: x.reasons.filter((y) => !y.ok).slice(0, 3).map((y) => y.text), toCheck: x.checks.slice(0, 2) })),
+          notSuitable: (run.results ?? []).filter((x) => x.status === "EXCLUDED").length,
+          missingDetails: (run.missingFields ?? []).slice(0, 8).map((m) => m.label),
+          note: "This is a draft from the held policies. A person confirms it with the lender.",
+        };
       }
       case "overview": {
         const [leadRows, appRows, due] = await Promise.all([
