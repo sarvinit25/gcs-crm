@@ -4,7 +4,7 @@ import { Download, Plus, RefreshCw, X } from "lucide-react";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
-import { thisMonth, useExpenseMonth } from "./expenses";
+import { Budget, monthName, thisMonth, useExpenseMonth } from "./expenses";
 
 type Column = { id: string; label: string; date?: string };
 type Table = { columns: Column[]; rows: { id: string; label: string }[]; cells: Record<string, string> };
@@ -240,7 +240,7 @@ function Expenses({ sheet, onChange }: { sheet: Sheet; onChange: (t: Table) => v
   );
 }
 
-function downloadCsv(sheet: Sheet, office?: number) {
+function downloadCsv(sheet: Sheet, name: string, office?: number) {
   const lines: string[][] = [];
   const weekly = linked(sheet);
   const weeks = weekColumns(weekly);
@@ -265,29 +265,33 @@ function downloadCsv(sheet: Sheet, office?: number) {
   const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + lines.map((l) => l.map(cell).join(",")).join("\n")], { type: "text/csv" }));
-  a.download = "marketing-sales-kpi.csv";
+  a.download = `marketing-sales-kpi-${name}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
 
-/** Weekly marketing and sales figures the team types in. */
+/** Weekly marketing and sales figures the team types in, one sheet for each month. */
 export function MarketingKpiPage() {
+  const [month, setMonth] = useState(thisMonth());
+  return <KpiMonth key={month} month={month} setMonth={setMonth} />;
+}
+
+function KpiMonth({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
   const queryClient = useQueryClient();
-  const q = useQuery({ queryKey: ["marketing-kpi"], queryFn: () => api<Sheet>("/marketing-kpi"), refetchOnWindowFocus: false });
+  const q = useQuery({ queryKey: ["marketing-kpi", month], queryFn: () => api<Sheet>(`/marketing-kpi?month=${month}`), refetchOnWindowFocus: false });
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [dirty, setDirty] = useState(false);
-  const month = sheet?.weekly.columns.find((c) => c.date)?.date?.slice(0, 7) ?? thisMonth();
-  const monthName = new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
   // Only the Super Admin is sent office expenses; for everyone else the row is left out.
-  const heads = useExpenseMonth(month).data?.office;
+  const expenses = useExpenseMonth(month).data;
+  const heads = expenses?.office;
   const office = heads?.reduce((t, h) => t + (num(h.amount) ?? 0), 0);
   useEffect(() => {
     if (q.data && !dirty) setSheet(q.data);
   }, [q.data, dirty]);
   const save = useMutation({
-    mutationFn: (v: Sheet) => api<Sheet>("/marketing-kpi", { method: "PUT", body: JSON.stringify(v) }),
+    mutationFn: (v: Sheet) => api<Sheet>(`/marketing-kpi?month=${month}`, { method: "PUT", body: JSON.stringify(v) }),
     onSuccess: (data, sent) => {
-      queryClient.setQueryData(["marketing-kpi"], data);
+      queryClient.setQueryData(["marketing-kpi", month], data);
       // Anything typed while saving stays on screen, still to be saved.
       setSheet((now) => {
         if (now === sent) setDirty(false);
@@ -327,9 +331,15 @@ export function MarketingKpiPage() {
         subtitle="Weekly figures and marketing expenses"
         actions={
           sheet ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Locked until saved, so a change is never left behind when the month is switched. */}
+              <input type="month" value={month} disabled={dirty} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field w-auto" />
+              <button
+                className="btn-ghost"
+                onClick={() => window.confirm(`Clear everything typed for ${monthName(month)}, including week dates and notes? Rows and expense heads stay, and other months are not touched. This cannot be undone.`) && change({ ...sheet, weekly: { ...sheet.weekly, columns: sheet.weekly.columns.map(({ id, label }) => ({ id, label })), cells: {} }, sources: { ...sheet.sources, cells: {} } })}
+              >Reset monthly data</button>
               <button className="btn-ghost" disabled={fill.isPending} onClick={() => fill.mutate()} title="Fills leads, applications, sanctions and disbursements for each dated week"><RefreshCw className="h-4 w-4" /> {fill.isPending ? "Filling…" : "Fill from CRM"}</button>
-              <button className="btn-ghost" onClick={() => downloadCsv(sheet, office)}><Download className="h-4 w-4" /> Download</button>
+              <button className="btn-ghost" onClick={() => downloadCsv(sheet, month, office)}><Download className="h-4 w-4" /> Download</button>
               <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate(sheet)}>{save.isPending ? "Saving…" : dirty ? "Save" : "Saved"}</button>
             </div>
           ) : undefined
@@ -341,7 +351,8 @@ export function MarketingKpiPage() {
         <p className="text-[12px] text-muted">Put the first day of each week in its date box, then press Fill from CRM (7 days from that date). It overwrites the CRM figures only; notes stay as typed. Figures typed week by week under Marketing expenses are added up into the table above. The Office expenses total (from its own page) is split equally across the weeks.</p>
         {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !sheet ? <TableSkeleton /> : (
           <>
-            <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated office={office} officeLabel={`Office expenses (₹) · ${monthName}`} locked={{ has: (row, col) => col !== "notes" && fromHeads(sheet.sources, col, row) !== null, values: linked(sheet) }} onChange={(weekly) => change({ ...sheet, weekly })} />
+            <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated office={office} officeLabel={`Office expenses (₹) · ${monthName(month)}`} locked={{ has: (row, col) => col !== "notes" && fromHeads(sheet.sources, col, row) !== null, values: linked(sheet) }} onChange={(weekly) => change({ ...sheet, weekly })} />
+            {expenses && <Budget month={month} kind="marketing" saved={expenses.budget.marketing} />}
             <Expenses sheet={sheet} onChange={(sources) => change({ ...sheet, sources })} />
           </>
         )}

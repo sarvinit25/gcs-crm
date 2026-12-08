@@ -83,6 +83,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/invoices", label: "Invoices", icon: Receipt, roles: ["ADMIN", "MANAGER"] },
       { to: "/marketing-kpi", label: "Marketing KPIs", icon: Percent, roles: ["ADMIN", "MANAGER"] },
       { to: "/office-expenses", label: "Office expenses", icon: BadgeIndianRupee, roles: ["ADMIN"] },
+      { to: "/expense-report", label: "Expense report", icon: Receipt, roles: ["ADMIN"] },
       { to: "/id-directory", label: "GCS IDs", icon: IdCard, roles: ["ADMIN"] },
       { to: "/team", label: "Team", icon: UserSquare, roles: ["ADMIN"] },
       { to: "/teams", label: "Teams", icon: UsersRound, roles: ["ADMIN"] },

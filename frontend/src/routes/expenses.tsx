@@ -6,7 +6,7 @@ import { TableSkeleton } from "../components/skeleton";
 import { PageHeader } from "../components/app-shell";
 
 type Head = { id: string; label: string; amount: string };
-type Month = { month: string; saved: boolean; marketing: Head[]; office?: Head[]; canOffice: boolean };
+type Month = { month: string; saved: boolean; marketing: Head[]; office?: Head[]; canOffice: boolean; budget: { marketing: number | null; office?: number | null } };
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 const toNum = (v: string) => {
@@ -45,6 +45,7 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-sm font-bold text-navy">{title}</h2>
         <button className="btn-ghost" onClick={() => edit([...heads, { id: newId(), label: "", amount: "" }])}><Plus className="h-4 w-4" /> Add expense head</button>
+        <button className="btn-ghost" onClick={() => window.confirm(`Clear every amount for ${monthName(month)}? The expense heads stay, and other months are not touched. This cannot be undone.`) && edit(heads.map((h) => ({ ...h, amount: "" })))}>Reset monthly data</button>
         <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : dirty ? "Save" : "Saved"}</button>
       </div>
       {save.isError && <p className="mb-2 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
@@ -69,6 +70,28 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
 export const useExpenseMonth = (month: string) =>
   useQuery({ queryKey: ["expenses", month], queryFn: () => api<Month>(`/expenses?month=${month}`), refetchOnWindowFocus: false });
 
+export const monthName = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+
+/** The month's budget, saved when the box is left; used by the yearly report. */
+export function Budget({ month, kind, saved }: { month: string; kind: "marketing" | "office"; saved: number | null }) {
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(saved === null ? "" : String(saved));
+  useEffect(() => setValue(saved === null ? "" : String(saved)), [saved, month]);
+  const save = useMutation({
+    mutationFn: () => api("/expenses/budget", { method: "PUT", body: JSON.stringify({ month, kind, amount: value }) }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["expenses", month] }),
+  });
+  return (
+    <label className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-navy">
+      {kind === "office" ? "Office" : "Marketing"} budget for {monthName(month)}
+      <span className="w-44" onBlur={() => value !== (saved === null ? "" : String(saved)) && save.mutate()}>
+        <Amount value={value} onChange={setValue} label="Budget" />
+      </span>
+      {save.isError && <span className="font-normal text-red-700">{(save.error as Error).message}</span>}
+    </label>
+  );
+}
+
 /** Office expenses by head, month by month. Only the Super Admin gets them. */
 export function OfficeExpensesPage() {
   const [month, setMonth] = useState(thisMonth());
@@ -81,6 +104,7 @@ export function OfficeExpensesPage() {
           <p className="py-12 text-center text-sm text-muted">Office expenses are for the Super Admin.</p>
         ) : (
           <>
+            <Budget month={month} kind="office" saved={q.data.budget.office ?? null} />
             <Section title="Office expenses" kind="office" month={month} initial={q.data.office} />
             {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
           </>
