@@ -14,6 +14,16 @@ describe("the marketing KPI sheet", () => {
   });
 });
 
+describe("marketing expenses by week", () => {
+  it("uses the weekly table's weeks, and splits an old single figure across them", () => {
+    const weekly = { columns: [{ id: "a", label: "W1" }, { id: "b", label: "W2" }, { id: "notes", label: "Notes" }], rows: [], cells: {} };
+    const s = cleanSheet({ weekly, sources: { columns: [{ id: "spend", label: "Spend" }], rows: [{ id: "h", label: "Ads" }], cells: { "h|spend": "5,000" } } });
+    expect(s.sources.columns.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(s.sources.cells).toEqual({ "h|a": "2500", "h|b": "2500" });
+    expect(cleanSheet(s)).toEqual(s);
+  });
+});
+
 describe("filling the sheet from the CRM", () => {
   it("counts each seven-day week and splits by source", async () => {
     const prisma = {

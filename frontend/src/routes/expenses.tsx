@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
 import { api } from "../lib/api";
 import { TableSkeleton } from "../components/skeleton";
+import { PageHeader } from "../components/app-shell";
 
 type Head = { id: string; label: string; amount: string };
 type Month = { month: string; saved: boolean; marketing: Head[]; office?: Head[]; canOffice: boolean };
@@ -68,22 +69,23 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
 export const useExpenseMonth = (month: string) =>
   useQuery({ queryKey: ["expenses", month], queryFn: () => api<Month>(`/expenses?month=${month}`), refetchOnWindowFocus: false });
 
-/** Office expenses by head, month by month, shown under the Marketing KPIs. Only the Super Admin gets it; others see nothing. */
-export function OfficeExpensesPanel({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
+/** Office expenses by head, month by month. Only the Super Admin gets them. */
+export function OfficeExpensesPage() {
+  const [month, setMonth] = useState(thisMonth());
   const q = useExpenseMonth(month);
-  if (q.data && !q.data.office) return null;
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-[12px] font-semibold text-muted">
-        Office expenses for
-        <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field w-auto" />
+    <>
+      <PageHeader title="Office expenses" subtitle="Month by month" actions={<input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field w-auto" />} />
+      <div className="space-y-2 px-4 py-4 lg:px-6">
+        {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !q.data ? <TableSkeleton /> : !q.data.office ? (
+          <p className="py-12 text-center text-sm text-muted">Office expenses are for the Super Admin.</p>
+        ) : (
+          <>
+            <Section title="Office expenses" kind="office" month={month} initial={q.data.office} />
+            {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
+          </>
+        )}
       </div>
-      {!q.data ? <TableSkeleton /> : (
-        <>
-          <Section title="Office expenses" kind="office" month={month} initial={q.data.office ?? []} />
-          {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
-        </>
-      )}
-    </div>
+    </>
   );
 }

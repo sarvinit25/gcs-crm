@@ -4,28 +4,19 @@ import { Download, Plus, RefreshCw, X } from "lucide-react";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
-import { OfficeExpensesPanel, thisMonth, useExpenseMonth } from "./expenses";
+import { thisMonth, useExpenseMonth } from "./expenses";
 
 type Column = { id: string; label: string; date?: string };
 type Table = { columns: Column[]; rows: { id: string; label: string }[]; cells: Record<string, string> };
 type Sheet = { v?: number; weekly: Table; sources: Table };
 
-type Figures = { weekly: Record<string, Record<string, number>>; sources: { name: string; values: Record<string, number> }[] };
+type Figures = { weekly: Record<string, Record<string, number>> };
 
-/** Puts the CRM's counts into the sheet; rows or columns the team has removed are left out. A source not listed yet gets its own row. */
+/** Puts the CRM's counts into the weekly table; rows the team has removed are left out. */
 function withFigures(sheet: Sheet, f: Figures): Sheet {
-  const weekly = { ...sheet.weekly.cells };
-  for (const [col, values] of Object.entries(f.weekly)) for (const [row, v] of Object.entries(values)) weekly[`${row}|${col}`] = String(v);
-  const rows = [...sheet.sources.rows];
-  const cells = { ...sheet.sources.cells };
-  const counted = ["leads", "applications", "sanctions", "disbursements"];
-  for (const r of rows) for (const k of counted) if (f.sources.length) cells[`${r.id}|${k}`] = "0";
-  for (const s of f.sources) {
-    let row = rows.find((r) => r.label.trim().toLowerCase() === s.name.toLowerCase());
-    if (!row) rows.push((row = { id: newId(), label: s.name }));
-    for (const k of counted) cells[`${row.id}|${k}`] = String(s.values[k] ?? 0);
-  }
-  return { ...sheet, weekly: { ...sheet.weekly, cells: weekly }, sources: { ...sheet.sources, rows, cells } };
+  const cells = { ...sheet.weekly.cells };
+  for (const [col, values] of Object.entries(f.weekly)) for (const [row, v] of Object.entries(values)) cells[`${row}|${col}`] = String(v);
+  return { ...sheet, weekly: { ...sheet.weekly, cells } };
 }
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -70,18 +61,22 @@ const sum = (values: (string | undefined)[]) => {
   const found = values.map(num).filter((n): n is number => n !== null);
   return found.length ? found.reduce((t, n) => t + n, 0) : null;
 };
-const spendTotal = (sources: Table) => sum(sources.rows.map((r) => sources.cells[`${r.id}|spend`]));
+/** What was spent on marketing in one week, all heads together; null when nothing is typed for it. */
+const weekSpend = (sources: Table, week: string) => sum(sources.rows.map((r) => sources.cells[`${r.id}|${week}`]));
 const share = (total: number, weeks: number) => String(Math.round((total / weeks) * 100) / 100);
 
-/** The weekly table as shown: once marketing expenses are typed, their total is split equally across the weeks. */
+/** The weekly table as shown: a week with marketing expenses takes their total as its spend. */
 function withSpend(sheet: Sheet): Table {
-  const total = spendTotal(sheet.sources);
-  const weeks = weekColumns(sheet.weekly);
-  if (total === null || !weeks.length) return sheet.weekly;
   const cells = { ...sheet.weekly.cells };
-  for (const c of weeks) cells[`spend|${c.id}`] = share(total, weeks.length);
+  for (const c of weekColumns(sheet.weekly)) {
+    const total = weekSpend(sheet.sources, c.id);
+    if (total !== null) cells[`spend|${c.id}`] = String(total);
+  }
   return { ...sheet.weekly, cells };
 }
+
+/** The expenses table always has the same weeks as the weekly table. */
+const expenseTable = (sheet: Sheet): Table => ({ ...sheet.sources, columns: weekColumns(sheet.weekly) });
 
 /** A weekly row added up over all the weeks. */
 const rowTotal = (t: Table, row: string) => sum(weekColumns(t).map((c) => t.cells[`${row}|${c.id}`]));
@@ -91,12 +86,12 @@ function work(a: number | null, b: number | null, kind: "money" | "percent") {
   return kind === "money" ? `₹${(a / b).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : `${((a / b) * 100).toFixed(1)}%`;
 }
 
-function Grid({ title, first, rowWord, columnWord, table, dated, calculated, moneyCols = [], totals, locked, office, onChange }: { title: string; first: string; rowWord: string; columnWord: string; table: Table; dated?: boolean; calculated?: boolean; moneyCols?: string[]; totals?: Record<string, string>; locked?: { row: string; values: Table }; office?: number; onChange: (t: Table) => void }) {
+function Grid({ title, first, rowWord, columnWord, table, dated, calculated, moneyCols = [], totals, locked, office, officeLabel, fixedColumns, onChange }: { title: string; first: string; rowWord: string; columnWord: string; table: Table; dated?: boolean; calculated?: boolean; moneyCols?: string[]; totals?: Record<string, string>; locked?: { row: string; columns: string[]; values: Table }; office?: number; officeLabel?: string; fixedColumns?: boolean; onChange: (t: Table) => void }) {
   const shown = locked?.values ?? table;
   const weeks = weekColumns(table).length;
   // The Total column sits after the last week, before Notes.
   const columns: (Column | null)[] = [...table.columns];
-  if (calculated) {
+  if (calculated || totals) {
     const notes = table.columns.findIndex((c) => c.id === "notes");
     columns.splice(notes < 0 ? columns.length : notes, 0, null);
   }
@@ -112,7 +107,7 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-sm font-bold text-navy">{title}</h2>
         <button className="btn-ghost" onClick={() => onChange({ ...table, rows: [...table.rows, { id: newId(), label: "" }] })}><Plus className="h-4 w-4" /> Add {rowWord}</button>
-        <button
+        {!fixedColumns && <button
           className="btn-ghost"
           onClick={() => {
             const column = { id: newId(), label: dated ? `Week ${table.columns.filter((c) => c.id !== "notes").length + 1}` : "" };
@@ -121,14 +116,19 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
             columns.splice(notes < 0 ? columns.length : notes, 0, column);
             onChange({ ...table, columns });
           }}
-        ><Plus className="h-4 w-4" /> Add {columnWord}</button>
+        ><Plus className="h-4 w-4" /> Add {columnWord}</button>}
       </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-bg-light/60">
               <th className="min-w-56 border border-line px-2 py-2 text-left text-[11px] font-bold text-muted uppercase">{first}</th>
-              {columns.map((c) => !c ? <th key="total" className="min-w-32 border border-line bg-bg-light px-2 py-2 text-left align-top font-bold text-navy">Total</th> : (
+              {columns.map((c) => !c ? <th key="total" className="min-w-32 border border-line bg-bg-light px-2 py-2 text-left align-top font-bold text-navy">Total</th> : fixedColumns ? (
+                <th key={c.id} className="min-w-32 border border-line px-2 py-2 text-left align-top font-bold text-navy">
+                  {c.label}
+                  {c.date && <span className="block text-[11px] font-normal text-muted">{new Date(`${c.date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>}
+                </th>
+              ) : (
                 <th key={c.id} className={`${c.id === "notes" ? "min-w-96" : "min-w-32"} border border-line p-1 align-top`}>
                   <div className="flex items-center gap-1">
                     <input value={c.label} onChange={(e) => setColumn(c.id, { label: e.target.value })} aria-label="Column name" placeholder="Name" className="w-full bg-transparent px-1 font-bold text-navy outline-none focus:bg-white" />
@@ -150,10 +150,10 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
                 </td>
                 {columns.map((c) => !c ? (
                   <td key="total" className="border border-line bg-bg-light px-2 py-2 font-bold text-navy">
-                    {(() => { const t = rowTotal(shown, r.id); return t === null ? "—" : `${MONEY_ROWS.has(r.id) ? "₹" : ""}${amount(t)}`; })()}
+                    {(() => { const t = rowTotal(shown, r.id); return t === null ? "—" : `${MONEY_ROWS.has(r.id) || totals ? "₹" : ""}${amount(t)}`; })()}
                   </td>
-                ) : locked?.row === r.id && c.id !== "notes" ? (
-                  <td key={c.id} className="border border-line bg-bg-light/40 px-2 py-2" title="Marketing expenses total, split equally across the weeks">{inr(shown.cells[`${r.id}|${c.id}`] ?? "")}</td>
+                ) : locked?.row === r.id && locked.columns.includes(c.id) ? (
+                  <td key={c.id} className="border border-line bg-bg-light/40 px-2 py-2" title="Comes from this week's marketing expenses">{inr(shown.cells[`${r.id}|${c.id}`] ?? "")}</td>
                 ) : (
                   <td key={c.id} className="border border-line p-0 align-top">
                     {c.id === "notes" ? (
@@ -167,12 +167,12 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
             {totals && (
               <tr className="bg-bg-light font-bold text-navy">
                 <td className="border border-line px-2 py-2">Total</td>
-                {table.columns.map((c) => <td key={c.id} className="border border-line px-2 py-2">{totals[c.id] ?? ""}</td>)}
+                {columns.map((c) => <td key={c?.id ?? "total"} className="border border-line px-2 py-2">{totals[c?.id ?? "total"] ?? ""}</td>)}
               </tr>
             )}
             {office !== undefined && (
               <tr className="bg-bg-light/40">
-                <td className="border border-line px-2 py-1.5 font-semibold text-muted">Office expenses (₹)</td>
+                <td className="border border-line px-2 py-1.5 font-semibold text-muted">{officeLabel}</td>
                 {columns.map((c) => <td key={c?.id ?? "total"} className="border border-line px-2 py-1.5 text-muted">{c?.id === "notes" ? "" : !office || !weeks ? "—" : `₹${amount(c ? Number(share(office, weeks)) : office)}`}</td>)}
               </tr>
             )}
@@ -190,16 +190,12 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
   );
 }
 
-/** The bottom line of the expenses table: counts come from the weekly table, spend is added up from the heads. */
-function sourceTotals(sheet: Sheet): Record<string, string> {
-  const weekly = withSpend(sheet);
-  return Object.fromEntries(sheet.sources.columns.map((c) => {
-    const own = sum(sheet.sources.rows.map((r) => sheet.sources.cells[`${r.id}|${c.id}`]));
-    if (c.id === "spend") return [c.id, own === null ? "—" : `₹${amount(own)}`];
-    const linked = weekly.rows.some((r) => r.id === c.id) ? rowTotal(weekly, c.id) : null;
-    const total = linked ?? own;
-    return [c.id, total === null ? "—" : amount(total)];
-  }));
+/** The bottom line of the expenses table: each week added up, and all of them together. */
+function expenseTotals(sheet: Sheet): Record<string, string> {
+  const money = (n: number | null) => (n === null ? "—" : `₹${amount(n)}`);
+  const table = expenseTable(sheet);
+  const all = sum(table.columns.flatMap((c) => table.rows.map((r) => table.cells[`${r.id}|${c.id}`])));
+  return { ...Object.fromEntries(table.columns.map((c) => [c.id, money(weekSpend(table, c.id))])), total: money(all) };
 }
 
 function downloadCsv(sheet: Sheet, office?: number) {
@@ -218,11 +214,11 @@ function downloadCsv(sheet: Sheet, office?: number) {
     lines.push([label, ...weeks.map((c) => work(num(weekly.cells[`${top}|${c.id}`]), num(weekly.cells[`${bottom}|${c.id}`]), kind)), work(rowTotal(weekly, top), rowTotal(weekly, bottom), kind)]);
   }
   lines.push([]);
-  const s = sheet.sources;
-  lines.push(["Expense head", ...s.columns.map((c) => c.label)]);
-  for (const r of s.rows) lines.push([r.label, ...s.columns.map((c) => { const v = s.cells[`${r.id}|${c.id}`] ?? ""; return c.id === "spend" ? inr(v) : v; })]);
-  const totals = sourceTotals(sheet);
-  lines.push(["Total", ...s.columns.map((c) => totals[c.id] ?? "")]);
+  const table = expenseTable(sheet);
+  lines.push(["Expense head", ...table.columns.map((c) => c.label), "Total"]);
+  for (const r of table.rows) lines.push([r.label, ...table.columns.map((c) => inr(table.cells[`${r.id}|${c.id}`] ?? "")), money(rowTotal(table, r.id))]);
+  const totals = expenseTotals(sheet);
+  lines.push(["Total", ...table.columns.map((c) => totals[c.id] ?? ""), totals.total!]);
   // A leading = + - @ would be run as a formula by Excel.
   const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
   const a = document.createElement("a");
@@ -238,7 +234,8 @@ export function MarketingKpiPage() {
   const q = useQuery({ queryKey: ["marketing-kpi"], queryFn: () => api<Sheet>("/marketing-kpi"), refetchOnWindowFocus: false });
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [month, setMonth] = useState(thisMonth());
+  const month = sheet?.weekly.columns.find((c) => c.date)?.date?.slice(0, 7) ?? thisMonth();
+  const monthName = new Date(`${month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
   // Only the Super Admin is sent office expenses; for everyone else the row is left out.
   const heads = useExpenseMonth(month).data?.office;
   const office = heads?.reduce((t, h) => t + (num(h.amount) ?? 0), 0);
@@ -285,7 +282,7 @@ export function MarketingKpiPage() {
     <>
       <PageHeader
         title="Marketing & sales KPIs"
-        subtitle="Weekly figures by metric and lead source"
+        subtitle="Weekly figures and marketing expenses"
         actions={
           sheet ? (
             <div className="flex items-center gap-2">
@@ -299,14 +296,13 @@ export function MarketingKpiPage() {
       <div className="space-y-4 px-4 py-4 lg:px-6">
         {save.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
         {fill.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(fill.error as Error).message}</p>}
-        <p className="text-[12px] text-muted">Put the first day of each week in its date box, then press Fill from CRM (7 days from that date). It overwrites the CRM figures only; notes stay as typed. The marketing expenses total and the office expenses total (for the month chosen below) are split equally across the weeks.</p>
+        <p className="text-[12px] text-muted">Put the first day of each week in its date box, then press Fill from CRM (7 days from that date). It overwrites the CRM figures only; notes stay as typed. Marketing spend comes from each week's expenses below. The Office expenses total (from its own page) is split equally across the weeks.</p>
         {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !sheet ? <TableSkeleton /> : (
           <>
-            <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated office={office} locked={spendTotal(sheet.sources) === null ? undefined : { row: "spend", values: withSpend(sheet) }} onChange={(weekly) => change({ ...sheet, weekly })} />
-            <Grid title="Marketing expenses" first="Expense head" rowWord="expense head" columnWord="column" moneyCols={["spend"]} totals={sourceTotals(sheet)} table={sheet.sources} onChange={(sources) => change({ ...sheet, sources })} />
+            <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated office={office} officeLabel={`Office expenses (₹) · ${monthName}`} locked={{ row: "spend", columns: weekColumns(sheet.weekly).filter((c) => weekSpend(sheet.sources, c.id) !== null).map((c) => c.id), values: withSpend(sheet) }} onChange={(weekly) => change({ ...sheet, weekly })} />
+            <Grid title="Marketing expenses" first="Expense head" rowWord="expense head" columnWord="week" fixedColumns moneyCols={weekColumns(sheet.weekly).map((c) => c.id)} totals={expenseTotals(sheet)} table={expenseTable(sheet)} onChange={(sources) => change({ ...sheet, sources })} />
           </>
         )}
-        <OfficeExpensesPanel month={month} setMonth={setMonth} />
       </div>
     </>
   );
