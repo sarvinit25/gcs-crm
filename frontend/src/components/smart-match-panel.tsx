@@ -66,7 +66,7 @@ function fromNotes(notes: string | null): Record<string, string> {
   }
   return out;
 }
-const inr = (n: number) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${+(n / 1e5).toFixed(2)} L` : `₹${Math.round(n).toLocaleString("en-IN")}`);
+const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const digits = (v?: string) => (v ? v.replace(/[^\d]/g, "") : "");
 
 function prefill(lead: Lead) {

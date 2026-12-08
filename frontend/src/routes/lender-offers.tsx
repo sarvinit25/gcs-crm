@@ -68,7 +68,7 @@ const LABEL = "grid gap-1 text-[12px] font-semibold text-navy";
 const readable = (field: string, v: string) => {
   const n = Number(v);
   if (!/Amount$/.test(field) || !Number.isFinite(n)) return v;
-  return n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${+(n / 1e5).toFixed(2)} L` : `₹${n.toLocaleString("en-IN")}`;
+  return `₹${n.toLocaleString("en-IN")}`;
 };
 
 const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v));
