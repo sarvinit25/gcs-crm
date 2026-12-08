@@ -4,6 +4,7 @@ import { Download, Plus, RefreshCw, X } from "lucide-react";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
+import { OfficeExpensesPanel } from "./expenses";
 
 type Column = { id: string; label: string; date?: string };
 type Table = { columns: Column[]; rows: { id: string; label: string }[]; cells: Record<string, string> };
@@ -226,6 +227,7 @@ export function MarketingKpiPage() {
             <Grid title="Marketing expenses" first="Expense head" rowWord="expense head" columnWord="column" moneyCols={["spend"]} totalCols={["spend"]} table={sheet.sources} onChange={(sources) => change({ ...sheet, sources })} />
           </>
         )}
+        <OfficeExpensesPanel />
       </div>
     </>
   );

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
 import { api } from "../lib/api";
-import { PageHeader } from "../components/app-shell";
 import { TableSkeleton } from "../components/skeleton";
 
 type Head = { id: string; label: string; amount: string };
@@ -59,25 +58,23 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
   );
 }
 
-/** Marketing and office expenses by head, month by month, with the totals worked out. */
-export function ExpensesPage() {
+/** Office expenses by head, month by month, shown under the Marketing KPIs. Only the Super Admin gets it; others see nothing. */
+export function OfficeExpensesPanel() {
   const [month, setMonth] = useState(thisMonth());
   const q = useQuery({ queryKey: ["expenses", month], queryFn: () => api<Month>(`/expenses?month=${month}`), refetchOnWindowFocus: false });
+  if (q.data && !q.data.office) return null;
   return (
-    <>
-      <PageHeader
-        title="Office expenses"
-        subtitle="Record office spend by head for each month. Marketing expenses are on the Marketing KPIs page."
-        actions={<input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field" />}
-      />
-      <div className="grid gap-4 px-4 py-4 lg:px-6">
-        {q.isLoading || !q.data ? <TableSkeleton /> : (
-          <>
-            {q.data.office && <Section title="Office expenses" kind="office" month={month} initial={q.data.office} />}
-            {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
-          </>
-        )}
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-[12px] font-semibold text-muted">
+        Office expenses for
+        <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field w-auto" />
       </div>
-    </>
+      {!q.data ? <TableSkeleton /> : (
+        <>
+          <Section title="Office expenses" kind="office" month={month} initial={q.data.office ?? []} />
+          {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
+        </>
+      )}
+    </div>
   );
 }
