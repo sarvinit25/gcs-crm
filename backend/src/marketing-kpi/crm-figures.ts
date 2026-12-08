@@ -14,7 +14,7 @@ export async function crmFigures(prisma: PrismaService, weeks: Week[]) {
   const [leads, applications, sanctions, disbursements] = await Promise.all([
     prisma.lead.findMany({ where: { archivedAt: null, createdAt: span }, select: { createdAt: true, source: true } }),
     prisma.application.findMany({ where: { archivedAt: null, bankLoginAt: span }, select: { bankLoginAt: true, ...file.select } }),
-    prisma.sanction.findMany({ where: { sanctionDate: span, application: { archivedAt: null } }, select: { sanctionDate: true } }),
+    prisma.sanction.findMany({ where: { sanctionDate: span, application: { archivedAt: null } }, select: { sanctionDate: true, application: file } }),
     prisma.disbursement.findMany({ where: { disbursedAt: span, application: { archivedAt: null } }, select: { disbursedAt: true, amount: true, application: file } }),
   ]);
 
@@ -32,16 +32,17 @@ export async function crmFigures(prisma: PrismaService, weeks: Week[]) {
     }),
   );
 
-  const sources = new Map<string, { leads: number; applications: number; disbursements: number }>();
-  const add = (source: string | null | undefined, at: Date | null, key: "leads" | "applications" | "disbursements") => {
+  const sources = new Map<string, { leads: number; applications: number; sanctions: number; disbursements: number }>();
+  const add = (source: string | null | undefined, at: Date | null, key: "leads" | "applications" | "sanctions" | "disbursements") => {
     if (!ranges.some((r) => inWeek(at, r))) return;
     const name = sourceLabel(source);
-    const row = sources.get(name) ?? { leads: 0, applications: 0, disbursements: 0 };
+    const row = sources.get(name) ?? { leads: 0, applications: 0, sanctions: 0, disbursements: 0 };
     row[key]++;
     sources.set(name, row);
   };
   for (const l of leads) add(l.source, l.createdAt, "leads");
   for (const a of applications) add(a.lead?.source, a.bankLoginAt, "applications");
+  for (const s of sanctions) add(s.application.lead?.source, s.sanctionDate, "sanctions");
   for (const d of disbursements) add(d.application.lead?.source, d.disbursedAt, "disbursements");
 
   return { weekly, sources: [...sources].sort((a, b) => b[1].leads - a[1].leads).map(([name, values]) => ({ name, values })) };

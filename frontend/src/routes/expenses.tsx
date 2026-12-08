@@ -13,7 +13,7 @@ const toNum = (v: string) => {
   return v.trim() && Number.isFinite(n) ? n : 0;
 };
 const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-const thisMonth = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
+export const thisMonth = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
 
 function Amount({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const [editing, setEditing] = useState(false);
@@ -65,10 +65,12 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
   );
 }
 
+export const useExpenseMonth = (month: string) =>
+  useQuery({ queryKey: ["expenses", month], queryFn: () => api<Month>(`/expenses?month=${month}`), refetchOnWindowFocus: false });
+
 /** Office expenses by head, month by month, shown under the Marketing KPIs. Only the Super Admin gets it; others see nothing. */
-export function OfficeExpensesPanel() {
-  const [month, setMonth] = useState(thisMonth());
-  const q = useQuery({ queryKey: ["expenses", month], queryFn: () => api<Month>(`/expenses?month=${month}`), refetchOnWindowFocus: false });
+export function OfficeExpensesPanel({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
+  const q = useExpenseMonth(month);
   if (q.data && !q.data.office) return null;
   return (
     <div className="space-y-2">

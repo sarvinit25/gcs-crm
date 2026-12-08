@@ -3,7 +3,7 @@
 export type KpiColumn = { id: string; label: string; date?: string };
 export type KpiRow = { id: string; label: string };
 export type KpiTable = { columns: KpiColumn[]; rows: KpiRow[]; cells: Record<string, string> };
-export type KpiSheet = { weekly: KpiTable; sources: KpiTable };
+export type KpiSheet = { v: 2; weekly: KpiTable; sources: KpiTable };
 
 const METRICS: [string, string][] = [
   ["leads", "Total leads"], ["applications", "Applications"],
@@ -11,6 +11,7 @@ const METRICS: [string, string][] = [
 ];
 
 export const DEFAULT_SHEET: KpiSheet = {
+  v: 2,
   weekly: {
     columns: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `w${n}`, label: `Week ${n}` })).concat({ id: "notes", label: "Notes" }),
     rows: METRICS.map(([id, label]) => ({ id, label })),
@@ -18,7 +19,7 @@ export const DEFAULT_SHEET: KpiSheet = {
   },
   // Marketing expenses by head (a lead source is usually its own head). The team renames, adds and removes them.
   sources: {
-    columns: [["leads", "Leads"], ["applications", "Applications"], ["disbursements", "Disbursements"], ["spend", "Spend (₹)"]].map(([id, label]) => ({ id: id!, label: label! })),
+    columns: [["leads", "Total leads"], ["applications", "Applications"], ["sanctions", "Sanctions"], ["disbursements", "Disbursements"], ["spend", "Marketing spend (₹)"]].map(([id, label]) => ({ id: id!, label: label! })),
     rows: ["Facebook Ads", "Instagram Ads", "Google Ads", "Bulk SMS Campaigns", "WhatsApp Marketing", "Other Marketing Activities"].map((label, i) => ({ id: `h${i + 1}`, label })),
     cells: {},
   },
@@ -36,8 +37,18 @@ function cleanTable(raw: unknown, fallback: KpiTable): KpiTable {
   return { columns, rows, cells };
 }
 
+/** Sheets saved before the two tables were linked get the Sanctions column and the weekly table's names, once. */
+function matchNames(t: KpiTable): KpiTable {
+  const renamed: Record<string, [string, string]> = { leads: ["Leads", "Total leads"], spend: ["Spend (₹)", "Marketing spend (₹)"] };
+  const columns = t.columns.map((c) => (renamed[c.id]?.[0] === c.label ? { ...c, label: renamed[c.id]![1] } : c));
+  const after = columns.findIndex((c) => c.id === "applications");
+  if (after >= 0 && !columns.some((c) => c.id === "sanctions")) columns.splice(after + 1, 0, { id: "sanctions", label: "Sanctions" });
+  return { ...t, columns };
+}
+
 /** What is saved is always well formed; values of removed rows and columns are dropped. */
 export function cleanSheet(raw: unknown): KpiSheet {
   const s = (raw ?? {}) as Partial<KpiSheet>;
-  return { weekly: cleanTable(s.weekly, DEFAULT_SHEET.weekly), sources: cleanTable(s.sources, DEFAULT_SHEET.sources) };
+  const sources = cleanTable(s.sources, DEFAULT_SHEET.sources);
+  return { v: 2, weekly: cleanTable(s.weekly, DEFAULT_SHEET.weekly), sources: s.v === 2 ? sources : matchNames(sources) };
 }
