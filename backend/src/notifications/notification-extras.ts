@@ -5,6 +5,7 @@ import type { SettingsService } from "../settings/settings.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { istParts, ymd } from "../common/date.util";
 import type { Notification } from "./notifications.service";
+import { ApplicationStatus } from "@prisma/client";
 
 const DAY = 86_400_000;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -111,6 +112,60 @@ export async function extraNotifications(
       const years = p.year - u.joinedAt.getUTCFullYear();
       items.push({ id: `anniversary-${u.id}`, kind: "birthday", severity: "info", title: `${u.id === user.id ? "You complete" : `${u.name} completes`} ${plural(years, "year")} with us today`, detail: "Work anniversary", path: "/", since: now.toISOString() });
     }
+  }
+  return items;
+}
+
+/** Pure: how long ago, in words, for the line under a notification. */
+export function agoText(from: Date, now: Date) {
+  const mins = Math.max(0, Math.round((now.getTime() - from.getTime()) / 60_000));
+  if (mins < 60) return mins <= 1 ? "just now" : `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  return hours < 24 ? `${hours} h ago` : `${Math.round(hours / 24)} d ago`;
+}
+
+/**
+ * The third set: new customer messages on WhatsApp, time corrections waiting for the Super Admin, lender offers waiting for a
+ * check, and files a lender has rejected. Worked out live like the rest, and each is limited to the role that can act on it.
+ */
+export async function moreNotifications(
+  deps: { prisma: PrismaService },
+  user: AuthUser,
+  now: Date,
+  appScope: Prisma.ApplicationWhereInput,
+): Promise<Notification[]> {
+  const { prisma } = deps;
+  const admin = user.role === Role.ADMIN;
+  const manager = user.role !== Role.ADVISOR;
+  const items: Notification[] = [];
+
+  const [unread, corrections, drafts, rejected] = await Promise.all([
+    manager
+      ? prisma.whatsAppConversation.findMany({ where: { unreadCount: { gt: 0 }, needsHuman: false }, orderBy: { lastMessageAt: "desc" }, take: 8, select: { id: true, name: true, phone: true, unreadCount: true, lastPreview: true, lastMessageAt: true } })
+      : [],
+    admin
+      ? prisma.timeCorrectionRequest.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 8, select: { id: true, date: true, createdAt: true, user: { select: { name: true } } } })
+      : [],
+    manager ? prisma.lenderOffer.findMany({ where: { status: "DRAFT" }, orderBy: { createdAt: "asc" }, take: 5, select: { id: true, fileName: true, createdAt: true } }) : [],
+    prisma.application.findMany({
+      where: { ...appScope, status: ApplicationStatus.REJECTED, archivedAt: null, rejectedAt: { gte: new Date(now.getTime() - 3 * DAY) } },
+      orderBy: { rejectedAt: "desc" },
+      take: 8,
+      select: { id: true, rejectedAt: true, rejectionReason: true, applicants: { where: { isPrimary: true }, take: 1, select: { name: true } } },
+    }),
+  ]);
+
+  for (const c of unread) {
+    items.push({ id: `wa-unread-${c.id}`, kind: "chat", severity: "medium", title: `${plural(c.unreadCount, "new WhatsApp message")} from ${c.name || c.phone}`, detail: `${c.lastPreview?.slice(0, 80) ?? c.phone} · ${agoText(c.lastMessageAt, now)}`, path: "/whatsapp", since: c.lastMessageAt.toISOString() });
+  }
+  for (const r of corrections) {
+    items.push({ id: `timefix-${r.id}`, kind: "attendance", severity: "medium", title: `${r.user.name} asked to correct their time`, detail: `For ${r.date.toISOString().slice(0, 10)} · waiting for your decision`, path: "/attendance", since: r.createdAt.toISOString() });
+  }
+  if (drafts.length) {
+    items.push({ id: "offers-draft", kind: "upload", severity: "info", title: `${plural(drafts.length, "lender offer")} waiting for a check`, detail: "Read from a flyer, not added to the lender yet", path: "/lender-offers", since: drafts[0]!.createdAt.toISOString() });
+  }
+  for (const a of rejected) {
+    items.push({ id: `rejected-${a.id}`, kind: "login", severity: "high", title: `A file was rejected: ${a.applicants[0]?.name ?? "No applicant"}`, detail: a.rejectionReason?.slice(0, 90) ?? "See the file for the reason", path: `/applications/${a.id}`, since: (a.rejectedAt ?? now).toISOString() });
   }
   return items;
 }
