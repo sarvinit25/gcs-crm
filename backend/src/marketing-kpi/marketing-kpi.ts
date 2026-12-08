@@ -3,7 +3,7 @@
 export type KpiColumn = { id: string; label: string; date?: string };
 export type KpiRow = { id: string; label: string };
 export type KpiTable = { columns: KpiColumn[]; rows: KpiRow[]; cells: Record<string, string> };
-export type KpiSheet = { v: 3; weekly: KpiTable; sources: KpiTable };
+export type KpiSheet = { v: 4; weekly: KpiTable; sources: KpiTable };
 
 const METRICS: [string, string][] = [
   ["leads", "Total leads"], ["applications", "Applications"],
@@ -11,13 +11,13 @@ const METRICS: [string, string][] = [
 ];
 
 export const DEFAULT_SHEET: KpiSheet = {
-  v: 3,
+  v: 4,
   weekly: {
     columns: [1, 2, 3, 4, 5].map((n) => ({ id: `w${n}`, label: `Week ${n}` })).concat({ id: "notes", label: "Notes" }),
     rows: METRICS.map(([id, label]) => ({ id, label })),
     cells: {},
   },
-  // Marketing expenses: each head, week by week. The weeks are always those of the weekly table.
+  // Marketing expenses: for each head and week, a figure against each row of the weekly table. Cells are "head|week|row".
   sources: {
     columns: [1, 2, 3, 4, 5].map((n) => ({ id: `w${n}`, label: `Week ${n}` })),
     rows: ["Facebook Ads", "Instagram Ads", "Google Ads", "Bulk SMS Campaigns", "WhatsApp Marketing", "Other Marketing Activities"].map((label, i) => ({ id: `h${i + 1}`, label })),
@@ -54,5 +54,13 @@ export function cleanSheet(raw: unknown): KpiSheet {
   const weekly = cleanTable(s.weekly, DEFAULT_SHEET.weekly);
   const weeks = weekly.columns.filter((c) => c.id !== "notes");
   const old = spendByWeek(s.sources, weeks) ?? DEFAULT_SHEET.sources;
-  return { v: 3, weekly, sources: cleanTable({ ...old, columns: weeks }, DEFAULT_SHEET.sources) };
+  const { rows } = cleanTable({ ...old, columns: weeks, cells: {} }, DEFAULT_SHEET.sources);
+  const keys = new Set(rows.flatMap((h) => weeks.flatMap((w) => weekly.rows.map((m) => `${h.id}|${w.id}|${m.id}`))));
+  // A figure saved without saying what it is was that week's spend.
+  const cells = Object.fromEntries(
+    Object.entries(old.cells ?? {})
+      .map(([k, v]) => [k.split("|").length === 2 ? `${k}|spend` : k, text(v, 40)] as const)
+      .filter(([k, v]) => v && keys.has(k)),
+  );
+  return { v: 4, weekly, sources: { columns: weeks, rows, cells } };
 }
