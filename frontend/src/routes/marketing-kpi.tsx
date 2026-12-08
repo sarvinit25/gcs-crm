@@ -184,6 +184,13 @@ export function MarketingKpiPage() {
       });
     },
   });
+  // Work is saved on its own a moment after the last change, so nothing typed is lost.
+  useEffect(() => {
+    if (!dirty || !sheet || save.isPending || save.isError) return;
+    const t = window.setTimeout(() => save.mutate(sheet), 1500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, sheet, save.isPending]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
