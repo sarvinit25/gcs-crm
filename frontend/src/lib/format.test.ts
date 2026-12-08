@@ -11,9 +11,9 @@ describe("money", () => {
     expect(formatAmount("")).toBe("—");
   });
 
-  it("abbreviates large amounts for tight spaces", () => {
-    expect(formatCompact(5200000)).toBe("₹52 L");
-    expect(formatCompact(45000000)).toBe("₹4.5 Cr");
+  it("shows full amounts with Indian commas", () => {
+    expect(formatCompact(5200000)).toBe("₹52,00,000");
+    expect(formatCompact(45000000)).toBe("₹4,50,00,000");
     expect(formatCompact(49500)).toBe("₹49,500");
   });
 });
