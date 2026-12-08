@@ -10,6 +10,7 @@ import { withoutSharedStart } from "./intake.options";
 import { conflicts, constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
 import { bestNeed, loanPurposes } from "./intake.need";
+import { COMPANY_FACTS } from "./company-facts";
 import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
 import { isReference, resolveReply } from "./intake.refs";
 import { foir, ltv } from "../../credit-evaluation/credit-calcs";
@@ -95,9 +96,9 @@ export const LEAVE_IT = /^\s*(leave (it|this)( for now| out)?|skip (it|this)|(i(
 /** Words that mean "let me talk to a person" or "I am unhappy". The AI's own judgement is not enough to hand a chat over. */
 const WANTS_PERSON = /\b(agent|human|person|real person|representative|executive|manager|call me|call back|callback|talk to|speak to|complaint|complain|fraud|cheat|cheated|useless|worst)\b|बात करनी|बात करना|कॉल करो|phone karo|call karo|baat karni|baat karna/i;
 /** A plain question of their own ("is there any private funding", "do you give gold loan?"): it is answered, even if the reading missed it. */
-export const DIRECT_QUESTION = /^\s*(is there|are there|is it|do you|does (gcs|your)|do u|have you|can i|can we|can you|will you|any (option|chance)|kya (aap|koi|mil))\b/i;
+export const DIRECT_QUESTION = /^\s*(where (is|are)|what (is|are) (your|the)|what (services|loans|do you)|who (are|is)|tell me (about|more)|which (loans|services|cities)|how (do|does|can|much)|is there|are there|is it|do you|does (gcs|your)|do u|have you|can i|can we|can you|will you|any (option|chance)|kya (aap|koi|mil))\b/i;
 /** A question about rates, approval, documents or charges: only then does the reply answer one. */
-const ASKS_ABOUT = /\b(is there|are there|do you|do u|have you|private (funding|finance|lender|loan)|can i|can you|could you|how do|how can|what is|what are|why|help me|rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
+const ASKS_ABOUT = /\b(where|office|address|location|timing|timings|who are|about (you|your)|company|services|what do you|tell me|website|email|cibil|is there|are there|do you|do u|have you|private (funding|finance|lender|loan)|can i|can you|could you|how do|how can|what is|what are|why|help me|rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
 
 /**
  * Numbers a customer should never send in a chat. They are hidden before anything is sent to OpenAI, so the AI
@@ -1038,6 +1039,12 @@ You are a courteous, efficient professional collecting details for an expert. Yo
 STAY TRUE TO WHAT YOU ARE GIVEN
 - UNDERSTAND FIRST: read their latest message. If they ask something, object, correct you or want something else, respond to THAT in one short sentence before your question; never carry on as if they had said nothing. If it is something you cannot do here, say a team member will help with it.
 - Use only the question text and the facts you are given. Never invent details (a loan type, an amount, a place, a name) and never describe the question differently from how it is written. If a question says "they" or "their", it is about another person, not the customer.
+
+ABOUT US, AND OUR PRODUCTS
+If they ask about the company, the office, our services or any loan of ours, answer from these facts in one or two short plain sentences, then carry on with your task. Never invent a fact that is not here: say our expert will confirm it.
+${COMPANY_FACTS}
+What each loan is for:
+${loanPurposes((slug) => loanFor(slug)?.title ?? slug)}
 
 SAFETY
 - Never promise anything about rates, approval, amounts or timelines: say it depends on the bank or NBFC and their profile, and an expert will confirm.

@@ -18,3 +18,10 @@ describe("a question naming another of our loans", () => {
     expect(bestNeed("Is there any private funding")).toBe("private-funding");
   });
 });
+
+describe("a question about the company", () => {
+  it("is picked up", () => {
+    for (const q of ["Where is your office", "What services do you offer", "Tell me about your company"]) expect(DIRECT_QUESTION.test(q)).toBe(true);
+    expect(DIRECT_QUESTION.test("Ghatkopar")).toBe(false);
+  });
+});
