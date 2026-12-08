@@ -36,10 +36,32 @@ const num = (v: string | undefined) => {
 /** Worked out from the rows above, for each column; shows a dash when a figure it needs is missing. */
 const CALCULATED: [string, string, string, "money" | "percent"][] = [
   ["Cost per lead (₹)", "spend", "leads", "money"],
-  ["Lead-to-application rate", "applications", "leads", "percent"],
-  ["Application-to-sanction rate", "sanctions", "applications", "percent"],
-  ["Sanction-to-disbursement rate", "disbursements", "sanctions", "percent"],
+  ["Cost per application (₹)", "spend", "applications", "money"],
+  ["Cost per sanction (₹)", "spend", "sanctions", "money"],
+  ["Cost per disbursement (₹)", "spend", "disbursements", "money"],
 ];
+
+/** Rows holding rupee amounts: shown with Indian commas (₹1,00,000) once the box is left. */
+const MONEY_ROWS = new Set(["disbursedAmount", "spend"]);
+const inr = (raw: string) => {
+  const n = num(raw);
+  return n === null ? raw : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+};
+
+function Cell({ value, money, label, onChange }: { value: string; money: boolean; label: string; onChange: (v: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <input
+      value={money && !editing ? inr(value) : value}
+      onFocus={() => setEditing(true)}
+      onBlur={() => setEditing(false)}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      inputMode={money ? "decimal" : undefined}
+      className="w-full px-2 py-2 outline-none focus:bg-sky-50"
+    />
+  );
+}
 
 function work(table: Table, col: string, top: string, bottom: string, kind: "money" | "percent") {
   const a = num(table.cells[`${top}|${col}`]);
@@ -95,7 +117,7 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, onC
                 </td>
                 {table.columns.map((c) => (
                   <td key={c.id} className="border border-line p-0">
-                    <input value={table.cells[`${r.id}|${c.id}`] ?? ""} onChange={(e) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: e.target.value } })} aria-label={`${r.label} ${c.label}`} className="w-full px-2 py-2 outline-none focus:bg-sky-50" />
+                    <Cell value={table.cells[`${r.id}|${c.id}`] ?? ""} money={Boolean(calculated) && MONEY_ROWS.has(r.id) && c.id !== "notes"} label={`${r.label} ${c.label}`} onChange={(v) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: v } })} />
                   </td>
                 ))}
               </tr>
@@ -118,7 +140,7 @@ function downloadCsv(sheet: Sheet) {
   const lines: string[][] = [];
   for (const [first, t, calc] of [["Metric", sheet.weekly, true], ["Lead source", sheet.sources, false]] as const) {
     lines.push([first, ...t.columns.map((c) => (c.date ? `${c.label} (${c.date})` : c.label))]);
-    for (const r of t.rows) lines.push([r.label, ...t.columns.map((c) => t.cells[`${r.id}|${c.id}`] ?? "")]);
+    for (const r of t.rows) lines.push([r.label, ...t.columns.map((c) => { const v = t.cells[`${r.id}|${c.id}`] ?? ""; return calc && MONEY_ROWS.has(r.id) && c.id !== "notes" ? inr(v) : v; })]);
     if (calc) for (const [label, top, bottom, kind] of CALCULATED) lines.push([label, ...t.columns.map((c) => (c.id === "notes" ? "" : work(t, c.id, top, bottom, kind)))]);
     lines.push([]);
   }
