@@ -129,7 +129,7 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
             <tr className="bg-bg-light/60">
               <th className="min-w-56 border border-line px-2 py-2 text-left text-[11px] font-bold text-muted uppercase">{first}</th>
               {columns.map((c) => !c ? <th key="total" className="min-w-32 border border-line bg-bg-light px-2 py-2 text-left align-top font-bold text-navy">Total</th> : (
-                <th key={c.id} className="min-w-32 border border-line p-1 align-top">
+                <th key={c.id} className={`${c.id === "notes" ? "min-w-96" : "min-w-32"} border border-line p-1 align-top`}>
                   <div className="flex items-center gap-1">
                     <input value={c.label} onChange={(e) => setColumn(c.id, { label: e.target.value })} aria-label="Column name" placeholder="Name" className="w-full bg-transparent px-1 font-bold text-navy outline-none focus:bg-white" />
                     <button onClick={() => removeColumn(c.id)} aria-label={`Remove ${c.label}`} className="text-muted/60 hover:text-red-600"><X className="h-3.5 w-3.5" /></button>
@@ -155,8 +155,11 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, mon
                 ) : locked?.row === r.id && c.id !== "notes" ? (
                   <td key={c.id} className="border border-line bg-bg-light/40 px-2 py-2" title="Marketing expenses total, split equally across the weeks">{inr(shown.cells[`${r.id}|${c.id}`] ?? "")}</td>
                 ) : (
-                  <td key={c.id} className="border border-line p-0">
-                    <Cell value={table.cells[`${r.id}|${c.id}`] ?? ""} money={(Boolean(calculated) && MONEY_ROWS.has(r.id) && c.id !== "notes") || moneyCols.includes(c.id)} label={`${r.label} ${c.label}`} onChange={(v) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: v } })} />
+                  <td key={c.id} className="border border-line p-0 align-top">
+                    {c.id === "notes" ? (
+                      // Grows with what is typed, so the whole note can be read.
+                      <textarea rows={1} maxLength={2000} value={table.cells[`${r.id}|${c.id}`] ?? ""} onChange={(e) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: e.target.value } })} aria-label={`${r.label} ${c.label}`} className="block field-sizing-content min-h-9 w-full resize-none px-2 py-2 break-words outline-none focus:bg-sky-50" />
+                    ) : <Cell value={table.cells[`${r.id}|${c.id}`] ?? ""} money={(Boolean(calculated) && MONEY_ROWS.has(r.id) && c.id !== "notes") || moneyCols.includes(c.id)} label={`${r.label} ${c.label}`} onChange={(v) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: v } })} />}
                   </td>
                 ))}
               </tr>

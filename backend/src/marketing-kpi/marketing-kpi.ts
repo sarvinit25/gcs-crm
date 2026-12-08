@@ -13,7 +13,7 @@ const METRICS: [string, string][] = [
 export const DEFAULT_SHEET: KpiSheet = {
   v: 2,
   weekly: {
-    columns: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `w${n}`, label: `Week ${n}` })).concat({ id: "notes", label: "Notes" }),
+    columns: [1, 2, 3, 4, 5].map((n) => ({ id: `w${n}`, label: `Week ${n}` })).concat({ id: "notes", label: "Notes" }),
     rows: METRICS.map(([id, label]) => ({ id, label })),
     cells: {},
   },
@@ -33,7 +33,7 @@ function cleanTable(raw: unknown, fallback: KpiTable): KpiTable {
   const columns = t.columns.slice(0, 60).filter((c) => c && text(c.id, 40)).map((c) => ({ id: text(c.id, 40), label: text(c.label, 60), ...(/^\d{4}-\d{2}-\d{2}$/.test(c.date ?? "") ? { date: c.date } : {}) }));
   const rows = t.rows.slice(0, 100).filter((r) => r && text(r.id, 40)).map((r) => ({ id: text(r.id, 40), label: text(r.label, 80) }));
   const keys = new Set(rows.flatMap((r) => columns.map((c) => `${r.id}|${c.id}`)));
-  const cells = Object.fromEntries(Object.entries(t.cells ?? {}).filter(([k, v]) => keys.has(k) && text(v, 300)).map(([k, v]) => [k, text(v, 300)]));
+  const cells = Object.fromEntries(Object.entries(t.cells ?? {}).filter(([k, v]) => keys.has(k) && text(v, 2000)).map(([k, v]) => [k, text(v, 2000)]));
   return { columns, rows, cells };
 }
 
