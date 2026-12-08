@@ -30,6 +30,13 @@ function Section({ title, kind, month, initial }: { title: string; kind: "market
     mutationFn: () => api("/expenses", { method: "PUT", body: JSON.stringify({ month, kind, heads }) }),
     onSuccess: () => { setDirty(false); void queryClient.invalidateQueries({ queryKey: ["expenses", month] }); },
   });
+  // Saved on its own a moment after the last change, so nothing typed is lost.
+  useEffect(() => {
+    if (!dirty || save.isPending || save.isError) return;
+    const t = window.setTimeout(() => save.mutate(), 1500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, heads, save.isPending]);
   const edit = (next: Head[]) => { setHeads(next); setDirty(true); };
   const total = heads.reduce((t, h) => t + toNum(h.amount), 0);
   return (
