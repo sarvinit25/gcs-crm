@@ -70,7 +70,7 @@ function work(table: Table, col: string, top: string, bottom: string, kind: "mon
   return kind === "money" ? `₹${(a / b).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : `${((a / b) * 100).toFixed(1)}%`;
 }
 
-function Grid({ title, first, rowWord, columnWord, table, dated, calculated, onChange }: { title: string; first: string; rowWord: string; columnWord: string; table: Table; dated?: boolean; calculated?: boolean; onChange: (t: Table) => void }) {
+function Grid({ title, first, rowWord, columnWord, table, dated, calculated, moneyCols = [], totalCols = [], onChange }: { title: string; first: string; rowWord: string; columnWord: string; table: Table; dated?: boolean; calculated?: boolean; moneyCols?: string[]; totalCols?: string[]; onChange: (t: Table) => void }) {
   const removeRow = (id: string) => window.confirm(`Remove this ${rowWord} and what is typed in it?`) && onChange({ ...table, rows: table.rows.filter((r) => r.id !== id) });
   const removeColumn = (id: string) => window.confirm(`Remove this ${columnWord} and what is typed in it?`) && onChange({ ...table, columns: table.columns.filter((c) => c.id !== id) });
   const setColumn = (id: string, patch: Partial<Column>) => onChange({ ...table, columns: table.columns.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
@@ -117,11 +117,21 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, onC
                 </td>
                 {table.columns.map((c) => (
                   <td key={c.id} className="border border-line p-0">
-                    <Cell value={table.cells[`${r.id}|${c.id}`] ?? ""} money={Boolean(calculated) && MONEY_ROWS.has(r.id) && c.id !== "notes"} label={`${r.label} ${c.label}`} onChange={(v) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: v } })} />
+                    <Cell value={table.cells[`${r.id}|${c.id}`] ?? ""} money={(Boolean(calculated) && MONEY_ROWS.has(r.id) && c.id !== "notes") || moneyCols.includes(c.id)} label={`${r.label} ${c.label}`} onChange={(v) => onChange({ ...table, cells: { ...table.cells, [`${r.id}|${c.id}`]: v } })} />
                   </td>
                 ))}
               </tr>
             ))}
+            {totalCols.length > 0 && (
+              <tr className="bg-bg-light font-bold text-navy">
+                <td className="border border-line px-2 py-2">Total {title.toLowerCase()}</td>
+                {table.columns.map((c) => (
+                  <td key={c.id} className="border border-line px-2 py-2">
+                    {totalCols.includes(c.id) ? `₹${table.rows.reduce((t, r) => t + (num(table.cells[`${r.id}|${c.id}`]) ?? 0), 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : ""}
+                  </td>
+                ))}
+              </tr>
+            )}
             {calculated && CALCULATED.map(([label, top, bottom, kind]) => (
               <tr key={label} className="bg-bg-light/40">
                 <td className="border border-line px-2 py-1.5 font-semibold text-muted">{label}</td>
@@ -138,9 +148,9 @@ function Grid({ title, first, rowWord, columnWord, table, dated, calculated, onC
 
 function downloadCsv(sheet: Sheet) {
   const lines: string[][] = [];
-  for (const [first, t, calc] of [["Metric", sheet.weekly, true], ["Lead source", sheet.sources, false]] as const) {
+  for (const [first, t, calc] of [["Metric", sheet.weekly, true], ["Expense head", sheet.sources, false]] as const) {
     lines.push([first, ...t.columns.map((c) => (c.date ? `${c.label} (${c.date})` : c.label))]);
-    for (const r of t.rows) lines.push([r.label, ...t.columns.map((c) => { const v = t.cells[`${r.id}|${c.id}`] ?? ""; return calc && MONEY_ROWS.has(r.id) && c.id !== "notes" ? inr(v) : v; })]);
+    for (const r of t.rows) lines.push([r.label, ...t.columns.map((c) => { const v = t.cells[`${r.id}|${c.id}`] ?? ""; return (calc && MONEY_ROWS.has(r.id) && c.id !== "notes") || (!calc && c.id === "spend") ? inr(v) : v; })]);
     if (calc) for (const [label, top, bottom, kind] of CALCULATED) lines.push([label, ...t.columns.map((c) => (c.id === "notes" ? "" : work(t, c.id, top, bottom, kind)))]);
     lines.push([]);
   }
@@ -213,7 +223,7 @@ export function MarketingKpiPage() {
         {q.isError ? <p className="py-12 text-center text-sm text-red-600">{(q.error as Error).message}</p> : !sheet ? <TableSkeleton /> : (
           <>
             <Grid title="Weekly dashboard" first="Metric" rowWord="row" columnWord="week" table={sheet.weekly} dated calculated onChange={(weekly) => change({ ...sheet, weekly })} />
-            <Grid title="By lead source" first="Lead source" rowWord="source" columnWord="column" table={sheet.sources} onChange={(sources) => change({ ...sheet, sources })} />
+            <Grid title="Marketing expenses" first="Expense head" rowWord="expense head" columnWord="column" moneyCols={["spend"]} totalCols={["spend"]} table={sheet.sources} onChange={(sources) => change({ ...sheet, sources })} />
           </>
         )}
       </div>

@@ -16,10 +16,10 @@ export const DEFAULT_SHEET: KpiSheet = {
     rows: METRICS.map(([id, label]) => ({ id, label })),
     cells: {},
   },
-  // No lead sources are filled in to start with: the team adds the ones they use.
+  // Marketing expenses by head (a lead source is usually its own head). The team renames, adds and removes them.
   sources: {
     columns: [["leads", "Leads"], ["applications", "Applications"], ["disbursements", "Disbursements"], ["spend", "Spend (₹)"]].map(([id, label]) => ({ id: id!, label: label! })),
-    rows: [],
+    rows: ["Facebook Ads", "Instagram Ads", "Google Ads", "Bulk SMS Campaigns", "WhatsApp Marketing", "Other Marketing Activities"].map((label, i) => ({ id: `h${i + 1}`, label })),
     cells: {},
   },
 };

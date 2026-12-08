@@ -66,14 +66,13 @@ export function ExpensesPage() {
   return (
     <>
       <PageHeader
-        title="Expenses"
-        subtitle="Record spend by head for each month. Add, rename or remove heads; the totals add up by themselves."
+        title="Office expenses"
+        subtitle="Record office spend by head for each month. Marketing expenses are on the Marketing KPIs page."
         actions={<input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" className="field" />}
       />
       <div className="grid gap-4 px-4 py-4 lg:px-6">
         {q.isLoading || !q.data ? <TableSkeleton /> : (
           <>
-            <Section title="Marketing expenses" kind="marketing" month={month} initial={q.data.marketing} />
             {q.data.office && <Section title="Office expenses" kind="office" month={month} initial={q.data.office} />}
             {!q.data.saved && <p className="text-[12px] text-muted">Nothing saved for this month yet. The heads come from the latest earlier month; amounts start blank.</p>}
           </>

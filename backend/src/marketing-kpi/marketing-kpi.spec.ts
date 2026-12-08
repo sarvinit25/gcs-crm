@@ -2,10 +2,10 @@ import { cleanSheet } from "./marketing-kpi";
 import { crmFigures } from "./crm-figures";
 
 describe("the marketing KPI sheet", () => {
-  it("starts with the metrics and no lead sources", () => {
+  it("starts with the metrics and the standard marketing expense heads", () => {
     const s = cleanSheet(undefined);
     expect(s.weekly.rows.map((r) => r.id)).toEqual(["leads", "applications", "sanctions", "disbursements", "disbursedAmount", "spend"]);
-    expect(s.sources.rows).toEqual([]);
+    expect(s.sources.rows.map((r) => r.label)).toEqual(["Facebook Ads", "Instagram Ads", "Google Ads", "Bulk SMS Campaigns", "WhatsApp Marketing", "Other Marketing Activities"]);
   });
   it("drops values belonging to a removed row or column", () => {
     const s = cleanSheet({ weekly: { columns: [{ id: "a", label: "W", date: "2026-12-07" }], rows: [{ id: "r", label: "Leads" }], cells: { "r|a": "5", "gone|a": "9" } } });
