@@ -110,37 +110,54 @@ export class OfferImportService {
     return { results };
   }
 
-  /** Reads visiting cards and files each person as a relationship manager under the lender named on the card. */
-  async importCards(files: UploadedFile[], text: string | undefined, user: AuthUser) {
-    void user;
-    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, shortName: true } });
+  /** Reads visiting cards and shows them with the lender each seems to belong to. Nothing is saved until someone checks them. */
+  async previewCards(files: UploadedFile[], text: string | undefined) {
+    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, shortName: true }, orderBy: { name: "asc" } });
     const cards = [];
     for (const item of await this.inputs(files, text)) cards.push(...cleanCards(await this.reader.readPlain(CARDS_PROMPT, item.input)));
     if (!cards.length) throw new BadRequestException("No visiting card was found in that. Send a clear photo of the card.");
+    return {
+      mode: "cards" as const,
+      found: cards.length,
+      cards: cards.map((card) => ({ ...card, lenderId: bestLender(card.company, lenders)?.id ?? "" })),
+      lenders: lenders.map((l) => ({ id: l.id, name: l.name })),
+    };
+  }
 
-    const results: { name: string; company: string | null; lender: string | null; status: "added" | "updated" | "no-lender" }[] = [];
-    for (const c of cards) {
-      const lender = bestLender(c.company, lenders);
-      if (!lender) {
-        results.push({ name: c.name, company: c.company, lender: null, status: "no-lender" });
+  /** Files each ticked card as a relationship manager under the chosen lender. Someone already there only has blanks filled. */
+  async saveCards(input: unknown) {
+    const list = (Array.isArray(input) ? input : []).slice(0, 100) as Record<string, unknown>[];
+    if (!list.length) throw new BadRequestException("Tick at least one card.");
+    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true } });
+    const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+    const results: { name: string; lender: string | null; status: "added" | "updated" | "skipped"; message?: string }[] = [];
+
+    for (const raw of list) {
+      const name = str(raw.name, 120);
+      const lender = lenders.find((l) => l.id === raw.lenderId);
+      if (!name || !lender) {
+        results.push({ name: name ?? "(no name)", lender: null, status: "skipped", message: !name ? "Needs a name" : "Choose the lender" });
         continue;
       }
-      const have = await this.prisma.lenderContact.findMany({ where: { lenderId: lender.id }, select: { id: true, phone: true, email: true, designation: true, city: true } });
+      const c = {
+        designation: str(raw.designation, 120),
+        phone: cleanPhone(str(raw.phone, 30)) ?? str(raw.phone, 30),
+        altPhone: cleanPhone(str(raw.altPhone, 30)) ?? str(raw.altPhone, 30),
+        email: str(raw.email, 200)?.toLowerCase() ?? null,
+        city: str(raw.city, 80),
+      };
+      const have = await this.prisma.lenderContact.findMany({ where: { lenderId: lender.id }, select: { id: true, phone: true, altPhone: true, email: true, designation: true, city: true } });
       const known = have.find((h) => (c.phone && cleanPhone(h.phone) === c.phone) || (c.email && h.email?.toLowerCase() === c.email));
       if (known) {
         const data: Record<string, string> = {};
-        if (!known.designation && c.designation) data.designation = c.designation;
-        if (!known.email && c.email) data.email = c.email;
-        if (!known.city && c.city) data.city = c.city;
+        for (const k of ["designation", "email", "city", "altPhone"] as const) if (!known[k] && c[k]) data[k] = c[k]!;
         if (Object.keys(data).length) await this.prisma.lenderContact.update({ where: { id: known.id }, data });
-        results.push({ name: c.name, company: c.company, lender: lender.name, status: "updated" });
+        results.push({ name, lender: lender.name, status: "updated" });
         continue;
       }
-      await this.prisma.lenderContact.create({
-        data: { lenderId: lender.id, name: c.name, designation: c.designation, phone: c.phone, altPhone: c.altPhone, email: c.email, city: c.city, segments: [], kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` },
-      });
-      results.push({ name: c.name, company: c.company, lender: lender.name, status: "added" });
+      await this.prisma.lenderContact.create({ data: { lenderId: lender.id, name, ...c, segments: [], kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` } });
+      results.push({ name, lender: lender.name, status: "added" });
     }
-    return { mode: "cards" as const, found: cards.length, results };
+    return { results };
   }
 }

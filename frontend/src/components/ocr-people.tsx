@@ -11,7 +11,7 @@ type Item = Person & { key: number; on: boolean };
 export type Original = { files: { name: string; type: string; url: string }[]; text: string };
 
 /** What was uploaded, to read beside the boxes. Pictures and pasted words show here; a PDF opens in its own tab. */
-function Originals({ original }: { original: Original }) {
+export function Originals({ original }: { original: Original }) {
   return (
     <div className="max-h-[62vh] space-y-3 overflow-auto rounded-lg border border-line bg-bg-light p-2">
       {original.files.map((f) => (

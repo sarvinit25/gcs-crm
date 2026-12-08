@@ -15,6 +15,7 @@ import { ProgramTables, type ProgramTable } from "../components/program-tables";
 import { ConditionsEditor, type Conditions } from "../components/policy-extras-editor";
 import { PolicyEditor, type PolicyRow } from "../components/lender-policies";
 import { useAuth } from "../lib/auth";
+import { OcrCards, type Card, type Lender } from "../components/ocr-cards";
 import { OcrPeople, type Original, type Person } from "../components/ocr-people";
 
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
@@ -427,7 +428,7 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
 
 type Imported =
   | { mode: "leads"; found: number; people: Person[] }
-  | { mode: "cards"; found: number; results: { name: string; company: string | null; lender: string | null; status: "added" | "updated" | "no-lender" }[] };
+  | { mode: "cards"; found: number; cards: Card[]; lenders: Lender[] };
 
 export function LenderOffersPage() {
   const queryClient = useQueryClient();
@@ -438,7 +439,7 @@ export function LenderOffersPage() {
   const list = useQuery({ queryKey: ["lender-offers"], queryFn: () => api<Row[]>("/lender-offers") });
   const [notice, setNotice] = useState("");
   const [choosing, setChoosing] = useState(false);
-  const [imported, setImported] = useState<Imported | null>(null);
+  const [cards, setCards] = useState<{ cards: Card[]; lenders: Lender[] } | null>(null);
   const [offerDone, setOfferDone] = useState(false);
   const [people, setPeople] = useState<Person[] | null>(null);
   const [original, setOriginal] = useState<Original>({ files: [], text: "" });
@@ -458,7 +459,8 @@ export function LenderOffersPage() {
     onSuccess: (r) => {
       setChoosing(false); setFiles([]); setText(""); setNotice(""); setOfferDone(false);
       if (fileInput.current) fileInput.current.value = "";
-      if (r.mode === "leads") { setOriginal({ files: files.map((f) => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })), text: text.trim() }); setPeople(r.people); setImported(null); } else setImported(r);
+      setOriginal({ files: files.map((f) => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })), text: text.trim() });
+      if (r.mode === "leads") setPeople(r.people); else setCards(r);
       void queryClient.invalidateQueries({ queryKey: ["leads"] });
       void queryClient.invalidateQueries({ queryKey: ["lenders"] });
     },
@@ -482,7 +484,7 @@ export function LenderOffersPage() {
       void queryClient.invalidateQueries({ queryKey: ["lender-offers"] });
       void queryClient.invalidateQueries({ queryKey: ["lender-policies"] });
       const repeats = made.filter((m) => m.duplicate);
-      setChoosing(false); setImported(null); setOfferDone(true);
+      setChoosing(false); setOfferDone(true);
       setNotice(repeats.length ? `${repeats.length === 1 ? "That was" : `${repeats.length} of those were`} already read before, so nothing was added twice.` : "");
       if (made.length === 1) setOpen(made[0]!.id);
     },
@@ -513,16 +515,6 @@ export function LenderOffersPage() {
             <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900">
               Offer read. <Link to="/lender-policies" className="font-bold underline">Open Smart lender match</Link> to see which lenders suit a case.
             </p>
-          )}
-          {imported && (
-            <div className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900">
-              {imported.mode === "cards" && (
-                <>
-                  Visiting cards: {imported.results.filter((r) => r.status === "added").length} added, {imported.results.filter((r) => r.status === "updated").length} updated as relationship managers.
-                  {imported.results.map((r, i) => <div key={i} className="text-[12px]">{r.name}: {r.status === "no-lender" ? `no lender in the CRM matches "${r.company ?? "(no company)"}". Add that lender first, then send the card again.` : `${r.status} under ${r.lender}`}</div>)}
-                </>
-              )}
-            </div>
           )}
           {read.isError && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(read.error as Error).message}</p>}
           {notice && !read.isPending && <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900">{notice}</p>}
@@ -584,6 +576,7 @@ export function LenderOffersPage() {
         </Modal>
       )}
       {people && <OcrPeople people={people} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setPeople(null); }} />}
+      {cards && <OcrCards cards={cards.cards} lenders={cards.lenders} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setCards(null); }} />}
       {open && <ReviewModal id={open} onClose={() => setOpen(null)} />}
     </>
   );
