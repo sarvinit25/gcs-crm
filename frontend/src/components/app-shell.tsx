@@ -78,7 +78,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/partners", label: "Sourcing Partners", icon: Handshake, roles: ["ADMIN", "MANAGER"] },
       { to: "/lenders", label: "Lenders", icon: Landmark },
       { to: "/lender-policies", label: "Lender policies", icon: Scale, roles: ["ADMIN", "MANAGER"] },
-      { to: "/lender-offers", label: "Lender offers", icon: ScanText, roles: ["ADMIN", "MANAGER"] },
+      { to: "/lender-offers", label: "OCR", icon: ScanText, roles: ["ADMIN", "MANAGER"] },
       { to: "/dsa-partners", label: "DSA payouts", icon: Percent, roles: ["ADMIN", "MANAGER"] },
       { to: "/invoices", label: "Invoices", icon: Receipt, roles: ["ADMIN", "MANAGER"] },
       { to: "/marketing-kpi", label: "Marketing KPIs", icon: Percent, roles: ["ADMIN", "MANAGER"] },

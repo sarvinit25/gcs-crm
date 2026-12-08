@@ -26,9 +26,15 @@ export class LenderOffersController {
   @Post("import")
   @UseInterceptors(FilesInterceptor("files", 20, { limits: { fileSize: 100 * 1024 * 1024 } }))
   importOther(@UploadedFiles() files: Express.Multer.File[] | undefined, @Body() body: { text?: string; mode?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    if (body?.mode === "leads") return this.imports.importLeads(files ?? [], body.text, user, ip);
+    if (body?.mode === "leads") return this.imports.previewLeads(files ?? [], body.text);
     if (body?.mode === "cards") return this.imports.importCards(files ?? [], body.text, user);
     throw new BadRequestException("Choose leads or visiting cards.");
+  }
+
+  /** Adds the people ticked from a reading. */
+  @Post("import/leads")
+  saveLeads(@Body() body: { people?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.imports.saveLeads(body?.people, user, ip);
   }
 
   @Get(":id")

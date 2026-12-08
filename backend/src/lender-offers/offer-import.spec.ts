@@ -1,9 +1,9 @@
 import { cleanCards, cleanLeads } from "./offer-import";
 
 describe("offer-import cleaners", () => {
-  it("keeps leads with a name and a phone, drops the rest", () => {
+  it("keeps anyone with a name or a phone, so halves can be merged on screen", () => {
     const out = cleanLeads({ leads: [{ name: "Ravi Shah", phone: "98200 12345", amount: 500000 }, { name: "No Phone" }, { phone: "9820012345" }] });
-    expect(out).toHaveLength(1);
+    expect(out).toHaveLength(3);
     expect(out[0]).toMatchObject({ name: "Ravi Shah", amount: 500000 });
   });
   it("reads cards, lower-cases email, skips nameless cards", () => {

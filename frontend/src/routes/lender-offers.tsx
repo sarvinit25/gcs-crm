@@ -15,6 +15,7 @@ import { ProgramTables, type ProgramTable } from "../components/program-tables";
 import { ConditionsEditor, type Conditions } from "../components/policy-extras-editor";
 import { PolicyEditor, type PolicyRow } from "../components/lender-policies";
 import { useAuth } from "../lib/auth";
+import { OcrPeople, type Person } from "../components/ocr-people";
 
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 type Contact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
@@ -425,7 +426,7 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
 }
 
 type Imported =
-  | { mode: "leads"; found: number; created: number; duplicates: number; invalid: number; results: { row: number; name: string; status: string; message?: string }[] }
+  | { mode: "leads"; found: number; people: Person[] }
   | { mode: "cards"; found: number; results: { name: string; company: string | null; lender: string | null; status: "added" | "updated" | "no-lender" }[] };
 
 export function LenderOffersPage() {
@@ -439,6 +440,7 @@ export function LenderOffersPage() {
   const [choosing, setChoosing] = useState(false);
   const [imported, setImported] = useState<Imported | null>(null);
   const [offerDone, setOfferDone] = useState(false);
+  const [people, setPeople] = useState<Person[] | null>(null);
 
   const other = useMutation({
     mutationFn: async (mode: "leads" | "cards") => {
@@ -455,7 +457,7 @@ export function LenderOffersPage() {
     onSuccess: (r) => {
       setChoosing(false); setFiles([]); setText(""); setNotice(""); setOfferDone(false);
       if (fileInput.current) fileInput.current.value = "";
-      setImported(r);
+      if (r.mode === "leads") { setPeople(r.people); setImported(null); } else setImported(r);
       void queryClient.invalidateQueries({ queryKey: ["leads"] });
       void queryClient.invalidateQueries({ queryKey: ["lenders"] });
     },
@@ -487,7 +489,7 @@ export function LenderOffersPage() {
 
   return (
     <>
-      <PageHeader title="Lender offers" subtitle="Drop in a lender's flyer or paste their message. It is read for you and added to the lender: a lender already in the CRM is updated straight away, a new one waits for you to check it. The same thing put in twice is never added twice." />
+      <PageHeader title="OCR" subtitle="Drop in a picture, file or message, then say whether it is a lender offer, leads or a visiting card. For a lender offer: It is read for you and added to the lender: a lender already in the CRM is updated straight away, a new one waits for you to check it. The same thing put in twice is never added twice." />
       <div className="grid gap-4 px-4 py-4 lg:px-6">
         <section className="card p-5">
           <div className="grid gap-4 md:grid-cols-2">
@@ -502,7 +504,7 @@ export function LenderOffersPage() {
               </button>
             </div>
             <label className="grid text-sm font-bold text-navy">Or paste the message
-              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={20000} placeholder="Paste a WhatsApp message from a lender or DSA here" className="field mt-2 min-h-[8.5rem] resize-none font-normal" />
+              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={20000} placeholder="Paste a message here: a lender offer, or people wanting a loan" className="field mt-2 min-h-[8.5rem] resize-none font-normal" />
             </label>
           </div>
           {other.isError && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(other.error as Error).message}</p>}
@@ -513,12 +515,7 @@ export function LenderOffersPage() {
           )}
           {imported && (
             <div className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-900">
-              {imported.mode === "leads" ? (
-                <>
-                  <b>{imported.created}</b> lead{imported.created === 1 ? "" : "s"} added{imported.duplicates ? `, ${imported.duplicates} already in the CRM` : ""}{imported.invalid ? `, ${imported.invalid} skipped` : ""}. <Link to="/leads" className="font-bold underline">Open Leads</Link>
-                  {imported.results.slice(0, 5).map((r, i) => <div key={i} className="text-[12px]">{r.name}: {r.message}</div>)}
-                </>
-              ) : (
+              {imported.mode === "cards" && (
                 <>
                   Visiting cards: {imported.results.filter((r) => r.status === "added").length} added, {imported.results.filter((r) => r.status === "updated").length} updated as relationship managers.
                   {imported.results.map((r, i) => <div key={i} className="text-[12px]">{r.name}: {r.status === "no-lender" ? `no lender in the CRM matches "${r.company ?? "(no company)"}". Add that lender first, then send the card again.` : `${r.status} under ${r.lender}`}</div>)}
@@ -572,7 +569,7 @@ export function LenderOffersPage() {
           <div className="grid gap-2">
             {[
               { icon: Building2, label: "Lender offer", hint: "A flyer or policy. Read into the lender's terms, then check it in Smart lender match.", run: () => read.mutate() },
-              { icon: Users, label: "Leads", hint: "Names and phone numbers of people wanting a loan. Added to the Leads section.", run: () => other.mutate("leads") },
+              { icon: Users, label: "Leads", hint: "People wanting a loan. You see who was found, tick who to add or merge, then they go to Leads.", run: () => other.mutate("leads") },
               { icon: ContactRound, label: "Visiting card", hint: "A card from a lender's person. Saved as a relationship manager under that lender.", run: () => other.mutate("cards") },
             ].map((o) => (
               <button key={o.label} type="button" disabled={read.isPending || other.isPending} onClick={o.run} className="flex items-start gap-3 rounded-lg border border-line p-3 text-left transition hover:border-navy/40 disabled:opacity-60">
@@ -585,6 +582,7 @@ export function LenderOffersPage() {
           <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are never kept.</p>
         </Modal>
       )}
+      {people && <OcrPeople people={people} onClose={() => setPeople(null)} />}
       {open && <ReviewModal id={open} onClose={() => setOpen(null)} />}
     </>
   );

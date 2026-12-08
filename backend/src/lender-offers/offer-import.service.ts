@@ -8,7 +8,7 @@ import { isDocx, readDocx } from "./docx-text";
 import { isXlsx, readXlsx } from "./xlsx-text";
 import { bestLender, cleanPhone } from "./offer-extraction";
 import { OfferReaderService, type OfferInput } from "./offer-reader.service";
-import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanLeads, type LeadDraft } from "./offer-import";
+import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanDetails, cleanLeads, type LeadDraft } from "./offer-import";
 
 type UploadedFile = { buffer: Buffer; originalname: string; size: number };
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
@@ -39,23 +39,75 @@ export class OfferImportService {
     return out;
   }
 
-  /** Reads people out of the upload and adds them as leads. Phones already in the CRM are skipped, never doubled. */
-  async importLeads(files: UploadedFile[], text: string | undefined, user: AuthUser, ip: string) {
+  /** Reads the people out of the upload and shows them. Nothing is added until someone ticks them and saves. */
+  async previewLeads(files: UploadedFile[], text: string | undefined) {
     const rows: LeadDraft[] = [];
     for (const item of await this.inputs(files, text)) {
       // A spreadsheet laid out as the lead template is read here, without sending anyone's details to the AI.
       if (item.file && isXlsx(item.file.buffer)) {
         const local = await parseLeadFile(item.file.buffer, item.name).catch(() => null);
         if (local?.rows.length) {
-          rows.push(...local.rows.map((r) => ({ name: r.name, phone: r.phone, email: r.email, city: r.city, amount: r.amount, notes: r.notes })));
+          rows.push(...local.rows.map((r) => ({ name: r.name, phone: r.phone, email: r.email, city: r.city, product: r.product, amount: r.amount, notes: r.notes })));
           continue;
         }
       }
       rows.push(...cleanLeads(await this.reader.readPlain(LEADS_PROMPT, item.input)));
     }
-    if (!rows.length) throw new BadRequestException("No names with phone numbers were found in that. Check it is a list of people, or choose another type.");
-    const result = await this.leads.bulkCreate({ rows: rows.slice(0, 500).map((r) => ({ ...r, channel: "Lender offers upload" })) } as never, user, ip);
-    return { mode: "leads" as const, found: rows.length, ...result };
+    if (!rows.length) throw new BadRequestException("No people were found in that. Check it holds names or phone numbers, or choose another type.");
+    const people = [];
+    for (const r of rows.slice(0, 200)) {
+      const phone = cleanPhone(r.phone) ?? r.phone;
+      const existing = phone ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, name: true, leadNo: true } }) : null;
+      people.push({ ...r, phone, details: r.details ?? [], existing });
+    }
+    return { mode: "leads" as const, found: rows.length, people };
+  }
+
+  /** Adds the ticked people. Someone whose phone is already a lead gets the new details on that lead, never a second one. */
+  async saveLeads(input: unknown, user: AuthUser, ip: string) {
+    const list = (Array.isArray(input) ? input : []).slice(0, 200) as Record<string, unknown>[];
+    if (!list.length) throw new BadRequestException("Tick at least one person.");
+    const products = await this.prisma.loanProduct.findMany({ select: { slug: true, name: true } });
+    const known = new Set(products.flatMap((p) => [p.slug.toLowerCase(), p.name.toLowerCase()]));
+    const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    const results: { name: string; status: "created" | "updated" | "skipped"; leadId?: string; message?: string }[] = [];
+
+    for (const p of list) {
+      const name = str(p.name, 120);
+      const phone = cleanPhone(str(p.phone, 30)) ?? "";
+      if (name.length < 2 || !phone) {
+        results.push({ name: name || "(no name)", status: "skipped", message: "Needs a name and a 10-digit mobile number" });
+        continue;
+      }
+      const email = str(p.email, 200).toLowerCase() || undefined;
+      const city = str(p.city, 80) || undefined;
+      const amount = typeof p.amount === "number" && p.amount > 0 && p.amount < 1e11 ? p.amount : undefined;
+      const product = str(p.product, 80);
+      const details = cleanDetails(p.details);
+      if (product && !known.has(product.toLowerCase())) details.push({ label: "Loan asked", value: product });
+      const notes = str(p.notes, 500) || undefined;
+
+      let lead = await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true } });
+      const had = Boolean(lead);
+      if (lead) {
+        await this.prisma.lead.update({ where: { id: lead.id }, data: { ...(!lead.email && email && { email }), ...(!lead.city && city && { city }), ...(lead.amount === null && amount && { amount }) } });
+        if (notes) details.push({ label: "Note from upload", value: notes });
+      } else {
+        const made = await this.leads.bulkCreate({ rows: [{ name, phone, email, city, amount, notes, product: product && known.has(product.toLowerCase()) ? product : undefined, channel: "OCR upload" }] } as never, user, ip);
+        lead = made.created ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true } }) : null;
+        if (!lead) {
+          results.push({ name, status: "skipped", message: made.results[0]?.message ?? "Could not be added" });
+          continue;
+        }
+      }
+      for (const d of details) {
+        const key = `ocr-${d.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60)}`;
+        const data = { stage: "ocr", label: d.label, value: d.value };
+        await this.prisma.leadAnswer.upsert({ where: { leadId_key: { leadId: lead.id, key } }, create: { leadId: lead.id, key, ...data }, update: data });
+      }
+      results.push({ name, status: had ? "updated" : "created", leadId: lead.id });
+    }
+    return { results };
   }
 
   /** Reads visiting cards and files each person as a relationship manager under the lender named on the card. */
