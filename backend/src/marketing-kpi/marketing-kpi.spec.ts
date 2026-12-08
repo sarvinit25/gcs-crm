@@ -24,6 +24,6 @@ describe("filling the sheet from the CRM", () => {
     };
     const out = await crmFigures(prisma as never, [{ id: "w1", date: "2026-12-01" }]);
     expect(out.weekly.w1).toEqual({ leads: 1, applications: 0, sanctions: 0, disbursements: 1, disbursedAmount: 500000 });
-    expect(out.sources).toEqual([{ name: "WhatsApp", values: { leads: 1, applications: 0, sanctions: 0, disbursements: 0 } }, { name: "Unknown", values: { leads: 0, applications: 0, disbursements: 1 } }]);
+    expect(out.sources).toEqual([{ name: "WhatsApp", values: { leads: 1, applications: 0, sanctions: 0, disbursements: 0 } }, { name: "Unknown", values: { leads: 0, applications: 0, sanctions: 0, disbursements: 1 } }]);
   });
 });
