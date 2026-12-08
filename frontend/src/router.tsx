@@ -39,6 +39,7 @@ import { LenderPoliciesPage } from "./components/lender-policies";
 import { LenderOffersPage } from "./routes/lender-offers";
 import { DsaPartnersPage } from "./routes/dsa-partners";
 import { InvoicesPage } from "./routes/invoices";
+import { ExpensesPage } from "./routes/expenses";
 import { MarketingKpiPage } from "./routes/marketing-kpi";
 import { AttendancePage } from "./routes/attendance";
 import { ReportsPage } from "./routes/reports";
@@ -255,6 +256,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => protectedRoute, path: "/dsa-partners", component: DsaPartnersPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/invoices", component: InvoicesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/marketing-kpi", component: MarketingKpiPage }),
+    createRoute({ getParentRoute: () => protectedRoute, path: "/expenses", component: ExpensesPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/cams", component: CamsPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/partners", component: PartnersPage }),
     createRoute({ getParentRoute: () => protectedRoute, path: "/loan-types", component: LoanTypesPage }),

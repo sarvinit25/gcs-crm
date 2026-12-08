@@ -11,6 +11,7 @@ import { DashboardModule } from "./dashboard/dashboard.module";
 import { ApplicationsModule } from "./applications/applications.module";
 import { DsaPartnersModule } from "./dsa-partners/dsa-partners.module";
 import { InvoicesModule } from "./invoices/invoices.module";
+import { ExpensesModule } from "./expenses/expenses.module";
 import { MarketingKpiModule } from "./marketing-kpi/marketing-kpi.module";
 import { LendersModule } from "./lenders/lenders.module";
 import { LenderPoliciesModule } from "./lender-policies/lender-policies.module";
@@ -86,6 +87,7 @@ import { LoanProfileModule } from "./loan-profile/loan-profile.module";
     DsaPartnersModule,
     InvoicesModule,
     MarketingKpiModule,
+    ExpensesModule,
     LenderPoliciesModule,
     LenderOffersModule,
     SanctionsModule,
