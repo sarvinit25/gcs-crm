@@ -15,7 +15,7 @@ import { ProgramTables, type ProgramTable } from "../components/program-tables";
 import { ConditionsEditor, type Conditions } from "../components/policy-extras-editor";
 import { PolicyEditor, type PolicyRow } from "../components/lender-policies";
 import { useAuth } from "../lib/auth";
-import { OcrPeople, type Person } from "../components/ocr-people";
+import { OcrPeople, type Original, type Person } from "../components/ocr-people";
 
 type Kind = "LENDER_OFFER" | "SERVICE_PROVIDER" | "OTHER";
 type Contact = { name: string | null; designation: string | null; phone: string | null; email: string | null };
@@ -441,6 +441,7 @@ export function LenderOffersPage() {
   const [imported, setImported] = useState<Imported | null>(null);
   const [offerDone, setOfferDone] = useState(false);
   const [people, setPeople] = useState<Person[] | null>(null);
+  const [original, setOriginal] = useState<Original>({ files: [], text: "" });
 
   const other = useMutation({
     mutationFn: async (mode: "leads" | "cards") => {
@@ -457,7 +458,7 @@ export function LenderOffersPage() {
     onSuccess: (r) => {
       setChoosing(false); setFiles([]); setText(""); setNotice(""); setOfferDone(false);
       if (fileInput.current) fileInput.current.value = "";
-      if (r.mode === "leads") { setPeople(r.people); setImported(null); } else setImported(r);
+      if (r.mode === "leads") { setOriginal({ files: files.map((f) => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })), text: text.trim() }); setPeople(r.people); setImported(null); } else setImported(r);
       void queryClient.invalidateQueries({ queryKey: ["leads"] });
       void queryClient.invalidateQueries({ queryKey: ["lenders"] });
     },
@@ -582,7 +583,7 @@ export function LenderOffersPage() {
           <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are never kept.</p>
         </Modal>
       )}
-      {people && <OcrPeople people={people} onClose={() => setPeople(null)} />}
+      {people && <OcrPeople people={people} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setPeople(null); }} />}
       {open && <ReviewModal id={open} onClose={() => setOpen(null)} />}
     </>
   );

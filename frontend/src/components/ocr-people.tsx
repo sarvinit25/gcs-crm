@@ -8,6 +8,28 @@ type Detail = { label: string; value: string };
 export type Person = { name: string; phone: string; email?: string; city?: string; product?: string; amount?: number; notes?: string; details: Detail[]; existing: { id: string; name: string; leadNo: number } | null };
 type Saved = { results: { name: string; status: "created" | "updated" | "skipped"; leadId?: string; message?: string }[] };
 type Item = Person & { key: number; on: boolean };
+export type Original = { files: { name: string; type: string; url: string }[]; text: string };
+
+/** What was uploaded, to read beside the boxes. Pictures and pasted words show here; a PDF opens in its own tab. */
+function Originals({ original }: { original: Original }) {
+  return (
+    <div className="max-h-[62vh] space-y-3 overflow-auto rounded-lg border border-line bg-bg-light p-2">
+      {original.files.map((f) => (
+        <div key={f.url} className="rounded-md bg-white p-2">
+          <p className="mb-1 truncate text-[12px] font-bold text-navy">{f.name}</p>
+          {f.type.startsWith("image/") ? (
+            <a href={f.url} target="_blank" rel="noreferrer" title="Open full size"><img src={f.url} alt={f.name} className="h-auto max-w-full" /></a>
+          ) : f.type === "application/pdf" ? (
+            <a href={f.url} target="_blank" rel="noreferrer" className="btn-ghost">Open the PDF in a new tab</a>
+          ) : (
+            <a href={f.url} download={f.name} className="btn-ghost">Download to look at it</a>
+          )}
+        </div>
+      ))}
+      {original.text && <pre className="rounded-md bg-white p-2 text-[12px] leading-relaxed whitespace-pre-wrap">{original.text}</pre>}
+    </div>
+  );
+}
 
 /** Folds the others into the first: blanks are filled, and anything different is kept as an extra detail, so nothing is lost. */
 export function merge(people: Person[]): Person {
@@ -36,7 +58,8 @@ export function merge(people: Person[]): Person {
   return out;
 }
 
-export function OcrPeople({ people, onClose }: { people: Person[]; onClose: () => void }) {
+export function OcrPeople({ people, original, onClose }: { people: Person[]; original: Original; onClose: () => void }) {
+  const [showOriginal, setShowOriginal] = useState(true);
   const queryClient = useQueryClient();
   const [items, setItems] = useState<Item[]>(() => people.map((p, key) => ({ ...p, key, on: true })));
   const ticked = items.filter((i) => i.on);
@@ -66,11 +89,15 @@ export function OcrPeople({ people, onClose }: { people: Person[]; onClose: () =
   }
 
   return (
-    <Modal title={`${items.length} ${items.length === 1 ? "person" : "people"} found`} subtitle="Check them, tick who to add. Tick two or more and press Merge if they are the same person or one file." onClose={() => !save.isPending && onClose()} maxWidth="max-w-3xl">
-      <label className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-navy">
-        <input type="checkbox" checked={ticked.length === items.length} onChange={(e) => setItems(items.map((i) => ({ ...i, on: e.target.checked })))} /> Select all
-      </label>
-      <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
+    <Modal title={`${items.length} ${items.length === 1 ? "person" : "people"} found`} subtitle="Check them, tick who to add. Tick two or more and press Merge if they are the same person or one file." onClose={() => !save.isPending && onClose()} maxWidth={showOriginal ? "max-w-6xl" : "max-w-3xl"}>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <label className="flex items-center gap-2 text-[13px] font-semibold text-navy">
+          <input type="checkbox" checked={ticked.length === items.length} onChange={(e) => setItems(items.map((i) => ({ ...i, on: e.target.checked })))} /> Select all
+        </label>
+        <button type="button" className="btn-ghost" onClick={() => setShowOriginal(!showOriginal)}>{showOriginal ? "Hide the original" : "Show the original"}</button>
+      </div>
+      <div className={showOriginal ? "grid gap-3 lg:grid-cols-[3fr_2fr]" : ""}>
+      <div className="max-h-[62vh] space-y-2 overflow-y-auto pr-1">
         {items.map((i) => (
           <div key={i.key} className="rounded-lg border border-line p-3">
             <div className="flex items-start gap-2">
@@ -82,15 +109,26 @@ export function OcrPeople({ people, onClose }: { people: Person[]; onClose: () =
                 <input className="field" type="number" min={0} value={i.amount ?? ""} placeholder="Loan amount" aria-label="Loan amount" onChange={(e) => change(i.key, { amount: Number(e.target.value) || undefined })} />
               </div>
             </div>
-            {(i.existing || i.product || i.email || i.notes || i.details.length > 0) && (
-              <div className="mt-1.5 pl-6 text-[12px] text-muted">
-                {i.existing && <p className="font-semibold text-amber-700">Already lead #{i.existing.leadNo} ({i.existing.name}): the details will be added to it.</p>}
-                <p>{[i.product, i.email, i.notes].filter(Boolean).join(" · ")}</p>
-                {i.details.length > 0 && <p>{i.details.map((d) => `${d.label}: ${d.value}`).join(" · ")}</p>}
+            <div className="mt-2 space-y-1.5 pl-6">
+              {i.existing && <p className="text-[12px] font-semibold text-amber-700">Already lead #{i.existing.leadNo} ({i.existing.name}): the details will be added to it.</p>}
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input className="field" value={i.email ?? ""} placeholder="Email" aria-label="Email" onChange={(e) => change(i.key, { email: e.target.value })} />
+                <input className="field" value={i.product ?? ""} placeholder="Loan asked" aria-label="Loan asked" onChange={(e) => change(i.key, { product: e.target.value })} />
               </div>
-            )}
+              <textarea className="field w-full" rows={2} maxLength={500} value={i.notes ?? ""} placeholder="Notes" aria-label="Notes" onChange={(e) => change(i.key, { notes: e.target.value })} />
+              {i.details.map((d, n) => (
+                <div key={n} className="flex gap-2">
+                  <input className="field w-40" value={d.label} placeholder="What it is" aria-label="Detail name" onChange={(e) => change(i.key, { details: i.details.map((x, m) => (m === n ? { ...x, label: e.target.value } : x)) })} />
+                  <input className="field flex-1" value={d.value} placeholder="Value" aria-label="Detail value" onChange={(e) => change(i.key, { details: i.details.map((x, m) => (m === n ? { ...x, value: e.target.value } : x)) })} />
+                  <button type="button" className="text-[12px] text-red-700" onClick={() => change(i.key, { details: i.details.filter((_, m) => m !== n) })}>Remove</button>
+                </div>
+              ))}
+              <button type="button" className="text-[12px] font-semibold text-navy" onClick={() => change(i.key, { details: [...i.details, { label: "", value: "" }] })}>+ Add a detail</button>
+            </div>
           </div>
         ))}
+      </div>
+      {showOriginal && <Originals original={original} />}
       </div>
       {save.isError && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(save.error as Error).message}</p>}
       <div className="mt-3 flex flex-wrap justify-end gap-2">
