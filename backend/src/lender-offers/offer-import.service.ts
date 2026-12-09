@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
+import { SettingsService } from "../settings/settings.service";
 import { PrismaService } from "../prisma/prisma.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { detectFile } from "../documents/file-sniff";
@@ -8,7 +9,7 @@ import { isDocx, readDocx } from "./docx-text";
 import { isXlsx, readXlsx } from "./xlsx-text";
 import { bestLender, cleanPhone } from "./offer-extraction";
 import { OfferReaderService, type OfferInput } from "./offer-reader.service";
-import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanDetails, cleanLeads, type LeadDraft } from "./offer-import";
+import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanDetails, cleanLeads, matchSegment, mergeSamePhone, type LeadDraft } from "./offer-import";
 
 type UploadedFile = { buffer: Buffer; originalname: string; size: number };
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
@@ -17,7 +18,7 @@ const TODAY = () => new Date().toISOString().slice(0, 10);
 /** Uploads on the Lender offers page that are not offers: lists of people to call, and visiting cards. */
 @Injectable()
 export class OfferImportService {
-  constructor(private prisma: PrismaService, private reader: OfferReaderService, private leads: LeadsService) {}
+  constructor(private prisma: PrismaService, private reader: OfferReaderService, private leads: LeadsService, private settings: SettingsService) {}
 
   private async inputs(files: UploadedFile[], text?: string) {
     if (!files.length && !text?.trim()) throw new BadRequestException("Choose a picture, PDF or file, or paste the text.");
@@ -55,7 +56,7 @@ export class OfferImportService {
     }
     if (!rows.length) throw new BadRequestException("No people were found in that. Check it holds names or phone numbers, or choose another type.");
     const people = [];
-    for (const r of rows.slice(0, 200)) {
+    for (const r of mergeSamePhone(rows).slice(0, 200)) {
       const phone = cleanPhone(r.phone) ?? r.phone;
       const existing = phone ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, name: true, leadNo: true } }) : null;
       people.push({ ...r, phone, details: r.details ?? [], existing });
@@ -112,14 +113,26 @@ export class OfferImportService {
 
   /** Reads visiting cards and shows them with the lender each seems to belong to. Nothing is saved until someone checks them. */
   async previewCards(files: UploadedFile[], text: string | undefined) {
-    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, shortName: true }, orderBy: { name: "asc" } });
+    const lenders = await this.prisma.lender.findMany({ where: { hiddenAt: null }, select: { id: true, name: true, shortName: true, branchAddress: true, branchCity: true }, orderBy: { name: "asc" } });
     const cards = [];
     for (const item of await this.inputs(files, text)) cards.push(...cleanCards(await this.reader.readPlain(CARDS_PROMPT, item.input)));
     if (!cards.length) throw new BadRequestException("No visiting card was found in that. Send a clear photo of the card.");
     return {
       mode: "cards" as const,
       found: cards.length,
-      cards: cards.map((card) => ({ ...card, lenderId: bestLender(card.company, lenders)?.id ?? "" })),
+      cards: cards.map((card) => {
+        const lender = bestLender(card.company, lenders);
+        const place = `${card.branch ?? ""} ${card.city ?? ""} ${card.branchAddress ?? ""}`.toLowerCase();
+        // The business address and the branch's own address come from the lender's record when the card does not print them.
+        const sameBranch = Boolean(lender?.branchCity && place.includes(lender.branchCity.toLowerCase()));
+        return {
+          ...card,
+          lenderId: lender?.id ?? "",
+          product: card.product ?? "",
+          address: card.address ?? lender?.branchAddress ?? null,
+          branchAddress: card.branchAddress ?? (card.branch && sameBranch ? lender?.branchAddress ?? null : null),
+        };
+      }),
       lenders: lenders.map((l) => ({ id: l.id, name: l.name })),
     };
   }
@@ -145,17 +158,25 @@ export class OfferImportService {
         altPhone: cleanPhone(str(raw.altPhone, 30)) ?? str(raw.altPhone, 30),
         email: str(raw.email, 200)?.toLowerCase() ?? null,
         city: str(raw.city, 80),
+        branch: str(raw.branch, 120),
       };
-      const have = await this.prisma.lenderContact.findMany({ where: { lenderId: lender.id }, select: { id: true, phone: true, altPhone: true, email: true, designation: true, city: true } });
+      const segs = this.settings.get<string[]>("lenders.segments");
+      const seg = matchSegment(str(raw.product, 80), segs);
+      const more = [["Product", str(raw.product, 80)], ["Address", str(raw.address, 300)], ["Branch address", str(raw.branchAddress, 300)]].filter((x): x is [string, string] => Boolean(x[1]));
+      const have = await this.prisma.lenderContact.findMany({ where: { lenderId: lender.id }, select: { id: true, phone: true, altPhone: true, email: true, designation: true, city: true, branch: true, segments: true, details: true } });
       const known = have.find((h) => (c.phone && cleanPhone(h.phone) === c.phone) || (c.email && h.email?.toLowerCase() === c.email));
       if (known) {
         const data: Record<string, string> = {};
         for (const k of ["designation", "email", "city", "altPhone"] as const) if (!known[k] && c[k]) data[k] = c[k]!;
-        if (Object.keys(data).length) await this.prisma.lenderContact.update({ where: { id: known.id }, data });
+        if (!known.branch && c.branch) data.branch = c.branch;
+        const old = (known.details ?? {}) as Record<string, string>;
+        const add = Object.fromEntries(more.filter(([k]) => !old[k]));
+        const segments = seg && !known.segments.includes(seg) ? [...known.segments, seg] : undefined;
+        if (Object.keys(data).length || Object.keys(add).length || segments) await this.prisma.lenderContact.update({ where: { id: known.id }, data: { ...data, ...(segments && { segments }), ...(Object.keys(add).length && { details: { ...old, ...add } }) } });
         results.push({ name, lender: lender.name, status: "updated" });
         continue;
       }
-      await this.prisma.lenderContact.create({ data: { lenderId: lender.id, name, ...c, segments: [], kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` } });
+      await this.prisma.lenderContact.create({ data: { lenderId: lender.id, name, ...c, segments: seg ? [seg] : [], ...(more.length && { details: Object.fromEntries(more) }), kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` } });
       results.push({ name, lender: lender.name, status: "added" });
     }
     return { results };

@@ -1,4 +1,4 @@
-import { cleanCards, cleanLeads } from "./offer-import";
+import { cleanCards, cleanLeads, matchSegment, mergeSamePhone } from "./offer-import";
 
 describe("offer-import cleaners", () => {
   it("keeps anyone with a name or a phone, so halves can be merged on screen", () => {
@@ -15,5 +15,26 @@ describe("offer-import cleaners", () => {
   it("returns nothing for junk", () => {
     expect(cleanLeads(null)).toEqual([]);
     expect(cleanCards({ cards: "x" })).toEqual([]);
+  });
+});
+
+describe("card address, branch and product", () => {
+  it("keeps address, branch, branch address and product", () => {
+    const [c] = cleanCards({ cards: [{ name: "Sandeep S", company: "IDFC FIRST Bank", address: "BKC, Mumbai", branch: "BKC", branchAddress: "G Block", product: "LAP" }] });
+    expect(c).toMatchObject({ address: "BKC, Mumbai", branch: "BKC", branchAddress: "G Block", product: "LAP" });
+  });
+  it("matches LAP to the Loan Against Property segment", () => {
+    const segs = ["Business Loan", "Home Loan", "Loan Against Property"];
+    expect(matchSegment("LAP", segs)).toBe("Loan Against Property");
+    expect(matchSegment("Home Loan", segs)).toBe("Home Loan");
+    expect(matchSegment(null, segs)).toBeNull();
+  });
+  it("merges the same phone on two rows into one person", () => {
+    const out = mergeSamePhone([
+      { name: "Vikram Kumar", phone: "9323366672", product: "POWER HOME VANILLA BRE", details: [{ label: "Application ID", value: "17000624" }] },
+      { name: "Vikram Kumar", phone: "9323366672", product: "POWER HOME VANILLA BRE", details: [{ label: "Application ID", value: "17000727" }] },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.details).toHaveLength(2);
   });
 });
