@@ -4,12 +4,12 @@ import { api } from "../lib/api";
 import { Modal } from "./modal";
 import { Originals, type Original } from "./ocr-people";
 
-export type Card = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null; lenderId: string };
+export type Card = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null; address: string | null; branch: string | null; branchAddress: string | null; product: string | null; lenderId: string };
 export type Lender = { id: string; name: string };
 type Saved = { results: { name: string; lender: string | null; status: "added" | "updated" | "skipped"; message?: string }[] };
 type Item = Card & { key: number; on: boolean };
 
-const FIELDS = [["name", "Name *"], ["designation", "Designation"], ["company", "Company on the card"], ["phone", "Mobile"], ["altPhone", "Other number"], ["email", "Email"], ["city", "City"]] as const;
+const FIELDS = [["name", "Name *"], ["designation", "Designation"], ["company", "Company on the card"], ["phone", "Mobile"], ["altPhone", "Other number"], ["email", "Email"], ["city", "City"], ["product", "Product (e.g. Loan Against Property)"], ["branch", "Branch"], ["address", "Business address"], ["branchAddress", "Branch address"]] as const;
 
 /** Visiting cards read from an upload: correct anything, choose the lender, tick which to save, or merge two sides of one card. */
 export function OcrCards({ cards, lenders, original, onClose }: { cards: Card[]; lenders: Lender[]; original: Original; onClose: () => void }) {
@@ -57,7 +57,7 @@ export function OcrCards({ cards, lenders, original, onClose }: { cards: Card[];
             <div key={i.key} className="flex items-start gap-2 rounded-lg border border-line p-3">
               <input type="checkbox" className="mt-2.5" checked={i.on} onChange={(e) => change(i.key, { on: e.target.checked })} aria-label={`Select ${i.name}`} />
               <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                {FIELDS.map(([k, label]) => <input key={k} className="field" value={i[k] ?? ""} placeholder={label} aria-label={label} onChange={(e) => change(i.key, { [k]: e.target.value })} />)}
+                {FIELDS.map(([k, label]) => <input key={k} className={`field ${k === "address" || k === "branchAddress" ? "sm:col-span-2" : ""}`} value={i[k] ?? ""} placeholder={label} aria-label={label} onChange={(e) => change(i.key, { [k]: e.target.value })} />)}
                 <select className="field" value={i.lenderId} aria-label="Lender" onChange={(e) => change(i.key, { lenderId: e.target.value })}>
                   <option value="">Choose the lender *</option>
                   {lenders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}

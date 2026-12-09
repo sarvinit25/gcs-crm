@@ -3,12 +3,12 @@ import { cleanPhone } from "./offer-extraction";
 /** What the reader is told when the upload is a list of people to call, not a lender's offer. */
 export const LEADS_PROMPT = `You read a page, photo, message or list that holds details of people who may want a loan, for a loan DSA in Mumbai. The text may be in English, Hindi or Marathi.
 Return one JSON object and nothing else: {"leads":[{"name": string, "phone": string, "email": string|null, "city": string|null, "product": string|null, "amount": rupees as a number or null, "notes": string|null, "details": [{"label": short name, "value": string}]}]}
-Rules: one entry per person. Use only what is printed; never guess. Phone is the 10-digit mobile number exactly as printed. Include a person even if only the name or only the phone is printed; use "" for the missing one. "notes" is a few words on what they need. "details" holds EVERY other fact printed about that person, one per entry (for example Employer, Designation, Monthly income, Existing loan, CIBIL score, Address, Alternate phone, Follow-up date).
+Rules: one entry per person. If the page is a table or a portal screen, every row is one person; facts printed once above or beside the table (branch, user, date) belong in "details" of EVERY row (labels Branch, Date). Put each row's own columns in "details" too (for example Application ID, Signed date, Activity, DSA). A product column is "product". For a credit memo or loan file, "amount" is the loan amount applied for or recommended, "city" comes from the present address, and the memo's own facts (Application ID, Branch, Employer, Monthly income, CIBIL score, EMI, Interest rate, Property value, Property address) go in "details". If the same phone appears on several rows, still return every row. Use only what is printed; never guess. Phone is the 10-digit mobile number exactly as printed. Include a person even if only the name or only the phone is printed; use "" for the missing one. "notes" is a few words on what they need. "details" holds EVERY other fact printed about that person, one per entry (for example Employer, Designation, Monthly income, Existing loan, CIBIL score, Address, Alternate phone, Follow-up date).
 NEVER return a PAN, Aadhaar, passport, bank account number, card number or OTP, even if printed; leave them out entirely.`;
 
 export const CARDS_PROMPT = `You read a photo or scan of one or more visiting cards (business cards), for a loan DSA in Mumbai. The text may be in English, Hindi or Marathi.
-Return one JSON object and nothing else: {"cards":[{"name": the person's name, "designation": string|null, "company": the company or bank name only, as printed, without a product or department, "phone": string|null, "altPhone": string|null, "email": string|null, "city": string|null}]}
-Rules: one entry per card. Use only what is printed; never guess. A card with two numbers gets the first in "phone" and the second in "altPhone", one number in each. Skip a card with no person's name.`;
+Return one JSON object and nothing else: {"cards":[{"name": the person's name, "designation": string|null, "company": the company or bank name only, as printed, without a product or department, "phone": string|null, "altPhone": string|null, "email": string|null, "city": string|null, "address": the full office address printed on the card or null, "branch": the branch or office name if one is printed or null, "branchAddress": that branch's address if it is printed separately from the main address or null, "product": the loan product named on the card (for example Loan Against Property, LAP, Home Loan, Business Loan) or null}]}
+Rules: one entry per card. Use only what is printed; never guess. A card with two numbers gets the first in "phone" and the second in "altPhone", one number in each. Skip a card with no person's name. Keep the address as printed on one line.`;
 
 const text = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
@@ -29,7 +29,7 @@ export function cleanDetails(raw: unknown): Detail[] {
   }
   return out;
 }
-export type CardDraft = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null };
+export type CardDraft = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null; address: string | null; branch: string | null; branchAddress: string | null; product: string | null };
 
 export function cleanLeads(raw: unknown): LeadDraft[] {
   const list = (raw as { leads?: unknown })?.leads;
@@ -53,7 +53,38 @@ export function cleanCards(raw: unknown): CardDraft[] {
     const name = text(r?.name, 120);
     if (!name) continue;
     const ph = (v: unknown) => (typeof v === "string" || typeof v === "number" ? cleanPhone(String(v)) : null);
-    out.push({ name, designation: text(r.designation, 120), company: text(r.company, 160), phone: ph(r.phone), altPhone: ph(r.altPhone), email: text(r.email)?.toLowerCase() ?? null, city: text(r.city, 80) });
+    out.push({ name, designation: text(r.designation, 120), company: text(r.company, 160), phone: ph(r.phone), altPhone: ph(r.altPhone), email: text(r.email)?.toLowerCase() ?? null, city: text(r.city, 80), address: text(r.address, 300), branch: text(r.branch, 120), branchAddress: text(r.branchAddress, 300), product: text(r.product, 80) });
   }
   return out;
+}
+
+/** The same phone on several rows (two applications by one person) becomes one person holding every row's details. */
+export function mergeSamePhone(rows: LeadDraft[]): LeadDraft[] {
+  const out: LeadDraft[] = [];
+  const byPhone = new Map<string, LeadDraft>();
+  for (const r of rows) {
+    const phone = cleanPhone(r.phone) ?? "";
+    const first = phone ? byPhone.get(phone) : undefined;
+    if (!first) {
+      const copy = { ...r, details: [...(r.details ?? [])] };
+      out.push(copy);
+      if (phone) byPhone.set(phone, copy);
+      continue;
+    }
+    const seen = new Set(first.details!.map((d) => `${d.label}|${d.value}`));
+    for (const d of r.details ?? []) if (!seen.has(`${d.label}|${d.value}`)) first.details!.push(d);
+    if (r.product && r.product !== first.product && !seen.has(`Loan asked|${r.product}`)) first.details!.push({ label: "Also applied for", value: r.product });
+    first.email ||= r.email;
+    first.city ||= r.city;
+    first.amount ||= r.amount;
+  }
+  return out;
+}
+
+/** "LAP" or "Loan Against Property" on a card → the lender-contact segment of that name, when Settings has one. */
+export function matchSegment(product: string | null, segments: string[]): string | null {
+  if (!product) return null;
+  const p = product.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const wanted = /\blap\b|against property|property loan|mortgage/.test(p) ? "against property" : /\bhl\b|home loan|housing/.test(p) ? "home loan" : /\bbl\b|business loan/.test(p) ? "business loan" : /\bpl\b|personal loan/.test(p) ? "personal loan" : p;
+  return segments.find((x) => x.toLowerCase().includes(wanted)) ?? null;
 }
