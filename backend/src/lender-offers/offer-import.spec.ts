@@ -38,3 +38,20 @@ describe("card address, branch and product", () => {
     expect(out[0]!.details).toHaveLength(2);
   });
 });
+
+describe("the three sample uploads, as the reader would return them", () => {
+  it("credit memo: one person, no phone, amount and details kept", () => {
+    const [p] = cleanLeads({ leads: [{ name: "ABHISHEK GIRISH INNANI", phone: "", city: "Mumbai", product: "POWER HOME VANILLA BRE", amount: 10200000, details: [{ label: "Application ID", value: "18869063" }, { label: "CIBIL score", value: "702" }, { label: "Monthly income", value: "321143" }, { label: "PAN", value: "ABCDE1234F" }] }] });
+    expect(p).toMatchObject({ name: "ABHISHEK GIRISH INNANI", phone: "", amount: 10200000 });
+    expect(p!.details!.map((d) => d.label)).toEqual(["Application ID", "CIBIL score", "Monthly income"]);
+  });
+  it("portal list: ten rows, repeated phone merged to nine", () => {
+    const rows = cleanLeads({ leads: Array.from({ length: 10 }, (_, i) => ({ name: `P${i}`, phone: i >= 9 ? "9323366672" : i === 8 ? "9323366672" : `98000000${i}0`, details: [{ label: "Application ID", value: String(17000000 + i) }, { label: "Branch", value: "THANE RAC" }] })) });
+    expect(rows).toHaveLength(10);
+    expect(mergeSamePhone(rows)).toHaveLength(9);
+  });
+  it("visiting card with no company: two numbers, address, designation", () => {
+    const [c] = cleanCards({ cards: [{ name: "Arun Plumber", designation: "Technician", company: null, phone: "7905068927", altPhone: "9670661420", address: "Surya Nagar, Vikhroli (West), Mumbai - 400083", city: "Mumbai" }] });
+    expect(c).toMatchObject({ phone: "7905068927", altPhone: "9670661420", designation: "Technician", address: "Surya Nagar, Vikhroli (West), Mumbai - 400083" });
+  });
+});

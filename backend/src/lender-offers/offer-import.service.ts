@@ -57,8 +57,16 @@ export class OfferImportService {
     if (!rows.length) throw new BadRequestException("No people were found in that. Check it holds names or phone numbers, or choose another type.");
     const people = [];
     for (const r of mergeSamePhone(rows).slice(0, 200)) {
-      const phone = cleanPhone(r.phone) ?? r.phone;
-      const existing = phone ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, name: true, leadNo: true } }) : null;
+      let phone = cleanPhone(r.phone) ?? r.phone;
+      let existing = phone ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, name: true, leadNo: true } }) : null;
+      // A file with no phone (a credit memo) is matched to the one lead of that exact name, so its details land on that lead.
+      if (!phone && r.name.trim().length > 3) {
+        const same = await this.prisma.lead.findMany({ where: { name: { equals: r.name.trim(), mode: "insensitive" } }, select: { id: true, name: true, leadNo: true, phone: true }, take: 2 });
+        if (same.length === 1) {
+          phone = same[0]!.phone;
+          existing = { id: same[0]!.id, name: same[0]!.name, leadNo: same[0]!.leadNo };
+        }
+      }
       people.push({ ...r, phone, details: r.details ?? [], existing });
     }
     return { mode: "leads" as const, found: rows.length, people };
