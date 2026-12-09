@@ -1,3 +1,4 @@
+import { shownDetails } from "../lib/invoice-details";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Printer } from "lucide-react";
@@ -105,7 +106,7 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
           </thead>
           <tbody>
             {inv.lines.map((l, i) => (
-              <tr key={i}><td className="border border-line px-2 py-1.5">{i + 1}</td>{inv.lines.some((x) => x.billNo) && <td className="border border-line px-2 py-1.5">{l.billNo ?? ""}</td>}<td className="border border-line px-2 py-1.5">{l.description}</td><td className="border border-line px-2 py-1.5 text-right">{l.loanAmount ? exact(l.loanAmount) : ""}</td><td className="border border-line px-2 py-1.5 text-right">{l.ratePercent ?? ""}</td><td className="border border-line px-2 py-1.5 text-right">{exact(l.amount)}</td></tr>
+              <tr key={i}><td className="border border-line px-2 py-1.5">{i + 1}</td>{inv.lines.some((x) => x.billNo) && <td className="border border-line px-2 py-1.5">{l.billNo ?? ""}</td>}<td className="border border-line px-2 py-1.5">{l.description}{shownDetails(l.details).map((t) => <div key={t} className="text-[11px] whitespace-pre-line text-muted">{t}</div>)}</td><td className="border border-line px-2 py-1.5 text-right">{l.loanAmount ? exact(l.loanAmount) : ""}</td><td className="border border-line px-2 py-1.5 text-right">{l.ratePercent ?? ""}</td><td className="border border-line px-2 py-1.5 text-right">{exact(l.amount)}</td></tr>
             ))}
           </tbody>
         </table>

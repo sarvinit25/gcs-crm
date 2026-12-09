@@ -1,3 +1,4 @@
+import { DETAILS } from "../lib/invoice-details";
 import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
@@ -9,13 +10,6 @@ import { Modal } from "./modal";
 
 export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; cgstRate: number; sgstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
 type Party = { partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null; lenderId: string | null; partnerId: string | null };
-/** The extra figures kept against each particular, for the Disb MIS. */
-const DETAILS: [string, string, "text" | "number" | "date" | "area"][] = [
-  ["organisation", "Organisation / company", "text"], ["designation", "Designation", "text"], ["product", "Product", "text"], ["scheme", "Scheme", "text"],
-  ["mobile", "Mobile no.", "text"], ["emi", "EMI (₹)", "number"], ["sanction", "Approved / sanction amount (₹)", "number"], ["dsaName", "DSA name", "text"],
-  ["branch", "Branch", "text"], ["status", "Status", "text"], ["disburseDate", "Disburse date", "date"], ["roi", "ROI %", "number"],
-  ["pfShortfall", "PF short fall (₹)", "number"], ["remarks", "Remarks", "area"],
-];
 type FormLine = { billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string; details: Record<string, string> };
 export type InvoiceFull = {
   id: string; direction: string; number: string | null; invoiceDate: string; dueDate: string | null; partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null;
@@ -132,10 +126,13 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
                   {open === i && (
                     <tr className="bg-bg-light/40">
                       <td colSpan={6} className="px-3 py-3">
-                        <p className="mb-2 text-[12px] text-muted">For the Disb MIS Excel. None of this shows on the printed invoice.</p>
+                        <p className="mb-2 text-[12px] text-muted">All of this goes into the Disb MIS Excel. Tick a field to print it under the particulars on the invoice as well.</p>
                         <div className="grid gap-2 sm:grid-cols-3">
                           {DETAILS.map(([key, label, kind]) => (
-                            <label key={key} className={`text-[12px] font-semibold text-muted ${kind === "area" ? "sm:col-span-3" : ""}`}>{label}
+                            <label key={key} className={`text-[12px] font-semibold text-muted ${kind === "area" ? "sm:col-span-3" : ""}`}>
+                              <span className="flex items-center justify-between gap-2">{label}
+                                <span className="flex items-center gap-1 font-normal"><input type="checkbox" aria-label={`Print ${label} on the invoice`} checked={(l.details.show ?? "").split(",").includes(key)} onChange={(e) => { const on = new Set((l.details.show ?? "").split(",").filter(Boolean)); if (e.target.checked) on.add(key); else on.delete(key); setDetail(i, "show", [...on].join(",")); }} /> print</span>
+                              </span>
                               {kind === "area"
                                 ? <textarea className="field mt-1 w-full" rows={3} maxLength={4000} value={l.details[key] ?? ""} onChange={(e) => setDetail(i, key, e.target.value)} />
                                 : <input className="field mt-1 w-full" type={kind} step={kind === "number" ? "0.01" : undefined} maxLength={120} value={l.details[key] ?? ""} onChange={(e) => setDetail(i, key, e.target.value)} />}

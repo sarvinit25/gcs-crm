@@ -42,3 +42,13 @@ describe("Disb MIS Excel", () => {
     expect(String(row.getCell(47).value)).toContain("received on");
   });
 });
+
+import { shownDetails } from "./line-details";
+describe("details printed on the invoice", () => {
+  it("prints only the ticked fields that have something in them", () => {
+    const d = cleanDetails({ product: "LAP", scheme: "Banking", branch: "Andheri", show: "product,branch,emi,junk" });
+    expect(d?.show).toBe("product,branch,emi");
+    expect(shownDetails(d)).toEqual(["Product: LAP", "Branch: Andheri"]);
+    expect(shownDetails(cleanDetails({ product: "LAP" }))).toEqual([]);
+  });
+});

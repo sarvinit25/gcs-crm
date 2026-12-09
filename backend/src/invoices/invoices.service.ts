@@ -1,4 +1,4 @@
-import { cleanDetails, plainNumber, type LineDetails } from "./line-details";
+import { cleanDetails, plainNumber, shownDetails, type LineDetails } from "./line-details";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, Prisma } from "@prisma/client";
 import ExcelJS from "exceljs";
@@ -416,7 +416,7 @@ export class InvoicesService {
     let r = head + 1;
     for (const l of inv.lines) {
       put(r, 1, l.srNo, { alignment: { horizontal: "center" } });
-      put(r, 2, l.billNo ? `Bill no. ${l.billNo} - ${l.description}` : l.description, { alignment: { wrapText: true } });
+      put(r, 2, [l.billNo ? `Bill no. ${l.billNo} - ${l.description}` : l.description, ...shownDetails(l.details as LineDetails | null)].join("\n"), { alignment: { wrapText: true, vertical: "top" } });
       if (l.loanAmount !== null) put(r, 3, l.loanAmount, { numFmt: money });
       if (l.ratePercent !== null) put(r, 4, l.ratePercent);
       put(r, 5, l.amount, { numFmt: money });
