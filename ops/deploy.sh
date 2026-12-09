@@ -28,17 +28,25 @@ install_if_changed() {
   fi
 }
 
-say "Backend: install, migrate, build"
+say "Install and migrate"
 cd "$APP/backend"
 install_if_changed
 as_app npx prisma generate
 as_app npx prisma migrate deploy
-as_app npm run build
-
-say "Front end: install, build"
 cd "$APP/frontend"
 install_if_changed
-as_app npm run build
+
+# The two builds do not depend on each other, so they run side by side.
+say "Building the back end and the front end"
+(cd "$APP/backend" && as_app npm run build) & back=$!
+(cd "$APP/frontend" && as_app npm run build) & front=$!
+back_ok=0; front_ok=0
+wait "$back" || back_ok=$?
+wait "$front" || front_ok=$?
+if [ "$back_ok" -ne 0 ] || [ "$front_ok" -ne 0 ]; then
+  echo "A build failed; the running site was not touched"
+  exit 1
+fi
 
 say "Restarting the API"
 sudo -n /usr/bin/systemctl restart "$SERVICE"
