@@ -2369,6 +2369,8 @@ model InvoiceLine {
   srNo        Int
   /// The bill number for this particular; several lines may share one, or each have its own.
   billNo      String?
+  /// What the Disb MIS carries for this particular: organisation, designation, product, scheme, mobile, EMI, sanction, DSA name, branch, status, disburse date, remarks, ROI, PF short fall.
+  details     Json?
   description String
   loanAmount  Decimal? @db.Decimal(14, 2)
   ratePercent Decimal? @db.Decimal(8, 4)

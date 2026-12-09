@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
@@ -9,14 +9,21 @@ import { Modal } from "./modal";
 
 export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; cgstRate: number; sgstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
 type Party = { partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null; lenderId: string | null; partnerId: string | null };
-type FormLine = { billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string };
+/** The extra figures kept against each particular, for the Disb MIS. */
+const DETAILS: [string, string, "text" | "number" | "date" | "area"][] = [
+  ["organisation", "Organisation / company", "text"], ["designation", "Designation", "text"], ["product", "Product", "text"], ["scheme", "Scheme", "text"],
+  ["mobile", "Mobile no.", "text"], ["emi", "EMI (₹)", "number"], ["sanction", "Approved / sanction amount (₹)", "number"], ["dsaName", "DSA name", "text"],
+  ["branch", "Branch", "text"], ["status", "Status", "text"], ["disburseDate", "Disburse date", "date"], ["roi", "ROI %", "number"],
+  ["pfShortfall", "PF short fall (₹)", "number"], ["remarks", "Remarks", "area"],
+];
+type FormLine = { billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string; details: Record<string, string> };
 export type InvoiceFull = {
   id: string; direction: string; number: string | null; invoiceDate: string; dueDate: string | null; partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null;
   sacCode: string | null; reverseCharge: boolean; gstRate: number; tdsRate: number; notes: string | null;
-  lines: { billNo?: string | null; description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
+  lines: { billNo?: string | null; details?: Record<string, string> | null; description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
 };
 
-const blank = (): FormLine => ({ billNo: "", description: "", loanAmount: "", ratePercent: "", amount: "" });
+const blank = (): FormLine => ({ billNo: "", description: "", loanAmount: "", ratePercent: "", amount: "", details: {} });
 const n = (v: string) => (v.trim() === "" ? null : Number(v));
 
 /** One form for both directions: an invoice GCS raises (a draft until issued) or a bill someone sent GCS. */
@@ -34,14 +41,16 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
   const [gst, setGst] = useState(String(existing?.gstRate ?? settings.gstRate));
   const [tds, setTds] = useState(String(existing?.tdsRate ?? settings.tdsRate));
   const [notes, setNotes] = useState(existing?.notes ?? "");
-  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ billNo: l.billNo ?? "", description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
+  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ details: l.details ?? {}, billNo: l.billNo ?? "", description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
 
-  const parsed = lines.map((l) => ({ billNo: l.billNo.trim(), description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
+  const parsed = lines.map((l) => ({ details: l.details, billNo: l.billNo.trim(), description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
   const sums = totals({ lines: parsed, sameState: sameState(settings.stateCode || settings.gstin, party.state || party.gstin), gstRate: Number(gst) || 0, tdsRate: Number(tds) || 0, reverseCharge: reverse, cgstShare: settings.cgstRate + settings.sgstRate > 0 ? settings.cgstRate / (settings.cgstRate + settings.sgstRate) : 0.5 });
   const pickParty = (name: string) => {
     const known = parties.data?.find((p) => p.partyName.toLowerCase() === name.trim().toLowerCase());
     setParty((p) => (known ? { name: known.partyName, gstin: known.partyGstin ?? "", pan: known.partyPan ?? "", state: known.partyStateCode ?? "", address: known.partyAddress ?? "", lenderId: known.lenderId ?? "", partnerId: known.partnerId ?? "" } : { ...p, name }));
   };
+  const [open, setOpen] = useState<number | null>(null);
+  const setDetail = (i: number, key: string, value: string) => setLines((all) => all.map((l, k) => (k === i ? { ...l, details: { ...l.details, [key]: value } } : l)));
   const change = (i: number, patch: Partial<FormLine>) => setLines((all) => all.map((l, k) => (k === i ? { ...l, ...patch } : l)));
 
   const save = useMutation({
@@ -106,7 +115,8 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
               {lines.map((l, i) => {
                 const auto = Boolean(n(l.loanAmount) && n(l.ratePercent));
                 return (
-                  <tr key={i} className="border-t border-line align-top">
+                  <Fragment key={i}>
+                  <tr className="border-t border-line align-top">
                     <td className="px-2 py-1.5"><input className="field w-28" aria-label="Bill number" value={l.billNo} onChange={(e) => change(i, { billNo: e.target.value })} /></td>
                     <td className="px-2 py-1.5"><input className="field w-full" aria-label="Particulars" placeholder="Customer name and bank" value={l.description} onChange={(e) => change(i, { description: e.target.value })} /></td>
                     <td className="px-2 py-1.5"><input className="field w-32" aria-label="Loan amount" type="number" min={0} step="0.01" value={l.loanAmount} onChange={(e) => change(i, { loanAmount: e.target.value })} /></td>
@@ -114,8 +124,28 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
                     <td className="px-2 py-1.5">
                       {auto ? <span className="block px-2 py-2 font-semibold text-navy">{exact(lineAmount(parsed[i]!))}</span> : <input className="field w-32" aria-label="Amount" type="number" min={0} step="0.01" value={l.amount} onChange={(e) => change(i, { amount: e.target.value })} />}
                     </td>
-                    <td className="px-1 py-1.5">{lines.length > 1 && <button type="button" aria-label="Remove line" className="p-2 text-muted hover:text-red-700" onClick={() => setLines((all) => all.filter((_, k) => k !== i))}><Trash2 className="h-4 w-4" /></button>}</td>
+                    <td className="px-1 py-1.5 whitespace-nowrap">
+                      <button type="button" className="px-1 text-[12px] font-semibold text-navy underline" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{open === i ? "Hide" : "More"}</button>
+                      {lines.length > 1 && <button type="button" aria-label="Remove line" className="p-2 text-muted hover:text-red-700" onClick={() => { setOpen(null); setLines((all) => all.filter((_, k) => k !== i)); }}><Trash2 className="inline h-4 w-4" /></button>}
+                    </td>
                   </tr>
+                  {open === i && (
+                    <tr className="bg-bg-light/40">
+                      <td colSpan={6} className="px-3 py-3">
+                        <p className="mb-2 text-[12px] text-muted">For the Disb MIS Excel. None of this shows on the printed invoice.</p>
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          {DETAILS.map(([key, label, kind]) => (
+                            <label key={key} className={`text-[12px] font-semibold text-muted ${kind === "area" ? "sm:col-span-3" : ""}`}>{label}
+                              {kind === "area"
+                                ? <textarea className="field mt-1 w-full" rows={3} maxLength={4000} value={l.details[key] ?? ""} onChange={(e) => setDetail(i, key, e.target.value)} />
+                                : <input className="field mt-1 w-full" type={kind} step={kind === "number" ? "0.01" : undefined} maxLength={120} value={l.details[key] ?? ""} onChange={(e) => setDetail(i, key, e.target.value)} />}
+                            </label>
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

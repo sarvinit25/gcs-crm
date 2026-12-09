@@ -43,6 +43,6 @@ describe("the MIS download", () => {
     await wb.xlsx.load(buffer as never);
     const ws = wb.worksheets[0]!;
     expect(ws.getRow(2).getCell(2).value).toBe("GCS-2610");
-    expect(ws.getRow(2).getCell(10).value).toBe(556.9);
+    expect(ws.getRow(2).getCell(25).value).toBe(556.9);
   });
 });

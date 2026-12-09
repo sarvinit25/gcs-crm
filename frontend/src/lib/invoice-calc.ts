@@ -1,6 +1,6 @@
 // The same arithmetic as the server's invoice calculation, so the total on the form is what gets saved.
 
-export type LineInput = { billNo?: string | null; description: string; loanAmount?: number | null; ratePercent?: number | null; amount?: number | null };
+export type LineInput = { billNo?: string | null; details?: Record<string, string> | null; description: string; loanAmount?: number | null; ratePercent?: number | null; amount?: number | null };
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 

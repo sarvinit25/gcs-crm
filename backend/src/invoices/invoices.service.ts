@@ -1,3 +1,4 @@
+import { cleanDetails, plainNumber, type LineDetails } from "./line-details";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, Prisma } from "@prisma/client";
 import ExcelJS from "exceljs";
@@ -128,7 +129,7 @@ export class InvoicesService {
       paid: Math.round(paid * 100) / 100,
       pending: i.status === "CANCELLED" ? 0 : Math.max(0, Math.round((net - paid) * 100) / 100),
       payState: i.status === "DRAFT" ? "Draft" : i.status === "CANCELLED" ? "Cancelled" : paid <= 0 ? "Pending" : paid + 0.005 >= net ? "Paid" : "Part paid",
-      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, billNo: l.billNo ?? null, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
+      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, billNo: l.billNo ?? null, details: (l.details ?? null) as Record<string, string> | null, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
       payments: i.payments.map((p) => ({ id: p.id, amount: Number(p.amount), paidOn: p.paidOn, mode: p.mode, reference: p.reference, note: p.note })),
     };
   }
@@ -146,6 +147,7 @@ export class InvoicesService {
     return lines.map((l, i) => ({
       srNo: i + 1,
       billNo: str(l.billNo, 60) || null,
+      details: cleanDetails(l.details) ?? Prisma.JsonNull,
       description: str(l.description, 300) || `Item ${i + 1}`,
       loanAmount: l.loanAmount ? new Prisma.Decimal(l.loanAmount) : null,
       ratePercent: l.ratePercent ? new Prisma.Decimal(l.ratePercent) : null,
@@ -326,32 +328,49 @@ export class InvoicesService {
     const full = await Promise.all(items.filter((i) => i.status !== "CANCELLED").map((i) => this.one(i.id)));
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Disb MIS");
-    const heads = ["SR NO.", "GCS Invoice No.", "Invoice / Bill Date", "Customer Name", "Disbursement Amt", "Finance Institution", "Finance GST NO", "Payout %", "Taxable Value", "CGST", "SGST", "IGST", "TOTAL Invoice Value", "TDS", "Amount Received in Bank", "Pending",
-      // The rest of what is on the invoice form, so nothing typed there is missing from the MIS.
-      "Invoice No.", "Bill No.", "Status", "Due Date", "Party PAN", "Party State Code", "Party Address", "SAC", "GST %", "TDS %", "Reverse Charge", "Net Receivable", "Payment Date(s)", "Payment Mode", "Payment Reference", "Notes"];
+    // The columns of the Disb MIS sheet, in its order, then the rest of what is on the invoice form.
+    const heads = [
+      "SR NO.", "GCS Invoice No.", "Invoice / Bill Date", "ORGANISATION / Company Name", "Customer Name", "Designation", "PRODUCT", "Scheme", "Mobile No", "EMI", "Approved / Sanction", "Disbursement Amt", "Finance Institution", "DSA Name", "Finance GST NO", "Branch", "Status", "Disburse Date", "Remarks", "ROI", "Payout Grid %", "Net Payout Grid", "PF Short Fall", "Taxable Value", "CGST", "SGST", "IGST", "TOTAL Invoice Value", "TDS", "Amount Received in Bank", "Pending",
+      "Invoice No.", "Bill No.", "Invoice Status", "Due Date", "Party PAN", "Party State Code", "Party Address", "SAC", "GST %", "TDS %", "Reverse Charge", "Net Receivable", "Payment Date(s)", "Payment Mode", "Payment Reference", "Receipt Note", "Invoice Notes",
+    ];
     ws.addRow(heads).eachCell((c) => { c.font = { bold: true }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EEF7" } }; c.alignment = { wrapText: true, vertical: "middle" }; });
-    ws.columns = heads.map((h, i) => ({ width: i === 3 ? 34 : i === 5 ? 28 : i === 22 || i === 31 ? 40 : 16 }));
+    const wide: Record<number, number> = { 4: 30, 5: 34, 13: 26, 19: 60, 38: 40, 47: 50, 48: 40 };
+    ws.columns = heads.map((_, i) => ({ width: wide[i + 1] ?? 16 }));
     let sr = 0;
     const r2 = (x: number) => Math.round(x * 100) / 100;
+    const day = (v: string | undefined) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v) : (v ?? ""));
+    const shortDate = (d: Date | string) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit", timeZone: "UTC" });
     for (const inv of full) {
       inv.lines.forEach((l, idx) => {
+        const d = (l.details ?? {}) as LineDetails;
         const share = inv.subtotal ? Number(l.amount) / inv.subtotal : 0;
         const taxable = Number(l.amount);
         const cgst = r2(inv.cgst * share), sgst = r2(inv.sgst * share), igst = r2(inv.igst * share), tds = r2(inv.tds * share);
         const total = r2(taxable + cgst + sgst + igst);
         const first = idx === 0;
-        ws.addRow([++sr, l.billNo || (inv.number ?? "Draft"), inv.invoiceDate, l.description, l.loanAmount == null ? null : Number(l.loanAmount), inv.partyName, inv.partyGstin ?? "", l.ratePercent == null ? null : Number(l.ratePercent) / 100, taxable, cgst, sgst, igst, total, tds, first ? inv.paid : null, first ? inv.pending : null,
+        const disb = l.loanAmount == null ? null : Number(l.loanAmount);
+        const roi = plainNumber(d.roi);
+        const receipts = inv.payments.map((p) => `Rs ${p.amount.toLocaleString("en-IN")} received on ${shortDate(p.paidOn)}${[p.mode, p.reference].filter(Boolean).length ? ` (${[p.mode, p.reference].filter(Boolean).join(", ")})` : ""}`).join("; ");
+        ws.addRow([
+          ++sr, l.billNo || (inv.number ?? "Draft"), inv.invoiceDate, d.organisation ?? "", l.description, d.designation ?? "", d.product ?? "", d.scheme ?? "", d.mobile ?? "", plainNumber(d.emi) ?? d.emi ?? "", plainNumber(d.sanction) ?? d.sanction ?? "", disb, inv.partyName, d.dsaName ?? "", inv.partyGstin ?? "", d.branch ?? "", d.status ?? "", day(d.disburseDate), d.remarks ?? "", roi === null ? "" : roi / 100, l.ratePercent == null ? null : Number(l.ratePercent) / 100, disb ? r2(taxable / disb * 10000) / 10000 : null, plainNumber(d.pfShortfall) ?? d.pfShortfall ?? "", taxable, cgst, sgst, igst, total, tds, first ? inv.paid : null, first ? inv.pending : null,
           inv.number ?? "Draft", l.billNo ?? "", inv.status, inv.dueDate ?? null, inv.partyPan ?? "", inv.partyStateCode ?? "", inv.partyAddress ?? "", inv.sacCode ?? "", Number(inv.gstRate), Number(inv.tdsRate), inv.reverseCharge ? "Yes" : "No",
-          first ? inv.net : null, first ? inv.payments.map((p) => new Date(p.paidOn).toISOString().slice(0, 10)).join(", ") : "", first ? inv.payments.map((p) => p.mode ?? "").filter(Boolean).join(", ") : "", first ? inv.payments.map((p) => p.reference ?? "").filter(Boolean).join(", ") : "", first ? inv.notes ?? "" : ""]);
+          first ? inv.net : null, first ? inv.payments.map((p) => new Date(p.paidOn).toISOString().slice(0, 10)).join(", ") : "", first ? inv.payments.map((p) => p.mode ?? "").filter(Boolean).join(", ") : "", first ? inv.payments.map((p) => p.reference ?? "").filter(Boolean).join(", ") : "", first ? receipts : "", first ? inv.notes ?? "" : "",
+        ]);
       });
     }
     const last = ws.rowCount;
-    ws.addRow(["", "", "", "TOTAL", { formula: `SUM(E2:E${last})` }, "", "", "", ...["I", "J", "K", "L", "M", "N", "O", "P"].map((c) => ({ formula: `SUM(${c}2:${c}${last})` }))]).font = { bold: true };
-    ws.getColumn(3).numFmt = "dd-mmm-yy";
-    ws.getColumn(20).numFmt = "dd-mmm-yy";
-    ws.getColumn(28).numFmt = "#,##0.00";
-    ws.getColumn(8).numFmt = "0.00%";
-    for (const c of [5, 9, 10, 11, 12, 13, 14, 15, 16]) ws.getColumn(c).numFmt = "#,##0.00";
+    const sumCols = [12, 24, 25, 26, 27, 28, 29, 30, 31];
+    const totalRow = ws.addRow(heads.map((_, i) => {
+      const c = i + 1;
+      const letter = ws.getColumn(c).letter;
+      if (c === 5) return "TOTAL";
+      if (c === 22) return { formula: `IFERROR(X${last + 1}/L${last + 1},"")` };
+      return sumCols.includes(c) ? { formula: `SUM(${letter}2:${letter}${last})` } : "";
+    }));
+    totalRow.font = { bold: true };
+    for (const c of [3, 18, 35]) ws.getColumn(c).numFmt = "dd-mmm-yy";
+    for (const c of [20, 21, 22]) ws.getColumn(c).numFmt = "0.00%";
+    for (const c of [10, 11, 12, 23, 24, 25, 26, 27, 28, 29, 30, 31, 43]) ws.getColumn(c).numFmt = "#,##0.00";
     ws.views = [{ state: "frozen", ySplit: 1 }];
     const buffer = Buffer.from(await wb.xlsx.writeBuffer());
     return { buffer, fileName: `Disb MIS - ${month || "all"}.xlsx` };
