@@ -1,13 +1,14 @@
 import ExcelJS from "exceljs";
 import type { reportRow } from "./commission-report";
 
-type Row = ReturnType<typeof reportRow>;
+type Row = ReturnType<typeof reportRow> & { invoice?: { number: string | null; payState: string } | null };
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
 const COLUMNS: [string, (r: Row) => string | number | null, "money" | "pct" | "text"][] = [
   ["Application no", (r) => r.applicationNo, "text"],
   ["Customer", (r) => r.applicant, "text"],
   ["Lender", (r) => r.lender, "text"],
+  ["Invoice raised", (r) => (r.invoice ? `${r.invoice.number ?? "Draft"} (${r.invoice.payState})` : ""), "text"],
   ["Payout route", (r) => r.route, "text"],
   ["Corporate DSA", (r) => r.corporateDsa, "text"],
   ["Product", (r) => r.product, "text"],

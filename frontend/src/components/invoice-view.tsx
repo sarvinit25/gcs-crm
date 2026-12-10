@@ -41,6 +41,8 @@ export function InvoiceView({ id, onClose }: { id: string; onClose: () => void }
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["invoice", id] });
     void queryClient.invalidateQueries({ queryKey: ["invoices"] });
+    // what an invoice bills is updated with it, so the commission screens are refreshed too
+    for (const key of ["unbilled", "commissions", "commission-overview", "commission-report"]) void queryClient.invalidateQueries({ queryKey: [key] });
   };
   const run = useMutation({
     mutationFn: (job: () => Promise<unknown>) => job(),

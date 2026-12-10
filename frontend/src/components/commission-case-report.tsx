@@ -94,6 +94,7 @@ export function CaseReportTab({ filters }: { filters: Record<string, string | un
                   <td className="font-semibold text-navy">
                     {r.applicationNo}
                     <span className="block text-[11px] font-normal text-muted">{r.applicant}</span>
+                    {r.invoice && <span className="block text-[11px] font-normal text-muted">Invoice {r.invoice.number ?? "draft"} · {r.invoice.payState}</span>}
                   </td>
                   <td>
                     {r.lender}

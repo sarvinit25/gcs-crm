@@ -10,11 +10,11 @@ import { Modal } from "./modal";
 
 export type Settings = { companyName: string; gstin: string; pan: string; stateCode: string; address: string; email: string; phone: string; sacCode: string; gstRate: number; cgstRate: number; sgstRate: number; tdsRate: number; prefix: string; nextNumber: number; bankDetails: string; footer: string };
 type Party = { partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null; lenderId: string | null; partnerId: string | null };
-type FormLine = { billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string; details: Record<string, string> };
+type FormLine = { commissionId?: string | null; splitId?: string | null; billNo: string; description: string; loanAmount: string; ratePercent: string; amount: string; details: Record<string, string> };
 export type InvoiceFull = {
   id: string; direction: string; number: string | null; invoiceDate: string; dueDate: string | null; partyName: string; partyGstin: string | null; partyPan: string | null; partyStateCode: string | null; partyAddress: string | null;
   sacCode: string | null; reverseCharge: boolean; gstRate: number; tdsRate: number; notes: string | null;
-  lines: { billNo?: string | null; details?: Record<string, string> | null; description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
+  lines: { commissionId?: string | null; splitId?: string | null; billNo?: string | null; details?: Record<string, string> | null; description: string; loanAmount: number | null; ratePercent: number | null; amount: number }[];
 };
 
 const blank = (): FormLine => ({ billNo: "", description: "", loanAmount: "", ratePercent: "", amount: "", details: {} });
@@ -35,9 +35,9 @@ export function InvoiceForm({ direction, existing, settings, onClose, onSaved }:
   const [gst, setGst] = useState(String(existing?.gstRate ?? settings.gstRate));
   const [tds, setTds] = useState(String(existing?.tdsRate ?? settings.tdsRate));
   const [notes, setNotes] = useState(existing?.notes ?? "");
-  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ details: l.details ?? {}, billNo: l.billNo ?? "", description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
+  const [lines, setLines] = useState<FormLine[]>(existing?.lines.length ? existing.lines.map((l) => ({ commissionId: l.commissionId, splitId: l.splitId, details: l.details ?? {}, billNo: l.billNo ?? "", description: l.description, loanAmount: l.loanAmount ? String(l.loanAmount) : "", ratePercent: l.ratePercent ? String(l.ratePercent) : "", amount: l.loanAmount && l.ratePercent ? "" : String(l.amount) })) : [blank()]);
 
-  const parsed = lines.map((l) => ({ details: l.details, billNo: l.billNo.trim(), description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
+  const parsed = lines.map((l) => ({ commissionId: l.commissionId, splitId: l.splitId, details: l.details, billNo: l.billNo.trim(), description: l.description, loanAmount: n(l.loanAmount), ratePercent: n(l.ratePercent), amount: n(l.amount) }));
   const sums = totals({ lines: parsed, sameState: sameState(settings.stateCode || settings.gstin, party.state || party.gstin), gstRate: Number(gst) || 0, tdsRate: Number(tds) || 0, reverseCharge: reverse, cgstShare: settings.cgstRate + settings.sgstRate > 0 ? settings.cgstRate / (settings.cgstRate + settings.sgstRate) : 0.5 });
   const pickParty = (name: string) => {
     const known = parties.data?.find((p) => p.partyName.toLowerCase() === name.trim().toLowerCase());

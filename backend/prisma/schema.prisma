@@ -1146,6 +1146,7 @@ model SplitPayment {
   proofKey    String?
   proofName   String?
   proofMime   String?
+  invoicePaymentId String?
   createdAt DateTime        @default(now())
 
   @@index([splitId])
@@ -1160,6 +1161,8 @@ model CommissionReceipt {
   amount       Decimal    @db.Decimal(14, 2)
   tds          Decimal    @default(0) @db.Decimal(14, 2)
   gst          Decimal    @default(0) @db.Decimal(14, 2)
+  // Set when this came from a payment recorded on an invoice, so taking that payment back takes this back too.
+  invoicePaymentId String?
   receivedAt   DateTime
   reference    String?
   createdAt    DateTime   @default(now())
@@ -2392,6 +2395,9 @@ model InvoiceLine {
   srNo        Int
   /// The bill number for this particular; several lines may share one, or each have its own.
   billNo      String?
+  /// The commission this line bills (invoices we raise) or the agent share it bills (bills we receive). One entry, shown in both places.
+  commissionId String?
+  splitId      String?
   /// What the Disb MIS carries for this particular: organisation, designation, product, scheme, mobile, EMI, sanction, DSA name, branch, status, disburse date, remarks, ROI, PF short fall.
   details     Json?
   description String
@@ -2400,6 +2406,8 @@ model InvoiceLine {
   amount      Decimal  @db.Decimal(14, 2)
 
   @@index([invoiceId])
+  @@index([commissionId])
+  @@index([splitId])
 }
 
 model InvoicePayment {

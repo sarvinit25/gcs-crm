@@ -460,6 +460,7 @@ export type Commission = {
 };
 
 export type CaseReportRow = {
+  invoice?: { id: string; number: string | null; payState: string } | null;
   commissionId: string;
   applicationNo: string;
   applicant: string | null;
@@ -561,6 +562,7 @@ export type DisbursementRow = Disbursement & {
 };
 
 export type CommissionRow = Omit<Commission, "disbursementId"> & {
+  invoice?: { id: string; number: string | null; payState: string } | null;
   disbursement: {
     id: string;
     amount: string;

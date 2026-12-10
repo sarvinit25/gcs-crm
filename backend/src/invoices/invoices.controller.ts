@@ -25,6 +25,22 @@ export class InvoicesController {
     return this.invoices.parties(direction);
   }
 
+  /** Commissions with no invoice raised and agent shares with no bill recorded. */
+  @Get("unbilled")
+  unbilled() {
+    return this.invoices.unbilled();
+  }
+
+  @Post("from-commissions")
+  fromCommissions(@Body() body: { commissionIds?: string[] }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.invoices.fromCommissions(body?.commissionIds ?? [], user, ip);
+  }
+
+  @Post("from-splits")
+  fromSplits(@Body() body: { splitIds?: string[]; number?: string; invoiceDate?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.invoices.fromSplits(body?.splitIds ?? [], body?.number ?? "", body?.invoiceDate, user, ip);
+  }
+
   @Get()
   list(@Query("direction") direction = "RAISED", @Query("search") search?: string, @Query("month") month?: string) {
     return this.invoices.list(direction, search, month);

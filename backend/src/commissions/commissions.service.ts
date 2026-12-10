@@ -683,6 +683,21 @@ export class CommissionsService {
     return commissionOverview(rows);
   }
 
+  /** The invoice each commission was billed on, with where its payment stands. */
+  private async invoiceFor(commissionIds: string[]) {
+    const lines = await this.prisma.invoiceLine.findMany({
+      where: { commissionId: { in: commissionIds }, invoice: { direction: "RAISED", status: { not: "CANCELLED" } } },
+      select: { commissionId: true, invoice: { select: { id: true, number: true, status: true, net: true, payments: { select: { amount: true } } } } },
+    });
+    return new Map(
+      lines.map((l) => {
+        const paid = l.invoice.payments.reduce((t, p) => t + Number(p.amount), 0);
+        const payState = l.invoice.status === "DRAFT" ? "Draft" : paid <= 0 ? "Pending" : paid + 0.005 >= Number(l.invoice.net) ? "Paid" : "Part paid";
+        return [l.commissionId!, { id: l.invoice.id, number: l.invoice.number, payState }];
+      }),
+    );
+  }
+
   private async reportRows(query: ListCommissionsQuery, user: AuthUser) {
     const where = this.buildWhere(query, user);
     const found = await this.prisma.commission.findMany({
@@ -718,11 +733,12 @@ export class CommissionsService {
       _sum: { amount: true },
     });
     const drawnBy = new Map(drawn.map((d) => [d.applicationId, d._sum.amount]));
+    const invoices = await this.invoiceFor(found.map((c) => c.id));
     const rows = found.map((c) => {
       const d = c.disbursement;
       const { receipts, splits, disbursement, ...commission } = c;
       void disbursement;
-      return reportRow({
+      return { ...reportRow({
         applicationNo: this.applicationNo(d.application),
         applicant: d.application.applicants[0]?.name ?? null,
         lender: d.application.lender?.name ?? null,
@@ -732,7 +748,7 @@ export class CommissionsService {
         disbursedAmount: d.amount,
         disbursedAt: d.disbursedAt,
         commission: { ...commission, receipts, splits },
-      });
+      }), invoice: invoices.get(c.id) ?? null };
     });
     return rows;
   }
@@ -771,6 +787,7 @@ export class CommissionsService {
       this.prisma.commission.aggregate({ where, _sum: { grossAmount: true } }),
     ]);
 
+    const invoices = await this.invoiceFor(items.map((c) => c.id));
     const byStatus = await this.prisma.commission.groupBy({
       by: ["status"],
       where,
@@ -797,6 +814,7 @@ export class CommissionsService {
     return {
       items: items.map((c) => ({
         ...c,
+        invoice: invoices.get(c.id) ?? null,
         disbursement: {
           ...c.disbursement,
           application: {

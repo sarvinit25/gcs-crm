@@ -5,6 +5,8 @@ import ExcelJS from "exceljs";
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
+import { SettingsService } from "../settings/settings.service";
+import { markClaimed, mirrorPayment, unmirrorPayment } from "./invoice-links";
 import { lineAmount, rupeesInWords, sameState, totals, type LineInput } from "./invoice-calc";
 
 export const SETTINGS_KEY = "invoice.settings";
@@ -102,6 +104,7 @@ export class InvoicesService {
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
+    private appSettings?: SettingsService,
   ) {}
 
   async settings(): Promise<InvoiceSettings> {
@@ -129,7 +132,7 @@ export class InvoicesService {
       paid: Math.round(paid * 100) / 100,
       pending: i.status === "CANCELLED" ? 0 : Math.max(0, Math.round((net - paid) * 100) / 100),
       payState: i.status === "DRAFT" ? "Draft" : i.status === "CANCELLED" ? "Cancelled" : paid <= 0 ? "Pending" : paid + 0.005 >= net ? "Paid" : "Part paid",
-      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, billNo: l.billNo ?? null, details: (l.details ?? null) as Record<string, string> | null, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
+      lines: i.lines.map((l) => ({ id: l.id, srNo: l.srNo, commissionId: l.commissionId ?? null, splitId: l.splitId ?? null, billNo: l.billNo ?? null, details: (l.details ?? null) as Record<string, string> | null, description: l.description, loanAmount: l.loanAmount === null ? null : Number(l.loanAmount), ratePercent: l.ratePercent === null ? null : Number(l.ratePercent), amount: Number(l.amount) })),
       payments: i.payments.map((p) => ({ id: p.id, amount: Number(p.amount), paidOn: p.paidOn, mode: p.mode, reference: p.reference, note: p.note })),
     };
   }
@@ -146,6 +149,8 @@ export class InvoicesService {
   private lineRows(lines: LineInput[]) {
     return lines.map((l, i) => ({
       srNo: i + 1,
+      commissionId: l.commissionId || null,
+      splitId: l.splitId || null,
       billNo: str(l.billNo, 60) || null,
       details: cleanDetails(l.details) ?? Prisma.JsonNull,
       description: str(l.description, 300) || `Item ${i + 1}`,
@@ -236,7 +241,9 @@ export class InvoicesService {
       while (await tx.invoice.findFirst({ where: { direction: "RAISED", number }, select: { id: true } })) number = `${s.prefix}${++n}`;
       const value = { ...s, nextNumber: n + 1 } as unknown as Prisma.InputJsonValue;
       await tx.setting.upsert({ where: { key: SETTINGS_KEY }, create: { key: SETTINGS_KEY, value }, update: { value } });
-      return tx.invoice.update({ where: { id }, data: { number, status: "ISSUED" }, include: { lines: true, payments: true } });
+      const done = await tx.invoice.update({ where: { id }, data: { number, status: "ISSUED" }, include: { lines: true, payments: true } });
+      await markClaimed(tx, id, number);
+      return done;
     });
     await this.audit.record({ actor, action: AuditAction.UPDATE, entity: "Invoice", entityId: id, entityLabel: `Invoice ${issued.number} issued to ${issued.partyName}`.slice(0, 190), ip });
     return this.shape(issued);
@@ -277,7 +284,12 @@ export class InvoicesService {
     if (amount > left + 0.005) throw new BadRequestException(`Only ₹${Math.max(0, Math.round(left * 100) / 100)} is left on this invoice.`);
     const paidOn = day(input.paidOn);
     if (!paidOn) throw new BadRequestException("Choose the date of payment.");
-    await this.prisma.invoicePayment.create({ data: { invoiceId: id, amount: new Prisma.Decimal(amount), paidOn, mode: str(input.mode, 40) || null, reference: str(input.reference, 80) || null, note: str(input.note, 300) || null, createdById: actor.id } });
+    // The payment is also entered on the commission, or on the person's share, that the invoice bills.
+    await this.prisma.$transaction(async (tx) => {
+      const reference = str(input.reference, 80) || null;
+      const pay = await tx.invoicePayment.create({ data: { invoiceId: id, amount: new Prisma.Decimal(amount), paidOn, mode: str(input.mode, 40) || null, reference, note: str(input.note, 300) || null, createdById: actor.id } });
+      await mirrorPayment(tx, inv, { id: pay.id, amount, paidOn, reference });
+    });
     await this.audit.record({ actor, action: AuditAction.CREATE, entity: "Invoice", entityId: id, entityLabel: `Payment of ₹${amount} recorded on ${inv.number ?? "invoice"}`.slice(0, 190), ip });
     return this.one(id);
   }
@@ -285,9 +297,132 @@ export class InvoicesService {
   async removePayment(id: string, paymentId: string, actor: AuthUser, ip?: string) {
     const p = await this.prisma.invoicePayment.findFirst({ where: { id: paymentId, invoiceId: id } });
     if (!p) throw new NotFoundException("Payment not found");
-    await this.prisma.invoicePayment.delete({ where: { id: paymentId } });
+    await this.prisma.$transaction(async (tx) => {
+      await unmirrorPayment(tx, paymentId);
+      await tx.invoicePayment.delete({ where: { id: paymentId } });
+    });
     await this.audit.record({ actor, action: AuditAction.DELETE, entity: "Invoice", entityId: id, entityLabel: `Payment of ₹${Number(p.amount)} removed`.slice(0, 190), ip });
     return this.one(id);
+  }
+
+  private applicationNo(a: { seq: number; createdAt: Date }) {
+    return this.appSettings ? this.appSettings.applicationNo(a.seq, a.createdAt) : `#${a.seq}`;
+  }
+
+  /** What has not been billed yet: commissions with no invoice raised, and agent shares with no bill recorded. */
+  async unbilled() {
+    const used = await this.prisma.invoiceLine.findMany({
+      where: { OR: [{ commissionId: { not: null } }, { splitId: { not: null } }], invoice: { status: { not: "CANCELLED" } } },
+      select: { commissionId: true, splitId: true, invoice: { select: { direction: true } } },
+    });
+    const billedC = used.filter((u) => u.commissionId && u.invoice.direction === "RAISED").map((u) => u.commissionId!);
+    const billedS = used.filter((u) => u.splitId && u.invoice.direction === "RECEIVED").map((u) => u.splitId!);
+    const app = { select: { seq: true, createdAt: true, loanProduct: { select: { name: true } }, lender: { select: { id: true, name: true } }, applicants: { where: { isPrimary: true }, take: 1, select: { name: true } } } };
+    const [commissions, splits] = await Promise.all([
+      this.prisma.commission.findMany({ where: { id: { notIn: billedC } }, orderBy: { createdAt: "desc" }, take: 500, include: { disbursement: { select: { amount: true, disbursedAt: true, application: app } } } }),
+      this.prisma.commissionSplit.findMany({ where: { id: { notIn: billedS }, sourcingPartnerId: { not: null } }, orderBy: { id: "desc" }, take: 500, include: { sourcingPartner: { select: { id: true, name: true, firm: true } }, commission: { include: { disbursement: { select: { application: app } } } } } }),
+    ]);
+    const r = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
+    return {
+      commissions: commissions.map((c) => {
+        const a = c.disbursement.application;
+        return {
+          commissionId: c.id, applicationNo: this.applicationNo(a), applicant: a.applicants[0]?.name ?? null, lender: a.lender?.name ?? null,
+          payer: c.corporateDsa?.trim() || a.lender?.name || "No lender on the file", viaDsa: Boolean(c.corporateDsa?.trim()), product: a.loanProduct?.name ?? null,
+          disbursed: r(c.disbursement.amount), disbursedAt: c.disbursement.disbursedAt, commission: r(c.grossAmount), gst: r((Number(c.grossAmount) * Number(c.gstRate)) / 100), tds: r((Number(c.grossAmount) * Number(c.tdsRate)) / 100), status: c.status,
+        };
+      }),
+      splits: splits.map((s) => {
+        const a = s.commission.disbursement.application;
+        return {
+          splitId: s.id, partnerId: s.sourcingPartner!.id, payee: s.sourcingPartner!.firm || s.sourcingPartner!.name, role: s.stakeholderRole,
+          applicationNo: this.applicationNo(a), applicant: a.applicants[0]?.name ?? null, amount: r(s.amount), tds: r(s.tdsAmount), net: r(Number(s.amount) - Number(s.tdsAmount)), status: s.status,
+        };
+      }),
+    };
+  }
+
+  private async knownParty(name: string, direction: string) {
+    return this.prisma.invoice.findFirst({ where: { direction, partyName: { equals: name, mode: "insensitive" } }, orderBy: { createdAt: "desc" }, select: { partyGstin: true, partyPan: true, partyStateCode: true, partyAddress: true } });
+  }
+
+  /** A draft invoice made from commissions: the payer, the lines and the tax rates come from them, so nothing is typed again. */
+  async fromCommissions(ids: string[], actor: AuthUser, ip?: string) {
+    const wanted = [...new Set(ids ?? [])];
+    if (!wanted.length) throw new BadRequestException("Tick the commissions to bill.");
+    const found = await this.prisma.commission.findMany({
+      where: { id: { in: wanted } },
+      include: { disbursement: { include: { application: { include: { lender: true, loanProduct: true, sanction: true, applicants: { where: { isPrimary: true }, take: 1 } } } } } },
+    });
+    if (found.length !== wanted.length) throw new NotFoundException("A commission was not found");
+    const taken = await this.prisma.invoiceLine.findFirst({ where: { commissionId: { in: wanted }, invoice: { direction: "RAISED", status: { not: "CANCELLED" } } }, include: { invoice: { select: { number: true } } } });
+    if (taken) throw new BadRequestException(`One of these is already on invoice ${taken.invoice.number ?? "(draft)"}.`);
+    const payerOf = (c: (typeof found)[number]) => c.corporateDsa?.trim() || c.disbursement.application.lender?.name || "";
+    const payers = new Set(found.map((c) => payerOf(c).toLowerCase()));
+    if (payers.size > 1) throw new BadRequestException("Tick commissions paid by the same lender or Corporate DSA: one invoice goes to one payer.");
+    const payer = payerOf(found[0]);
+    if (!payer) throw new BadRequestException("These files have no lender. Add the Corporate DSA or lender first.");
+    const known = await this.knownParty(payer, "RAISED");
+    const first = found[0];
+    const lender = first.corporateDsa?.trim() ? null : first.disbursement.application.lender;
+    const lines = found.map((c) => {
+      const a = c.disbursement.application;
+      return {
+        commissionId: c.id,
+        description: [this.applicationNo(a), a.applicants[0]?.name, a.loanProduct?.name].filter(Boolean).join(" - "),
+        loanAmount: Number(c.disbursement.amount),
+        ratePercent: Number(c.grossRate),
+        amount: Number(c.grossAmount),
+        details: {
+          ...(a.loanProduct?.name && { product: a.loanProduct.name }),
+          ...(a.sanction?.sanctionedAmount != null && { sanction: String(a.sanction.sanctionedAmount) }),
+          disburseDate: c.disbursement.disbursedAt.toISOString().slice(0, 10),
+          ...(a.lender?.name && c.corporateDsa?.trim() && { organisation: a.lender.name }),
+        },
+      };
+    });
+    // A flat-sum commission has no rate on the payout; bill the amount itself.
+    const fixed = lines.map((l) => (Math.abs((l.loanAmount * l.ratePercent) / 100 - l.amount) > 0.02 ? { ...l, loanAmount: null, ratePercent: null } : l));
+    return this.create(
+      {
+        direction: "RAISED", invoiceDate: new Date().toISOString().slice(0, 10), partyName: payer, partyGstin: known?.partyGstin ?? "", partyPan: known?.partyPan ?? "",
+        partyStateCode: known?.partyStateCode ?? "", partyAddress: known?.partyAddress ?? "", lenderId: lender?.id ?? null,
+        gstRate: Number(first.gstRate), tdsRate: Number(first.tdsRate), lines: fixed,
+      },
+      actor,
+      ip,
+    );
+  }
+
+  /** A bill received from an agent, freelancer or Sub-DSA, made from their shares on commissions. */
+  async fromSplits(ids: string[], number: string, invoiceDate: string | undefined, actor: AuthUser, ip?: string) {
+    const wanted = [...new Set(ids ?? [])];
+    if (!wanted.length) throw new BadRequestException("Tick the shares this bill is for.");
+    if (!str(number, 60)) throw new BadRequestException("Enter the number on the bill you received.");
+    const found = await this.prisma.commissionSplit.findMany({
+      where: { id: { in: wanted } },
+      include: { sourcingPartner: true, commission: { include: { disbursement: { include: { application: { include: { applicants: { where: { isPrimary: true }, take: 1 } } } } } } } },
+    });
+    if (found.length !== wanted.length) throw new NotFoundException("A share was not found");
+    if (found.some((s) => !s.sourcingPartner)) throw new BadRequestException("Only a partner, freelancer or Sub-DSA sends a bill. Staff pay is not billed.");
+    if (new Set(found.map((s) => s.sourcingPartnerId)).size > 1) throw new BadRequestException("Tick the shares of one person: one bill is from one person.");
+    const taken = await this.prisma.invoiceLine.findFirst({ where: { splitId: { in: wanted }, invoice: { direction: "RECEIVED", status: { not: "CANCELLED" } } }, include: { invoice: { select: { number: true } } } });
+    if (taken) throw new BadRequestException(`One of these is already on bill ${taken.invoice.number}.`);
+    const p = found[0].sourcingPartner!;
+    const base = await this.settings();
+    return this.create(
+      {
+        direction: "RECEIVED", number, invoiceDate: invoiceDate || new Date().toISOString().slice(0, 10), partyName: p.firm || p.name, partyGstin: p.gstin ?? "", partyPan: p.pan ?? "",
+        partyStateCode: p.gstin ? p.gstin.slice(0, 2) : "", partyAddress: p.address ?? "", partnerId: p.id,
+        gstRate: p.gstin ? base.gstRate : 0, tdsRate: Number(found[0].tdsRate),
+        lines: found.map((s) => {
+          const a = s.commission.disbursement.application;
+          return { splitId: s.id, description: [this.applicationNo(a), a.applicants[0]?.name, s.stakeholderRole].filter(Boolean).join(" - "), amount: Number(s.amount) };
+        }),
+      },
+      actor,
+      ip,
+    );
   }
 
   async one(id: string) {
