@@ -8,6 +8,7 @@ import { whatsappLink } from "../lib/customer-form";
 import { whereLine, type LenderContact, type Paged } from "../lib/lender-contacts";
 import { Modal } from "./modal";
 import { TableSkeleton } from "./skeleton";
+import { ProductPicker } from "./product-picker";
 import { ask } from "./confirm";
 
 export const useContactSegments = () =>
@@ -169,22 +170,7 @@ export function ContactEditor({
           Region / territory
           <input name="region" defaultValue={contact?.region ?? ""} placeholder="e.g. West › Mumbai North" className="field mt-1.5 font-normal" />
         </label>
-        <fieldset className="sm:col-span-2">
-          <legend className="text-[13px] font-semibold text-navy">Loan types they handle</legend>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {(segments.data ?? []).map((s) => (
-              <button
-                type="button"
-                key={s}
-                onClick={() => toggle(s)}
-                aria-pressed={picked.includes(s)}
-                className={clsx("rounded-full border px-2.5 py-1 text-[12px] font-semibold transition", picked.includes(s) ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/40")}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <div className="sm:col-span-2"><ProductPicker value={picked} onChange={setPicked} /></div>
         <label className="text-[13px] font-semibold text-navy sm:col-span-2">
           Notes
           <textarea name="notes" defaultValue={contact?.notes ?? ""} maxLength={500} className="field mt-1.5 min-h-16 font-normal" />

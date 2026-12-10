@@ -21,7 +21,7 @@ describe("offer-import cleaners", () => {
 describe("card address, branch and product", () => {
   it("keeps address, branch, branch address and product", () => {
     const [c] = cleanCards({ cards: [{ name: "Sandeep S", company: "IDFC FIRST Bank", address: "BKC, Mumbai", branch: "BKC", branchAddress: "G Block", product: "LAP" }] });
-    expect(c).toMatchObject({ address: "BKC, Mumbai", branch: "BKC", branchAddress: "G Block", product: "LAP" });
+    expect(c).toMatchObject({ address: "BKC, Mumbai", branch: "BKC", branchAddress: "G Block", product: "Loan Against Property", products: ["Loan Against Property"] });
   });
   it("matches LAP to the Loan Against Property segment", () => {
     const segs = ["Business Loan", "Home Loan", "Loan Against Property"];
@@ -53,5 +53,16 @@ describe("the three sample uploads, as the reader would return them", () => {
   it("visiting card with no company: two numbers, address, designation", () => {
     const [c] = cleanCards({ cards: [{ name: "Arun Plumber", designation: "Technician", company: null, phone: "7905068927", altPhone: "9670661420", address: "Surya Nagar, Vikhroli (West), Mumbai - 400083", city: "Mumbai" }] });
     expect(c).toMatchObject({ phone: "7905068927", altPhone: "9670661420", designation: "Technician", address: "Surya Nagar, Vikhroli (West), Mumbai - 400083" });
+  });
+});
+
+describe("card products", () => {
+  it("keeps every product, spells LAP out and drops repeats", () => {
+    const [c] = cleanCards({ cards: [{ name: "Raj Shah", products: ["LAP", "loan against property", "Home Loan"] }] });
+    expect(c.products).toEqual(["Loan Against Property", "Home Loan"]);
+  });
+  it("still reads a single product", () => {
+    const [c] = cleanCards({ cards: [{ name: "Raj Shah", product: "LAP" }] });
+    expect(c.products).toEqual(["Loan Against Property"]);
   });
 });

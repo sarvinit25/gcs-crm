@@ -9,7 +9,7 @@ import { isDocx, readDocx } from "./docx-text";
 import { isXlsx, readXlsx } from "./xlsx-text";
 import { bestLender, cleanPhone } from "./offer-extraction";
 import { OfferReaderService, type OfferInput } from "./offer-reader.service";
-import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanDetails, cleanLeads, matchSegment, mergeSamePhone, type LeadDraft } from "./offer-import";
+import { CARDS_PROMPT, LEADS_PROMPT, cleanCards, cleanDetails, cleanLeads, cleanProducts, matchSegment, mergeSamePhone, type LeadDraft } from "./offer-import";
 
 type UploadedFile = { buffer: Buffer; originalname: string; size: number };
 const READABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
@@ -136,7 +136,7 @@ export class OfferImportService {
         return {
           ...card,
           lenderId: lender?.id ?? "",
-          product: card.product ?? "",
+          products: card.products,
           address: card.address ?? lender?.branchAddress ?? null,
           branchAddress: card.branchAddress ?? (card.branch && sameBranch ? lender?.branchAddress ?? null : null),
         };
@@ -169,8 +169,10 @@ export class OfferImportService {
         branch: str(raw.branch, 120),
       };
       const segs = this.settings.get<string[]>("lenders.segments");
-      const seg = matchSegment(str(raw.product, 80), segs);
-      const more = [["Product", str(raw.product, 80)], ["Address", str(raw.address, 300)], ["Branch address", str(raw.branchAddress, 300)]].filter((x): x is [string, string] => Boolean(x[1]));
+      const products = cleanProducts(Array.isArray(raw.products) ? raw.products : raw.product);
+      // A product on the usual list is filed under that name; one typed by hand is kept as typed.
+      const wanted = [...new Set(products.map((p) => matchSegment(p, segs) ?? p))];
+      const more = [["Products", products.join(", ") || null], ["Address", str(raw.address, 300)], ["Branch address", str(raw.branchAddress, 300)]].filter((x): x is [string, string] => Boolean(x[1]));
       const have = await this.prisma.lenderContact.findMany({ where: { lenderId: lender.id }, select: { id: true, phone: true, altPhone: true, email: true, designation: true, city: true, branch: true, segments: true, details: true } });
       const known = have.find((h) => (c.phone && cleanPhone(h.phone) === c.phone) || (c.email && h.email?.toLowerCase() === c.email));
       if (known) {
@@ -179,12 +181,13 @@ export class OfferImportService {
         if (!known.branch && c.branch) data.branch = c.branch;
         const old = (known.details ?? {}) as Record<string, string>;
         const add = Object.fromEntries(more.filter(([k]) => !old[k]));
-        const segments = seg && !known.segments.includes(seg) ? [...known.segments, seg] : undefined;
+        const extra = wanted.filter((w) => !known.segments.some((x) => x.toLowerCase() === w.toLowerCase()));
+        const segments = extra.length ? [...known.segments, ...extra].slice(0, 10) : undefined;
         if (Object.keys(data).length || Object.keys(add).length || segments) await this.prisma.lenderContact.update({ where: { id: known.id }, data: { ...data, ...(segments && { segments }), ...(Object.keys(add).length && { details: { ...old, ...add } }) } });
         results.push({ name, lender: lender.name, status: "updated" });
         continue;
       }
-      await this.prisma.lenderContact.create({ data: { lenderId: lender.id, name, ...c, segments: seg ? [seg] : [], ...(more.length && { details: Object.fromEntries(more) }), kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` } });
+      await this.prisma.lenderContact.create({ data: { lenderId: lender.id, name, ...c, segments: wanted, ...(more.length && { details: Object.fromEntries(more) }), kind: "RELATIONSHIP", notes: `From a visiting card on ${TODAY()}` } });
       results.push({ name, lender: lender.name, status: "added" });
     }
     return { results };

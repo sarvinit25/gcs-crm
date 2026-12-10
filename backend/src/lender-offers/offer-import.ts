@@ -7,7 +7,7 @@ Rules: one entry per person. If the page is a table or a portal screen, every ro
 NEVER return a PAN, Aadhaar, passport, bank account number, card number or OTP, even if printed; leave them out entirely.`;
 
 export const CARDS_PROMPT = `You read a photo or scan of one or more visiting cards (business cards), for a loan DSA in Mumbai. The text may be in English, Hindi or Marathi.
-Return one JSON object and nothing else: {"cards":[{"name": the person's name, "designation": string|null, "company": the company or bank name only, as printed, without a product or department, "phone": string|null, "altPhone": string|null, "email": string|null, "city": string|null, "address": the full office address printed on the card or null, "branch": the branch or office name if one is printed or null, "branchAddress": that branch's address if it is printed separately from the main address or null, "product": the loan product named on the card (for example Loan Against Property, LAP, Home Loan, Business Loan) or null}]}
+Return one JSON object and nothing else: {"cards":[{"name": the person's name, "designation": string|null, "company": the company or bank name only, as printed, without a product or department, "phone": string|null, "altPhone": string|null, "email": string|null, "city": string|null, "address": the full office address printed on the card or null, "branch": the branch or office name if one is printed or null, "branchAddress": that branch's address if it is printed separately from the main address or null, "products": [every loan product named on the card, each as printed, for example "Loan Against Property", "LAP", "Home Loan", "Business Loan"; an empty list if none]}]}
 Rules: one entry per card. Use only what is printed; never guess. A card with two numbers gets the first in "phone" and the second in "altPhone", one number in each. Skip a card with no person's name. Keep the address as printed on one line.`;
 
 const text = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -29,7 +29,7 @@ export function cleanDetails(raw: unknown): Detail[] {
   }
   return out;
 }
-export type CardDraft = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null; address: string | null; branch: string | null; branchAddress: string | null; product: string | null };
+export type CardDraft = { name: string; designation: string | null; company: string | null; phone: string | null; altPhone: string | null; email: string | null; city: string | null; address: string | null; branch: string | null; branchAddress: string | null; product: string | null; products: string[] };
 
 export function cleanLeads(raw: unknown): LeadDraft[] {
   const list = (raw as { leads?: unknown })?.leads;
@@ -53,9 +53,25 @@ export function cleanCards(raw: unknown): CardDraft[] {
     const name = text(r?.name, 120);
     if (!name) continue;
     const ph = (v: unknown) => (typeof v === "string" || typeof v === "number" ? cleanPhone(String(v)) : null);
-    out.push({ name, designation: text(r.designation, 120), company: text(r.company, 160), phone: ph(r.phone), altPhone: ph(r.altPhone), email: text(r.email)?.toLowerCase() ?? null, city: text(r.city, 80), address: text(r.address, 300), branch: text(r.branch, 120), branchAddress: text(r.branchAddress, 300), product: text(r.product, 80) });
+    const products = cleanProducts(Array.isArray(r.products) && r.products.length ? r.products : r.product);
+    out.push({ name, designation: text(r.designation, 120), company: text(r.company, 160), phone: ph(r.phone), altPhone: ph(r.altPhone), email: text(r.email)?.toLowerCase() ?? null, city: text(r.city, 80), address: text(r.address, 300), branch: text(r.branch, 120), branchAddress: text(r.branchAddress, 300), product: products[0] ?? null, products });
   }
   return out;
+}
+
+const ALIASES: Record<string, string> = { lap: "Loan Against Property", hl: "Home Loan", pl: "Personal Loan", bl: "Business Loan", od: "Overdraft" };
+
+/** Product names from a card or a form: trimmed, "LAP" spelled out, no repeats in any case, at most ten. */
+export function cleanProducts(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/[,;\n]/) : [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of list) {
+    const t0 = text(v, 40);
+    const t = (t0 && ALIASES[t0.toLowerCase().replace(/[^a-z]/g, "")]) || t0;
+    if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); }
+  }
+  return out.slice(0, 10);
 }
 
 /** The same phone on several rows (two applications by one person) becomes one person holding every row's details. */

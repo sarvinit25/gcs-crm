@@ -21,9 +21,9 @@ describe("upload flow with a stand-in reader", () => {
   it("card: LAP, address from the lender when not printed, saved on the contact", async () => {
     const { svc, created } = make({ cards: [{ name: "Sandeep Sehrawat", company: "IDFC FIRST Bank", phone: "9820012345", city: "Mumbai", branch: "BKC", product: "LAP" }] });
     const out = await svc.previewCards([file], undefined);
-    expect(out.cards[0]).toMatchObject({ lenderId: "L1", address: "BKC, Mumbai", branchAddress: "BKC, Mumbai", product: "LAP" });
+    expect(out.cards[0]).toMatchObject({ lenderId: "L1", address: "BKC, Mumbai", branchAddress: "BKC, Mumbai", products: ["Loan Against Property"] });
     await svc.saveCards(out.cards);
-    expect(created[0]).toMatchObject({ segments: ["Loan Against Property"], branch: "BKC", details: { Product: "LAP", Address: "BKC, Mumbai", "Branch address": "BKC, Mumbai" } });
+    expect(created[0]).toMatchObject({ segments: ["Loan Against Property"], branch: "BKC", details: { Products: "Loan Against Property", Address: "BKC, Mumbai", "Branch address": "BKC, Mumbai" } });
   });
   it("portal list: repeated phone becomes one person", async () => {
     const rows = [["A", "8108142498", "28326777"], ["A", "8108142498", "28327374"], ["B", "9324675809", "28327943"]].map(([name, phone, id]) => ({ name, phone, product: "ASSET POWER BRE", details: [{ label: "Application ID", value: id }, { label: "Branch", value: "GOREGAON RAC" }] }));
