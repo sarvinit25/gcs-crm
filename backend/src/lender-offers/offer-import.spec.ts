@@ -1,4 +1,5 @@
-import { cleanCards, cleanLeads, matchSegment, mergeSamePhone } from "./offer-import";
+import { salvageList } from "./offer-reader.service";
+import { cleanDetails, cleanCards, cleanLeads, matchSegment, mergeSamePhone } from "./offer-import";
 
 describe("offer-import cleaners", () => {
   it("keeps anyone with a name or a phone, so halves can be merged on screen", () => {
@@ -64,5 +65,22 @@ describe("card products", () => {
   it("still reads a single product", () => {
     const [c] = cleanCards({ cards: [{ name: "Raj Shah", product: "LAP" }] });
     expect(c.products).toEqual(["Loan Against Property"]);
+  });
+});
+
+describe("scanned list formats", () => {
+  it("keeps loan account numbers but still drops bank and ID numbers", () => {
+    const d = cleanDetails([{ label: "Loan A/C No", value: "PHR006302197398" }, { label: "LAN", value: "601807510473110" }, { label: "Bank account", value: "123456789012" }, { label: "PAN", value: "ABCDE1234F" }]);
+    expect(d.map((x) => x.label)).toEqual(["Loan A/C No", "LAN"]);
+  });
+  it("uses the mobile, not the landline, and keeps the rest as alternate numbers", () => {
+    const [a, b] = cleanLeads({ leads: [{ name: "Shilpa Joshi", phone: "28445242 / 9820642681" }, { name: "Harish Shetty", phone: "28122579 /8422012173 /02226464404" }] });
+    expect(a.phone).toBe("9820642681");
+    expect(a.details).toContainEqual({ label: "Alternate phone", value: "28445242" });
+    expect(b.phone).toBe("8422012173");
+  });
+  it("keeps the finished rows of a cut-off answer", () => {
+    const v = salvageList('{"leads":[{"name":"A"},{"name":"B"},{"name":"C","pho') as { leads: { name: string }[] };
+    expect(v.leads.map((x) => x.name)).toEqual(["A", "B"]);
   });
 });

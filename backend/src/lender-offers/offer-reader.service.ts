@@ -180,9 +180,27 @@ ${BOX_PASS}` } : c));
     try {
       parsed = JSON.parse(out ?? "");
     } catch {
-      this.log.error("The reader's answer was not valid JSON");
-      throw new BadGatewayException("The reader gave an answer that could not be used. Try again.");
+      // A very long list can be cut off part-way: keep every row that was finished rather than losing the lot.
+      parsed = salvageList(out ?? "");
+      if (!parsed) {
+        this.log.error("The reader's answer was not valid JSON");
+        throw new BadGatewayException("The reader gave an answer that could not be used. Try again.");
+      }
+      this.log.warn("The reader's answer was cut off; the rows it finished were kept");
     }
     return parsed;
   }
+}
+
+/** Closes a JSON answer of the form {"key":[{...},{...} that stopped in the middle, keeping the finished rows. */
+export function salvageList(text: string): unknown {
+  for (let at = text.lastIndexOf("}"); at > 0; at = text.lastIndexOf("}", at - 1)) {
+    try {
+      const v = JSON.parse(text.slice(0, at + 1) + "]}");
+      if (v && typeof v === "object") return v;
+    } catch {
+      /* try an earlier closing brace */
+    }
+  }
+  return null;
 }

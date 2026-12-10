@@ -1,14 +1,14 @@
-import { cleanPhone } from "./offer-extraction";
+import { cleanPhone, phonesOf } from "./offer-extraction";
 
 /** What the reader is told when the upload is a list of people to call, not a lender's offer. */
 export const LEADS_PROMPT = `You read a page, photo, message or list that holds details of people who may want a loan, for a loan DSA in Mumbai. The text may be in English, Hindi or Marathi.
 Return one JSON object and nothing else: {"leads":[{"name": string, "phone": string, "email": string|null, "city": string|null, "product": string|null, "amount": rupees as a number or null, "notes": string|null, "details": [{"label": short name, "value": string}]}]}
-Rules: one entry per person. If the page is a table or a portal screen, every row is one person; facts printed once above or beside the table (branch, user, date) belong in "details" of EVERY row (labels Branch, Date). Put each row's own columns in "details" too (for example Application ID, Signed date, Activity, DSA). A product column is "product". For a credit memo or loan file, "amount" is the loan amount applied for or recommended, "city" comes from the present address, and the memo's own facts (Application ID, Branch, Employer, Monthly income, CIBIL score, EMI, Interest rate, Property value, Property address) go in "details". If the same phone appears on several rows, still return every row. A table may have two number columns (Phone and Mobile): "phone" is the 10-digit mobile starting 6-9, and the other number (a landline or a second mobile) goes in "details" as "Alternate phone". Loan or account numbers (for example PHR0063...), disbursal or sanction dates, loan amount ("amount"), rate of interest and tenure are details of that row. A long list can run over several pages: return every row on every page, never stop early. Use only what is printed; never guess. Phone is the 10-digit mobile number exactly as printed. Include a person even if only the name or only the phone is printed; use "" for the missing one. "notes" is a few words on what they need. "details" holds EVERY other fact printed about that person, one per entry (for example Employer, Designation, Monthly income, Existing loan, CIBIL score, Address, Alternate phone, Follow-up date).
+Rules: one entry per person. If the page is a table or a portal screen, every row is one person; facts printed once above or beside the table (branch, user, date) belong in "details" of EVERY row (labels Branch, Date). Put each row's own columns in "details" too (for example Application ID, Signed date, Activity, DSA). A product column is "product". For a credit memo or loan file, "amount" is the loan amount applied for or recommended, "city" comes from the present address, and the memo's own facts (Application ID, Branch, Employer, Monthly income, CIBIL score, EMI, Interest rate, Property value, Property address) go in "details". If the same phone appears on several rows, still return every row. A table may have two number columns (Phone and Mobile): "phone" is the 10-digit mobile starting 6-9, and the other number (a landline or a second mobile) goes in "details" as "Alternate phone". Loan or account numbers (for example PHR0063...), disbursal or sanction dates, loan amount ("amount"), rate of interest and tenure are details of that row. A long list can run over several pages: return every row on every page, never stop early. If the page is a business advertisement or card, "name" is the owner or contact person (the business name when no person is printed), the business name goes in "details" as Company, and each address in "details" as Address (and Branch address for a branch). If it lists several people or branches, return one entry per person, each with their own number and address. Use only what is printed; never guess. Phone is the 10-digit mobile number exactly as printed. Include a person even if only the name or only the phone is printed; use "" for the missing one. "notes" is a few words on what they need. "details" holds EVERY other fact printed about that person, one per entry (for example Employer, Designation, Monthly income, Existing loan, CIBIL score, Address, Alternate phone, Follow-up date).
 NEVER return a PAN, Aadhaar, passport, bank account number, card number or OTP, even if printed; leave them out entirely.`;
 
 export const CARDS_PROMPT = `You read a photo or scan of one or more visiting cards (business cards), for a loan DSA in Mumbai. The text may be in English, Hindi or Marathi.
 Return one JSON object and nothing else: {"cards":[{"name": the person's name, "designation": string|null, "company": the company or bank name only, as printed, without a product or department, "phone": string|null, "altPhone": string|null, "email": string|null, "city": string|null, "address": the full office address printed on the card or null, "branch": the branch or office name if one is printed or null, "branchAddress": that branch's address if it is printed separately from the main address or null, "products": [every loan product named on the card, each as printed, for example "Loan Against Property", "LAP", "Home Loan", "Business Loan"; an empty list if none]}]}
-Rules: one entry per card. Use only what is printed; never guess. A card with two numbers gets the first in "phone" and the second in "altPhone", one number in each. Skip a card with no person's name. Keep the address as printed on one line.`;
+Rules: one entry per card. Use only what is printed; never guess. A card with two numbers gets the first in "phone" and the second in "altPhone", one number in each. If a card or page lists several people, return one entry for each with their own number and address, repeating the company. If no person is named, use the company name as "name". Skip a card with neither. Keep the address as printed on one line.`;
 
 const text = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
@@ -17,6 +17,8 @@ export type LeadDraft = { name: string; phone: string; email?: string; city?: st
 
 // Identity and account numbers are never kept, whatever the reader returned.
 const PRIVATE = /\b[A-Za-z]{5}\d{4}[A-Za-z]\b|\b\d{4}[ -]?\d{4}[ -]?\d{4}\b|\b\d{13,19}\b/;
+// A loan account number (LAN) is the lender's file number, not the customer's bank account, so it is kept.
+const LOAN_LABEL = /\b(loan|lan|file|application|appl|agreement|case)\b/i;
 const PRIVATE_LABEL = /\b(pan|aadhaar|aadhar|passport|account|a\/c|card (no|number)|otp|cvv|password)\b/i;
 
 export function cleanDetails(raw: unknown): Detail[] {
@@ -25,7 +27,8 @@ export function cleanDetails(raw: unknown): Detail[] {
   for (const d of (raw as Record<string, unknown>[]).slice(0, 30)) {
     const label = text(d?.label, 60);
     const value = text(typeof d?.value === "number" ? String(d.value) : d?.value, 300);
-    if (label && value && !PRIVATE_LABEL.test(label) && !PRIVATE.test(value)) out.push({ label, value });
+    const loan = LOAN_LABEL.test(label ?? "");
+    if (label && value && (loan ? !/\b(pan|aadhaar|aadhar|passport|otp|cvv|password)\b/i.test(label) : !PRIVATE_LABEL.test(label) && !PRIVATE.test(value))) out.push({ label, value });
   }
   return out;
 }
@@ -37,10 +40,13 @@ export function cleanLeads(raw: unknown): LeadDraft[] {
   const out: LeadDraft[] = [];
   for (const r of list as Record<string, unknown>[]) {
     const name = text(r?.name, 120);
-    const phone = cleanPhone(typeof r?.phone === "string" || typeof r?.phone === "number" ? String(r.phone) : null);
+    const nums = phonesOf(typeof r?.phone === "string" || typeof r?.phone === "number" ? String(r.phone) : null);
+    // The mobile (10 digits, starts 6-9) is the lead's number; a landline or a second number is kept as an extra detail.
+    const phone = nums.find((n) => /^[6-9]\d{9}$/.test(n)) ?? nums[0] ?? null;
+    const spare = nums.filter((n) => n !== phone);
     if (!name && !phone) continue;
     const amount = typeof r.amount === "number" && r.amount > 0 ? r.amount : undefined;
-    out.push({ name: name ?? "", phone: phone ?? "", details: cleanDetails(r.details), email: text(r.email) ?? undefined, city: text(r.city, 80) ?? undefined, product: text(r.product, 80) ?? undefined, amount, notes: text(r.notes, 500) ?? undefined });
+    out.push({ name: name ?? "", phone: phone ?? "", details: [...cleanDetails(r.details), ...(spare.length && !cleanDetails(r.details).some((d) => /alternate/i.test(d.label)) ? [{ label: "Alternate phone", value: spare.join(" / ") }] : [])], email: text(r.email) ?? undefined, city: text(r.city, 80) ?? undefined, product: text(r.product, 80) ?? undefined, amount, notes: text(r.notes, 500) ?? undefined });
   }
   return out;
 }
