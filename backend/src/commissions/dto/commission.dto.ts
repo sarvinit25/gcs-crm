@@ -22,6 +22,9 @@ export class CommissionSplitInputDto {
   // Give either a share or a flat amount — the other is worked out.
   @IsOptional() @IsNumber() @Min(0.01) @Max(100) sharePercent?: number;
   @IsOptional() @IsNumber() @Min(0.01) amount?: number;
+  // TDS the payer held back from this agent's share, and a note on the payment.
+  @IsOptional() @IsNumber() @Min(0) @Max(30) tdsRate?: number;
+  @IsOptional() @IsString() @Length(0, 300) remarks?: string;
 }
 
 export class CommissionExtraInputDto {
@@ -37,6 +40,13 @@ export class CreateCommissionDto {
   @IsOptional() @IsNumber() @Min(0.01) grossAmount?: number;
 
   @IsOptional() @DateInput() receivedAt?: string;
+
+  // Who pays GCS (blank = the lender directly), what the bank or Corporate DSA earns, and the tax rates.
+  @IsOptional() @IsString() @Length(0, 120) corporateDsa?: string;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) bankRate?: number;
+  @IsOptional() @IsNumber() @Min(0) bankAmount?: number;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) gstRate?: number;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) tdsRate?: number;
 
   @IsOptional()
   @IsArray()
@@ -61,6 +71,27 @@ export class ReceiveCommissionDto {
   @IsOptional() @IsNumber() @Min(0.01) amount?: number;
   @IsOptional() @DateInput() receivedAt?: string;
   @IsOptional() @IsString() @Length(0, 60) reference?: string;
+  // Of the amount, what the payer kept as TDS; and GST that came in the same payment (a direct bank pays both together).
+  @IsOptional() @IsNumber() @Min(0) tds?: number;
+  @IsOptional() @IsNumber() @Min(0) gst?: number;
+}
+
+export class ReceiveGstDto {
+  @IsOptional() @IsNumber() @Min(0.01) amount?: number;
+  @IsOptional() @DateInput() receivedAt?: string;
+  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+  @IsOptional() @DateInput() portalPaidAt?: string;
+  @IsOptional() @DateInput() b2bInvoiceAt?: string;
+}
+
+export class UpdateCommissionDetailsDto {
+  @IsOptional() @IsString() @Length(0, 120) corporateDsa?: string;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) bankRate?: number;
+  @IsOptional() @IsNumber() @Min(0) bankAmount?: number;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) gstRate?: number;
+  @IsOptional() @IsNumber() @Min(0) @Max(100) tdsRate?: number;
+  @IsOptional() @DateInput() gstPortalPaidAt?: string;
+  @IsOptional() @DateInput() b2bInvoiceAt?: string;
 }
 
 export class UpdateExtraDto {
@@ -77,6 +108,8 @@ export class UpdateSplitDto {
   @IsOptional() @IsEnum(PayoutStatus) status?: PayoutStatus;
   @IsOptional() @DateInput() paidAt?: string;
   @IsOptional() @IsString() @Length(0, 60) stakeholderRole?: string;
+  @IsOptional() @IsNumber() @Min(0) @Max(30) tdsRate?: number;
+  @IsOptional() @IsString() @Length(0, 300) remarks?: string;
 }
 
 export class ListCommissionsQuery {
@@ -94,7 +127,8 @@ export class ListCommissionsQuery {
 export class PaySplitDto {
   @Type(() => Number) @IsNumber() @Min(0.01) amount!: number;
   @IsOptional() @DateInput() paidAt?: string;
-  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+  @IsOptional() @IsString() @Length(0, 60) reference?: string;
+
   @IsOptional() @IsString() @Length(0, 120) fromAccount?: string;
   @IsOptional() @IsString() @Length(0, 120) toAccount?: string;
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
@@ -9,11 +9,14 @@ import {
   CreateCommissionDto,
   ListCommissionsQuery,
   ReceiveCommissionDto,
+  ReceiveGstDto,
+  UpdateCommissionDetailsDto,
   UpdateCommissionDto,
   UpdateExtraDto,
   UpdateSplitDto,
   PaySplitDto,
 } from "./dto/commission.dto";
+import { caseReportWorkbook } from "./commission-report-xlsx";
 
 @Controller("commissions")
 export class CommissionsController {
@@ -29,6 +32,33 @@ export class CommissionsController {
   @Roles(Role.ADMIN, Role.MANAGER)
   overview(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
     return this.commissions.overview(query, user);
+  }
+
+  @Get("report")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  report(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
+    return this.commissions.report(query, user);
+  }
+
+  @Get("report/export")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+  async exportReport(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
+    return new StreamableFile(await caseReportWorkbook(await this.commissions.reportRowsForExport(query, user)), {
+      disposition: 'attachment; filename="Commission-case-report.xlsx"',
+    });
+  }
+
+  @Patch(":id/details")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  updateDetails(@Param("id") id: string, @Body() dto: UpdateCommissionDetailsDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.updateDetails(id, dto, user, ip);
+  }
+
+  @Post(":id/gst")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  receiveGst(@Param("id") id: string, @Body() dto: ReceiveGstDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.receiveGst(id, dto, user, ip);
   }
 
   @Patch(":id")

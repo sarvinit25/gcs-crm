@@ -17,6 +17,7 @@ import {
 } from "../lib/types";
 import { CommissionBlock, SPLIT_STATUS_LABEL, STATUS_STYLE } from "../components/commission-block";
 import { PayoutStatementTab } from "../components/payout-statement";
+import { CaseReportTab } from "../components/commission-case-report";
 import { PageHeader } from "../components/app-shell";
 import { DatePicker } from "../components/date-picker";
 import { TableSkeleton } from "../components/skeleton";
@@ -30,6 +31,7 @@ const TABS = [
   ["record", "To record"],
   ["payouts", "Payouts"],
   ["lenders", "By lender"],
+  ["report", "Case report"],
   ["statement", "Payout statement"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -132,7 +134,9 @@ export function CommissionsPage() {
           ))}
         </div>
 
-        {tab === "statement" ? (
+        {tab === "report" ? (
+          <CaseReportTab filters={filters} />
+        ) : tab === "statement" ? (
           <PayoutStatementTab />
         ) : tab === "ledger" ? (
           <LedgerTab

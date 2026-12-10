@@ -1107,6 +1107,22 @@ model Commission {
   receivedAmount Decimal?  @db.Decimal(14, 2)
   receivedRef    String?
 
+  // Who pays GCS: blank when the lender pays directly, else the Corporate DSA in between.
+  corporateDsa String?
+  // What the bank or Corporate DSA earns on the loan (GCS's own share is grossRate / grossAmount).
+  bankRate     Decimal? @db.Decimal(5, 2)
+  bankAmount   Decimal? @db.Decimal(14, 2)
+  // GST is charged on top of the commission and is not GCS income; TDS is held back by the payer.
+  gstRate      Decimal  @default(18) @db.Decimal(5, 2)
+  tdsRate      Decimal  @default(2) @db.Decimal(5, 2)
+  tdsDeducted  Decimal  @default(0) @db.Decimal(14, 2)
+  // The GST is often paid later: GCS pays it on the GST portal, sends the B2B invoice, then the payer releases it.
+  gstPortalPaidAt   DateTime?
+  b2bInvoiceAt      DateTime?
+  gstReceivedAmount Decimal   @default(0) @db.Decimal(14, 2)
+  gstReceivedAt     DateTime?
+  gstRef            String?
+
   splits CommissionSplit[]
   extras CommissionExtra[]
   receipts CommissionReceipt[]
@@ -1140,7 +1156,10 @@ model CommissionReceipt {
   id           String     @id @default(cuid())
   commissionId String
   commission   Commission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
+  // Counts towards the commission, TDS included; the money that reached the bank is amount less tds.
   amount       Decimal    @db.Decimal(14, 2)
+  tds          Decimal    @default(0) @db.Decimal(14, 2)
+  gst          Decimal    @default(0) @db.Decimal(14, 2)
   receivedAt   DateTime
   reference    String?
   createdAt    DateTime   @default(now())
@@ -1181,6 +1200,10 @@ model CommissionSplit {
 
   sharePercent Decimal      @db.Decimal(5, 2)
   amount       Decimal      @db.Decimal(14, 2)
+  // TDS GCS holds back from this person; they are paid amount less tdsAmount.
+  tdsRate      Decimal      @default(0) @db.Decimal(5, 2)
+  tdsAmount    Decimal      @default(0) @db.Decimal(14, 2)
+  remarks      String?
   status       PayoutStatus @default(PENDING)
   paidAt       DateTime?
   payments     SplitPayment[]
