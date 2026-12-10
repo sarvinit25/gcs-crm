@@ -28,6 +28,7 @@ import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { ArchivedLeads } from "../components/archived-leads";
 import { LeadImportModal } from "../components/lead-import-modal";
+import { CityImportModal } from "../components/city-import-modal";
 import { DEFAULT_LEAD_SORT, LEAD_SORTS, columnDirection, nextColumnSort, sortParam, type LeadSortValue } from "../lib/lead-sort";
 import type { LeadLinkFilter } from "../lib/lead-filters";
 import { ColumnFilter } from "../components/column-filter";
@@ -355,6 +356,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const [page, setPage] = useState(1);
   const [showNewLead, setShowNewLead] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showCityImport, setShowCityImport] = useState(false);
 
   const products = useQuery({
     queryKey: ["loan-products"],
@@ -433,6 +435,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
             <button onClick={() => setShowImport(true)} className="btn-ghost">
               <Upload className="h-4 w-4" /> Import
             </button>
+            <button onClick={() => setShowCityImport(true)} className="btn-ghost" title="A big company list: tick the cities, add only those">
+              <Upload className="h-4 w-4" /> Import by city
+            </button>
             <button onClick={onOpenArchive} className="btn-ghost" title="Converted and lost leads that were moved out of this list">
               <Archive className="h-4 w-4" /> Archived
             </button>
@@ -449,6 +454,10 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           onClose={() => setShowImport(false)}
           onDone={() => void queryClient.invalidateQueries({ queryKey: ["leads"] })}
         />
+      )}
+
+      {showCityImport && (
+        <CityImportModal onClose={() => setShowCityImport(false)} onDone={() => void queryClient.invalidateQueries({ queryKey: ["leads"] })} />
       )}
 
       {showNewLead && (

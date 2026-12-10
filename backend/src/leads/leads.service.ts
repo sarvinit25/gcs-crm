@@ -19,6 +19,7 @@ import { AuditService, diff } from "../audit/audit.service";
 import { LeadAssignmentService } from "../teams/lead-assignment.service";
 import { LeadSourcesService } from "../lead-sources/lead-sources.service";
 import { buildLeadTemplate, parseLeadFile } from "./lead-import";
+import { readCityRows, scanCityFile } from "./city-import";
 import { SettingsService } from "../settings/settings.service";
 import { rangeFilter, resolveRange } from "../common/date.util";
 import {
@@ -1260,6 +1261,53 @@ export class LeadsService implements OnApplicationBootstrap {
     const { rows, sheetRows } = await parseLeadFile(file.buffer, file.originalname);
     const result = await this.bulkCreate({ rows }, user, ip);
     return { ...result, results: result.results.map((r) => ({ ...r, row: sheetRows[r.row - 1] - 1 })) };
+  }
+
+  private readonly cityJobs = new Map<string, { state: "running" | "done" | "failed"; total: number; done: number; created: number; duplicates: number; invalid: number; error?: string; at: number }>();
+
+  /** A company list: every sheet, with how many companies each city has and how many of them have a mobile number. */
+  async cityScan(file: Express.Multer.File | undefined) {
+    if (!file) throw new BadRequestException("Choose a file to upload.");
+    return { sheets: await scanCityFile(file.buffer) };
+  }
+
+  /** Adds only the chosen sheet's chosen cities as leads. It runs in the background; the page asks how far it has got. */
+  async cityStart(file: Express.Multer.File | undefined, body: { sheet?: string; cities?: string; channel?: string }, user: AuthUser, ip: string) {
+    if (!file) throw new BadRequestException("Choose a file to upload.");
+    let cities: string[] = [];
+    try { cities = JSON.parse(body.cities ?? "[]") as string[]; } catch { /* handled below */ }
+    if (!Array.isArray(cities) || !cities.length) throw new BadRequestException("Tick at least one city.");
+    const { rows, noMobile } = await readCityRows(file.buffer, body.sheet ?? "", cities.map(String));
+    if (!rows.length) throw new BadRequestException("None of those cities has a company with a mobile number.");
+    const channel = (body.channel ?? "").trim().slice(0, 60) || "Company data";
+    for (const [id, j] of this.cityJobs) if (Date.now() - j.at > 6 * 3600_000) this.cityJobs.delete(id);
+    const id = randomUUID();
+    const job = { state: "running" as "running" | "done" | "failed", total: rows.length, done: 0, created: 0, duplicates: 0, invalid: 0, error: undefined as string | undefined, at: Date.now() };
+    this.cityJobs.set(id, job);
+    void (async () => {
+      try {
+        for (let i = 0; i < rows.length; i += 500) {
+          const chunk = rows.slice(i, i + 500).map((r) => ({ name: r.name, phone: r.phone, email: r.email, city: r.city, notes: r.notes, channel }));
+          const res = await this.bulkCreate({ rows: chunk }, user, ip);
+          job.created += res.created;
+          job.duplicates += res.results.filter((r) => r.status === "duplicate").length;
+          job.invalid += res.results.filter((r) => r.status === "invalid").length;
+          job.done = Math.min(rows.length, i + 500);
+        }
+        job.state = "done";
+      } catch (err) {
+        job.state = "failed";
+        job.error = err instanceof Error ? err.message : "Something went wrong";
+        this.logger.error(`City import stopped: ${job.error}`);
+      }
+    })();
+    return { id, total: rows.length, noMobile };
+  }
+
+  cityProgress(id: string) {
+    const j = this.cityJobs.get(id);
+    if (!j) throw new NotFoundException("That import is no longer being tracked.");
+    return j;
   }
 
   /** The blank import sheet, with drop-downs of the loan types and lead sources in use. */

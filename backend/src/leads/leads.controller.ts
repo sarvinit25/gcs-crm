@@ -92,6 +92,25 @@ export class LeadsController {
     return this.leads.importFile(file, user, ip);
   }
 
+  /** A company list (up to 50 MB): the sheets and the cities in them, with counts. Nothing is added. */
+  @Post("import-cities/scan")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 50 * 1024 * 1024 } }))
+  cityScan(@UploadedFile() file: Express.Multer.File | undefined) {
+    return this.leads.cityScan(file);
+  }
+
+  /** Adds only the chosen cities of the chosen sheet, in the background. */
+  @Post("import-cities")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 50 * 1024 * 1024 } }))
+  cityStart(@UploadedFile() file: Express.Multer.File | undefined, @Body() body: { sheet?: string; cities?: string; channel?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leads.cityStart(file, body, user, ip);
+  }
+
+  @Get("import-cities/:id")
+  cityProgress(@Param("id") id: string) {
+    return this.leads.cityProgress(id);
+  }
+
   @Get("loan-types")
   loanTypes(@CurrentUser() user: AuthUser) {
     return this.leads.loanTypeCounts(user);
