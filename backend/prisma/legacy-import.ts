@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import type { StagedPerson } from "../src/legacy-import/clean";
-import { LEGACY_SEQ_BASE, planPerson, summarise, type PersonPlan } from "../src/legacy-import/plan";
+import { LEGACY_LEAD_BASE, LEGACY_SEQ_BASE, planPerson, summarise, type PersonPlan } from "../src/legacy-import/plan";
 
 const prisma = new PrismaClient();
 const CHUNK = 500;
@@ -92,6 +92,8 @@ async function main() {
 
   const maxSeq = (await prisma.application.aggregate({ _max: { seq: true } }))._max.seq ?? 0;
   let seq = Math.max(maxSeq, LEGACY_SEQ_BASE);
+  // old leads take their own number range, so live leads still start from 1
+  let leadNo = (await prisma.lead.aggregate({ where: { leadNo: { gte: LEGACY_LEAD_BASE } }, _max: { leadNo: true } }))._max.leadNo ?? LEGACY_LEAD_BASE;
   let leadsMade = 0;
   let appsMade = 0;
 
@@ -101,7 +103,7 @@ async function main() {
       const ids = chunk.map(() => randomUUID());
       await tx.lead.createMany({
         data: chunk.map(({ plan: { lead: l } }, k) => ({
-          id: ids[k], name: l.name, phone: l.phone, secondaryPhone: l.secondaryPhone, city: l.city,
+          id: ids[k], leadNo: ++leadNo, name: l.name, phone: l.phone, secondaryPhone: l.secondaryPhone, city: l.city,
           loanProductId: l.productSlug ? productId.get(l.productSlug) : undefined, amount: l.amount,
           source: l.source, channel: l.channel, companyName: l.companyName, employerName: l.employerName, designation: l.designation,
           pan: l.pan, address: l.address, status: l.status, lostReason: l.lostReason, archivedAt: l.archivedAt,

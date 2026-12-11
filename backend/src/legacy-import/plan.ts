@@ -8,6 +8,8 @@ import { applicationCandidate, type StagedPerson } from "./clean";
 export const LEGACY_SOURCE = "Legacy calling sheet";
 /** Imported files take sequence numbers from here up, so they never use up the live GCS-2026-nnnn references. */
 export const LEGACY_SEQ_BASE = 900000;
+/** Imported leads are numbered from here up, so the first lead made in the CRM itself is number 1. */
+export const LEGACY_LEAD_BASE = 1_000_000;
 const REMARK_MAX = 500;
 const NOTES_MAX = 1000;
 
