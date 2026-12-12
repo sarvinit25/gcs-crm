@@ -74,7 +74,8 @@ export function prefillFromQuestionnaire(raw: unknown): CamData {
   set("loanRequest", "amount", money(v["2.2"]));
   set("loanRequest", "purpose", [text("2.3"), v["2.4"]].filter(Boolean).join(": "));
   set("loanRequest", "coApplicant", yn("6.1"));
-  const co = (tables.co?.rows ?? []).reduce((a, r) => a + (money(r.net) ?? money(r.gross) ?? 0), 0);
+  // only a co-applicant marked as an earning member adds income; a row with no answer is counted as before
+  const co = (tables.co?.rows ?? []).filter((r) => (r.earn ?? "").trim() !== "No").reduce((a, r) => a + (money(r.net) ?? money(r.gross) ?? 0), 0);
   if (co > 0) set("loanRequest", "coApplicantIncome", co);
   const applied = yn("11.1");
   if (applied) set("loanRequest", "previousRejection", applied === "Yes" && /declin/i.test(text("11.3")) ? "Yes" : applied === "Yes" ? null : "No");

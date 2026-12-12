@@ -160,3 +160,13 @@ describe("sections 7 and 8 are linked", () => {
     expect(syncRent(d)).toBe(d);
   });
 });
+
+describe("co-applicant earning status", () => {
+  it("hides the income boxes for a co-applicant who is not an earning member, per row", () => {
+    for (const key of ["profile", "company", "desig", "since", "gross", "net", "to", "np"]) expect(cellApplies("co", key, { earn: "No" })).toBe(false);
+    for (const key of ["rel", "name", "phone", "age", "earn"]) expect(cellApplies("co", key, { earn: "No" })).toBe(true);
+    expect(cellApplies("co", "gross", { earn: "Yes", profile: "Salaried" })).toBe(true);
+    expect(cellApplies("co", "gross", { earn: "Yes", profile: "Proprietor" })).toBe(false);
+    expect(cellApplies("co", "gross", {})).toBe(true);
+  });
+});

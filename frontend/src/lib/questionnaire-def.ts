@@ -760,12 +760,12 @@ export const SEGMENTS: SegDef[] = [
  },
  {
   "no": 6,
-  "title": "Additional earning member or co-applicant income",
+  "title": "Co-applicants and their income",
   "subs": [],
   "qs": [
    {
     "no": "6.1",
-    "label": "Is there any additional earning member or co-applicant?",
+    "label": "Is there any co-applicant involved in the loan application?",
     "type": "yesno"
    }
   ]
