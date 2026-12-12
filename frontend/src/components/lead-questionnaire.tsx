@@ -7,7 +7,7 @@ import { api } from "../lib/api";
 import { choiceOf, closestOption, offersOther, withOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, syncRent, tableShows, totalOf, propertyLine, withPropIds, yearsReadout,
+  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, CIBIL_SERVICES, progress, questionShows, serviceKind, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, syncRent, tableShows, totalOf, propertyLine, withPropIds, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -273,6 +273,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
     },
   });
 
+  const services = useQuery({ queryKey: ["ca-legal-services"], queryFn: () => api<{ division: string; title: string }[]>("/leads/ca-legal-services"), staleTime: 600_000 });
   const seed = useMemo(() => seedFor(q.data?.lead, PRODUCTS), [q.data]);
   const values = { ...seed, ...data.v };
   const segments = SEGMENTS.filter((s) => segmentApplies(s, values));
@@ -300,9 +301,12 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
 
   const renderQuestions = (seg: SegDef, qs: QDef[]) =>
     qs.filter((x) => x.type !== "table" && questionShows(x, values)).map((x) => (
-      <label key={x.no} className="grid content-start gap-1 text-[12px] font-semibold text-navy">
+      <label key={x.no} className={clsx("grid content-start gap-1 text-[12px] font-semibold text-navy", x.no === "2.0b" && "sm:col-span-2")}>
         <span><span className="mr-1.5 font-normal text-muted">{shownNo(x.no)}</span>{x.label}</span>
-        <Answer q={x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />
+        {x.no === "2.0b" ? (
+          // what the customer wants can run long: a large box that can be dragged taller still
+          <textarea value={values[x.no] ?? ""} onChange={(e) => setValue(x.no, e.target.value)} rows={9} maxLength={4000} placeholder={`for example ${x.eg}`} className="field min-h-52 resize-y text-[14px] leading-relaxed font-normal" />
+        ) : <Answer q={x.no === "2.0a" ? { ...x, options: [...(serviceKind(values) === "CIBIL" ? CIBIL_SERVICES : (services.data ?? []).filter((s) => s.division === serviceKind(values)).map((s) => s.title)), "Other"] } : x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />}
       </label>
     ));
 

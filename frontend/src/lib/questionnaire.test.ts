@@ -25,6 +25,7 @@ describe("questionnaire", () => {
     for (const s of seg12.subs) expect(options.filter((o) => subApplies(s.id, { "2.1": o }))).toHaveLength(1);
     expect(questionShows(q("12P.2"), { "2.1": "Working Capital" })).toBe(true);
     expect(questionShows(q("12P.2"), { "2.1": "CC" })).toBe(false);
+    expect(questionShows(q("12P.2"), { "2.1": "Working Capital Term Loan" })).toBe(true);
   });
   it("picks 3A, 3B or 3C by transaction type and 4A or 4B by profile", () => {
     expect(subApplies("3B", { "3.1": "Builder Purchase" })).toBe(true);
@@ -168,5 +169,16 @@ describe("co-applicant earning status", () => {
     expect(cellApplies("co", "gross", { earn: "Yes", profile: "Salaried" })).toBe(true);
     expect(cellApplies("co", "gross", { earn: "Yes", profile: "Proprietor" })).toBe(false);
     expect(cellApplies("co", "gross", {})).toBe(true);
+  });
+});
+
+
+describe("a CA or legal enquiry", () => {
+  it("asks only who they are and what service", () => {
+    const v = { "2.0": "Legal service" };
+    expect(SEGMENTS.filter((s) => segmentApplies(s, v)).map((s) => s.no)).toEqual([1, 2]);
+    expect(SEGMENTS[1]!.qs.filter((x) => questionShows(x, v)).map((x) => x.no)).toEqual(["2.0", "2.0a", "2.0b"]);
+    expect(questionShows(q("2.0a"), {})).toBe(false);
+    expect(questionShows(q("2.1"), { "2.0": "Loan" })).toBe(true);
   });
 });

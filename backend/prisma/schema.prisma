@@ -510,6 +510,9 @@ model Lead {
   companyName         String?
   legacyRef           String?
   importBatch         String?
+  // A CA or legal enquiry instead of a loan: "CA", "Legal" or "CA & Legal", and the service asked for.
+  serviceDivision     String?
+  serviceName         String?
   // Asked not to be called. Never cleared by an import; staff decide.
   doNotCall           Boolean              @default(false)
 
@@ -525,6 +528,7 @@ model Lead {
   @@index([archivedAt])
   @@index([importBatch])
   @@index([legacyRef])
+  @@index([serviceDivision])
 }
 
 /**

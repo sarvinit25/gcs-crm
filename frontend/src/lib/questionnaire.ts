@@ -2,7 +2,7 @@ import { SEGMENTS, type QDef, type SegDef } from "./questionnaire-def";
 
 export type TableData = { cols: { key: string; label: string }[]; rows: Record<string, string>[] };
 export type QData = { v: Record<string, string>; tables: Record<string, TableData> };
-export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; address?: string | null; loanProduct: string | null; officer: string | null };
+export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; address?: string | null; loanProduct: string | null; officer: string | null; serviceDivision?: string | null; serviceName?: string | null };
 
 export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "date" | "yesno" | "choice";
 export type ColDef = { key: string; label: string; kind: ColKind; options?: string[]; /** Faint hint shown in an empty cell, gone once something is typed. */ ph?: string };
@@ -162,9 +162,17 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
   if (lead.city) seed["1.4"] = lead.city;
   if (lead.address) seed["1.8"] = lead.address;
   if (product) seed["2.1"] = product;
+  if (lead.serviceDivision && ["CA", "Legal", "CIBIL"].includes(lead.serviceDivision)) {
+    seed["2.0"] = `${lead.serviceDivision} service`;
+    if (lead.serviceName) seed["2.0b"] = lead.serviceName;
+  }
   if (lead.amount) seed["2.2"] = String(Math.round(Number(lead.amount)));
   return seed;
 }
+
+/** Names the loan list used before it followed the website's: saved answers keep working. */
+const RENAMED: Record<string, string> = { "Working Capital": "Working Capital Term Loan", CC: "Cash Credit", OD: "Overdraft Limit", "Auto Loan (AL)": "New Car Loan" };
+const productNow = (p: string) => RENAMED[p] ?? p;
 
 const PRODUCT_SUBS: Record<string, string> = {
   "12A": "Lease Rental Discounting (LRD)",
@@ -182,15 +190,15 @@ const PRODUCT_SUBS: Record<string, string> = {
   "12M": "Private Funding",
   "12N": "CGTMSE Funding",
   "12O": "Machine Loan",
-  "12P": "Working Capital",
-  "12Q": "CC",
-  "12R": "OD",
+  "12P": "Working Capital Term Loan",
+  "12Q": "Cash Credit",
+  "12R": "Overdraft Limit",
   "12S": "Bank Guarantee",
   "12T": "Letter of Credit",
   "12U": "Bill Discounting",
   "12V": "Education Loan (EL)",
   "12W": "Education Infrastructure Loan",
-  "12X": "Auto Loan (AL)",
+  "12X": "New Car Loan",
   "12Y": "Used Car Loan",
   "12Z": "Car Refinance",
   "12AA": "Commercial Vehicle Loan",
@@ -198,8 +206,17 @@ const PRODUCT_SUBS: Record<string, string> = {
 };
 
 const SECURED = /home|property|lap|top-up|^od$|overdraft|^secured dlod/i;
+/** What can be asked for under CIBIL, as on the website. */
+export const CIBIL_SERVICES = ["Credit report (CIBIL or other bureau)", "CIBIL advisory"];
+
+/** "CA", "Legal" or "CIBIL" when the enquiry is for a service rather than a loan. */
+export const serviceKind = (v: Record<string, string>): "CA" | "Legal" | "CIBIL" | null =>
+  v["2.0"] === "CA service" ? "CA" : v["2.0"] === "Legal service" ? "Legal" : v["2.0"] === "CIBIL service" ? "CIBIL" : null;
+
 /** Segment 3 only for loans that need a property. Until the product is known, it stays open. */
 export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean {
+  // a CA or legal enquiry needs only who they are and what they want
+  if (serviceKind(v)) return seg.no <= 2;
   if (seg.no === 3) {
     const p = text(v, "2.1");
     return !p || SECURED.test(p);
@@ -211,6 +228,7 @@ export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean 
 
 /** Segment 12 is named after the chosen loan product. */
 export function segmentTitle(seg: SegDef, v: Record<string, string>): string {
+  if (seg.no === 2 && serviceKind(v)) return "Service required";
   const sub = seg.no === 12 ? seg.subs.find((s) => subApplies(s.id, v)) : undefined;
   return sub ? `${sub.title}: specific questions` : seg.title;
 }
@@ -218,7 +236,7 @@ export function segmentTitle(seg: SegDef, v: Record<string, string>): string {
 /** Inside segment 12 the product letter is only for storage; people see 12.1, 12.2. */
 /** "Area or full address" was added later, beside City. Stored answers keep their old numbers; only the shown ones shift. */
 const SHOWN: Record<string, string> = { "1.8": "1.5", "1.5": "1.6", "1.6": "1.7", "1.7": "1.8" };
-export const shownNo = (no: string) => (SHOWN[no] ?? no).replace(/^12[A-Z]+\./, "12.");
+export const shownNo = (no: string) => (no.startsWith("2.0") ? "" : (SHOWN[no] ?? no)).replace(/^12[A-Z]+\./, "12.");
 
 export function subApplies(subId: string, v: Record<string, string>): boolean {
   switch (subId) {
@@ -227,12 +245,14 @@ export function subApplies(subId: string, v: Record<string, string>): boolean {
     case "3C": return is(v, "3.1", "Self-Owned Property (LAP)");
     case "4A": return is(v, "1.5", "Salaried", "NRI", "Other");
     case "4B": return is(v, "1.5", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other");
-    default: return PRODUCT_SUBS[subId] ? text(v, "2.1") === PRODUCT_SUBS[subId] : true;
+    default: return PRODUCT_SUBS[subId] ? productNow(text(v, "2.1")) === PRODUCT_SUBS[subId] : true;
   }
 }
 
 /** Is this question showing, given the answers so far? */
 export function questionShows(q: QDef, v: Record<string, string>): boolean {
+  if (q.no === "2.0a" || q.no === "2.0b") return serviceKind(v) !== null;
+  if (serviceKind(v) && q.no.startsWith("2.") && q.no !== "2.0") return false;
   if (q.sub && !subApplies(q.sub, v)) return false;
   switch (q.no) {
     case "3B.2": case "3B.3": return is(v, "3B.1", "Under Construction");

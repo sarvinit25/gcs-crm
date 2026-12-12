@@ -32,6 +32,7 @@ import { CityImportModal } from "../components/city-import-modal";
 import { DEFAULT_LEAD_SORT, LEAD_SORTS, columnDirection, nextColumnSort, sortParam, type LeadSortValue } from "../lib/lead-sort";
 import type { LeadLinkFilter } from "../lib/lead-filters";
 import { ColumnFilter } from "../components/column-filter";
+import { FollowUpDates, dayLabel } from "../components/follow-up-dates";
 import { PeriodSelect } from "../components/period-select";
 import { DatePicker } from "../components/date-picker";
 import { TableSkeleton } from "../components/skeleton";
@@ -324,6 +325,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const [chatbot, setChatbot] = useState(false);
   const [dueOnly, setDueOnly] = useState(link.dueOnly === true);
   const [loanProductId, setLoanProductId] = useState(link.loan ?? "");
+  const [followUpDays, setFollowUpDays] = useState<string[]>([]);
+  const [service, setService] = useState("");
+  const [showCalendar, setShowCalendar] = useState(false);
   const [partnerId, setPartnerId] = useState(link.partner ?? "");
   const [ownerId, setOwnerId] = useState(link.owner ?? "");
   const [timeRange, setTimeRange] = useState("all");
@@ -350,7 +354,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
   const typeCounts = useQuery({
     queryKey: ["leads", "loan-types"],
-    queryFn: () => api<{ total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
+    queryFn: () => api<{ services?: { CA: number; Legal: number; CIBIL: number }; total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
   });
 
   const counts = useQuery({
@@ -359,10 +363,10 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
 
   const query = useQuery({
-    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, loanProductId, partnerId, ownerId, timeRange, sort, page }],
+    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, service, loanProductId, partnerId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
       ),
   });
 
@@ -380,6 +384,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const chips = (
     [
       segment && { key: "segment", label: `Priority: ${PRIORITY_META[segment].label}`, clear: () => setSegment("") },
+      service && { key: "service", label: `${service} enquiries`, clear: () => setService("") },
       loanProductId && { key: "loan", label: `Loan: ${nameOf(products.data, loanProductId, "")}`, clear: () => setLoanProductId("") },
       status && { key: "status", label: `Status: ${LEAD_STATUS_LABEL[status as keyof typeof LEAD_STATUS_LABEL] ?? status}`, clear: () => setStatus("") },
       source && { key: "source", label: `Source: ${entryLabel(source)}`, clear: () => setSource("") },
@@ -387,6 +392,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       ownerId && { key: "owner", label: `Owner: ${nameOf(staff.data, ownerId, "Unassigned")}`, clear: () => setOwnerId("") },
       chatbot && { key: "chatbot", label: "Chatbot contacts", clear: () => setChatbot(false) },
       dueOnly && { key: "due", label: "Follow-up due", clear: () => setDueOnly(false) },
+      followUpDays.length > 0 && { key: "followUpDays", label: `Follow-up on: ${followUpDays.slice(0, 3).map(dayLabel).join(", ")}${followUpDays.length > 3 ? ` +${followUpDays.length - 3} more` : ""}`, clear: () => setFollowUpDays([]) },
     ] as ({ key: string; label: string; clear: () => void } | "" | false)[]
   ).filter((c): c is { key: string; label: string; clear: () => void } => Boolean(c));
   const clearAll = () => {
@@ -398,6 +404,8 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     setOwnerId("");
     setChatbot(false);
     setDueOnly(false);
+    setFollowUpDays([]);
+    setService("");
   };
 
   return (
@@ -450,13 +458,18 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
         {typeCounts.data && typeCounts.data.types.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-line" role="tablist" aria-label="Loan type">
             {[{ loanProductId: "", name: "All leads", count: typeCounts.data.total }, ...typeCounts.data.types.slice(0, 6)].map((t) => {
-              const on = loanProductId === t.loanProductId;
+              const on = loanProductId === t.loanProductId && !service;
               return (
                 <button
                   key={t.loanProductId || "all"}
                   role="tab"
                   aria-selected={on}
-                  onClick={() => reset(() => setLoanProductId(t.loanProductId))}
+                  onClick={() =>
+                    reset(() => {
+                      setLoanProductId(t.loanProductId);
+                      setService("");
+                    })
+                  }
                   className={clsx(
                     "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-[13px] font-semibold transition",
                     on ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy",
@@ -467,6 +480,23 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                 </button>
               );
             })}
+            {(["CA", "Legal", "CIBIL"] as const).map((d) => (
+              <button
+                key={d}
+                role="tab"
+                aria-selected={service === d}
+                onClick={() =>
+                  reset(() => {
+                    setService(service === d ? "" : d);
+                    setLoanProductId("");
+                  })
+                }
+                className={clsx("-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-[13px] font-semibold transition", service === d ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy")}
+              >
+                {d} services
+                <span className={clsx("rounded-full px-1.5 text-[11px] font-bold", service === d ? "bg-navy text-white" : "bg-bg-light text-muted")}>{typeCounts.data.services?.[d] ?? 0}</span>
+              </button>
+            ))}
           </div>
         )}
 
@@ -481,7 +511,14 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           {LEAD_SEGMENTS.map((k) => (
             <button
               key={k}
-              onClick={() => reset(() => setSegment(segment === k ? "" : k))}
+              onClick={() =>
+                reset(() => {
+                  setSegment(segment === k ? "" : k);
+                  setFollowUpDays([]);
+                  // tapping Follow-up offers the dates straight away
+                  if (k === "FOLLOW_UP" && segment !== k) setShowCalendar(true);
+                })
+              }
               title={LEAD_SEGMENT_HINT[k]}
               className={clsx("inline-flex items-center gap-2 rounded-full border bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy transition", segment === k ? "border-navy ring-2 ring-navy/15" : "border-line hover:border-navy/40")}
             >
@@ -512,6 +549,21 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
             <AlertCircle className="h-4 w-4" />
             Follow-up due
           </button>
+          <FollowUpDates
+            value={followUpDays}
+            open={showCalendar}
+            onOpen={setShowCalendar}
+            onChange={(days) =>
+              reset(() => {
+                setFollowUpDays(days);
+                // a lead due on the chosen day shows whatever its priority is
+                if (days.length) {
+                  setSegment("");
+                  setDueOnly(false);
+                }
+              })
+            }
+          />
           <select value={sort} onChange={(e) => reset(() => setSort(e.target.value as LeadSortValue))} className="field ml-auto w-52" aria-label="Sort by" title="Sort the list">
             {LEAD_SORTS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -630,8 +682,8 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                         </>
                       ) : (
                         <>
-                          <p className="font-semibold text-navy">{formatAmount(lead.amount)}</p>
-                          <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "—"}</p>
+                          <p className="font-semibold text-navy">{lead.serviceDivision ? `${lead.serviceDivision} service` : formatAmount(lead.amount)}</p>
+                          <p className="text-[12px] text-muted">{lead.serviceDivision ? (lead.serviceName ?? "Service not chosen") : (lead.loanProduct?.name ?? "—")}</p>
                         </>
                       )}
                     </td>

@@ -15,7 +15,8 @@ export function sanitiseQuestionnaire(raw: unknown): QuestionnaireData {
   if (v && typeof v === "object") {
     for (const [k, val] of Object.entries(v as Record<string, unknown>).slice(0, 300)) {
       const key = text(k, 24);
-      const value = text(val, 600);
+      // what a CA or legal customer wants is written out in full
+      const value = text(val, key === "2.0b" ? 4000 : 600);
       if (key && value) out.v[key] = value;
     }
   }

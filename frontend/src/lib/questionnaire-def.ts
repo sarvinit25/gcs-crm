@@ -84,38 +84,65 @@ export const SEGMENTS: SegDef[] = [
   "subs": [],
   "qs": [
    {
+    "no": "2.0",
+    "label": "What is this enquiry for?",
+    "type": "choice",
+    "options": [
+     "Loan",
+     "CA service",
+     "Legal service",
+     "CIBIL service"
+    ]
+   },
+   {
+    "no": "2.0a",
+    "label": "Which service?",
+    "type": "choice",
+    "options": [
+     "Other"
+    ]
+   },
+   {
+    "no": "2.0b",
+    "label": "What does the customer want?",
+    "type": "text",
+    "eg": "Rent agreement for a shop in Malad"
+   },
+   {
     "no": "2.1",
     "label": "Loan product required",
     "type": "choice",
     "options": [
      "Home Loan (HL)",
-     "Loan Against Property (LAP)",
-     "Business Loan (BL)",
-     "Personal Loan (PL)",
-     "Working Capital",
-     "OD",
-     "CC",
-     "Education Loan (EL)",
-     "Auto Loan (AL)",
      "BT + Top-Up",
-     "Lease Rental Discounting (LRD)",
+     "Loan Against Property (LAP)",
      "Micro LAP",
+     "Lease Rental Discounting (LRD)",
      "Secured DLOD",
      "Project Funding",
+     "Personal Loan (PL)",
+     "Loan Consolidation",
+     "Business Loan (BL)",
      "Micro Business Loan",
      "Unsecured DOD",
      "Professional Loan",
      "Private Funding",
      "CGTMSE Funding",
      "Machine Loan",
+     "Working Capital Term Loan",
+     "Cash Credit",
+     "Overdraft Limit",
      "Bank Guarantee",
      "Letter of Credit",
      "Bill Discounting",
+     "Education Loan (EL)",
      "Education Infrastructure Loan",
+     "New Car Loan",
      "Used Car Loan",
      "Car Refinance",
      "Commercial Vehicle Loan",
      "Loan Against Securities",
+     "CIBIL",
      "Other"
     ]
    },

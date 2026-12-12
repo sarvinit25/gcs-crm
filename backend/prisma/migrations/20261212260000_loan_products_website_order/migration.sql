@@ -1,0 +1,34 @@
+-- Loan types in the same order as the website's Loan Products pages, with CIBIL after them.
+UPDATE "LoanProduct" SET "sortOrder" = 100 + "sortOrder" WHERE "slug" NOT IN ('home-loan', 'balance-transfer', 'loan-against-property', 'micro-lap', 'lease-rental-discounting', 'dlod', 'project-funding', 'personal-loan', 'loan-consolidation', 'business-loan', 'micro-business-loan', 'unsecured-dod', 'professional-loan', 'private-funding', 'cgtmse', 'machine-loan', 'working-capital-term-loan', 'cash-credit', 'overdraft-limit', 'bank-guarantee', 'letter-of-credit', 'bill-discounting', 'education-loan', 'education-infrastructure-loan', 'new-car-loan', 'used-car-loan', 'car-refinance', 'commercial-vehicle', 'loan-against-securities', 'cibil');
+INSERT INTO "LoanProduct" ("id", "name", "slug", "code", "category", "color", "active", "sortOrder")
+  VALUES ('lp_cibil', 'CIBIL', 'cibil', 'CIBIL', 'CIBIL', '#0F766E', true, 29) ON CONFLICT DO NOTHING;
+UPDATE "LoanProduct" SET "sortOrder" = 0 WHERE "slug" = 'home-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 1 WHERE "slug" = 'balance-transfer';
+UPDATE "LoanProduct" SET "sortOrder" = 2 WHERE "slug" = 'loan-against-property';
+UPDATE "LoanProduct" SET "sortOrder" = 3 WHERE "slug" = 'micro-lap';
+UPDATE "LoanProduct" SET "sortOrder" = 4 WHERE "slug" = 'lease-rental-discounting';
+UPDATE "LoanProduct" SET "sortOrder" = 5 WHERE "slug" = 'dlod';
+UPDATE "LoanProduct" SET "sortOrder" = 6 WHERE "slug" = 'project-funding';
+UPDATE "LoanProduct" SET "sortOrder" = 7 WHERE "slug" = 'personal-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 8 WHERE "slug" = 'loan-consolidation';
+UPDATE "LoanProduct" SET "sortOrder" = 9 WHERE "slug" = 'business-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 10 WHERE "slug" = 'micro-business-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 11 WHERE "slug" = 'unsecured-dod';
+UPDATE "LoanProduct" SET "sortOrder" = 12 WHERE "slug" = 'professional-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 13 WHERE "slug" = 'private-funding';
+UPDATE "LoanProduct" SET "sortOrder" = 14 WHERE "slug" = 'cgtmse';
+UPDATE "LoanProduct" SET "sortOrder" = 15 WHERE "slug" = 'machine-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 16 WHERE "slug" = 'working-capital-term-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 17 WHERE "slug" = 'cash-credit';
+UPDATE "LoanProduct" SET "sortOrder" = 18 WHERE "slug" = 'overdraft-limit';
+UPDATE "LoanProduct" SET "sortOrder" = 19 WHERE "slug" = 'bank-guarantee';
+UPDATE "LoanProduct" SET "sortOrder" = 20 WHERE "slug" = 'letter-of-credit';
+UPDATE "LoanProduct" SET "sortOrder" = 21 WHERE "slug" = 'bill-discounting';
+UPDATE "LoanProduct" SET "sortOrder" = 22 WHERE "slug" = 'education-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 23 WHERE "slug" = 'education-infrastructure-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 24 WHERE "slug" = 'new-car-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 25 WHERE "slug" = 'used-car-loan';
+UPDATE "LoanProduct" SET "sortOrder" = 26 WHERE "slug" = 'car-refinance';
+UPDATE "LoanProduct" SET "sortOrder" = 27 WHERE "slug" = 'commercial-vehicle';
+UPDATE "LoanProduct" SET "sortOrder" = 28 WHERE "slug" = 'loan-against-securities';
+UPDATE "LoanProduct" SET "sortOrder" = 29 WHERE "slug" = 'cibil';

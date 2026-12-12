@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "fs";
+import { join } from "path";
 import { otherNote } from "../common/other-note";
 import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
@@ -7,6 +9,8 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { dayOf, monthSpan, onDays } from "./follow-up-days";
+import { CIBIL_FORMS, serviceFromAnswers, serviceFromDetail, serviceList, type Service } from "./ca-legal-lead";
 import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
@@ -73,12 +77,20 @@ const SEGMENT_SELECT = {
   monthlyIncome: true,
   documentsStatus: true,
   nextFollowUpAt: true,
+  serviceDivision: true,
+  serviceName: true,
   segment: true,
   segmentLocked: true,
   segmentNote: true,
 } satisfies Prisma.LeadSelect;
 
 type Db = PrismaService | Prisma.TransactionClient;
+
+/** The first six (shown as tabs) arranged in the loan list's own order; the rest follow as they came. */
+function inTabOrder<T extends { loanProductId: string }>(busiest: T[], place: Map<string, number>): T[] {
+  const tabs = busiest.slice(0, 6).sort((a, b) => (place.get(a.loanProductId) ?? 0) - (place.get(b.loanProductId) ?? 0));
+  return [...tabs, ...busiest.slice(6)];
+}
 
 /** Text boxes on the lead form: emptying one clears the value. */
 const CLEARABLE_TEXT = ["email", "city", "secondaryPhone", "pan", "address", "pincode", "employerName", "designation", "workLocation", "officialEmail", "notes"] as const;
@@ -159,6 +171,15 @@ export class LeadsService implements OnApplicationBootstrap {
     const { segment, note } = classifyLead(lead);
     if (segment === lead.segment && note === lead.segmentNote && !(closed && lead.segmentLocked)) return;
     await db.lead.update({ where: { id }, data: { segment, segmentNote: note, ...(closed && { segmentLocked: false }) } });
+  }
+
+  /** The CA and legal services offered, as the website lists them. */
+  async caLegalServices(): Promise<Service[]> {
+    const rows = await this.prisma.siteContent.findMany({ where: { key: { in: ["services", "caLegal"] } } });
+    const saved = new Map(rows.map((r) => [r.key, r.value]));
+    const file = [join(process.cwd(), "prisma", "site-content.defaults.json"), join(__dirname, "..", "..", "prisma", "site-content.defaults.json")].find((f) => existsSync(f));
+    const shipped = file ? (JSON.parse(readFileSync(file, "utf8")) as { services?: Record<string, object> }).services : {};
+    return serviceList({ ...shipped, ...(saved.get("services") as Record<string, object> | undefined) }, saved.get("caLegal"));
   }
 
   /** Counts per segment for the Leads page chips: open, unarchived leads the caller may see. */
@@ -260,6 +281,8 @@ export class LeadsService implements OnApplicationBootstrap {
             email: incoming.email,
             city: incoming.city,
             source: dto.source,
+            ...(dto.source === "ca-legal-enquiry" && serviceFromDetail(incoming.detail, await this.caLegalServices())),
+            ...(CIBIL_FORMS[dto.source] && !product && { serviceDivision: "CIBIL", serviceName: CIBIL_FORMS[dto.source] }),
             loanProductId: product?.id,
             amount: dto.amount,
             notes: incoming.detail,
@@ -532,6 +555,23 @@ export class LeadsService implements OnApplicationBootstrap {
     return [...out.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([value, count]) => ({ value, count }));
   }
 
+  /** How many follow-ups fall on each day of a month, for the calendar on the Leads page. */
+  async followUpDays(month: string, user: AuthUser) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new BadRequestException("Give the month as 2026-12.");
+    const rows = await this.prisma.lead.findMany({
+      where: {
+        ...this.scopeFor(user),
+        archivedAt: null,
+        nextFollowUpAt: monthSpan(month),
+        ...(this.settings.get<boolean>("teams.hideClosedLeads") && { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } }),
+      },
+      select: { nextFollowUpAt: true },
+    });
+    const days: Record<string, number> = {};
+    for (const r of rows) days[dayOf(r.nextFollowUpAt!)] = (days[dayOf(r.nextFollowUpAt!)] ?? 0) + 1;
+    return days;
+  }
+
   async findAll(query: ListLeadsQuery, user: AuthUser) {
     const page = query.page ?? 1;
     const pageSize = Math.min(query.pageSize ?? 25, 100);
@@ -550,6 +590,8 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
       // Each of these is its own condition (AND), so a search box and these never cancel one another.
       AND: [
+        ...(query.service ? [{ serviceDivision: query.service === "any" ? { not: null } : { in: query.service === "CIBIL" ? ["CIBIL"] : [query.service, "CA & Legal"] } }] : []),
+        ...(query.followUpDates ? [{ OR: onDays(query.followUpDates) }] : []),
         // a lead that wants several loans shows under each of them
         ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
         ...(query.question
@@ -707,13 +749,28 @@ export class LeadsService implements OnApplicationBootstrap {
     const products = await this.prisma.loanProduct.findMany({
       where: { id: { in: rows.flatMap((r) => (r.loanProductId ? [r.loanProductId] : [])) } },
       select: { id: true, name: true },
+      orderBy: { sortOrder: "asc" },
     });
     const name = new Map(products.map((p) => [p.id, p.name]));
+    const place = new Map(products.map((p, i) => [p.id, i]));
+    const services = await this.prisma.lead.groupBy({
+      by: ["serviceDivision"],
+      where: { ...this.scopeFor(user), archivedAt: null, serviceDivision: { not: null }, ...(hideClosed && { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } }) },
+      _count: { _all: true },
+      orderBy: { serviceDivision: "asc" },
+    });
+    // an enquiry not yet sorted into CA or legal is counted under both
+    const of = (d: string) => services.filter((s) => s.serviceDivision === d || s.serviceDivision === "CA & Legal").reduce((n, s) => n + s._count._all, 0);
     return {
+      services: { CA: of("CA"), Legal: of("Legal"), CIBIL: services.filter((s) => s.serviceDivision === "CIBIL").reduce((n, s) => n + s._count._all, 0) },
       total: rows.reduce((n, r) => n + r._count._all, 0),
-      types: rows
-        .flatMap((r) => (r.loanProductId && name.has(r.loanProductId) ? [{ loanProductId: r.loanProductId, name: name.get(r.loanProductId)!, count: r._count._all }] : []))
+      // the six busiest first (they are the tabs), and those in the website's order
+      types: inTabOrder(
+        rows
+          .flatMap((r) => (r.loanProductId && name.has(r.loanProductId) ? [{ loanProductId: r.loanProductId, name: name.get(r.loanProductId)!, count: r._count._all }] : []))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+        place,
+      ),
     };
   }
 
@@ -736,7 +793,7 @@ export class LeadsService implements OnApplicationBootstrap {
       where: { id, ...this.scopeFor(user) },
       select: {
         questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true, stage: true, createdAt: true, updatedAt: true }, take: 600 },
-        name: true, phone: true, email: true, city: true, address: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        name: true, phone: true, email: true, city: true, address: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true, serviceDivision: true, serviceName: true,
         loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
       },
     });
@@ -764,8 +821,10 @@ export class LeadsService implements OnApplicationBootstrap {
         questionnaire: clean as unknown as Prisma.InputJsonValue,
         ...(city && city !== "Other" && { city: city.slice(0, 80) }),
         ...(address && { address: address.slice(0, 300) }),
+        ...serviceFromAnswers(clean.v),
       },
     });
+    await this.refreshSegment(id);
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { questionnaire: { from: null, to: Object.keys(clean.v).length } } });
     return { data: clean };
   }
@@ -1398,6 +1457,12 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     const normalisePhone = (raw: string) => raw.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    const officers = new Map<string, string | undefined>();
+    const officerNamed = async (name: string | undefined) => {
+      if (!name) return undefined;
+      if (!officers.has(name)) officers.set(name, (await this.prisma.user.findFirst({ where: { name: { equals: name, mode: "insensitive" }, active: true }, select: { id: true } }))?.id);
+      return officers.get(name);
+    };
     const seen = new Set<string>();
     const results: { row: number; name: string; status: "created" | "duplicate" | "invalid"; message?: string }[] = [];
     const owner =
@@ -1428,6 +1493,7 @@ export class LeadsService implements OnApplicationBootstrap {
       }
       seen.add(phone);
 
+      const named = options && "officer" in row ? await officerNamed(row.officer) : undefined;
       const imported = await this.prisma.lead.create({
         data: {
           name: row.name.trim(),
@@ -1455,7 +1521,8 @@ export class LeadsService implements OnApplicationBootstrap {
           legacyRef: "legacyRef" in row ? row.legacyRef?.slice(0, 80) : undefined,
           channel: row.channel?.trim() || undefined,
           loanProductId,
-          assignedOfficerId: options ? undefined : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
+          assignedManagerId: named,
+          assignedOfficerId: options ? named : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
         },
         select: { id: true },
       });
