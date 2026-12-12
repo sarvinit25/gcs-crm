@@ -162,7 +162,7 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
   if (lead.city) seed["1.4"] = lead.city;
   if (lead.address) seed["1.8"] = lead.address;
   if (product) seed["2.1"] = product;
-  if (lead.serviceDivision && ["CA", "Legal", "CIBIL"].includes(lead.serviceDivision)) {
+  if (!lead.loanProduct && lead.serviceDivision && ["CA", "Legal", "CIBIL"].includes(lead.serviceDivision)) {
     seed["2.0"] = `${lead.serviceDivision} service`;
     if (lead.serviceName) seed["2.0b"] = lead.serviceName;
   }

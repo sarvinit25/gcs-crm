@@ -319,6 +319,10 @@ export class LeadsService implements OnApplicationBootstrap {
         detail: same.notes,
       };
       if (!isFuller(incoming, stored)) {
+        if (!same.serviceDivision) {
+          if (dto.source === "ca-legal-enquiry") await tx.lead.update({ where: { id: same.id }, data: serviceFromDetail(incoming.detail, await this.caLegalServices()) });
+          else if (CIBIL_FORMS[dto.source]) await tx.lead.update({ where: { id: same.id }, data: { serviceDivision: "CIBIL", serviceName: CIBIL_FORMS[dto.source] } });
+        }
         await log(SubmissionOutcome.DUPLICATE_KEPT, same.id);
         // A partner form is still a sign-up, even from someone whose lead already holds these details.
         await this.recordPartnerApplication(tx, dto, same.id, mergeAnswers(dto.answers, answersFromDetail(dto.detail)));
@@ -342,6 +346,9 @@ export class LeadsService implements OnApplicationBootstrap {
         utmMedium: same.utmMedium ?? attribution.utmMedium,
         channel: same.channel ?? attribution.channel,
         landingPage: same.landingPage ?? attribution.landingPage,
+        // someone already on the books who now sends a CA, legal or CIBIL form is tagged for it
+        ...(!same.serviceDivision && dto.source === "ca-legal-enquiry" && serviceFromDetail(incoming.detail, await this.caLegalServices())),
+        ...(!same.serviceDivision && CIBIL_FORMS[dto.source] && { serviceDivision: "CIBIL", serviceName: CIBIL_FORMS[dto.source] }),
       } satisfies Prisma.LeadUncheckedUpdateInput;
       await tx.lead.update({ where: { id: same.id }, data });
       await this.refreshSegment(same.id, tx);

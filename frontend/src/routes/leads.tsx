@@ -717,6 +717,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                         <>
                           <p className="font-semibold text-navy">{lead.serviceDivision ? `${lead.serviceDivision} service` : formatAmount(lead.amount)}</p>
                           <p className="text-[12px] text-muted">{lead.serviceDivision ? (lead.serviceName ?? "Service not chosen") : (lead.loanProduct?.name ?? "—")}</p>
+                          {lead.serviceDivision && lead.loanProduct && <p className="text-[12px] text-muted">Also: {lead.loanProduct.name}</p>}
                         </>
                       )}
                     </td>
