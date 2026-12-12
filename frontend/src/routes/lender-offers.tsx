@@ -581,7 +581,7 @@ export function LenderOffersPage() {
             ))}
           </div>
           {(read.isPending || other.isPending) && <p className="mt-3 flex items-center gap-2 text-[12px] text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Reading. This takes about 10 seconds for each file.</p>}
-          <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are never kept.</p>
+          <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are not copied into leads or contacts; the upload itself is kept so you can open it again.</p>
         </Modal>
       )}
       {people && <OcrPeople readings={readings} people={people} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setPeople(null); }} />}
