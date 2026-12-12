@@ -1,8 +1,9 @@
+import { BulkAssignModal } from "../components/bulk-assign-modal";
 import { SelectWithOther } from "../components/select-with-other";
 import { useEffect, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload, UserCheck } from "lucide-react";
 import clsx from "clsx";
 import { api, qs } from "../lib/api";
 import { ExportMenu } from "../components/export-menu";
@@ -347,6 +348,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryFn: () => api<Assignable[]>("/team/assignable"),
     enabled: canFilterOwner,
   });
+  // the names leads were sourced by, offered in the Partner filter alongside registered partners
+  const sourcedBy = useQuery({ queryKey: ["leads-sourced-by"], queryFn: () => api<string[]>("/leads/sourced-by"), staleTime: 60_000 });
+  const byName = (id: string) => (id.startsWith("channel:") ? id.slice(8) : "");
   const partnerList = useQuery({
     queryKey: ["partners-assignable"],
     queryFn: () => api<{ id: string; name: string }[]>("/partners/assignable"),
@@ -362,16 +366,18 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryFn: () => api<Record<LeadSegment, number> & { followUpsDue: number; chatbot: number }>("/leads/segments"),
   });
 
+  // one set of filters for the list and for bulk assign, so both always mean the same leads
+  const listFilters = { search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: (!byName(partnerId) && partnerId) || undefined, channel: byName(partnerId) || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined };
   const query = useQuery({
     queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, service, loanProductId, partnerId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ ...listFilters, sort: sortParam(sort), page })}`,
       ),
   });
 
   // The export follows the list: same search, status, segment, loan type, source, owner, period and archive view.
-  const exportFilters = { q: search, status, segment, loanProductId, partnerId, ownerId, range: timeRange, archived: "false" };
+  const exportFilters = { q: search, status, segment, loanProductId, partnerId: byName(partnerId) ? "" : partnerId, channel: byName(partnerId), ownerId, range: timeRange, archived: "false" };
 
   const sortBy = (v: LeadSortValue) => reset(() => setSort(v));
   const reset = (fn: () => void) => {
@@ -388,13 +394,14 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       loanProductId && { key: "loan", label: `Loan: ${nameOf(products.data, loanProductId, "")}`, clear: () => setLoanProductId("") },
       status && { key: "status", label: `Status: ${LEAD_STATUS_LABEL[status as keyof typeof LEAD_STATUS_LABEL] ?? status}`, clear: () => setStatus("") },
       source && { key: "source", label: `Source: ${entryLabel(source)}`, clear: () => setSource("") },
-      partnerId && { key: "partner", label: `Partner: ${partnerId === "none" ? "Self" : (partnerList.data?.find((x) => x.id === partnerId)?.name ?? "selected partner")}`, clear: () => setPartnerId("") },
+      partnerId && { key: "partner", label: byName(partnerId) ? `Sourced by: ${byName(partnerId)}` : `Partner: ${partnerId === "none" ? "Self" : (partnerList.data?.find((x) => x.id === partnerId)?.name ?? "selected partner")}`, clear: () => setPartnerId("") },
       ownerId && { key: "owner", label: `Owner: ${nameOf(staff.data, ownerId, "Unassigned")}`, clear: () => setOwnerId("") },
       chatbot && { key: "chatbot", label: "Chatbot contacts", clear: () => setChatbot(false) },
       dueOnly && { key: "due", label: "Follow-up due", clear: () => setDueOnly(false) },
       followUpDays.length > 0 && { key: "followUpDays", label: `Follow-up on: ${followUpDays.slice(0, 3).map(dayLabel).join(", ")}${followUpDays.length > 3 ? ` +${followUpDays.length - 3} more` : ""}`, clear: () => setFollowUpDays([]) },
     ] as ({ key: string; label: string; clear: () => void } | "" | false)[]
   ).filter((c): c is { key: string; label: string; clear: () => void } => Boolean(c));
+  const [showAssign, setShowAssign] = useState(false);
   const clearAll = () => {
     setSegment("");
     setLoanProductId("");
@@ -421,6 +428,11 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
             <button onClick={() => setShowCityImport(true)} className="btn-ghost" title="A big company list: tick the cities, add only those">
               <Upload className="h-4 w-4" /> Import by city
             </button>
+            {canFilterOwner && (
+              <button onClick={() => setShowAssign(true)} className="btn-ghost" disabled={!query.data?.total} title="Assign all the leads the list shows now">
+                <UserCheck className="h-4 w-4" /> Bulk assign
+              </button>
+            )}
             <button onClick={onOpenArchive} className="btn-ghost" title="Converted and lost leads that were moved out of this list">
               <Archive className="h-4 w-4" /> Archived
             </button>
@@ -431,6 +443,16 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           </div>
         }
       />
+
+      {showAssign && (
+        <BulkAssignModal
+          query={qs(listFilters)}
+          count={query.data?.total ?? 0}
+          filters={[...(search ? [`Search: ${search}`] : []), ...(segment ? [`Priority: ${segment}`] : []), ...chips.map((chip) => chip.label)]}
+          staff={staff.data ?? []}
+          onClose={() => setShowAssign(false)}
+        />
+      )}
 
       {showImport && (
         <LeadImportModal
@@ -542,7 +564,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[16rem] flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
-            <input value={search} onChange={(e) => reset(() => setSearch(e.target.value))} placeholder="Search name, phone or email" className="field w-full pl-9" />
+            <input value={search} onChange={(e) => reset(() => setSearch(e.target.value))} placeholder="Search name, phone, email or sourced by" className="field w-full pl-9" />
           </div>
           <PeriodSelect value={timeRange} onChange={(v) => reset(() => setTimeRange(v))} className="field w-44" />
           <button onClick={() => reset(() => setDueOnly(!dueOnly))} className={clsx("btn-ghost", dueOnly && "border-navy/40 bg-navy/5")}>
@@ -616,7 +638,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                   </th>
                   <th className="px-4 py-3">
                     <ColumnFilter label="Source" value={source} onChange={(v) => reset(() => setSource(v))} allLabel="All sources" options={Object.entries(ENTRY_LABEL).map(([value, label]) => ({ value, label }))} />
-                    {canFilterOwner && <ColumnFilter label="Partner" value={partnerId} onChange={(v) => reset(() => setPartnerId(v))} allLabel="All partners" options={[{ value: "none", label: "Self (no partner)" }, ...(partnerList.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />}
+                    {canFilterOwner && <ColumnFilter label="Partner" value={partnerId} onChange={(v) => reset(() => setPartnerId(v))} allLabel="All partners" options={[{ value: "none", label: "Self (no partner)" }, ...(partnerList.data ?? []).map((p) => ({ value: p.id, label: p.name })), ...(sourcedBy.data ?? []).map((n) => ({ value: `channel:${n}`, label: n }))]} />}
                     <SortArrow label="source" column="source" sort={sort} onSort={sortBy} />
                   </th>
                   <th className="px-4 py-3">
