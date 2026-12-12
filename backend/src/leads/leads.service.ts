@@ -649,6 +649,8 @@ export class LeadsService implements OnApplicationBootstrap {
           { name: { contains: query.search, mode: "insensitive" } },
           { phone: { contains: query.search } },
           { email: { contains: query.search, mode: "insensitive" } },
+          // who the lead was sourced by
+          { channel: { contains: query.search, mode: "insensitive" } },
         ],
       }),
     };

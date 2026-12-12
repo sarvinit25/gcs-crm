@@ -11,12 +11,18 @@ export type FilterOption = { value: string; label: string; hint?: string };
 export function ColumnFilter({ label, value, options, onChange, allLabel = "All" }: { label: ReactNode; value: string; options: FilterOption[]; onChange: (v: string) => void; allLabel?: string }) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const on = value !== "";
+  // a long list (the names leads were sourced by) gets a box to type into
+  const [find, setFind] = useState("");
+  const long = options.length > 8;
+  const words = find.trim().toLowerCase();
+  const listed = words ? options.filter((o) => String(o.label).toLowerCase().includes(words)) : [{ value: "", label: allLabel }, ...options];
   return (
     <>
       <button
         type="button"
         aria-haspopup="listbox"
         onClick={(e) => {
+          setFind("");
           const r = e.currentTarget.getBoundingClientRect();
           setPos(pos ? null : { top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 248)) });
         }}
@@ -30,7 +36,13 @@ export function ColumnFilter({ label, value, options, onChange, allLabel = "All"
         <>
           <button type="button" aria-label="Close" className="fixed inset-0 z-40 cursor-default" onClick={() => setPos(null)} />
           <ul role="listbox" style={{ top: pos.top, left: pos.left }} className="fixed z-50 max-h-72 w-60 overflow-y-auto rounded-xl border border-line bg-white p-1 text-[13px] font-normal normal-case shadow-lg">
-            {[{ value: "", label: allLabel }, ...options].map((o) => (
+            {long && (
+              <li className="sticky top-0 bg-white p-1">
+                <input autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search…" aria-label="Search this list" className="field font-normal" />
+              </li>
+            )}
+            {words && listed.length === 0 && <li className="px-3 py-2 text-muted">Nothing matches.</li>}
+            {listed.map((o) => (
               <li key={o.value || "all"} role="option" aria-selected={value === o.value}>
                 <button
                   type="button"

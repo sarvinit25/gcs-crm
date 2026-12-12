@@ -564,7 +564,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[16rem] flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
-            <input value={search} onChange={(e) => reset(() => setSearch(e.target.value))} placeholder="Search name, phone or email" className="field w-full pl-9" />
+            <input value={search} onChange={(e) => reset(() => setSearch(e.target.value))} placeholder="Search name, phone, email or sourced by" className="field w-full pl-9" />
           </div>
           <PeriodSelect value={timeRange} onChange={(v) => reset(() => setTimeRange(v))} className="field w-44" />
           <button onClick={() => reset(() => setDueOnly(!dueOnly))} className={clsx("btn-ghost", dueOnly && "border-navy/40 bg-navy/5")}>
