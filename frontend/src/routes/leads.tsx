@@ -354,7 +354,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
   const typeCounts = useQuery({
     queryKey: ["leads", "loan-types"],
-    queryFn: () => api<{ services?: { CA: number; Legal: number }; total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
+    queryFn: () => api<{ services?: { CA: number; Legal: number; CIBIL: number }; total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
   });
 
   const counts = useQuery({
@@ -480,7 +480,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                 </button>
               );
             })}
-            {(["CA", "Legal"] as const).map((d) => (
+            {(["CA", "Legal", "CIBIL"] as const).map((d) => (
               <button
                 key={d}
                 role="tab"

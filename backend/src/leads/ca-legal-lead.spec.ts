@@ -17,6 +17,10 @@ describe("CA and legal enquiries", () => {
     expect(serviceFromAnswers({ "2.0": "Legal service", "2.0a": "Other", "2.0b": "Name change" })).toEqual({ serviceDivision: "Legal", serviceName: "Name change" });
   });
 
+  it("reads a CIBIL request", () => {
+    expect(serviceFromAnswers({ "2.0": "CIBIL service", "2.0a": "CIBIL advisory" })).toEqual({ serviceDivision: "CIBIL", serviceName: "CIBIL advisory" });
+  });
+
   it("reads a website enquiry", () => {
     expect(serviceFromDetail("Service: Rent Agreement\nMessage: hi", list)).toEqual({ serviceDivision: "Legal", serviceName: "Rent Agreement" });
     expect(serviceFromDetail("Message: hi", list)).toEqual({ serviceDivision: "CA & Legal", serviceName: null });

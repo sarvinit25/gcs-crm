@@ -162,7 +162,7 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
   if (lead.city) seed["1.4"] = lead.city;
   if (lead.address) seed["1.8"] = lead.address;
   if (product) seed["2.1"] = product;
-  if (lead.serviceDivision === "CA" || lead.serviceDivision === "Legal") {
+  if (lead.serviceDivision && ["CA", "Legal", "CIBIL"].includes(lead.serviceDivision)) {
     seed["2.0"] = `${lead.serviceDivision} service`;
     if (lead.serviceName) seed["2.0b"] = lead.serviceName;
   }
@@ -206,8 +206,12 @@ const PRODUCT_SUBS: Record<string, string> = {
 };
 
 const SECURED = /home|property|lap|top-up|^od$|overdraft|^secured dlod/i;
-/** "CA" or "Legal" when the enquiry is for a service rather than a loan. */
-export const serviceKind = (v: Record<string, string>): "CA" | "Legal" | null => (v["2.0"] === "CA service" ? "CA" : v["2.0"] === "Legal service" ? "Legal" : null);
+/** What can be asked for under CIBIL, as on the website. */
+export const CIBIL_SERVICES = ["Credit report (CIBIL or other bureau)", "CIBIL advisory"];
+
+/** "CA", "Legal" or "CIBIL" when the enquiry is for a service rather than a loan. */
+export const serviceKind = (v: Record<string, string>): "CA" | "Legal" | "CIBIL" | null =>
+  v["2.0"] === "CA service" ? "CA" : v["2.0"] === "Legal service" ? "Legal" : v["2.0"] === "CIBIL service" ? "CIBIL" : null;
 
 /** Segment 3 only for loans that need a property. Until the product is known, it stays open. */
 export function segmentApplies(seg: SegDef, v: Record<string, string>): boolean {

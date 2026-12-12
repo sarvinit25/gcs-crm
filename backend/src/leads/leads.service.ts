@@ -10,7 +10,7 @@ import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { dayOf, monthSpan, onDays } from "./follow-up-days";
-import { serviceFromAnswers, serviceFromDetail, serviceList, type Service } from "./ca-legal-lead";
+import { CIBIL_FORMS, serviceFromAnswers, serviceFromDetail, serviceList, type Service } from "./ca-legal-lead";
 import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
@@ -282,6 +282,7 @@ export class LeadsService implements OnApplicationBootstrap {
             city: incoming.city,
             source: dto.source,
             ...(dto.source === "ca-legal-enquiry" && serviceFromDetail(incoming.detail, await this.caLegalServices())),
+            ...(CIBIL_FORMS[dto.source] && !product && { serviceDivision: "CIBIL", serviceName: CIBIL_FORMS[dto.source] }),
             loanProductId: product?.id,
             amount: dto.amount,
             notes: incoming.detail,
@@ -589,7 +590,7 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
       // Each of these is its own condition (AND), so a search box and these never cancel one another.
       AND: [
-        ...(query.service ? [{ serviceDivision: query.service === "any" ? { not: null } : { in: [query.service, "CA & Legal"] } }] : []),
+        ...(query.service ? [{ serviceDivision: query.service === "any" ? { not: null } : { in: query.service === "CIBIL" ? ["CIBIL"] : [query.service, "CA & Legal"] } }] : []),
         ...(query.followUpDates ? [{ OR: onDays(query.followUpDates) }] : []),
         // a lead that wants several loans shows under each of them
         ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
@@ -761,7 +762,7 @@ export class LeadsService implements OnApplicationBootstrap {
     // an enquiry not yet sorted into CA or legal is counted under both
     const of = (d: string) => services.filter((s) => s.serviceDivision === d || s.serviceDivision === "CA & Legal").reduce((n, s) => n + s._count._all, 0);
     return {
-      services: { CA: of("CA"), Legal: of("Legal") },
+      services: { CA: of("CA"), Legal: of("Legal"), CIBIL: services.filter((s) => s.serviceDivision === "CIBIL").reduce((n, s) => n + s._count._all, 0) },
       total: rows.reduce((n, r) => n + r._count._all, 0),
       // the six busiest first (they are the tabs), and those in the website's order
       types: inTabOrder(

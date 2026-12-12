@@ -90,7 +90,8 @@ export const SEGMENTS: SegDef[] = [
     "options": [
      "Loan",
      "CA service",
-     "Legal service"
+     "Legal service",
+     "CIBIL service"
     ]
    },
    {

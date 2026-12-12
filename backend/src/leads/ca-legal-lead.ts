@@ -1,4 +1,4 @@
-/** A CA or legal enquiry on a lead: what the questionnaire and the website form say about it. */
+/** A CA, legal or CIBIL enquiry on a lead: what the questionnaire and the website form say about it. */
 export type Service = { division: "CA" | "Legal"; title: string };
 export type LeadService = { serviceDivision: string | null; serviceName: string | null };
 
@@ -27,7 +27,7 @@ export function serviceFromAnswers(v: Record<string, string>): LeadService | und
   const picked = v["2.0a"] === "Other" ? "" : otherText(v["2.0a"] ?? "");
   const typed = (v["2.0b"] ?? "").trim();
   return {
-    serviceDivision: kind.startsWith("Legal") ? "Legal" : "CA",
+    serviceDivision: kind.startsWith("Legal") ? "Legal" : kind.startsWith("CIBIL") ? "CIBIL" : "CA",
     serviceName: [picked, typed].filter(Boolean).join(": ").slice(0, 200) || null,
   };
 }
@@ -38,3 +38,6 @@ export function serviceFromDetail(detail: string | null | undefined, list: Servi
   const known = list.find((s) => s.title.toLowerCase() === title?.toLowerCase());
   return { serviceDivision: known?.division ?? "CA & Legal", serviceName: title?.slice(0, 200) ?? null };
 }
+
+/** The website's two CIBIL forms. */
+export const CIBIL_FORMS: Record<string, string> = { "cibil-report-request": "Credit report (CIBIL or other bureau)", "cibil-advisory": "CIBIL advisory" };
