@@ -44,6 +44,11 @@ describe("lead import file", () => {
     expect(rows[0]).toMatchObject({ company: "Patil Traders", secondaryPhone: "9876500002", details: [{ label: "Rate %", value: "16" }] });
   });
 
+  it("reads the monthly income and a follow-up date", async () => {
+    const file = await workbookWith([["Asha Patil", 9876500001, "50,000", "2027-03-08"]], ["Name", "Phone", "Monthly income", "Follow up date"]);
+    expect((await parseLeadFile(file, "leads.xlsx")).rows[0]).toMatchObject({ monthlyIncome: 50000, followUp: "2027-03-08" });
+  });
+
   it("builds a template that has the headings, the lists, and no example row to import by mistake", async () => {
     const buffer = await buildLeadTemplate(["Home Loan", "Personal Loan"], ["Walk-in", "Referral"]);
     const wb = new ExcelJS.Workbook();

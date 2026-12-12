@@ -257,6 +257,8 @@ export class BulkLeadRowDto {
   @IsOptional() @IsString() @Length(0, 160) company?: string;
   @IsOptional() @IsString() @Length(0, 120) designation?: string;
   @IsOptional() @IsString() @Length(0, 30) secondaryPhone?: string;
+  @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
+  @IsOptional() @IsString() @Length(0, 10) followUp?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(30) details?: { label: string; value: string }[];
 }
 

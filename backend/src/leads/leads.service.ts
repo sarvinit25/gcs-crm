@@ -1397,6 +1397,9 @@ export class LeadsService implements OnApplicationBootstrap {
           employerName: row.company?.trim() || undefined,
           designation: row.designation?.trim() || undefined,
           secondaryPhone: /^[6-9]\d{9}$/.test(normalisePhone(row.secondaryPhone ?? "")) ? normalisePhone(row.secondaryPhone!) : undefined,
+          monthlyIncome: row.monthlyIncome,
+          // the morning of that day, India time
+          nextFollowUpAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined,
           source: "bulk-upload",
           channel: row.channel?.trim() || undefined,
           loanProductId,
@@ -1410,6 +1413,7 @@ export class LeadsService implements OnApplicationBootstrap {
         return label && value ? [{ key: `import:${label.toLowerCase()}`.slice(0, 80), label, value }] : [];
       });
       if (details.length) await this.saveAnswers(this.prisma, imported.id, "import", details);
+      if (row.followUp) await this.prisma.followUp.create({ data: { leadId: imported.id, userId: user.id, note: "Follow-up date from the uploaded sheet", dueAt: new Date(`${row.followUp}T10:00:00+05:30`) } });
       await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });
