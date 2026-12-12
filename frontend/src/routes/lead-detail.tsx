@@ -238,7 +238,7 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
 
         <Section title="Address">
           <label className={`${BLOCK} sm:col-span-6`}>
-            Address
+            Area / full address
             <input name="address" maxLength={300} defaultValue={lead.address ?? ""} placeholder="House / building, street, area" className="field font-normal" />
           </label>
           <label className={`${BLOCK} sm:col-span-3`}>
@@ -623,7 +623,7 @@ export function LeadDetailPage() {
                 <Field label="Email" value={lead.email} />
                 <Field label="City" value={lead.city} />
                 {lead.secondaryPhone && <Field label="Secondary phone" value={lead.secondaryPhone} />}
-                {(lead.address || lead.pincode) && <Field label="Address" value={[lead.address, lead.pincode].filter(Boolean).join(" · ")} />}
+                {(lead.address || lead.pincode) && <Field label="Area / full address" value={[lead.address, lead.pincode].filter(Boolean).join(" · ")} />}
               </Group>
               <Group title="The loan">
                 <Field label="Product" value={lead.loanProduct?.name} />

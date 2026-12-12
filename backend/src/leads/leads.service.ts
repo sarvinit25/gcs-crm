@@ -454,6 +454,7 @@ export class LeadsService implements OnApplicationBootstrap {
         phone: dto.phone,
         email: dto.email?.trim().toLowerCase(),
         city: dto.city?.trim(),
+        address: dto.address?.trim() || undefined,
         source: dto.source,
         loanProductId: await this.resolveProductId(dto.productSlug),
         amount: dto.amount,
@@ -724,7 +725,7 @@ export class LeadsService implements OnApplicationBootstrap {
       where: { id, ...this.scopeFor(user) },
       select: {
         questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true, stage: true, createdAt: true, updatedAt: true }, take: 600 },
-        name: true, phone: true, email: true, city: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        name: true, phone: true, email: true, city: true, address: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
         loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
       },
     });
@@ -742,7 +743,18 @@ export class LeadsService implements OnApplicationBootstrap {
     const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { id: true, name: true } });
     if (!lead) throw new NotFoundException("Lead not found");
     const clean = sanitiseQuestionnaire(data);
-    await this.prisma.lead.update({ where: { id }, data: { questionnaire: clean as unknown as Prisma.InputJsonValue } });
+    // City and area are also kept in their own columns on the lead, so lists, search and Excel have them. A blank answer
+    // leaves what the lead already has.
+    const city = (/^Other \((.*)\)$/.exec(clean.v["1.4"] ?? "")?.[1] ?? clean.v["1.4"] ?? "").trim();
+    const address = (clean.v["1.8"] ?? "").trim();
+    await this.prisma.lead.update({
+      where: { id },
+      data: {
+        questionnaire: clean as unknown as Prisma.InputJsonValue,
+        ...(city && city !== "Other" && { city: city.slice(0, 80) }),
+        ...(address && { address: address.slice(0, 300) }),
+      },
+    });
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { questionnaire: { from: null, to: Object.keys(clean.v).length } } });
     return { data: clean };
   }
@@ -1287,7 +1299,7 @@ export class LeadsService implements OnApplicationBootstrap {
     void (async () => {
       try {
         for (let i = 0; i < rows.length; i += 500) {
-          const chunk = rows.slice(i, i + 500).map((r) => ({ name: r.name, phone: r.phone, email: r.email, city: r.city, notes: r.notes, channel }));
+          const chunk = rows.slice(i, i + 500).map((r) => ({ name: r.name, phone: r.phone, email: r.email, city: r.city, address: r.address, notes: r.notes, channel }));
           const res = await this.bulkCreate({ rows: chunk }, user, ip);
           job.created += res.created;
           job.duplicates += res.results.filter((r) => r.status === "duplicate").length;
@@ -1364,6 +1376,7 @@ export class LeadsService implements OnApplicationBootstrap {
           phone,
           email: row.email?.trim().toLowerCase() || undefined,
           city: row.city?.trim() || undefined,
+          address: row.address?.trim() || undefined,
           amount: row.amount,
           notes: row.notes,
           source: "bulk-upload",

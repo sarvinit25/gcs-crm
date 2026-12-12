@@ -184,10 +184,10 @@ const CATALOGUE: Record<RecordType, TypeCatalogue> = {
         ["phone", "Mobile", "text", "standard"],
         ["email", "Email", "text", "standard"],
         ["city", "City", "text", "standard"],
+        ["address", "Area / full address", "text", "standard"],
         ["secondaryPhone", "Alternate mobile", "text"],
         ["dateOfBirth", "Date of birth", "date"],
         ["pan", "PAN", "text"],
-        ["address", "Address", "text"],
         ["pincode", "Pincode", "text"],
       ]),
       ...section("work", [

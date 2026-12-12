@@ -4,7 +4,7 @@ import { BadRequestException } from "@nestjs/common";
 import { phonesOf } from "../lender-offers/offer-extraction";
 
 /** One company row from a data-bank sheet, ready to become a lead. */
-export type CityRow = { name: string; phone: string; email?: string; city: string; notes: string };
+export type CityRow = { name: string; phone: string; email?: string; city: string; address?: string; notes: string };
 export type CitySheet = { name: string; rows: number; usable: number; cities: { city: string; rows: number; usable: number }[] };
 
 const key = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -47,7 +47,6 @@ function rowToLead(get: (k: string) => string): CityRow | null {
   if (name.length < 2) return null;
   const { mobile, spare } = pickNumbers([get("mobile1"), get("mobile2"), get("phone1"), get("phone2")]);
   const notes = [
-    get("address") && `Address: ${get("address")}${get("pin") ? ` - ${get("pin")}` : ""}`,
     get("type") && `Business type: ${get("type")}`,
     get("details") && `About: ${get("details").slice(0, 600)}`,
     get("web") && `Website: ${get("web")}`,
@@ -55,7 +54,7 @@ function rowToLead(get: (k: string) => string): CityRow | null {
     get("email2") && `Second email: ${get("email2")}`,
   ].filter(Boolean).join("\n").slice(0, 2000);
   const email = get("email").toLowerCase();
-  return { name: name.slice(0, 120), phone: mobile ?? "", email: /^\S+@\S+\.\S+$/.test(email) ? email.slice(0, 160) : undefined, city: cleanCity(get("city")), notes };
+  return { name: name.slice(0, 120), phone: mobile ?? "", email: /^\S+@\S+\.\S+$/.test(email) ? email.slice(0, 160) : undefined, city: cleanCity(get("city")), address: [get("address").replace(/[\s,]+$/, ""), get("pin")].filter(Boolean).join(" - ").slice(0, 300) || undefined, notes };
 }
 
 type Line = { sheet: string; values: unknown[] };

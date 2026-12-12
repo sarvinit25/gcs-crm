@@ -43,7 +43,7 @@ describe("lead import file", () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buffer as unknown as ExcelJS.Buffer);
     expect(wb.worksheets.map((w) => w.name)).toEqual(["Leads", "Lists", "How to fill"]);
-    expect(wb.getWorksheet("Leads")!.getRow(1).values).toEqual([undefined, "Name", "Phone", "Email", "City", "Loan type", "Loan amount", "Lead source", "Notes"]);
+    expect(wb.getWorksheet("Leads")!.getRow(1).values).toEqual([undefined, "Name", "Phone", "Email", "City", "Loan type", "Loan amount", "Lead source", "Notes", "Area / full address"]);
     expect(wb.getWorksheet("Lists")!.getCell("A3").value).toBe("Personal Loan");
     expect(wb.getWorksheet("Leads")!.getCell("E2").dataValidation?.type).toBe("list");
     // Filled in, it reads back as the person typed it.

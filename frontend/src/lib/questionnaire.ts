@@ -2,7 +2,7 @@ import { SEGMENTS, type QDef, type SegDef } from "./questionnaire-def";
 
 export type TableData = { cols: { key: string; label: string }[]; rows: Record<string, string>[] };
 export type QData = { v: Record<string, string>; tables: Record<string, TableData> };
-export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; loanProduct: string | null; officer: string | null };
+export type LeadSeed = { name: string; phone: string; email: string | null; city: string | null; amount: string | null; source: string; createdAt: string; leadNo: number; address?: string | null; loanProduct: string | null; officer: string | null };
 
 export type ColKind = "text" | "amount" | "percent" | "years" | "number" | "month" | "date" | "yesno" | "choice";
 export type ColDef = { key: string; label: string; kind: ColKind; options?: string[]; /** Faint hint shown in an empty cell, gone once something is typed. */ ph?: string };
@@ -155,6 +155,7 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
   const seed: Record<string, string> = { "1.1": lead.name, "1.2": lead.phone };
   if (lead.email) seed["1.3"] = lead.email;
   if (lead.city) seed["1.4"] = lead.city;
+  if (lead.address) seed["1.8"] = lead.address;
   if (product) seed["2.1"] = product;
   if (lead.amount) seed["2.2"] = String(Math.round(Number(lead.amount)));
   return seed;
@@ -210,7 +211,9 @@ export function segmentTitle(seg: SegDef, v: Record<string, string>): string {
 }
 
 /** Inside segment 12 the product letter is only for storage; people see 12.1, 12.2. */
-export const shownNo = (no: string) => no.replace(/^12[A-Z]+\./, "12.");
+/** "Area or full address" was added later, beside City. Stored answers keep their old numbers; only the shown ones shift. */
+const SHOWN: Record<string, string> = { "1.8": "1.5", "1.5": "1.6", "1.6": "1.7", "1.7": "1.8" };
+export const shownNo = (no: string) => (SHOWN[no] ?? no).replace(/^12[A-Z]+\./, "12.");
 
 export function subApplies(subId: string, v: Record<string, string>): boolean {
   switch (subId) {

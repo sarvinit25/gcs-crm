@@ -40,6 +40,12 @@ export const SEGMENTS: SegDef[] = [
     ]
    },
    {
+    "no": "1.8",
+    "label": "Area or full address",
+    "type": "text",
+    "eg": "Mulund West, or the full address"
+   },
+   {
     "no": "1.5",
     "label": "You are (applicant profile)",
     "type": "choice",

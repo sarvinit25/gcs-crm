@@ -95,6 +95,7 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             phone: f.get("phone"),
             email: f.get("email") || undefined,
             city: f.get("city") || undefined,
+            address: f.get("address") || undefined,
             productSlug: f.get("productSlug") || undefined,
             amount: f.get("amount") ? Number(f.get("amount")) : undefined,
             assignedOfficerId: f.get("assignedOfficerId") || undefined,
@@ -188,6 +189,10 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
         <label className={LABEL}>
           City
           <input name="city" placeholder="City" className="field font-normal" />
+        </label>
+        <label className={LABEL}>
+          Area / full address
+          <input name="address" maxLength={300} placeholder="Mulund West, or the full address" className="field font-normal" />
         </label>
         <label className={LABEL}>
           <span>
