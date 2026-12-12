@@ -326,6 +326,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const [dueOnly, setDueOnly] = useState(link.dueOnly === true);
   const [loanProductId, setLoanProductId] = useState(link.loan ?? "");
   const [followUpDays, setFollowUpDays] = useState<string[]>([]);
+  const [service, setService] = useState("");
   const [showCalendar, setShowCalendar] = useState(false);
   const [partnerId, setPartnerId] = useState(link.partner ?? "");
   const [ownerId, setOwnerId] = useState(link.owner ?? "");
@@ -353,7 +354,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
   const typeCounts = useQuery({
     queryKey: ["leads", "loan-types"],
-    queryFn: () => api<{ total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
+    queryFn: () => api<{ services?: { CA: number; Legal: number }; total: number; types: { loanProductId: string; name: string; count: number }[] }>("/leads/loan-types"),
   });
 
   const counts = useQuery({
@@ -362,10 +363,10 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   });
 
   const query = useQuery({
-    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, loanProductId, partnerId, ownerId, timeRange, sort, page }],
+    queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, service, loanProductId, partnerId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
       ),
   });
 
@@ -383,6 +384,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
   const chips = (
     [
       segment && { key: "segment", label: `Priority: ${PRIORITY_META[segment].label}`, clear: () => setSegment("") },
+      service && { key: "service", label: `${service} enquiries`, clear: () => setService("") },
       loanProductId && { key: "loan", label: `Loan: ${nameOf(products.data, loanProductId, "")}`, clear: () => setLoanProductId("") },
       status && { key: "status", label: `Status: ${LEAD_STATUS_LABEL[status as keyof typeof LEAD_STATUS_LABEL] ?? status}`, clear: () => setStatus("") },
       source && { key: "source", label: `Source: ${entryLabel(source)}`, clear: () => setSource("") },
@@ -403,6 +405,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     setChatbot(false);
     setDueOnly(false);
     setFollowUpDays([]);
+    setService("");
   };
 
   return (
@@ -455,13 +458,18 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
         {typeCounts.data && typeCounts.data.types.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-line" role="tablist" aria-label="Loan type">
             {[{ loanProductId: "", name: "All leads", count: typeCounts.data.total }, ...typeCounts.data.types.slice(0, 6)].map((t) => {
-              const on = loanProductId === t.loanProductId;
+              const on = loanProductId === t.loanProductId && !service;
               return (
                 <button
                   key={t.loanProductId || "all"}
                   role="tab"
                   aria-selected={on}
-                  onClick={() => reset(() => setLoanProductId(t.loanProductId))}
+                  onClick={() =>
+                    reset(() => {
+                      setLoanProductId(t.loanProductId);
+                      setService("");
+                    })
+                  }
                   className={clsx(
                     "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-[13px] font-semibold transition",
                     on ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy",
@@ -472,6 +480,23 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                 </button>
               );
             })}
+            {(["CA", "Legal"] as const).map((d) => (
+              <button
+                key={d}
+                role="tab"
+                aria-selected={service === d}
+                onClick={() =>
+                  reset(() => {
+                    setService(service === d ? "" : d);
+                    setLoanProductId("");
+                  })
+                }
+                className={clsx("-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-[13px] font-semibold transition", service === d ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy")}
+              >
+                {d} services
+                <span className={clsx("rounded-full px-1.5 text-[11px] font-bold", service === d ? "bg-navy text-white" : "bg-bg-light text-muted")}>{typeCounts.data.services?.[d] ?? 0}</span>
+              </button>
+            ))}
           </div>
         )}
 
@@ -657,8 +682,8 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                         </>
                       ) : (
                         <>
-                          <p className="font-semibold text-navy">{formatAmount(lead.amount)}</p>
-                          <p className="text-[12px] text-muted">{lead.loanProduct?.name ?? "—"}</p>
+                          <p className="font-semibold text-navy">{lead.serviceDivision ? `${lead.serviceDivision} service` : formatAmount(lead.amount)}</p>
+                          <p className="text-[12px] text-muted">{lead.serviceDivision ? (lead.serviceName ?? "Service not chosen") : (lead.loanProduct?.name ?? "—")}</p>
                         </>
                       )}
                     </td>

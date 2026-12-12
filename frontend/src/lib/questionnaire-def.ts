@@ -84,6 +84,30 @@ export const SEGMENTS: SegDef[] = [
   "subs": [],
   "qs": [
    {
+    "no": "2.0",
+    "label": "What is this enquiry for?",
+    "type": "choice",
+    "options": [
+     "Loan",
+     "CA service",
+     "Legal service"
+    ]
+   },
+   {
+    "no": "2.0a",
+    "label": "Which service?",
+    "type": "choice",
+    "options": [
+     "Other"
+    ]
+   },
+   {
+    "no": "2.0b",
+    "label": "What does the customer want?",
+    "type": "text",
+    "eg": "Rent agreement for a shop in Malad"
+   },
+   {
     "no": "2.1",
     "label": "Loan product required",
     "type": "choice",

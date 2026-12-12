@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "fs";
+import { join } from "path";
 import { otherNote } from "../common/other-note";
 import { teamSummary } from "../whatsapp/intake/team-summary";
 import { leadOrderBy } from "./lead-sort";
@@ -8,6 +10,7 @@ import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
 import { dayOf, monthSpan, onDays } from "./follow-up-days";
+import { serviceFromAnswers, serviceFromDetail, serviceList, type Service } from "./ca-legal-lead";
 import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
@@ -74,6 +77,8 @@ const SEGMENT_SELECT = {
   monthlyIncome: true,
   documentsStatus: true,
   nextFollowUpAt: true,
+  serviceDivision: true,
+  serviceName: true,
   segment: true,
   segmentLocked: true,
   segmentNote: true,
@@ -160,6 +165,15 @@ export class LeadsService implements OnApplicationBootstrap {
     const { segment, note } = classifyLead(lead);
     if (segment === lead.segment && note === lead.segmentNote && !(closed && lead.segmentLocked)) return;
     await db.lead.update({ where: { id }, data: { segment, segmentNote: note, ...(closed && { segmentLocked: false }) } });
+  }
+
+  /** The CA and legal services offered, as the website lists them. */
+  async caLegalServices(): Promise<Service[]> {
+    const rows = await this.prisma.siteContent.findMany({ where: { key: { in: ["services", "caLegal"] } } });
+    const saved = new Map(rows.map((r) => [r.key, r.value]));
+    const file = [join(process.cwd(), "prisma", "site-content.defaults.json"), join(__dirname, "..", "..", "prisma", "site-content.defaults.json")].find((f) => existsSync(f));
+    const shipped = file ? (JSON.parse(readFileSync(file, "utf8")) as { services?: Record<string, object> }).services : {};
+    return serviceList({ ...shipped, ...(saved.get("services") as Record<string, object> | undefined) }, saved.get("caLegal"));
   }
 
   /** Counts per segment for the Leads page chips: open, unarchived leads the caller may see. */
@@ -261,6 +275,7 @@ export class LeadsService implements OnApplicationBootstrap {
             email: incoming.email,
             city: incoming.city,
             source: dto.source,
+            ...(dto.source === "ca-legal-enquiry" && serviceFromDetail(incoming.detail, await this.caLegalServices())),
             loanProductId: product?.id,
             amount: dto.amount,
             notes: incoming.detail,
@@ -568,6 +583,7 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
       // Each of these is its own condition (AND), so a search box and these never cancel one another.
       AND: [
+        ...(query.service ? [{ serviceDivision: query.service === "any" ? { not: null } : { in: [query.service, "CA & Legal"] } }] : []),
         ...(query.followUpDates ? [{ OR: onDays(query.followUpDates) }] : []),
         // a lead that wants several loans shows under each of them
         ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
@@ -728,7 +744,16 @@ export class LeadsService implements OnApplicationBootstrap {
       select: { id: true, name: true },
     });
     const name = new Map(products.map((p) => [p.id, p.name]));
+    const services = await this.prisma.lead.groupBy({
+      by: ["serviceDivision"],
+      where: { ...this.scopeFor(user), archivedAt: null, serviceDivision: { not: null }, ...(hideClosed && { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } }) },
+      _count: { _all: true },
+      orderBy: { serviceDivision: "asc" },
+    });
+    // an enquiry not yet sorted into CA or legal is counted under both
+    const of = (d: string) => services.filter((s) => s.serviceDivision === d || s.serviceDivision === "CA & Legal").reduce((n, s) => n + s._count._all, 0);
     return {
+      services: { CA: of("CA"), Legal: of("Legal") },
       total: rows.reduce((n, r) => n + r._count._all, 0),
       types: rows
         .flatMap((r) => (r.loanProductId && name.has(r.loanProductId) ? [{ loanProductId: r.loanProductId, name: name.get(r.loanProductId)!, count: r._count._all }] : []))
@@ -755,7 +780,7 @@ export class LeadsService implements OnApplicationBootstrap {
       where: { id, ...this.scopeFor(user) },
       select: {
         questionnaire: true, employmentType: true, monthlyIncome: true, employerName: true, designation: true, answers: { select: { key: true, label: true, value: true, stage: true, createdAt: true, updatedAt: true }, take: 600 },
-        name: true, phone: true, email: true, city: true, address: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true,
+        name: true, phone: true, email: true, city: true, address: true, amount: true, source: true, createdAt: true, leadNo: true, notes: true, serviceDivision: true, serviceName: true,
         loanProduct: { select: { name: true } }, assignedOfficer: { select: { name: true } },
       },
     });
@@ -783,8 +808,10 @@ export class LeadsService implements OnApplicationBootstrap {
         questionnaire: clean as unknown as Prisma.InputJsonValue,
         ...(city && city !== "Other" && { city: city.slice(0, 80) }),
         ...(address && { address: address.slice(0, 300) }),
+        ...serviceFromAnswers(clean.v),
       },
     });
+    await this.refreshSegment(id);
     await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { questionnaire: { from: null, to: Object.keys(clean.v).length } } });
     return { data: clean };
   }

@@ -547,9 +547,9 @@ export function LeadDetailPage() {
             {initials(lead.name)}
           </span>
           <div>
-            <p className="text-[11px] font-semibold text-muted">Loan wanted</p>
-            <p className="text-xl leading-tight font-bold text-navy">{lead.amount ? formatAmount(lead.amount) : "Amount not given"}</p>
-            {(lead.requirements?.length ?? 0) > 1 ? (
+            <p className="text-[11px] font-semibold text-muted">{lead.serviceDivision ? `${lead.serviceDivision} service wanted` : "Loan wanted"}</p>
+            <p className="text-xl leading-tight font-bold text-navy">{lead.serviceDivision ? (lead.serviceName ?? "Not chosen yet") : lead.amount ? formatAmount(lead.amount) : "Amount not given"}</p>
+            {lead.serviceDivision ? null : (lead.requirements?.length ?? 0) > 1 ? (
               <ul className="mt-0.5">
                 {lead.requirements!.map((r) => (
                   <li key={r.id} className="text-[12px] text-muted">

@@ -142,6 +142,11 @@ export class LeadsController {
     return this.leads.answerQuestions(user);
   }
 
+  @Get("ca-legal-services")
+  caLegalServices() {
+    return this.leads.caLegalServices();
+  }
+
   @Get("follow-up-days")
   followUpDays(@Query("month") month: string, @CurrentUser() user: AuthUser) {
     return this.leads.followUpDays(month ?? "", user);

@@ -80,6 +80,8 @@ type Named = { id: string; name: string };
 
 export type Lead = {
   id: string;
+  serviceDivision?: string | null;
+  serviceName?: string | null;
   leadNo: number;
   name: string;
   phone: string;

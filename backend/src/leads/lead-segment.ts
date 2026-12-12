@@ -27,6 +27,9 @@ export type SegmentInput = {
   monthlyIncome: unknown;
   documentsStatus: DocumentsStatus;
   nextFollowUpAt: Date | null;
+  /** Set for a CA or legal enquiry, which needs none of the loan details. */
+  serviceDivision?: string | null;
+  serviceName?: string | null;
 };
 
 export type SegmentResult = {
@@ -65,6 +68,10 @@ export function classifyLead(lead: SegmentInput, now: Date = new Date()): Segmen
   // Parked: the customer said they would decide later, so it waits until the date they gave.
   if (lead.nextFollowUpAt && lead.nextFollowUpAt.getTime() > now.getTime() + PARK_DAYS * 86_400_000) {
     return { segment: LeadSegment.FOLLOW_UP, note: `Deciding later. Follow up on ${day(lead.nextFollowUpAt)}.`, missing };
+  }
+
+  if (lead.serviceDivision) {
+    return { segment: LeadSegment.WARM, note: `${lead.serviceDivision} enquiry${lead.serviceName ? `: ${lead.serviceName}` : ""}.`, missing: [] };
   }
 
   if (missing.length === 0) {
