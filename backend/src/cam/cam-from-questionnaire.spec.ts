@@ -14,4 +14,12 @@ describe("prefillFromQuestionnaire", () => {
   it("gives nothing for an empty questionnaire", () => {
     expect(prefillFromQuestionnaire(null)).toEqual({});
   });
+
+  it("counts only the co-applicants who are earning members", () => {
+    const cam = prefillFromQuestionnaire({
+      v: { "6.1": "Yes" },
+      tables: { co: { cols: [], rows: [{ name: "Wife", earn: "Yes", net: "40000" }, { name: "Father", earn: "No", net: "99999" }, { name: "Brother", net: "10000" }] } },
+    }) as { loanRequest?: { coApplicantIncome?: number } };
+    expect(cam.loanRequest?.coApplicantIncome).toBe(50000);
+  });
 });

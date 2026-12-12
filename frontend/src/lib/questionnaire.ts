@@ -21,9 +21,12 @@ export type TableDef = {
 
 const SALARIED_ONLY = new Set(["desig", "gross", "net"]);
 const SELF_EMPLOYED_ONLY = new Set(["to", "np"]);
-/** In the co-applicant table, salary boxes make no sense for a business owner and turnover boxes none for a salaried person. An unchosen or "Other" profile keeps everything. */
+/** The boxes about what a co-applicant earns. They apply only to a co-applicant who is an earning member. */
+const INCOME_BOXES = new Set(["profile", "company", "desig", "since", "gross", "net", "to", "np"]);
+/** In the co-applicant table, no income boxes for a co-applicant who does not earn; salary boxes make no sense for a business owner and turnover boxes none for a salaried person. An unchosen or "Other" profile keeps everything. */
 export function cellApplies(tableId: string, key: string, row: Record<string, string>): boolean {
   if (tableId !== "co") return true;
+  if ((row.earn ?? "").trim() === "No" && INCOME_BOXES.has(key)) return false;
   const profile = (row.profile ?? "").trim();
   if (profile === "Salaried") return !SELF_EMPLOYED_ONLY.has(key);
   if (["Proprietor", "Partner", "Director", "Professional"].includes(profile)) return !SALARIED_ONLY.has(key);
@@ -44,12 +47,13 @@ export const TABLES: TableDef[] = [
     ],
   },
   {
-    id: "co", title: "Co-applicants and additional earning members", gate: "6.1", segment: 6, startRows: 1, rowName: (i) => String(i + 1),
+    id: "co", title: "Co-applicants: details, and whether each one earns", gate: "6.1", segment: 6, startRows: 1, rowName: (i) => String(i + 1),
     cols: [
       { key: "rel", label: "Relationship", kind: "choice", options: ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Partner", "Other"] },
       { key: "name", label: "Name", kind: "text" },
       { key: "phone", label: "Mobile number", kind: "text" },
       { key: "age", label: "Age (years)", kind: "number" },
+      { key: "earn", label: "Is this co-applicant an earning member?", kind: "yesno" },
       { key: "profile", label: "Income profile", kind: "choice", options: ["Salaried", "Proprietor", "Partner", "Director", "Professional", "Other"] },
       { key: "company", label: "Company or business name", kind: "text" },
       { key: "desig", label: "Designation (if salaried)", kind: "text" },
