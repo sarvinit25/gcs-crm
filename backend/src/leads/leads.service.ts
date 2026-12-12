@@ -7,6 +7,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { dayOf, monthSpan, onDays } from "./follow-up-days";
 import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
@@ -532,6 +533,23 @@ export class LeadsService implements OnApplicationBootstrap {
     return [...out.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([value, count]) => ({ value, count }));
   }
 
+  /** How many follow-ups fall on each day of a month, for the calendar on the Leads page. */
+  async followUpDays(month: string, user: AuthUser) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new BadRequestException("Give the month as 2026-12.");
+    const rows = await this.prisma.lead.findMany({
+      where: {
+        ...this.scopeFor(user),
+        archivedAt: null,
+        nextFollowUpAt: monthSpan(month),
+        ...(this.settings.get<boolean>("teams.hideClosedLeads") && { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } }),
+      },
+      select: { nextFollowUpAt: true },
+    });
+    const days: Record<string, number> = {};
+    for (const r of rows) days[dayOf(r.nextFollowUpAt!)] = (days[dayOf(r.nextFollowUpAt!)] ?? 0) + 1;
+    return days;
+  }
+
   async findAll(query: ListLeadsQuery, user: AuthUser) {
     const page = query.page ?? 1;
     const pageSize = Math.min(query.pageSize ?? 25, 100);
@@ -550,6 +568,7 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.source && { source: { equals: query.source, mode: "insensitive" as const } }),
       // Each of these is its own condition (AND), so a search box and these never cancel one another.
       AND: [
+        ...(query.followUpDates ? [{ OR: onDays(query.followUpDates) }] : []),
         // a lead that wants several loans shows under each of them
         ...(query.loanProductId ? [{ OR: [{ loanProductId: query.loanProductId }, { requirements: { some: { loanProductId: query.loanProductId } } }] }] : []),
         ...(query.question

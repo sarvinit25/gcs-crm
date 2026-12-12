@@ -208,6 +208,8 @@ export class ListLeadsQuery {
   /** A marketing channel, or "none" for leads whose origin wasn't tracked. */
   @IsOptional() @IsString() channel?: string;
   @IsOptional() @IsBooleanString() dueOnly?: string;
+  /** Only leads whose next follow-up falls on one of these days: "2026-12-12,2026-12-15". */
+  @IsOptional() @Matches(/^\d{4}-\d{2}-\d{2}(,\d{4}-\d{2}-\d{2}){0,61}$/) followUpDates?: string;
   @IsOptional() @IsString() loanProductId?: string;
   /** "true" lists archived leads instead of the working set. */
   @IsOptional() @IsBooleanString() archived?: string;
