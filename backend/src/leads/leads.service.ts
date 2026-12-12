@@ -93,6 +93,16 @@ function maskPan(changes: ReturnType<typeof diff>) {
 /** Form questions that ask which kind of loan it is, whatever each loan's form words them as. */
 const LOAN_TYPE_QUESTION = /(type|kind) of (home |business |personal |education |car |used car |new car )?loan|which loan|loan type|loan product/i;
 
+/** The questionnaire answers a sheet brings, cleaned like the ones typed on a call. Unreadable text is left out. */
+function importedQuestionnaire(raw: string | undefined): Prisma.InputJsonValue | undefined {
+  if (!raw) return undefined;
+  try {
+    return sanitiseQuestionnaire(JSON.parse(raw)) as unknown as Prisma.InputJsonValue;
+  } catch {
+    return undefined;
+  }
+}
+
 @Injectable()
 export class LeadsService implements OnApplicationBootstrap {
   private readonly logger = new Logger(LeadsService.name);
@@ -1402,6 +1412,9 @@ export class LeadsService implements OnApplicationBootstrap {
           currentExperienceYears: row.experienceYears,
           pincode: row.pincode || undefined,
           workLocation: row.workLocation || undefined,
+          pan: row.pan || undefined,
+          dateOfBirth: row.dateOfBirth ? new Date(row.dateOfBirth) : undefined,
+          questionnaire: importedQuestionnaire(row.questionnaire),
           // the morning of that day, India time
           nextFollowUpAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined,
           source: "bulk-upload",
@@ -1417,7 +1430,11 @@ export class LeadsService implements OnApplicationBootstrap {
         return label && value ? [{ key: `import:${label.toLowerCase()}`.slice(0, 80), label, value }] : [];
       });
       if (details.length) await this.saveAnswers(this.prisma, imported.id, "import", details);
-      if (row.followUp) await this.prisma.followUp.create({ data: { leadId: imported.id, userId: user.id, note: "Follow-up date from the uploaded sheet", dueAt: new Date(`${row.followUp}T10:00:00+05:30`) } });
+      if (row.followUp || row.log) {
+        await this.prisma.followUp.create({
+          data: { leadId: imported.id, userId: user.id, note: row.log || "Follow-up date from the uploaded sheet", dueAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined },
+        });
+      }
       await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });

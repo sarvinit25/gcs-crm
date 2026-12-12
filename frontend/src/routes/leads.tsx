@@ -23,7 +23,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { LeadStatusBadge, SegmentBadge } from "../components/status-badge";
 import { PRIORITY_META } from "../lib/priority";
-import { ChannelInput } from "../components/channel-field";
+import { SourceInput, resolveSource } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { ArchivedLeads } from "../components/archived-leads";
@@ -69,7 +69,6 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
     queryKey: ["partners-assignable"],
     queryFn: () => api<Partner[]>("/partners/assignable"),
   });
-  const [reference, setReference] = useState<"self" | "partner">("self");
   const [phone, setPhone] = useState("");
   const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
   const duplicates = useQuery({
@@ -100,13 +99,12 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
             amount: f.get("amount") ? Number(f.get("amount")) : undefined,
             assignedOfficerId: f.get("assignedOfficerId") || undefined,
             assignedManagerId: f.get("assignedManagerId") || undefined,
-            sourcingPartnerId: reference === "partner" ? f.get("sourcingPartnerId") || undefined : undefined,
             employmentType: f.get("employmentType") || undefined,
             employmentOther: f.get("employmentOther") || undefined,
             monthlyIncome: f.get("monthlyIncome") ? Number(f.get("monthlyIncome")) : undefined,
             meetingMode: f.get("meetingMode") || undefined,
             meetingPlace: f.get("meetingPlace") || undefined,
-            channel: f.get("channel") || undefined,
+            ...((r) => ({ channel: r.channel ?? undefined, sourcingPartnerId: r.sourcingPartnerId ?? undefined }))(resolveSource(String(f.get("channel") ?? ""), partners.data ?? [])),
             campaign: f.get("campaign") || undefined,
             nextFollowUpAt: f.get("nextFollowUpAt")
               ? new Date(f.get("nextFollowUpAt") as string).toISOString()
@@ -196,9 +194,9 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
         </label>
         <label className={LABEL}>
           <span>
-            Lead source <span className="text-red-600">*</span>
+            Source / sourcing partner <span className="text-red-600">*</span>
           </span>
-          <ChannelInput name="channel" id="new-lead-channels" defaultValue="Manual entry" required placeholder="Where did this lead come from?" className="field font-normal" />
+          <SourceInput name="channel" id="new-lead-channels" partners={partners.data ?? []} defaultValue="Manual entry" required className="field font-normal" />
         </label>
 
         <details className="group rounded-lg border border-line">
@@ -237,34 +235,6 @@ function NewLeadModal({ onClose, onCreated }: { onClose: () => void; onCreated: 
                 ))}
               </select>
             </label>
-            <label className={LABEL}>
-              Reference type
-              <select
-                value={reference}
-                onChange={(e) => setReference(e.target.value as "self" | "partner")}
-                className="field font-normal"
-              >
-                <option value="self">Self</option>
-                <option value="partner">Sourcing partner</option>
-              </select>
-            </label>
-            {reference === "partner" ? (
-              <label className={LABEL}>
-                Partner
-                <select name="sourcingPartnerId" required defaultValue="" className="field font-normal">
-                  <option value="" disabled>
-                    Select partner
-                  </option>
-                  {partners.data?.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <span className="hidden sm:block" />
-            )}
             <label className={LABEL}>
               Employment type
               <SelectWithOther otherName="employmentOther" name="employmentType" defaultValue="" className="field font-normal">

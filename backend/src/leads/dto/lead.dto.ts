@@ -263,6 +263,10 @@ export class BulkLeadRowDto {
   @IsOptional() @IsNumber() @Min(0) experienceYears?: number;
   @IsOptional() @IsString() @Length(0, 6) pincode?: string;
   @IsOptional() @IsString() @Length(0, 120) workLocation?: string;
+  @IsOptional() @IsString() @Length(0, 10) pan?: string;
+  @IsOptional() @IsString() @Length(0, 10) dateOfBirth?: string;
+  @IsOptional() @IsString() @Length(0, 12000) log?: string;
+  @IsOptional() @IsString() @Length(0, 20000) questionnaire?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(30) details?: { label: string; value: string }[];
 }
 

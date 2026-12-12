@@ -24,6 +24,12 @@ export type ImportRow = {
   experienceYears?: number;
   pincode?: string;
   workLocation?: string;
+  pan?: string;
+  dateOfBirth?: string;
+  /** Call history: kept as a follow-up log entry. */
+  log?: string;
+  /** Call questionnaire answers as JSON (co-applicants, CIBIL, running loans and so on). */
+  questionnaire?: string;
   /** Columns headed "Detail: something" are kept on the lead under that name. */
   details?: { label: string; value: string }[];
 };
@@ -31,6 +37,11 @@ export type ImportRow = {
 /** Header text people actually type, mapped to the field it means. Compared with letters only, any case. */
 const HEADERS: Record<string, Exclude<keyof ImportRow, "details">> = {
   company: "company",
+  pan: "pan",
+  dateofbirth: "dateOfBirth",
+  dob: "dateOfBirth",
+  calllog: "log",
+  questionnaire: "questionnaire",
   employmenttype: "employmentType",
   yearsincurrentjob: "experienceYears",
   pincode: "pincode",
@@ -122,9 +133,9 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
     const text = (f: Exclude<keyof ImportRow, "details">) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
-    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone", "monthlyIncome", "followUp", "employmentType", "experienceYears", "pincode", "workLocation"] as const).map(text);
+    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone", "monthlyIncome", "followUp", "employmentType", "experienceYears", "pincode", "workLocation", "pan", "dateOfBirth", "log", "questionnaire"] as const).map(text);
     if (!values.some(Boolean)) continue; // a blank line is not a lead
-    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone, income, followUp, employment, years, pincode, workLocation] = values;
+    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone, income, followUp, employment, years, pincode, workLocation, pan, dateOfBirth, log, questionnaire] = values;
     const kind = employment.toUpperCase().replace(/[^A-Z]+/g, "_");
     const exp = years ? Number(years) : NaN;
     const monthly = income ? Number(income.replace(/[,₹\s]/g, "")) : undefined;
@@ -148,6 +159,10 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
       experienceYears: exp >= 0 && exp <= 80 ? exp : undefined,
       pincode: /^\d{6}$/.test(pincode) ? pincode : undefined,
       workLocation: workLocation ? workLocation.slice(0, 120) : undefined,
+      pan: /^[A-Z]{5}\d{4}[A-Z]$/i.test(pan) ? pan.toUpperCase() : undefined,
+      dateOfBirth: /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ? dateOfBirth : undefined,
+      log: log ? log.slice(0, 12000) : undefined,
+      questionnaire: questionnaire ? questionnaire.slice(0, 20000) : undefined,
       followUp: followUp && /^\d{4}-\d{2}-\d{2}$/.test(followUp) ? followUp : undefined,
       ...(details.length && { details }),
     });

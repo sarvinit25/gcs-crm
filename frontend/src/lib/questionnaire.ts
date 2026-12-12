@@ -48,6 +48,7 @@ export const TABLES: TableDef[] = [
     cols: [
       { key: "rel", label: "Relationship", kind: "choice", options: ["Spouse", "Father", "Mother", "Son", "Daughter", "Brother", "Sister", "Partner", "Other"] },
       { key: "name", label: "Name", kind: "text" },
+      { key: "phone", label: "Mobile number", kind: "text" },
       { key: "age", label: "Age (years)", kind: "number" },
       { key: "profile", label: "Income profile", kind: "choice", options: ["Salaried", "Proprietor", "Partner", "Director", "Professional", "Other"] },
       { key: "company", label: "Company or business name", kind: "text" },
