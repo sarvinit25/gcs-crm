@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { otherNote } from "../common/other-note";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import {
@@ -322,7 +323,7 @@ export class DisbursementsService {
         ...(query.search && {
           OR: [
             ...(Number.isFinite(seqFromSearch) ? [{ seq: seqFromSearch }] : []),
-            { applicants: { some: { name: { contains: query.search, mode: "insensitive" } } } },
+            { AND: wordClauses(query.search, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }]) },
           ],
         }),
       },

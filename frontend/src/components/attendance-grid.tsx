@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Download, Loader2, Search, X } from "lucide-react";
 import clsx from "clsx";
@@ -131,7 +132,7 @@ export function AttendanceGrid({
   }, [data.staff, today]);
 
   const visible = data.staff.filter((s) => {
-    if (search.trim() && !`${s.name} ${s.designation ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())) return false;
+    if (!hasAllWords(`${s.name} ${s.designation ?? ""}`, search)) return false;
     if (!filter || !isThisMonth) return true;
     const m = markOf(s, today);
     return filter === "UNMARKED" ? !m : m?.status === filter;

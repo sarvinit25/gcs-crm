@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeIndianRupee, Briefcase, CheckCircle2, Loader2, Mail, MessageCircle, Percent, Phone, Search, UserRound } from "lucide-react";
@@ -127,7 +128,7 @@ export function PartnerDashboardPage() {
   const rateCard = useQuery({ queryKey: ["partner-rate-card"], queryFn: () => partnerApi<RateCard[]>("/partner/commission-structure") });
 
   const term = search.trim().toLowerCase();
-  const shown = (cases.data ?? []).filter((c) => !term || `${c.name} ${c.leadNo} ${c.file?.fileNo ?? ""}`.toLowerCase().includes(term));
+  const shown = (cases.data ?? []).filter((c) => hasAllWords(`${c.name} ${c.leadNo} ${c.file?.fileNo ?? ""}`, term));
   const paid = (payouts.data ?? []).filter((p) => p.status === "PAID").reduce((s, p) => s + Number(p.amount), 0);
   const due = (payouts.data ?? []).filter((p) => p.status !== "PAID").reduce((s, p) => s + Number(p.amount), 0);
   const digits = partner?.contact?.phone.replace(/\D/g, "").slice(-10);

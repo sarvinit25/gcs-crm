@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,9 +123,7 @@ export function TeamsPage() {
   const rows = (teams.data ?? []).filter(
     (t) =>
       !needle ||
-      t.name.toLowerCase().includes(needle) ||
-      t.lead?.name.toLowerCase().includes(needle) ||
-      t.members.some((m) => m.name.toLowerCase().includes(needle)),
+      hasAllWords(`${t.name} ${t.lead?.name ?? ""} ${t.members.map((m) => m.name).join(" ")}`, needle),
   );
   const rowError = [toggle, remove, flip].find((m) => m.isError)?.error as Error | undefined;
   const valueOf = (key: string) => Boolean(settings.data?.settings.find((s) => s.key === key)?.value);

@@ -182,3 +182,13 @@ describe("a CA or legal enquiry", () => {
     expect(questionShows(q("2.1"), { "2.0": "Loan" })).toBe(true);
   });
 });
+
+import { hasAllWords } from "./words";
+describe("word search", () => {
+  it("finds text whatever the order of the words, skipping the ones in between", () => {
+    expect(hasAllWords("Mandar Vijay Sharma", "mandar sharma")).toBe(true);
+    expect(hasAllWords("Mandar Vijay Sharma", "Sharma  Mandar")).toBe(true);
+    expect(hasAllWords("Mandar Vijay Sharma", "mandar patil")).toBe(false);
+    expect(hasAllWords("anything", "   ")).toBe(true);
+  });
+});

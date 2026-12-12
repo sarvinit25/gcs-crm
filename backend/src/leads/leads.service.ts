@@ -42,6 +42,7 @@ import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
 import { classifyDocument } from "../documents/document-kinds";
 import { randomUUID } from "crypto";
+import { leadSearch } from "./lead-search";
 import { answersByKey, checkAnswer, leadFacts, loanFor, nextQuestions } from "../whatsapp/intake/intake.engine";
 
 /** The website's partner forms, by the source each posts under. */
@@ -644,6 +645,8 @@ export class LeadsService implements OnApplicationBootstrap {
               },
             ]
           : []),
+        // every word of the search must be found, in any order (see lead-search.ts); the channel is who the lead was sourced by
+        ...(query.search ? [leadSearch(query.search, true)!] : []),
       ],
       ...(query.chatbot === "true" && { chatVerifiedAt: { not: null } }),
       ...(query.assignedOfficerId && { assignedOfficerId: query.assignedOfficerId === "none" ? null : query.assignedOfficerId }),
@@ -651,15 +654,6 @@ export class LeadsService implements OnApplicationBootstrap {
       ...(query.channel && { channel: query.channel === "none" ? null : query.channel }),
       ...(rangeFilter(resolveRange(query)) && { createdAt: rangeFilter(resolveRange(query)) }),
       ...(query.dueOnly === "true" && { nextFollowUpAt: { lte: new Date() } }),
-      ...(query.search && {
-        OR: [
-          { name: { contains: query.search, mode: "insensitive" } },
-          { phone: { contains: query.search } },
-          { email: { contains: query.search, mode: "insensitive" } },
-          // who the lead was sourced by
-          { channel: { contains: query.search, mode: "insensitive" } },
-        ],
-      }),
     };
   }
 
@@ -734,13 +728,7 @@ export class LeadsService implements OnApplicationBootstrap {
     const where: Prisma.LeadWhereInput = {
       ...scope,
       ...(query.status && { status: query.status }),
-      ...(query.search && {
-        OR: [
-          { name: { contains: query.search, mode: "insensitive" } },
-          { phone: { contains: query.search } },
-          { email: { contains: query.search, mode: "insensitive" } },
-        ],
-      }),
+      ...(query.search ? { AND: [leadSearch(query.search)!] } : {}),
     };
 
     const [items, total, everything] = await Promise.all([

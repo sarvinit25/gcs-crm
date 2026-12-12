@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import {
   BadGatewayException,
   BadRequestException,
@@ -285,9 +286,15 @@ export class ConversationsService {
           ? [
               {
                 OR: [
-                  { name: { contains: search, mode: "insensitive" as const } },
+                  // the whole search as a phone number, or every word found in the name, the lead's name or a number, in any order
                   ...(digits && digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
-                  { lead: { name: { contains: search, mode: "insensitive" as const } } },
+                  {
+                    AND: wordClauses(search, (w) => [
+                      { name: { contains: w, mode: "insensitive" as const } },
+                      { lead: { name: { contains: w, mode: "insensitive" as const } } },
+                      ...(/^\d{3,}$/.test(w) ? [{ phone: { contains: w } }] : []),
+                    ]),
+                  },
                 ],
               },
             ]

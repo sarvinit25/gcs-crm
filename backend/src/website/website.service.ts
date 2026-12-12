@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, Prisma, SubmissionOutcome } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -58,12 +59,12 @@ export class WebsiteService {
       ...(q.outcome && { outcome: q.outcome }),
       ...(q.sharedPhone === "true" && { sharedPhone: true }),
       ...(q.search && {
-        OR: [
-          { name: { contains: q.search, mode: "insensitive" } },
-          { phone: { contains: q.search } },
-          { email: { contains: q.search, mode: "insensitive" } },
-          { city: { contains: q.search, mode: "insensitive" } },
-        ],
+        AND: wordClauses(q.search, (w) => [
+          { name: { contains: w, mode: "insensitive" as const } },
+          { phone: { contains: w } },
+          { email: { contains: w, mode: "insensitive" as const } },
+          { city: { contains: w, mode: "insensitive" as const } },
+        ]),
       }),
     };
 

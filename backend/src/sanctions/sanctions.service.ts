@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { ApplicationStatus, AuditAction, Prisma, Role, SanctionStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -220,7 +221,7 @@ export class SanctionsService {
         ...(query.search && {
           OR: [
             ...(Number.isFinite(seqFromSearch) ? [{ seq: seqFromSearch }] : []),
-            { applicants: { some: { name: { contains: query.search, mode: "insensitive" } } } },
+            { AND: wordClauses(query.search, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }]) },
           ],
         }),
       },
