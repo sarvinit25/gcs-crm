@@ -124,3 +124,39 @@ describe("cibil band", () => {
     expect(cibilBand("1200")).toBe("");
   });
 });
+
+import { syncRent, linkedProps, totalOf as totalOfRows, TABLES as ALL_TABLES } from "./questionnaire";
+describe("sections 7 and 8 are linked", () => {
+  const props = (rows: Record<string, string>[]): QData => ({ v: { "7.1": "Yes" }, tables: { props: { cols: [], rows } } });
+  it("carries Rented and Vacant properties into section 8 and answers 8.1 for a rented one", () => {
+    const d = syncRent(props([{ type: "Flat", loc: "Andheri", occ: "Rented" }, { type: "Shop", loc: "Thane", occ: "Vacant" }, { type: "House", occ: "Self-occupied" }]));
+    const rent = d.tables.rent!.rows;
+    expect(rent).toHaveLength(2);
+    expect(rent.every((r) => r.link)).toBe(true);
+    expect(d.v["8.1"]).toBe("Yes");
+    expect(linkedProps(d)).toHaveLength(2);
+  });
+  it("keeps the rent typed for a property when its row is moved, and drops the row when the property stops being rented", () => {
+    let d = syncRent(props([{ type: "Flat", occ: "Rented" }]));
+    const id = d.tables.props!.rows[0]!._id!;
+    d = { ...d, tables: { ...d.tables, rent: { cols: [], rows: d.tables.rent!.rows.map((r) => ({ ...r, rent: "25000" })) } } };
+    // a new property is added above it: the rent stays with the flat
+    d = syncRent({ ...d, tables: { ...d.tables, props: { cols: [], rows: [{ type: "Shop", occ: "Self-occupied" }, ...d.tables.props!.rows] } } });
+    expect(d.tables.rent!.rows).toEqual([expect.objectContaining({ link: id, rent: "25000" })]);
+    // the flat is now lived in: its rent row goes
+    d = syncRent({ ...d, tables: { ...d.tables, props: { cols: [], rows: d.tables.props!.rows.map((r) => (r._id === id ? { ...r, occ: "Self-occupied" } : r)) } } });
+    expect(d.tables.rent!.rows).toEqual([]);
+  });
+  it("keeps rows typed straight into section 8 and adds up only real rents", () => {
+    const base = props([{ type: "Flat", occ: "Rented" }, { type: "Shop", occ: "Vacant" }]);
+    let d = syncRent({ ...base, tables: { ...base.tables, rent: { cols: [], rows: [{ type: "Flat", rent: "10000" }] } } });
+    d = { ...d, tables: { ...d.tables, rent: { cols: [], rows: d.tables.rent!.rows.map((r, i) => (i === 0 ? { ...r, rent: "30000" } : r)) } } };
+    expect(d.tables.rent!.rows).toHaveLength(3);
+    const rentTable = ALL_TABLES.find((t) => t.id === "rent")!;
+    expect(totalOfRows(rentTable, d, "rent")).toBe(40000);
+  });
+  it("does nothing when section 7 has no properties", () => {
+    const d: QData = { v: {}, tables: {} };
+    expect(syncRent(d)).toBe(d);
+  });
+});

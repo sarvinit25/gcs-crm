@@ -250,7 +250,59 @@ export function questionShows(q: QDef, v: Record<string, string>): boolean {
   }
 }
 
-export const tableShows = (t: TableDef, v: Record<string, string>) => (t.gate ? is(v, t.gate, "Yes") : t.id !== "itr" || questionShows({ no: "5.7", label: "", type: "table" }, v));
+export const tableShows = (t: TableDef, v: Record<string, string>, data?: QData) =>
+  t.gate ? is(v, t.gate, "Yes") || (t.id === "rent" && Boolean(data && linkedProps(data).length)) : t.id !== "itr" || questionShows({ no: "5.7", label: "", type: "table" }, v);
+
+// Sections 7 and 8 are one list of properties: a property marked Rented or Vacant in section 7 is carried into section 8,
+// where only its rent is typed. Rows typed straight into section 8 (a property being bought, say) stay as they are.
+const plainOcc = (v: string | undefined) => (v ?? "").replace(/^Other \(.*\)$/, "Other").trim();
+/** The properties in section 7 that section 8 takes over: those marked Rented or Vacant. */
+export const linkedProps = (data: QData) => (data.tables.props?.rows ?? []).filter((r) => ["Rented", "Vacant"].includes(plainOcc(r.occ)));
+/** What section 8 shows for a property from section 7: its kind and place, in one line. */
+export function propertyLine(r: Record<string, string> | undefined): string {
+  if (!r) return "";
+  const kind = /^Other \((.*)\)$/.exec(r.type ?? "")?.[1] ?? r.type ?? "";
+  return [kind, (r.loc ?? "").trim()].filter(Boolean).join(" · ");
+}
+let idSeed = 0;
+const newId = () => `n${Date.now().toString(36)}${(idSeed++).toString(36)}`;
+/** Gives each Rented or Vacant property a stable id, so its rent row in section 8 can find it again after rows above it are added or removed. */
+export function withPropIds(rows: Record<string, string>[]): Record<string, string>[] {
+  return rows.map((r) => (!r._id && ["Rented", "Vacant"].includes(plainOcc(r.occ)) ? { ...r, _id: newId() } : r));
+}
+/**
+ * Brings section 8 in line with section 7. A property that is Rented or Vacant has a row in section 8 (its rent, how it is received, the
+ * agreement); a property that is no longer Rented or Vacant loses its row. Rows with no link are the customer's own and are kept as they are.
+ * A rented property also answers 8.1 (any rental income?) with Yes.
+ */
+export function syncRent(data: QData): QData {
+  const propRows = data.tables.props?.rows;
+  if (!propRows) return data;
+  const props = withPropIds(propRows);
+  const idsChanged = props.some((r, i) => r._id !== propRows[i]?._id);
+  const old = data.tables.rent?.rows ?? [];
+  const mine = old.filter((r) => r.link);
+  const linked = props
+    .filter((r) => ["Rented", "Vacant"].includes(plainOcc(r.occ)))
+    .map((r) => {
+      const prev = mine.find((m) => m.link === r._id);
+      return { rent: "", via: "", agr: "", ...prev, link: r._id! };
+    });
+  const manual = old.filter((r) => !r.link);
+  const rentRows = [...linked, ...manual];
+  const same = JSON.stringify(rentRows) === JSON.stringify(old);
+  const needsYes = props.some((r) => plainOcc(r.occ) === "Rented") && data.v["8.1"] !== "Yes";
+  if (same && !idsChanged && !needsYes) return data;
+  return {
+    ...data,
+    v: needsYes ? { ...data.v, "8.1": "Yes" } : data.v,
+    tables: {
+      ...data.tables,
+      props: { cols: data.tables.props?.cols ?? [], rows: props },
+      rent: { cols: data.tables.rent?.cols ?? [], rows: rentRows },
+    },
+  };
+}
 
 export function rowsOf(t: TableDef, data: QData): Record<string, string>[] {
   const stored = data.tables[t.id]?.rows ?? [];
@@ -258,7 +310,7 @@ export function rowsOf(t: TableDef, data: QData): Record<string, string>[] {
   return Array.from({ length: t.startRows }, () => ({}));
 }
 export const colsOf = (t: TableDef, data: QData): ColDef[] => [...t.cols, ...(data.tables[t.id]?.cols ?? []).map((c) => ({ key: c.key, label: c.label, kind: "text" as const }))];
-export const totalOf = (t: TableDef, data: QData, col: string) => rowsOf(t, data).reduce((a, r) => a + num(r[col]), 0);
+export const totalOf = (t: TableDef, data: QData, col: string) => rowsOf(t, t.id === "rent" ? syncRent(data) : data).reduce((a, r) => a + num(r[col]), 0);
 const rowHasData = (r: Record<string, string>) => Object.values(r).some((x) => x.trim());
 
 /** The totals the sheet fills by itself (8.2, 9.2, 9.3). */
@@ -284,7 +336,7 @@ export function progress(seg: SegDef, data: QData, seed: Record<string, string>)
     if (text(v, q.no)) done += 1;
   }
   for (const t of TABLES.filter((x) => x.segment === seg.no && x.gate)) {
-    if (tableShows(t, v)) { total += 1; if (rowsOf(t, data).some(rowHasData)) done += 1; }
+    if (tableShows(t, v, data)) { total += 1; if (rowsOf(t, data).some(rowHasData)) done += 1; }
   }
   return { done, total };
 }

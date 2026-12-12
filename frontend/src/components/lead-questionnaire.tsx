@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import clsx from "clsx";
 import { api } from "../lib/api";
-import { choiceOf, closestOption, offersOther } from "../lib/other";
+import { choiceOf, closestOption, offersOther, withOther } from "../lib/other";
 import { SEGMENTS, type QDef, type SegDef } from "../lib/questionnaire-def";
 import {
-  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, tableShows, totalOf, yearsReadout,
+  TABLES, autoValue, cellApplies, cibilBand, colsOf, inr, loanTimes, num, parseAmountShorthand, pct, progress, questionShows, rowsOf, seedFor, segmentApplies, segmentTitle, shownNo, subApplies, syncRent, tableShows, totalOf, propertyLine, withPropIds, yearsReadout,
   type ColDef, type LeadSeed, type QData, type TableDef,
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
@@ -119,26 +119,43 @@ function Cell({ col, value, onChange, listId }: { col: ColDef; value: string; on
   }
   if (col.kind === "month") return <input type="month" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
   if (col.kind === "date") return <input type="date" value={value} onChange={(e) => onChange(e.target.value)} className="field min-w-36 font-normal" aria-label={col.label} />;
+  if (col.kind === "choice") {
+    const opts = col.options ?? [];
+    const shown = offersOther(opts) ? choiceOf(value) : (closestOption(value, opts) ?? value);
+    return (
+      <>
+        <select value={shown} onChange={(e) => onChange(e.target.value === "Other" ? withOther("") : e.target.value)} className="field min-w-36 font-normal" aria-label={col.label}>
+          <option value="">Select…</option>
+          {value && !opts.includes(shown) && <option value={value}>{value}</option>}
+          {opts.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        {offersOther(opts) && <OtherInput value={value} onChange={onChange} label={col.label} />}
+      </>
+    );
+  }
   const numeric = col.kind === "amount" || col.kind === "percent" || col.kind === "years" || col.kind === "number";
-  if (!numeric && col.kind !== "choice") return <div className="min-w-36"><GrowText value={value} onChange={onChange} placeholder={col.ph} /></div>;
+  if (!numeric) return <div className="min-w-36"><GrowText value={value} onChange={onChange} placeholder={col.ph} /></div>;
   return (
-    <>
-      <input value={value} onChange={(e) => onChange(e.target.value)}
-        onBlur={col.kind === "amount" ? () => { const v = parseAmountShorthand(value); if (v !== null && String(v) !== value.trim()) onChange(String(v)); } : undefined}
-        inputMode={numeric && col.kind !== "amount" ? "decimal" : undefined} list={col.kind === "choice" ? listId : undefined} maxLength={200}
-        aria-label={col.label} className={clsx("field font-normal", numeric ? "min-w-28" : "min-w-36")} />
-      {col.kind === "choice" && <datalist id={listId}>{(col.options ?? []).map((o) => <option key={o} value={o} />)}</datalist>}
-    </>
+    <input value={value} onChange={(e) => onChange(e.target.value)}
+      onBlur={col.kind === "amount" ? () => { const v = parseAmountShorthand(value); if (v !== null && String(v) !== value.trim()) onChange(String(v)); } : undefined}
+      inputMode={col.kind !== "amount" ? "decimal" : undefined} maxLength={200}
+      aria-label={col.label} className="field min-w-28 font-normal" />
   );
 }
 
 /** A table of repeat items (loans, co-applicants…): rows and columns can both be added. */
-function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: (d: QData) => void }) {
+function TableEditor({ t, data: saved, setData }: { t: TableDef; data: QData; setData: (d: QData) => void }) {
   const [newCol, setNewCol] = useState("");
+  // Section 8 is built from section 7's Rented and Vacant properties, so it is always read through syncRent.
+  const data = t.id === "rent" ? syncRent(saved) : saved;
   const rows = rowsOf(t, data);
+  const propRows = data.tables.props?.rows ?? [];
   // A column drops out when no row needs it (for example salary boxes once every co-applicant is a business owner).
   const cols = colsOf(t, data).filter((c) => rows.some((r) => cellApplies(t.id, c.key, r)));
-  const store = (nextRows: Record<string, string>[], nextCols = data.tables[t.id]?.cols ?? []) => setData({ ...data, tables: { ...data.tables, [t.id]: { cols: nextCols, rows: nextRows } } });
+  const store = (nextRows: Record<string, string>[], nextCols = data.tables[t.id]?.cols ?? []) => {
+    const next = { ...data, tables: { ...data.tables, [t.id]: { cols: nextCols, rows: t.id === "props" ? withPropIds(nextRows) : nextRows } } };
+    setData(t.id === "props" ? syncRent(next) : next);
+  };
   const setCell = (i: number, key: string, v: string) => store(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
   const addCol = () => {
     const label = newCol.replace(/\s+/g, " ").trim();
@@ -177,9 +194,18 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-line/70 align-top">
                 <td className="px-2 py-1.5 text-muted">{t.rowName(i)}</td>
-                {cols.map((c) => (
-                  <td key={c.key} className="px-1 py-1">{cellApplies(t.id, c.key, r) ? <Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /> : <span className="block px-3 text-muted/50">—</span>}</td>
-                ))}
+                {cols.map((c) => {
+                  const src = t.id === "rent" && r.link ? propRows.find((p) => p._id === r.link) : undefined;
+                  if (src && (c.key === "type" || c.key === "status")) {
+                    return (
+                      <td key={c.key} className="px-2 py-1.5">
+                        <span className="block text-[12px] font-semibold text-navy">{c.key === "type" ? propertyLine(src) || "Property from section 7" : "Already owned"}</span>
+                        {c.key === "type" && <span className="mt-0.5 inline-block rounded bg-bg-light px-1.5 py-0.5 text-[10px] font-semibold text-muted">From section 7 · {choiceOf(src.occ)}</span>}
+                      </td>
+                    );
+                  }
+                  return <td key={c.key} className="px-1 py-1">{cellApplies(t.id, c.key, r) ? <Cell col={c} value={r[c.key] ?? ""} onChange={(v) => setCell(i, c.key, v)} listId={`${t.id}-${c.key}`} /> : <span className="block px-3 text-muted/50">—</span>}</td>;
+                })}
                 {t.id === "itr" && (
                   <>
                     <td className="px-2 py-1.5 text-muted">{pct(num(r.np), num(r.to))}</td>
@@ -188,7 +214,9 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
                 )}
                 {t.id === "loans" && (() => { const lt = loanTimes(r.start, r.months); return <><td className="px-2 py-1.5 text-muted">{lt.ran}</td><td className="px-2 py-1.5 text-muted">{lt.left}</td></>; })()}
                 <td className="px-1 py-1">
-                  {rows.length > 1 && (
+                  {t.id === "rent" && r.link ? (
+                    <span className="text-[10px] text-muted" title="Change or remove the property in section 7">linked</span>
+                  ) : rows.length > 1 && (
                     <button type="button" aria-label="Remove this row" title="Remove this row" className="text-muted hover:text-red-700" onClick={() => store(rows.filter((_, j) => j !== i))}>
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -207,6 +235,7 @@ function TableEditor({ t, data, setData }: { t: TableDef; data: QData; setData: 
           </tbody>
         </table>
       </div>
+      {t.id === "rent" && <p className="text-[11px] text-muted">A property marked Rented or Vacant in section 7 appears here by itself: only its rent is typed. For a Vacant property leave the rent blank. Add a row only for a property that is not listed in section 7.</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="btn-ghost" onClick={() => store([...rows, {}])}><Plus className="h-4 w-4" /> Add a row</button>
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
@@ -299,7 +328,7 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
             const p = totals[idx]!;
             const isOpen = open === seg.no;
             const complete = p.total > 0 && p.done === p.total;
-            const tables = TABLES.filter((t) => t.segment === seg.no && tableShows(t, values));
+            const tables = TABLES.filter((t) => t.segment === seg.no && tableShows(t, values, data));
             const subsShown = seg.subs.filter((s) => subApplies(s.id, values));
             return (
               <div key={seg.no} ref={(el) => { refs.current[seg.no] = el; }} className={clsx("scroll-mt-20 rounded-lg border", isOpen ? "border-navy/40" : "border-line")}>
