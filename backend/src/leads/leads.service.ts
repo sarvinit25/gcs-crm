@@ -1398,6 +1398,12 @@ export class LeadsService implements OnApplicationBootstrap {
     }
 
     const normalisePhone = (raw: string) => raw.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    const officers = new Map<string, string | undefined>();
+    const officerNamed = async (name: string | undefined) => {
+      if (!name) return undefined;
+      if (!officers.has(name)) officers.set(name, (await this.prisma.user.findFirst({ where: { name: { equals: name, mode: "insensitive" }, active: true }, select: { id: true } }))?.id);
+      return officers.get(name);
+    };
     const seen = new Set<string>();
     const results: { row: number; name: string; status: "created" | "duplicate" | "invalid"; message?: string }[] = [];
     const owner =
@@ -1428,6 +1434,7 @@ export class LeadsService implements OnApplicationBootstrap {
       }
       seen.add(phone);
 
+      const named = options && "officer" in row ? await officerNamed(row.officer) : undefined;
       const imported = await this.prisma.lead.create({
         data: {
           name: row.name.trim(),
@@ -1455,7 +1462,8 @@ export class LeadsService implements OnApplicationBootstrap {
           legacyRef: "legacyRef" in row ? row.legacyRef?.slice(0, 80) : undefined,
           channel: row.channel?.trim() || undefined,
           loanProductId,
-          assignedOfficerId: options ? undefined : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
+          assignedManagerId: named,
+          assignedOfficerId: options ? named : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
         },
         select: { id: true },
       });

@@ -3,7 +3,7 @@ import { gunzipSync } from "zlib";
 import type { ImportRow } from "./lead-import";
 
 /** One person of a big prepared load (the firm's old calling workbook): an import row plus their dated call history. */
-export type BatchRow = ImportRow & { legacyRef?: string; logs?: { note: string; at?: string }[] };
+export type BatchRow = ImportRow & { legacyRef?: string; /** Staff member who takes it, by name: relationship officer and sales manager. */ officer?: string; logs?: { note: string; at?: string }[] };
 
 export type BatchOptions = { batch: string };
 
