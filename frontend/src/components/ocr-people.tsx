@@ -58,15 +58,15 @@ export function merge(people: Person[]): Person {
   return out;
 }
 
-export function OcrPeople({ people, original, onClose }: { people: Person[]; original: Original; onClose: () => void }) {
+export function OcrPeople({ people, original, onClose, readings = [] }: { readings?: string[]; people: Person[]; original: Original; onClose: () => void }) {
   const [showOriginal, setShowOriginal] = useState(true);
   const queryClient = useQueryClient();
   const [items, setItems] = useState<Item[]>(() => people.map((p, key) => ({ ...p, key, on: true })));
   const ticked = items.filter((i) => i.on);
   const change = (key: number, patch: Partial<Item>) => setItems((all) => all.map((i) => (i.key === key ? { ...i, ...patch } : i)));
   const save = useMutation({
-    mutationFn: () => api<Saved>("/lender-offers/import/leads", { method: "POST", body: JSON.stringify({ people: ticked.map(({ key: _k, on: _o, existing: _e, ...p }) => p) }) }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["leads"] }),
+    mutationFn: () => api<Saved>("/lender-offers/import/leads", { method: "POST", body: JSON.stringify({ readings, people: ticked.map(({ key: _k, on: _o, existing: _e, ...p }) => p) }) }),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["leads"] }); void queryClient.invalidateQueries({ queryKey: ["lender-offers"] }); },
   });
   const mergeTicked = () => {
     const [first] = ticked;

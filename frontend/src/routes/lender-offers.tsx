@@ -35,7 +35,12 @@ type Flag = { scheme: string; field: string; label: string; reason: string; read
 type Checks = { readings: 1 | 2; input: "text" | "pdf" | "image"; flags: Flag[] };
 const WHY: Record<string, string> = { "readings-differ": "The two readings disagreed", "out-of-range": "Looks wrong (outside a sensible range)", "proof-mismatch": "The quoted line on the flyer does not show this figure", "scheme-in-one-reading": "Only one reading found this scheme" };
 type Extraction = { kind: Kind; summary: string; lenderName: string | null; lenderType: "BANK" | "NBFC" | null; website: string | null; contacts: Contact[]; offers: Terms[]; validTill?: string | null; checks?: Checks };
-type Row = { id: string; source: string; fileName: string | null; kind: Kind; summary: string | null; status: string; createdAt: string; createdByName: string | null; lenderName: string | null; offerCount: number };
+type Row = { id: string; source: string; fileName: string | null; kind: Kind | "LEADS" | "VISITING_CARD"; summary: string | null; status: string; createdAt: string; createdByName: string | null; lenderName: string | null; offerCount: number };
+/** Lead lists and visiting cards are listed beside lender offers. */
+const OTHER_UPLOAD: Record<string, { text: string; tone: string; icon: typeof Users }> = {
+  LEADS: { text: "Leads", tone: "bg-sky-50 text-sky-700", icon: Users },
+  VISITING_CARD: { text: "Visiting card", tone: "bg-violet-50 text-violet-700", icon: ContactRound },
+};
 type Detail = Row & {
   extracted: Extraction; hasFile: boolean; rawText: string | null; mimeType: string | null; lenderMatch: { id: string; name: string } | null;
   preview: { productSlug: string; productName: string; exists: boolean; schemes: number; changes: string[]; programs?: { name: string }[]; conditions?: Record<string, unknown>; conflicts?: Conflict[] }[]; skipped: number; sheetFound?: string[]; sheetPreview?: Record<string, string | number | string[] | null>;
@@ -427,8 +432,8 @@ export function ReviewModal({ id, onClose }: { id: string; onClose: () => void }
 }
 
 type Imported =
-  | { mode: "leads"; found: number; people: Person[] }
-  | { mode: "cards"; found: number; cards: Card[]; lenders: Lender[] };
+  | { mode: "leads"; found: number; people: Person[]; readings?: string[] }
+  | { mode: "cards"; found: number; cards: Card[]; lenders: Lender[]; readings?: string[] };
 
 export function LenderOffersPage() {
   const queryClient = useQueryClient();
@@ -442,6 +447,8 @@ export function LenderOffersPage() {
   const [cards, setCards] = useState<{ cards: Card[]; lenders: Lender[] } | null>(null);
   const [offerDone, setOfferDone] = useState(false);
   const [people, setPeople] = useState<Person[] | null>(null);
+  const [readings, setReadings] = useState<string[]>([]);
+  const [upload, setUpload] = useState<Row | null>(null);
   const [original, setOriginal] = useState<Original>({ files: [], text: "" });
 
   const other = useMutation({
@@ -460,7 +467,9 @@ export function LenderOffersPage() {
       setChoosing(false); setFiles([]); setText(""); setNotice(""); setOfferDone(false);
       if (fileInput.current) fileInput.current.value = "";
       setOriginal({ files: files.map((f) => ({ name: f.name, type: f.type, url: URL.createObjectURL(f) })), text: text.trim() });
+      setReadings(r.readings ?? []);
       if (r.mode === "leads") setPeople(r.people); else setCards(r);
+      void queryClient.invalidateQueries({ queryKey: ["lender-offers"] });
       void queryClient.invalidateQueries({ queryKey: ["leads"] });
       void queryClient.invalidateQueries({ queryKey: ["lenders"] });
     },
@@ -534,19 +543,19 @@ export function LenderOffersPage() {
             <div className="overflow-x-auto">
               <table className="data-table clickable">
                 <thead>
-                  <tr><th>Lender / file</th><th>What it says</th><th>Products</th><th>Kind</th><th>Status</th><th>Read</th><th>By</th></tr>
+                  <tr><th>From / file</th><th>What it says</th><th>Products</th><th>Kind</th><th>Status</th><th>Read</th><th>By</th></tr>
                 </thead>
                 <tbody>
                   {list.data.map((r) => (
-                    <tr key={r.id} tabIndex={0} onClick={() => setOpen(r.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setOpen(r.id))}>
+                    <tr key={r.id} tabIndex={0} onClick={() => (OTHER_UPLOAD[r.kind] ? setUpload(r) : setOpen(r.id))} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), OTHER_UPLOAD[r.kind] ? setUpload(r) : setOpen(r.id))}>
                       <td className="min-w-48">
-                        <span className="flex items-center gap-2"><FileText className="h-4 w-4 shrink-0 text-muted" /><span className="font-semibold text-navy">{r.lenderName ?? "Lender not named"}</span></span>
+                        <span className="flex items-center gap-2">{(() => { const Icon = OTHER_UPLOAD[r.kind]?.icon ?? FileText; return <Icon className="h-4 w-4 shrink-0 text-muted" />; })()}<span className="font-semibold text-navy">{OTHER_UPLOAD[r.kind]?.text ?? r.lenderName ?? "Lender not named"}</span></span>
                         <span className="block max-w-64 truncate pl-6 text-[11px] text-muted" title={r.fileName ?? undefined}>{r.fileName ?? "Pasted message"}</span>
                       </td>
                       <td className="wrap max-w-md text-muted"><span className="line-clamp-2">{r.summary ?? "—"}</span></td>
                       <td className="num whitespace-nowrap">{r.offerCount || "—"}</td>
-                      <td className="whitespace-nowrap"><span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", KIND_LABEL[r.kind].tone)}>{KIND_LABEL[r.kind].text}</span></td>
-                      <td className="whitespace-nowrap"><span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", r.status === "APPLIED" ? "bg-navy/10 text-navy" : "bg-gold-pale text-gold-dark")}>{r.status === "APPLIED" ? "Added" : "To review"}</span></td>
+                      <td className="whitespace-nowrap"><span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", (OTHER_UPLOAD[r.kind] ?? KIND_LABEL[r.kind as Kind]).tone)}>{(OTHER_UPLOAD[r.kind] ?? KIND_LABEL[r.kind as Kind]).text}</span></td>
+                      <td className="whitespace-nowrap"><span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold", r.status === "APPLIED" ? "bg-navy/10 text-navy" : "bg-gold-pale text-gold-dark")}>{r.status === "APPLIED" ? "Added" : r.status === "READ" ? "Read" : "To review"}</span></td>
                       <td className="whitespace-nowrap text-muted">{formatDateTime(r.createdAt)}</td>
                       <td className="whitespace-nowrap text-muted">{r.createdByName ?? "—"}</td>
                     </tr>
@@ -575,9 +584,20 @@ export function LenderOffersPage() {
           <p className="mt-3 text-[11px] text-muted">Leads and cards are read by the AI reader, so the names and numbers on them are sent to it. PAN, Aadhaar and account numbers are never kept.</p>
         </Modal>
       )}
-      {people && <OcrPeople people={people} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setPeople(null); }} />}
-      {cards && <OcrCards cards={cards.cards} lenders={cards.lenders} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setCards(null); }} />}
+      {people && <OcrPeople readings={readings} people={people} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setPeople(null); }} />}
+      {cards && <OcrCards readings={readings} cards={cards.cards} lenders={cards.lenders} original={original} onClose={() => { original.files.forEach((f) => URL.revokeObjectURL(f.url)); setCards(null); }} />}
       {open && <ReviewModal id={open} onClose={() => setOpen(null)} />}
+      {upload && <UploadModal row={upload} onClose={() => setUpload(null)} />}
     </>
+  );
+}
+
+/** The picture, file or message a lead list or visiting card was read from. */
+function UploadModal({ row, onClose }: { row: Row; onClose: () => void }) {
+  const original = useQuery({ queryKey: ["lender-offer-original", row.id], queryFn: () => api<{ fileName: string | null; mimeType: string | null; hasFile: boolean; rawText: string | null; text: string | null; images: string[] }>(`/lender-offers/${row.id}/original`) });
+  return (
+    <Modal title={OTHER_UPLOAD[row.kind]?.text ?? "Upload"} subtitle={row.summary ?? undefined} onClose={onClose}>
+      {original.data ? <OfferOriginal id={row.id} {...original.data} /> : <p className="text-[13px] text-muted">{original.isError ? "The original could not be opened." : "Opening…"}</p>}
+    </Modal>
   );
 }
