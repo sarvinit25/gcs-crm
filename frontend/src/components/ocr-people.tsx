@@ -1,3 +1,4 @@
+import { useChannels } from "./channel-field";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -60,12 +61,14 @@ export function merge(people: Person[]): Person {
 
 export function OcrPeople({ people, original, onClose, readings = [] }: { readings?: string[]; people: Person[]; original: Original; onClose: () => void }) {
   const [showOriginal, setShowOriginal] = useState(true);
+  const [source, setSource] = useState("");
+  const channels = useChannels().data ?? [];
   const queryClient = useQueryClient();
   const [items, setItems] = useState<Item[]>(() => people.map((p, key) => ({ ...p, key, on: true })));
   const ticked = items.filter((i) => i.on);
   const change = (key: number, patch: Partial<Item>) => setItems((all) => all.map((i) => (i.key === key ? { ...i, ...patch } : i)));
   const save = useMutation({
-    mutationFn: () => api<Saved>("/lender-offers/import/leads", { method: "POST", body: JSON.stringify({ readings, people: ticked.map(({ key: _k, on: _o, existing: _e, ...p }) => p) }) }),
+    mutationFn: () => api<Saved>("/lender-offers/import/leads", { method: "POST", body: JSON.stringify({ readings, source: source.trim(), people: ticked.map(({ key: _k, on: _o, existing: _e, ...p }) => p) }) }),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["leads"] }); void queryClient.invalidateQueries({ queryKey: ["lender-offers"] }); },
   });
   const mergeTicked = () => {
@@ -96,6 +99,11 @@ export function OcrPeople({ people, original, onClose, readings = [] }: { readin
         </label>
         <button type="button" className="btn-ghost" onClick={() => setShowOriginal(!showOriginal)}>{showOriginal ? "Hide the original" : "Show the original"}</button>
       </div>
+      <label className="mb-2 grid gap-1 text-[12px] font-semibold text-navy">
+        Source: who gave these leads
+        <input className="field font-normal" value={source} onChange={(e) => setSource(e.target.value)} list="ocr-lead-sources" maxLength={60} autoComplete="off" placeholder="A person, company or place, e.g. Ramesh (CA), Mulund property expo" />
+        <datalist id="ocr-lead-sources">{channels.map((c) => <option key={c} value={c} />)}</datalist>
+      </label>
       <div className={showOriginal ? "grid gap-3 lg:grid-cols-[3fr_2fr]" : ""}>
       <div className="max-h-[62vh] space-y-2 overflow-y-auto pr-1">
         {items.map((i) => (

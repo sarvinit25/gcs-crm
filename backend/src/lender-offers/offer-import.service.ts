@@ -123,12 +123,14 @@ export class OfferImportService {
   }
 
   /** Adds the ticked people. Someone whose phone is already a lead gets the new details on that lead, never a second one. */
-  async saveLeads(input: unknown, user: AuthUser, ip: string, readings?: unknown) {
+  async saveLeads(input: unknown, user: AuthUser, ip: string, readings?: unknown, source?: unknown) {
     const list = (Array.isArray(input) ? input : []).slice(0, 200) as Record<string, unknown>[];
     if (!list.length) throw new BadRequestException("Tick at least one person.");
     const products = await this.prisma.loanProduct.findMany({ select: { slug: true, name: true } });
     const known = new Set(products.flatMap((p) => [p.slug.toLowerCase(), p.name.toLowerCase()]));
     const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    // who gave these leads: it becomes the lead source of the new ones, and is noted on those already in the CRM
+    const from = str(source, 60);
     const results: { name: string; status: "created" | "updated" | "skipped"; leadId?: string; message?: string }[] = [];
 
     for (const p of list) {
@@ -152,13 +154,14 @@ export class OfferImportService {
         await this.prisma.lead.update({ where: { id: lead.id }, data: { ...(!lead.email && email && { email }), ...(!lead.city && city && { city }), ...(lead.amount === null && amount && { amount }) } });
         if (notes) details.push({ label: "Note from upload", value: notes });
       } else {
-        const made = await this.leads.bulkCreate({ rows: [{ name, phone, email, city, amount, notes, product: product && known.has(product.toLowerCase()) ? product : undefined, channel: "OCR upload" }] } as never, user, ip);
+        const made = await this.leads.bulkCreate({ rows: [{ name, phone, email, city, amount, notes, product: product && known.has(product.toLowerCase()) ? product : undefined, channel: from || "OCR upload" }] } as never, user, ip);
         lead = made.created ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true } }) : null;
         if (!lead) {
           results.push({ name, status: "skipped", message: made.results[0]?.message ?? "Could not be added" });
           continue;
         }
       }
+      if (from) details.push({ label: "Given by", value: from });
       for (const d of details) {
         const key = `ocr-${d.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60)}`;
         const data = { stage: "ocr", label: d.label, value: d.value };

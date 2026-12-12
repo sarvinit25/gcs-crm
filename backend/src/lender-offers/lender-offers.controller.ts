@@ -33,8 +33,8 @@ export class LenderOffersController {
 
   /** Adds the people ticked from a reading. */
   @Post("import/leads")
-  saveLeads(@Body() body: { people?: unknown; readings?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.imports.saveLeads(body?.people, user, ip, body?.readings);
+  saveLeads(@Body() body: { people?: unknown; readings?: unknown; source?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.imports.saveLeads(body?.people, user, ip, body?.readings, body?.source);
   }
 
   /** Saves the visiting cards ticked from a reading. */
