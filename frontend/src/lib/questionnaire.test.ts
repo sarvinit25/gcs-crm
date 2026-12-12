@@ -172,6 +172,7 @@ describe("co-applicant earning status", () => {
   });
 });
 
+
 describe("a CA or legal enquiry", () => {
   it("asks only who they are and what service", () => {
     const v = { "2.0": "Legal service" };

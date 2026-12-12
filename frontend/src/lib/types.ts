@@ -292,6 +292,8 @@ export type Application = {
   loanProduct: { id: string; name: string; slug: string } | null;
   lender: { id: string; name: string } | null;
   owner: { id: string; name: string } | null;
+  /** Only the sourcing partner, so the list can show who sourced a file nobody owns. */
+  lead?: { sourcingPartner?: { id: string; name: string } | null } | null;
   applicants: Applicant[];
 };
 

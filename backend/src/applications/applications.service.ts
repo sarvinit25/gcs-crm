@@ -25,6 +25,8 @@ const LIST_INCLUDE = {
   loanProduct: { select: { id: true, name: true, slug: true } },
   lender: { select: { id: true, name: true } },
   owner: { select: { id: true, name: true } },
+  // Who sourced it, so the Owner column can show them when no staff member owns the file.
+  lead: { select: { sourcingPartner: { select: { id: true, name: true } } } },
   applicants: { where: { isPrimary: true }, take: 1 },
 } satisfies Prisma.ApplicationInclude;
 
