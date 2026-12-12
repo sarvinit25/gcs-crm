@@ -48,3 +48,21 @@ export function ChannelInput({
     </>
   );
 }
+
+/** One "where did this come from" box: a sourcing partner or a channel, and anything new can be typed. */
+export function resolveSource(text: string, partners: { id: string; name: string }[]) {
+  const t = text.trim();
+  const partner = partners.find((p) => p.name.trim().toLowerCase() === t.toLowerCase());
+  return { channel: partner ? partner.name : t || null, sourcingPartnerId: partner ? partner.id : null };
+}
+
+export function SourceInput({ id, name, partners, defaultValue, onCommit, required, className = "field" }: { id: string; name?: string; partners: { id: string; name: string }[]; defaultValue?: string | null; onCommit?: (value: string) => void; required?: boolean; className?: string }) {
+  const channels = useChannels();
+  const options = [...new Set([...partners.map((p) => p.name), ...(channels.data ?? [])])];
+  return (
+    <>
+      <input key={defaultValue ?? ""} name={name} list={id} defaultValue={defaultValue ?? ""} placeholder="Partner, person or channel: pick or type" maxLength={60} required={required} autoComplete="off" className={className} onBlur={onCommit ? (e) => onCommit(e.target.value.trim()) : undefined} />
+      <datalist id={id}>{options.map((o) => <option key={o} value={o} />)}</datalist>
+    </>
+  );
+}

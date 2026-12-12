@@ -11,6 +11,25 @@ type Result = {
   results: { row: number; name: string; status: "duplicate" | "invalid"; message?: string }[];
 };
 
+type Job = { state: "running" | "done" | "failed"; total: number; done: number; created: number; duplicates: number; invalid: number; error?: string };
+
+/** A big prepared file loads in the background; this follows it until it ends. */
+async function sendBatch(file: File, onProgress: (j: Job) => void): Promise<Result> {
+  const body = new FormData();
+  body.append("file", file);
+  const headers = { Authorization: `Bearer ${tokenStore.get()}` };
+  const res = await fetch("/crm/api/leads/import-batch", { method: "POST", headers, body });
+  const start = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, start?.message ?? "The file could not be loaded");
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const job = (await (await fetch(`/crm/api/leads/import-cities/${start.id}`, { headers })).json()) as Job;
+    if (job.state === "failed" || job.total === undefined) throw new Error(job.error ?? "The load stopped. Upload the same file again to finish it.");
+    onProgress(job);
+    if (job.state === "done") return { created: job.created, duplicates: job.duplicates, invalid: job.invalid, results: [] };
+  }
+}
+
 /** The server reads the file, so a spreadsheet and a CSV take the same road. */
 async function sendFile(file: File): Promise<Result> {
   const body = new FormData();
@@ -37,8 +56,9 @@ export function LeadImportModal({ onClose, onDone }: { onClose: () => void; onDo
   const [templateError, setTemplateError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
+  const [job, setJob] = useState<Job | null>(null);
   const upload = useMutation({
-    mutationFn: () => sendFile(file!),
+    mutationFn: () => (/\.gz$/i.test(file!.name) ? sendBatch(file!, setJob) : sendFile(file!)),
     onSuccess: onDone,
   });
   const result = upload.data;
@@ -104,7 +124,7 @@ export function LeadImportModal({ onClose, onDone }: { onClose: () => void; onDo
               <input
                 ref={input}
                 type="file"
-                accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+                accept=".xlsx,.csv,.gz,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
                 className="hidden"
                 onChange={(e) => {
                   setFile(e.target.files?.[0] ?? null);
@@ -114,6 +134,7 @@ export function LeadImportModal({ onClose, onDone }: { onClose: () => void; onDo
             </label>
           </div>
 
+          {upload.isPending && job && <p className="text-[13px] font-semibold text-navy">Added {job.created.toLocaleString("en-IN")} · checked {job.done.toLocaleString("en-IN")} of {job.total.toLocaleString("en-IN")}</p>}
           {upload.isError && <p className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-700">{(upload.error as Error).message}</p>}
 
           <div className="flex justify-end gap-2">

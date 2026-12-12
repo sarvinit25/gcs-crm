@@ -7,6 +7,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
 import { consentFrom } from "../common/consent";
@@ -92,6 +93,16 @@ function maskPan(changes: ReturnType<typeof diff>) {
 
 /** Form questions that ask which kind of loan it is, whatever each loan's form words them as. */
 const LOAN_TYPE_QUESTION = /(type|kind) of (home |business |personal |education |car |used car |new car )?loan|which loan|loan type|loan product/i;
+
+/** The questionnaire answers a sheet brings, cleaned like the ones typed on a call. Unreadable text is left out. */
+function importedQuestionnaire(raw: string | undefined): Prisma.InputJsonValue | undefined {
+  if (!raw) return undefined;
+  try {
+    return sanitiseQuestionnaire(JSON.parse(raw)) as unknown as Prisma.InputJsonValue;
+  } catch {
+    return undefined;
+  }
+}
 
 @Injectable()
 export class LeadsService implements OnApplicationBootstrap {
@@ -1108,6 +1119,21 @@ export class LeadsService implements OnApplicationBootstrap {
     return row;
   }
 
+  /** Staff correcting one of the "more the customer told us" lines. An emptied line is removed. */
+  async editToldAnswer(id: string, key: unknown, value: unknown, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { name: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    if (typeof key !== "string" || !key) throw new BadRequestException("Choose the line to change");
+    const where = { leadId_key: { leadId: id, key } };
+    const row = await this.prisma.leadAnswer.findUnique({ where, select: { label: true, value: true } });
+    if (!row) throw new NotFoundException("That detail is no longer on the lead");
+    const next = typeof value === "string" ? value.trim().slice(0, 500) : "";
+    if (next) await this.prisma.leadAnswer.update({ where, data: { value: next } });
+    else await this.prisma.leadAnswer.delete({ where });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { [row.label]: { from: row.value, to: next } } });
+    return { ok: true };
+  }
+
   /**
    * Fills the lead's blank work type, monthly income and employer from the answers the customer gave (website, WhatsApp or phone).
    * Only blanks: a value staff entered is never replaced. Returns what it filled, so the page shows it at once. Never throws.
@@ -1331,7 +1357,39 @@ export class LeadsService implements OnApplicationBootstrap {
     return buildLeadTemplate(products.map((p) => p.name), sources);
   }
 
-  async bulkCreate(dto: BulkLeadsDto, user: AuthUser, ip?: string) {
+  /**
+   * Loads a big prepared file in the background. The leads carry the batch name, so they raise no "new lead" or "no owner"
+   * alerts and can be filtered or removed together; nobody is made their owner. Sending the same file again only adds
+   * those not yet there, so a stopped load is finished by repeating it. Progress is read from cityProgress.
+   */
+  async batchStart(file: Express.Multer.File | undefined, user: AuthUser, ip: string) {
+    if (!file) throw new BadRequestException("Choose a file to upload.");
+    const rows = parseBatchFile(file.buffer);
+    if ([...this.cityJobs.values()].some((j) => j.state === "running")) throw new BadRequestException("An import is already running. Wait for it to finish.");
+    const batch = `sheet-${new Date().toISOString().slice(0, 10)}`;
+    const id = randomUUID();
+    const job = { state: "running" as "running" | "done" | "failed", total: rows.length, done: 0, created: 0, duplicates: 0, invalid: 0, error: undefined as string | undefined, at: Date.now() };
+    this.cityJobs.set(id, job);
+    void (async () => {
+      try {
+        for (let i = 0; i < rows.length; i += 200) {
+          const res = await this.bulkCreate({ rows: rows.slice(i, i + 200) }, user, ip, { batch });
+          job.created += res.created;
+          job.duplicates += res.results.filter((r) => r.status === "duplicate").length;
+          job.invalid += res.results.filter((r) => r.status === "invalid").length;
+          job.done = Math.min(rows.length, i + 200);
+        }
+        job.state = "done";
+      } catch (err) {
+        job.state = "failed";
+        job.error = err instanceof Error ? err.message : "Something went wrong";
+        this.logger.error(`Batch import stopped: ${job.error}`);
+      }
+    })();
+    return { id, total: rows.length };
+  }
+
+  async bulkCreate(dto: { rows: (BulkLeadsDto["rows"][number] | BatchRow)[] }, user: AuthUser, ip?: string, options?: BatchOptions) {
     const products = await this.prisma.loanProduct.findMany({ select: { id: true, slug: true, name: true } });
     const productKey = new Map<string, string>();
     for (const p of products) {
@@ -1379,13 +1437,46 @@ export class LeadsService implements OnApplicationBootstrap {
           address: row.address?.trim() || undefined,
           amount: row.amount,
           notes: row.notes,
+          employerName: row.company?.trim() || undefined,
+          designation: row.designation?.trim() || undefined,
+          secondaryPhone: /^[6-9]\d{9}$/.test(normalisePhone(row.secondaryPhone ?? "")) ? normalisePhone(row.secondaryPhone!) : undefined,
+          monthlyIncome: row.monthlyIncome,
+          employmentType: (row.employmentType as EmploymentType | undefined) || undefined,
+          currentExperienceYears: row.experienceYears,
+          pincode: row.pincode || undefined,
+          workLocation: row.workLocation || undefined,
+          pan: row.pan || undefined,
+          dateOfBirth: row.dateOfBirth ? new Date(row.dateOfBirth) : undefined,
+          questionnaire: importedQuestionnaire(row.questionnaire),
+          // the morning of that day, India time
+          nextFollowUpAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined,
           source: "bulk-upload",
+          importBatch: options?.batch,
+          legacyRef: "legacyRef" in row ? row.legacyRef?.slice(0, 80) : undefined,
           channel: row.channel?.trim() || undefined,
           loanProductId,
-          assignedOfficerId: owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined,
+          assignedOfficerId: options ? undefined : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
         },
         select: { id: true },
       });
+      const details = (row.details ?? []).flatMap((d) => {
+        const label = String(d?.label ?? "").trim().slice(0, 80);
+        const value = String(d?.value ?? "").trim().slice(0, 500);
+        return label && value ? [{ key: `import:${label.toLowerCase()}`.slice(0, 80), label, value }] : [];
+      });
+      if (details.length) await this.saveAnswers(this.prisma, imported.id, "import", details);
+      const logs = "logs" in row ? (row.logs ?? []) : [];
+      if (logs.length) {
+        // dated as they happened, so "last contact" does not read as today
+        await this.prisma.followUp.createMany({
+          data: logs.slice(0, 20).map((l) => ({ leadId: imported.id, userId: user.id, note: String(l.note).slice(0, 12000), ...(l.at && /^\d{4}-\d{2}-\d{2}$/.test(l.at) && { createdAt: new Date(`${l.at}T10:00:00+05:30`) }) })),
+        });
+        if (row.followUp) await this.prisma.followUp.create({ data: { leadId: imported.id, userId: user.id, note: "Follow-up date from the uploaded sheet", dueAt: new Date(`${row.followUp}T10:00:00+05:30`) } });
+      } else if (row.followUp || row.log) {
+        await this.prisma.followUp.create({
+          data: { leadId: imported.id, userId: user.id, note: row.log || "Follow-up date from the uploaded sheet", dueAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined },
+        });
+      }
       await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });

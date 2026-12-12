@@ -26,7 +26,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { LeadStatusBadge, SegmentBadge } from "../components/status-badge";
 import { NewApplicationWizard } from "../components/new-application-wizard";
-import { ChannelInput } from "../components/channel-field";
+import { SourceInput, resolveSource } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { LeadQuestionnaire, useOtherAnswers } from "../components/lead-questionnaire";
@@ -94,12 +94,17 @@ function ExperienceSelect({ name, value }: { name: string; value: string | null 
 }
 
 /** Everything a lender asks before a meeting: the loan, the person, their work and where they live. */
-function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: () => void; onSaved: () => void }) {
+function DetailsModal({ lead, told, onClose, onSaved }: { lead: LeadDetail; told: { key?: string; label: string; value: string }[]; onClose: () => void; onSaved: () => void }) {
+  const partners = useQuery({ queryKey: ["partners-assignable"], queryFn: () => api<AssignablePartner[]>("/partners/assignable") });
+  const queryClient = useQueryClient();
   const products = useQuery({ queryKey: ["loan-products"], queryFn: () => api<ProductOption[]>("/loan-products") });
   const [amount, setAmount] = useState(lead.amount ? String(Number(lead.amount)) : "");
   const save = useMutation({
-    mutationFn: (body: Record<string, unknown>) => api(`/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify(body) }),
-    onSuccess: onSaved,
+    mutationFn: async ({ body, changed }: { body: Record<string, unknown>; changed: { key: string; value: string }[] }) => {
+      await api(`/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      for (const c of changed) await api(`/leads/${lead.id}/told`, { method: "PATCH", body: JSON.stringify(c) });
+    },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["lead-questionnaire", lead.id] }); onSaved(); },
   });
   return (
     <Modal title="Lead details" subtitle="The more that is filled in, the higher this lead ranks" onClose={onClose} maxWidth="max-w-3xl">
@@ -110,7 +115,11 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
           const text = (k: string) => ((f.get(k) as string) ?? "").trim();
           const num = (k: string) => (text(k) ? Number(text(k)) : null);
           // An emptied box goes as null, which clears what was there.
-          save.mutate({
+          const changed = told.flatMap((a) => (a.key && text(`told:${a.key}`) !== a.value ? [{ key: a.key, value: text(`told:${a.key}`) }] : []));
+          save.mutate({ changed, body: {
+            ...resolveSource(text("channel"), partners.data ?? []),
+            meetingMode: text("meetingMode"),
+            meetingPlace: text("meetingPlace"),
             name: text("name"),
             phone: text("phone"),
             email: text("email"),
@@ -132,7 +141,7 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
             city: text("city"),
             pincode: text("pincode") || null,
             notes: text("notes"),
-          });
+          } });
         }}
         className="grid gap-3 sm:grid-cols-6"
       >
@@ -252,10 +261,36 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
           </label>
         </Section>
 
+        <Section title="Source and meeting">
+          <label className={`${BLOCK} sm:col-span-6`}>
+            Source / sourcing partner
+            <SourceInput name="channel" id="edit-lead-sources" partners={partners.data ?? []} defaultValue={lead.sourcingPartner?.name ?? lead.channel} className="field font-normal" />
+          </label>
+          <label className={`${BLOCK} sm:col-span-3`}>
+            Meeting
+            <select name="meetingMode" defaultValue={lead.meetingMode ?? ""} className="field font-normal">{[...new Set(["", "In-person", "Phone", "Video", lead.meetingMode ?? ""])].map((m) => <option key={m} value={m}>{m || "Not set"}</option>)}</select>
+          </label>
+          <label className={`${BLOCK} sm:col-span-3`}>
+            Meeting place
+            <input name="meetingPlace" maxLength={200} defaultValue={lead.meetingPlace ?? ""} className="field font-normal" />
+          </label>
+        </Section>
+
+        {told.some((a) => a.key) && (
+          <Section title="More the customer told us">
+            {told.filter((a) => a.key).map((a) => (
+              <label key={a.key} className={`${BLOCK} sm:col-span-3`}>
+                {a.label}
+                <input name={`told:${a.key}`} maxLength={500} defaultValue={a.value} className="field font-normal" />
+              </label>
+            ))}
+          </Section>
+        )}
+
         <Section title="Notes">
           <label className={`${BLOCK} sm:col-span-6`}>
             Notes
-            <textarea name="notes" rows={3} maxLength={4000} defaultValue={lead.notes ?? ""} placeholder="Add any additional notes…" className="field font-normal" />
+            <textarea name="notes" rows={3} maxLength={12000} defaultValue={lead.notes ?? ""} placeholder="Add any additional notes…" className="field font-normal" />
           </label>
         </Section>
 
@@ -453,7 +488,7 @@ export function LeadDetailPage() {
       />
 
       {editing && (
-        <DetailsModal
+        <DetailsModal told={otherAnswers.data ?? []}
           lead={lead}
           onClose={() => setEditing(false)}
           onSaved={() => {
@@ -631,7 +666,8 @@ export function LeadDetailPage() {
                 <div className="sm:col-span-2">
                   <LeadRequirements leadId={leadId} requirements={lead.requirements ?? []} onChanged={invalidate} />
                 </div>
-                <Field label="Source" value={humanize(lead.source)} />
+                <Field label="Source / sourcing partner" value={lead.sourcingPartner?.name ?? lead.channel} />
+                <Field label="Came in by" value={humanize(lead.source)} />
                 <Field label="Meeting" value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null} />
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
               </Group>
@@ -701,33 +737,18 @@ export function LeadDetailPage() {
               </label>
 
               <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
-                Sourcing Partner
-                <select
-                  value={lead.sourcingPartner?.id ?? ""}
-                  onChange={(e) => assign.mutate({ sourcingPartnerId: e.target.value || null })}
+                Source / sourcing partner
+                <SourceInput
+                  id="lead-source-box"
+                  partners={partners.data ?? []}
+                  defaultValue={lead.sourcingPartner?.name ?? lead.channel}
+                  onCommit={(v) => v !== (lead.sourcingPartner?.name ?? lead.channel ?? "") && assign.mutate(resolveSource(v, partners.data ?? []))}
                   className="field mt-1.5 font-normal tracking-normal normal-case"
-                >
-                  <option value="">Direct — no referrer</option>
-                  {partners.data?.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                      {p.firm ? ` (${p.firm})` : ""} — {p.commissionRate}%
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
             </div>
             <h3 className="mt-6 text-[12px] font-bold text-navy">Where it came from</h3>
             <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-              <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
-                Channel
-                <ChannelInput
-                  id="lead-channels"
-                  defaultValue={lead.channel}
-                  onCommit={(v) => v !== (lead.channel ?? "") && assign.mutate({ channel: v })}
-                  className="field mt-1.5 font-normal tracking-normal normal-case"
-                />
-              </label>
               <label className="text-[11px] font-bold tracking-wide text-muted uppercase">
                 Campaign
                 <input

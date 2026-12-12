@@ -26,21 +26,21 @@ export class LenderOffersController {
   @Post("import")
   @UseInterceptors(FilesInterceptor("files", 20, { limits: { fileSize: 100 * 1024 * 1024 } }))
   importOther(@UploadedFiles() files: Express.Multer.File[] | undefined, @Body() body: { text?: string; mode?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    if (body?.mode === "leads") return this.imports.previewLeads(files ?? [], body.text);
-    if (body?.mode === "cards") return this.imports.previewCards(files ?? [], body.text);
+    if (body?.mode === "leads") return this.imports.previewLeads(files ?? [], body.text, user);
+    if (body?.mode === "cards") return this.imports.previewCards(files ?? [], body.text, user);
     throw new BadRequestException("Choose leads or visiting cards.");
   }
 
   /** Adds the people ticked from a reading. */
   @Post("import/leads")
-  saveLeads(@Body() body: { people?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
-    return this.imports.saveLeads(body?.people, user, ip);
+  saveLeads(@Body() body: { people?: unknown; readings?: unknown; source?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.imports.saveLeads(body?.people, user, ip, body?.readings, body?.source);
   }
 
   /** Saves the visiting cards ticked from a reading. */
   @Post("import/cards")
-  saveCards(@Body() body: { cards?: unknown }) {
-    return this.imports.saveCards(body?.cards);
+  saveCards(@Body() body: { cards?: unknown; readings?: unknown }) {
+    return this.imports.saveCards(body?.cards, body?.readings);
   }
 
   @Get(":id")

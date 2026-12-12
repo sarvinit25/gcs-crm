@@ -162,7 +162,7 @@ export class UpdateLeadDto {
   @IsOptional() @IsString() assignedManagerId?: string;
   @IsOptional() @IsString() sourcingPartnerId?: string;
   @IsOptional() @DateInput() nextFollowUpAt?: string;
-  @IsOptional() @IsString() @Length(0, 4000) notes?: string;
+  @IsOptional() @IsString() @Length(0, 12000) notes?: string;
   @IsOptional() @IsEnum(EmploymentType) employmentType?: EmploymentType | null;
   @IsOptional() @IsString() @Length(0, 120) employmentOther?: string | null;
   @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number | null;
@@ -253,7 +253,21 @@ export class BulkLeadRowDto {
   @IsOptional() @IsNumber() @Min(0) amount?: number;
   /** The lead source (channel) it came from. */
   @IsOptional() @IsString() @Length(0, 60) channel?: string;
-  @IsOptional() @IsString() @Length(0, 2000) notes?: string;
+  @IsOptional() @IsString() @Length(0, 12000) notes?: string;
+  @IsOptional() @IsString() @Length(0, 160) company?: string;
+  @IsOptional() @IsString() @Length(0, 120) designation?: string;
+  @IsOptional() @IsString() @Length(0, 30) secondaryPhone?: string;
+  @IsOptional() @IsNumber() @Min(0) monthlyIncome?: number;
+  @IsOptional() @IsString() @Length(0, 10) followUp?: string;
+  @IsOptional() @IsString() @Length(0, 20) employmentType?: string;
+  @IsOptional() @IsNumber() @Min(0) experienceYears?: number;
+  @IsOptional() @IsString() @Length(0, 6) pincode?: string;
+  @IsOptional() @IsString() @Length(0, 120) workLocation?: string;
+  @IsOptional() @IsString() @Length(0, 10) pan?: string;
+  @IsOptional() @IsString() @Length(0, 10) dateOfBirth?: string;
+  @IsOptional() @IsString() @Length(0, 12000) log?: string;
+  @IsOptional() @IsString() @Length(0, 20000) questionnaire?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(30) details?: { label: string; value: string }[];
 }
 
 export class BulkLeadsDto {

@@ -14,10 +14,45 @@ export type ImportRow = {
   channel?: string;
   notes?: string;
   address?: string;
+  company?: string;
+  designation?: string;
+  secondaryPhone?: string;
+  monthlyIncome?: number;
+  /** yyyy-mm-dd */
+  followUp?: string;
+  employmentType?: string;
+  experienceYears?: number;
+  pincode?: string;
+  workLocation?: string;
+  pan?: string;
+  dateOfBirth?: string;
+  /** Call history: kept as a follow-up log entry. */
+  log?: string;
+  /** Call questionnaire answers as JSON (co-applicants, CIBIL, running loans and so on). */
+  questionnaire?: string;
+  /** Columns headed "Detail: something" are kept on the lead under that name. */
+  details?: { label: string; value: string }[];
 };
 
 /** Header text people actually type, mapped to the field it means. Compared with letters only, any case. */
-const HEADERS: Record<string, keyof ImportRow> = {
+const HEADERS: Record<string, Exclude<keyof ImportRow, "details">> = {
+  company: "company",
+  pan: "pan",
+  dateofbirth: "dateOfBirth",
+  dob: "dateOfBirth",
+  calllog: "log",
+  questionnaire: "questionnaire",
+  employmenttype: "employmentType",
+  yearsincurrentjob: "experienceYears",
+  pincode: "pincode",
+  worklocation: "workLocation",
+  monthlyincome: "monthlyIncome",
+  followupdate: "followUp",
+  followup: "followUp",
+  companyname: "company",
+  designation: "designation",
+  secondaryphone: "secondaryPhone",
+  othernumber: "secondaryPhone",
   name: "name",
   contactpersonname: "name",
   contactperson: "name",
@@ -81,8 +116,11 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   }
   if (!sheet) throw new BadRequestException("The file has no sheets.");
 
-  const columns = new Map<keyof ImportRow, number>();
+  const columns = new Map<Exclude<keyof ImportRow, "details">, number>();
+  const extra: { label: string; col: number }[] = [];
   sheet.getRow(1).eachCell((cell, col) => {
+    const detail = /^detail\s*:\s*(.+)$/i.exec(cellText(cell.value));
+    if (detail) extra.push({ label: detail[1]!.trim().slice(0, 80), col });
     const field = HEADERS[key(cellText(cell.value))];
     if (field && !columns.has(field)) columns.set(field, col);
   });
@@ -94,10 +132,14 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   const sheetRows: number[] = [];
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
-    const text = (f: keyof ImportRow) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
-    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address"] as const).map(text);
+    const text = (f: Exclude<keyof ImportRow, "details">) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
+    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone", "monthlyIncome", "followUp", "employmentType", "experienceYears", "pincode", "workLocation", "pan", "dateOfBirth", "log", "questionnaire"] as const).map(text);
     if (!values.some(Boolean)) continue; // a blank line is not a lead
-    const [name, phone, email, city, product, amount, channel, notes, address] = values;
+    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone, income, followUp, employment, years, pincode, workLocation, pan, dateOfBirth, log, questionnaire] = values;
+    const kind = employment.toUpperCase().replace(/[^A-Z]+/g, "_");
+    const exp = years ? Number(years) : NaN;
+    const monthly = income ? Number(income.replace(/[,₹\s]/g, "")) : undefined;
+    const details = extra.map((e) => ({ label: e.label, value: cellText(row.getCell(e.col).value).slice(0, 500) })).filter((d) => d.value);
     const parsed = amount ? Number(amount.replace(/[,₹\s]/g, "")) : undefined;
     rows.push({
       name,
@@ -108,7 +150,21 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
       product: product || undefined,
       amount: parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
       channel: channel ? channel.slice(0, 60) : undefined,
-      notes: notes ? notes.slice(0, 2000) : undefined,
+      notes: notes ? notes.slice(0, 12000) : undefined,
+      company: company ? company.slice(0, 160) : undefined,
+      designation: designation ? designation.slice(0, 120) : undefined,
+      secondaryPhone: secondaryPhone || undefined,
+      monthlyIncome: monthly !== undefined && Number.isFinite(monthly) ? monthly : undefined,
+      employmentType: ["SALARIED", "SELF_EMPLOYED", "PROFESSIONAL", "BUSINESS"].includes(kind) ? kind : undefined,
+      experienceYears: exp >= 0 && exp <= 80 ? exp : undefined,
+      pincode: /^\d{6}$/.test(pincode) ? pincode : undefined,
+      workLocation: workLocation ? workLocation.slice(0, 120) : undefined,
+      pan: /^[A-Z]{5}\d{4}[A-Z]$/i.test(pan) ? pan.toUpperCase() : undefined,
+      dateOfBirth: /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) ? dateOfBirth : undefined,
+      log: log ? log.slice(0, 12000) : undefined,
+      questionnaire: questionnaire ? questionnaire.slice(0, 20000) : undefined,
+      followUp: followUp && /^\d{4}-\d{2}-\d{2}$/.test(followUp) ? followUp : undefined,
+      ...(details.length && { details }),
     });
     sheetRows.push(r);
     if (rows.length > MAX_IMPORT_ROWS) {

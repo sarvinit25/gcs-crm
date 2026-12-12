@@ -12,7 +12,7 @@ import {
 } from "../lib/questionnaire";
 import { OtherInput } from "./other-input";
 
-type Resp = { data: QData; lead: LeadSeed; other?: { label: string; value: string }[] };
+type Resp = { data: QData; lead: LeadSeed; other?: { key?: string; label: string; value: string }[] };
 
 /** The customer's own answers the questionnaire has no question for. Same data the questionnaire loads, so no extra request. */
 export function useOtherAnswers(leadId: string) {

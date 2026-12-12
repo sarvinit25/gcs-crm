@@ -13,15 +13,15 @@ type Item = Card & { key: number; on: boolean };
 const FIELDS = [["name", "Name *"], ["designation", "Designation"], ["company", "Company on the card"], ["phone", "Mobile"], ["altPhone", "Other number"], ["email", "Email"], ["city", "City"], ["branch", "Branch"], ["address", "Business address"], ["branchAddress", "Branch address"]] as const;
 
 /** Visiting cards read from an upload: correct anything, choose the lender, tick which to save, or merge two sides of one card. */
-export function OcrCards({ cards, lenders, original, onClose }: { cards: Card[]; lenders: Lender[]; original: Original; onClose: () => void }) {
+export function OcrCards({ cards, lenders, original, onClose, readings = [] }: { readings?: string[]; cards: Card[]; lenders: Lender[]; original: Original; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [showOriginal, setShowOriginal] = useState(true);
   const [items, setItems] = useState<Item[]>(() => cards.map((c, key) => ({ ...c, products: c.products ?? [], key, on: true })));
   const ticked = items.filter((i) => i.on);
   const change = (key: number, patch: Partial<Item>) => setItems((all) => all.map((i) => (i.key === key ? { ...i, ...patch } : i)));
   const save = useMutation({
-    mutationFn: () => api<Saved>("/lender-offers/import/cards", { method: "POST", body: JSON.stringify({ cards: ticked.map(({ key: _k, on: _o, ...c }) => c) }) }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["lenders"] }),
+    mutationFn: () => api<Saved>("/lender-offers/import/cards", { method: "POST", body: JSON.stringify({ readings, cards: ticked.map(({ key: _k, on: _o, ...c }) => c) }) }),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["lenders"] }); void queryClient.invalidateQueries({ queryKey: ["lender-offers"] }); },
   });
   const mergeTicked = () => {
     const [first, ...rest] = ticked;

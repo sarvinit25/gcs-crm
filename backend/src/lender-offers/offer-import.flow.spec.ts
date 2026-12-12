@@ -12,7 +12,7 @@ function make(reply: unknown, leads: { id: string; name: string; leadNo: number;
   };
   const reader = { readPlain: async () => reply };
   const settings = { get: () => ["Home Loan", "Loan Against Property"] };
-  const svc = new OfferImportService(prisma as never, reader as never, {} as never, settings as never);
+  const svc = new OfferImportService(prisma as never, reader as never, {} as never, settings as never, {} as never);
   (svc as unknown as { inputs: () => unknown }).inputs = async () => [{ name: "x", input: {} }];
   return { svc, created };
 }

@@ -353,6 +353,18 @@ export function WhatsAppInboxPage() {
                   >
                     {c.archivedAt ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />} {c.archivedAt ? "Move back" : "Archive"}
                   </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      className="btn-ghost !border-red-200 !px-2 !py-1 text-[12px] !text-red-700 hover:!bg-red-50"
+                      disabled={bulk.isPending}
+                      onClick={() => {
+                        if (window.confirm("Delete this chat and all its messages for good? This cannot be undone. If you only want it out of the way, use Archive.")) bulk.mutate({ ids: [c.id], action: "delete" });
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </button>
+                  )}
                   <button
                     onClick={() => flag.mutate(!c.needsHuman)}
                     title={c.needsHuman ? "A person is handling this chat and Ria stays quiet. Click to hand it back to Ria" : "Take over this chat: Ria stays quiet until you hand it back. Sending a reply does this automatically"}
