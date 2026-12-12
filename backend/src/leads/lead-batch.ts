@@ -27,6 +27,10 @@ export function parseBatchFile(buffer: Buffer): BatchRow[] {
       throw new BadRequestException(`Line ${rows.length + 1} of the file is not readable.`);
     }
     if (typeof row?.name !== "string" || typeof row?.phone !== "string") throw new BadRequestException(`Line ${rows.length + 1} has no name or phone.`);
+    // the same limits the Excel import applies, so one odd value cannot stop a whole load
+    const kind = String(row.employmentType ?? "").toUpperCase();
+    row.employmentType = ["SALARIED", "SELF_EMPLOYED", "PROFESSIONAL", "BUSINESS"].includes(kind) ? kind : undefined;
+    if (!(Number(row.experienceYears) >= 0 && Number(row.experienceYears) <= 80)) row.experienceYears = undefined;
     rows.push(row);
     if (rows.length > MAX_BATCH_ROWS) throw new BadRequestException(`More than ${MAX_BATCH_ROWS} people in the file.`);
   }
