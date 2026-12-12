@@ -621,7 +621,18 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                   </th>
                   <th className="px-4 py-3">
                     {canFilterOwner ? (
-                      <ColumnFilter label="Owner" value={ownerId} onChange={(v) => reset(() => setOwnerId(v))} allLabel="Everyone" options={[{ value: "none", label: "Unassigned" }, ...(staff.data ?? []).map((u) => ({ value: u.id, label: u.name }))]} />
+                      <ColumnFilter
+                        label="Owner"
+                        value={ownerId || (partnerId ? `partner:${partnerId}` : "")}
+                        onChange={(v) => reset(() => { if (v.startsWith("partner:")) { setPartnerId(v.slice(8)); setOwnerId(""); } else { setOwnerId(v); if (partnerId) setPartnerId(""); } })}
+                        allLabel="Everyone"
+                        options={[
+                          { value: "none", label: "Unassigned" },
+                          ...(staff.data ?? []).map((u) => ({ value: u.id, label: u.name })),
+                          // anyone who sourced a lead is listed too, so a name like Mandar can be picked even when no lead is assigned to them
+                          ...(partnerList.data ?? []).filter((p) => !(staff.data ?? []).some((u) => u.name.trim().toLowerCase() === p.name.trim().toLowerCase())).map((p) => ({ value: `partner:${p.id}`, label: `${p.name} (sourced)` })),
+                        ]}
+                      />
                     ) : (
                       <span className="font-semibold">Owner</span>
                     )}
@@ -696,7 +707,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-muted">{lead.assignedOfficer?.name ?? <span className="text-amber-600">Unassigned</span>}</td>
+                    <td className="px-4 py-4 text-muted">
+                      {lead.assignedOfficer?.name ?? (lead.sourcingPartner ? <>{lead.sourcingPartner.name} <span className="text-[11px]">(sourced)</span></> : <span className="text-amber-600">Unassigned</span>)}
+                    </td>
                     <td className="px-4 py-4">
                       <p className="text-muted">
                         {lead.lastContactAt ? (

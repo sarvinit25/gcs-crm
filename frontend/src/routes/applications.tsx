@@ -228,7 +228,9 @@ export function ApplicationsPage() {
                         </td>
                       </>
                     ) : (
-                      <td className="px-4 py-3 text-muted">{app.owner?.name ?? "—"}</td>
+                      <td className="px-4 py-3 text-muted">
+                        {app.owner?.name ?? (app.lead?.sourcingPartner ? <>{app.lead.sourcingPartner.name} <span className="text-[11px]">(sourced)</span></> : "—")}
+                      </td>
                     )}
                     <td className="px-4 py-3">
                       <ApplicationStatusBadge status={app.status} />
