@@ -21,7 +21,8 @@ export function FollowUpDates({ value, onChange, open, onOpen }: { value: string
   };
   const blanks = (new Date(shown.y, shown.m, 1).getDay() + 6) % 7; // weeks start on Monday
   const length = new Date(shown.y, shown.m + 1, 0).getDate();
-  const years = Array.from({ length: 9 }, (_, i) => today.getFullYear() - 4 + i);
+  // the old calling sheet's dates go back to 2017
+  const years = Array.from({ length: today.getFullYear() + 5 - 2017 }, (_, i) => 2017 + i);
   const toggle = (day: string) => onChange(value.includes(day) ? value.filter((d) => d !== day) : [...value, day].sort().slice(0, 62));
 
   return (
