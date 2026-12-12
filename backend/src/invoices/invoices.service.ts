@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { cleanDetails, plainNumber, shownDetails, type LineDetails } from "./line-details";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AuditAction, Prisma } from "@prisma/client";
@@ -436,7 +437,7 @@ export class InvoicesService {
     const where: Prisma.InvoiceWhereInput = {
       direction: direction === "RECEIVED" ? "RECEIVED" : "RAISED",
       ...(m ? { invoiceDate: { gte: new Date(`${m[1]}-${m[2]}-01T00:00:00Z`), lt: new Date(Date.UTC(Number(m[1]), Number(m[2]), 1)) } } : {}),
-      ...(search?.trim() ? { OR: [{ partyName: { contains: search.trim(), mode: "insensitive" } }, { number: { contains: search.trim(), mode: "insensitive" } }, { partyGstin: { contains: search.trim(), mode: "insensitive" } }] } : {}),
+      ...(search?.trim() ? { AND: wordClauses(search, (w) => [{ partyName: { contains: w, mode: "insensitive" as const } }, { number: { contains: w, mode: "insensitive" as const } }, { partyGstin: { contains: w, mode: "insensitive" as const } }]) } : {}),
     };
     const rows = await this.prisma.invoice.findMany({ where, orderBy: [{ invoiceDate: "desc" }, { createdAt: "desc" }], take: 500, include: { lines: true, payments: true } });
     const items = rows.map((r) => this.shape(r)).map(({ lines, payments, ...rest }) => ({ ...rest, lineCount: lines.length, paymentCount: payments.length }));

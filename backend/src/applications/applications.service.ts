@@ -18,6 +18,7 @@ import {
   UpdateApplicationDto,
 } from "./dto/application.dto";
 import { EventsService } from "../events/events.service";
+import { wordClauses } from "../common/word-search";
 import { APPLICANT_DETAILS, PROPERTY, cleanDetails } from "../customer-sheet/sheet-fields";
 
 
@@ -189,11 +190,11 @@ export class ApplicationsService {
       ...(!skipProduct && query.loanProductId && { loanProductId: query.loanProductId }),
       ...(query.loggedIn === "true" && { bankLoginAt: { not: null } }),
       ...(rangeFilter(resolveRange(query)) && { createdAt: rangeFilter(resolveRange(query)) }),
+      // a file number, or every word of the search found in the applicant's name or phone, in any order
       ...(query.search && {
         OR: [
           ...(Number.isFinite(seqFromSearch) ? [{ seq: seqFromSearch }] : []),
-          { applicants: { some: { name: { contains: query.search, mode: "insensitive" } } } },
-          { applicants: { some: { phone: { contains: query.search } } } },
+          { AND: wordClauses(query.search, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }, { applicants: { some: { phone: { contains: w } } } }]) },
         ],
       }),
     };

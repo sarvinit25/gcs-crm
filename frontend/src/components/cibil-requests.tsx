@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
@@ -85,7 +86,7 @@ export function CibilRequests() {
 
   // name, phone, email, lead number, payment number or anything else that was sent
   const word = search.trim().toLowerCase();
-  const shown = q.data.items.filter((r) => !word || [r.name, r.phone, r.email, r.detail, r.lead && `#${r.lead.leadNo}`].join(" ").toLowerCase().includes(word));
+  const shown = q.data.items.filter((r) => !word || hasAllWords([r.name, r.phone, r.email, r.detail, r.lead && `#${r.lead.leadNo}`].join(" "), word));
 
   return (
     <section className="card p-4">

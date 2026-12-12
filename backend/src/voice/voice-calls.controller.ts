@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { BadGatewayException, Controller, Get, Header, NotFoundException, Param, Query, StreamableFile } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Throttle } from "@nestjs/throttler";
@@ -59,7 +60,7 @@ export class VoiceCallsController {
     const term = search?.trim().replace(/\D/g, "") ? search!.trim().replace(/\D/g, "").slice(-10) : "";
     const where = {
       ...(outcome ? { outcome } : {}),
-      ...(term ? { phone: { contains: term } } : search?.trim() ? { OR: [{ summary: { contains: search.trim(), mode: "insensitive" as const } }, { transcript: { contains: search.trim(), mode: "insensitive" as const } }] } : {}),
+      ...(term ? { phone: { contains: term } } : search?.trim() ? { AND: wordClauses(search, (w) => [{ summary: { contains: w, mode: "insensitive" as const } }, { transcript: { contains: w, mode: "insensitive" as const } }]) } : {}),
     };
     const [rows, total, grouped] = await Promise.all([
       this.prisma.voiceCall.findMany({ where, orderBy: { receivedAt: "desc" }, skip: (p - 1) * pageSize, take: pageSize, select: { id: true, receivedAt: true, phone: true, status: true, durationSec: true, outcome: true, leadId: true, summary: true, payload: true } }),

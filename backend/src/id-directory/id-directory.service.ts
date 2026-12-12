@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -69,8 +70,7 @@ export class IdDirectoryService {
       ? {
           OR: [
             ...(n !== null && n < 2_147_483_647 ? [{ leadNo: n }] : []),
-            { name: { contains: search, mode: "insensitive" } },
-            { phone: { contains: search } },
+            { AND: wordClauses(search, (w) => [{ name: { contains: w, mode: "insensitive" as const } }, { phone: { contains: w } }]) },
           ],
         }
       : {};
@@ -114,8 +114,7 @@ export class IdDirectoryService {
           OR: [
             ...(n !== null && n < 2_147_483_647 ? [{ seq: n }] : []),
             { portalAccessCode: { contains: search, mode: "insensitive" } },
-            { applicants: { some: { name: { contains: search, mode: "insensitive" } } } },
-            { applicants: { some: { phone: { contains: search } } } },
+            { AND: wordClauses(search, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }, { applicants: { some: { phone: { contains: w } } } }]) },
           ],
         }
       : {};
@@ -155,7 +154,7 @@ export class IdDirectoryService {
   /** Staff by employee code: the same people as the Team page, so a code quoted anywhere can be traced to a person. */
   private async staff(search: string, page: number, pageSize: number, paging: { skip: number; take: number }) {
     const where: Prisma.UserWhereInput = search
-      ? { OR: [{ employeeCode: { contains: search, mode: "insensitive" } }, { name: { contains: search, mode: "insensitive" } }, { phone: { contains: search } }, { email: { contains: search, mode: "insensitive" } }] }
+      ? { AND: wordClauses(search, (w) => [{ employeeCode: { contains: w, mode: "insensitive" as const } }, { name: { contains: w, mode: "insensitive" as const } }, { phone: { contains: w } }, { email: { contains: w, mode: "insensitive" as const } }]) }
       : {};
     const [items, total] = await this.prisma.$transaction([
       this.prisma.user.findMany({
@@ -184,12 +183,12 @@ export class IdDirectoryService {
   private async partners(search: string, page: number, pageSize: number, paging: { skip: number; take: number }) {
     const where: Prisma.SourcingPartnerWhereInput = search
       ? {
-          OR: [
-            { code: { contains: search, mode: "insensitive" } },
-            { name: { contains: search, mode: "insensitive" } },
-            { firm: { contains: search, mode: "insensitive" } },
-            { phone: { contains: search } },
-          ],
+          AND: wordClauses(search, (w) => [
+            { code: { contains: w, mode: "insensitive" as const } },
+            { name: { contains: w, mode: "insensitive" as const } },
+            { firm: { contains: w, mode: "insensitive" as const } },
+            { phone: { contains: w } },
+          ]),
         }
       : {};
     const [items, total] = await this.prisma.$transaction([

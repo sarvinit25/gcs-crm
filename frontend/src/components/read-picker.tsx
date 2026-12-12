@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ListChecks } from "lucide-react";
@@ -46,7 +47,7 @@ function Picker({ url, uploadUrl, busy, onRead, onClose }: { url: string; upload
   const setPicked = (next: string[] | ((p: string[]) => string[])) => setChosen((p) => (typeof next === "function" ? next(p ?? required) : next));
   const again = (q.data ?? []).filter((d) => d.alreadyRead && picked.includes(d.id));
   const word = search.trim().toLowerCase();
-  const items = (q.data ?? []).filter((d) => d.category !== "KYC").filter((d) => all || word || d.needed || picked.includes(d.id)).filter((d) => !word || `${d.fileName} ${d.category}`.toLowerCase().includes(word));
+  const items = (q.data ?? []).filter((d) => d.category !== "KYC").filter((d) => all || word || d.needed || picked.includes(d.id)).filter((d) => hasAllWords(`${d.fileName} ${d.category}`, word));
 
   return (
     <Modal title="Documents the AI will read" subtitle="Only the ticked ones are read. Each one costs money." onClose={onClose} maxWidth="max-w-2xl">

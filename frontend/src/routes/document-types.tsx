@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Globe2, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
@@ -105,9 +106,7 @@ export function DocumentTypesPage() {
       // A document for every loan type also applies to the one being filtered on.
       (!loanFilter || !d.loanProducts.length || d.loanProducts.some((p) => p.id === loanFilter)) &&
       (!needle ||
-        d.name.toLowerCase().includes(needle) ||
-        d.code?.toLowerCase().includes(needle) ||
-        d.description?.toLowerCase().includes(needle)),
+        hasAllWords(`${d.name} ${d.code ?? ""} ${d.description ?? ""}`, needle)),
   );
   const rowError = [toggle, remove].find((m) => m.isError)?.error as Error | undefined;
 

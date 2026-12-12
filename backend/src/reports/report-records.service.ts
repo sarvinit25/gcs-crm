@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { Injectable } from "@nestjs/common";
 import { ApplicationStatus, LeadStatus, PayoutStatus, Prisma, Role, SanctionStatus } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
@@ -134,8 +135,7 @@ export class ReportRecordsService {
         ? {
             OR: [
               { bankReferenceNo: { contains: q, mode: "insensitive" } },
-              { applicants: { some: { name: { contains: q, mode: "insensitive" } } } },
-              { applicants: { some: { phone: { contains: q } } } },
+              { AND: wordClauses(q, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }, { applicants: { some: { phone: { contains: w } } } }]) },
               ...(/^\d+$/.test(q) ? [{ seq: Number(q) }] : []),
             ],
           }
@@ -179,11 +179,11 @@ export class ReportRecordsService {
           ...(f.segment && { segment: f.segment as never }),
           ...(f.loanProductId && { loanProductId: f.loanProductId }),
           ...(q && {
-            OR: [
-              { name: { contains: q, mode: "insensitive" } },
-              { phone: { contains: q } },
-              { email: { contains: q, mode: "insensitive" } },
-            ],
+            AND: wordClauses(q, (w) => [
+              { name: { contains: w, mode: "insensitive" as const } },
+              { phone: { contains: w } },
+              { email: { contains: w, mode: "insensitive" as const } },
+            ]),
           }),
         };
         const got = await collect(

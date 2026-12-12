@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -98,10 +99,7 @@ export function LendersPage() {
       (!typeFilter || l.type === typeFilter) &&
       (status === "all" || (status === "active") === l.active) &&
       (!needle ||
-        l.name.toLowerCase().includes(needle) ||
-        l.shortName?.toLowerCase().includes(needle) ||
-        l.relationshipManager?.name.toLowerCase().includes(needle) ||
-        l.brokerCode?.toLowerCase().includes(needle)),
+        hasAllWords(`${l.name} ${l.shortName ?? ""} ${l.relationshipManager?.name ?? ""} ${l.brokerCode ?? ""}`, needle)),
   );
   // In the Inactive list the ones with the least time left come first.
   if (status === "inactive") visible.sort((a, b) => (a.retention?.daysLeft ?? 99) - (b.retention?.daysLeft ?? 99));

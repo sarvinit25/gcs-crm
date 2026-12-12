@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { StorageService } from "../documents/storage.service";
 import { detectFile, safeFileName } from "../documents/file-sniff";
 import { randomUUID } from "crypto";
@@ -595,7 +596,7 @@ export class CommissionsService {
         ...(query.search && {
           OR: [
             ...(Number.isFinite(seqFromSearch) ? [{ seq: seqFromSearch }] : []),
-            { applicants: { some: { name: { contains: query.search, mode: "insensitive" as const } } } },
+            { AND: wordClauses(query.search, (w) => [{ applicants: { some: { name: { contains: w, mode: "insensitive" as const } } } }]) },
           ],
         }),
       },

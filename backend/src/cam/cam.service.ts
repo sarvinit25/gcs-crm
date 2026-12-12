@@ -1,3 +1,4 @@
+import { wordClauses } from "../common/word-search";
 import { detailsFromCam } from "../lender-policies/profile-from-lead";
 import { buildMasterCam } from "./cam-master";
 import { prefillFromAnswers } from "./cam-from-chat";
@@ -262,7 +263,7 @@ export class CamService {
       where: {
         lead: {
           ...(user.role === Role.ADVISOR ? { assignedOfficerId: user.id } : {}),
-          ...(term && { OR: [{ name: { contains: term, mode: "insensitive" as const } }, { phone: { contains: term } }] }),
+          ...(term && { AND: wordClauses(term, (w) => [{ name: { contains: w, mode: "insensitive" as const } }, { phone: { contains: w } }]) }),
         },
       },
       orderBy: { updatedAt: "desc" },

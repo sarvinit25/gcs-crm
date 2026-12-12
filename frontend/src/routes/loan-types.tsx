@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -87,10 +88,7 @@ export function LoanTypesPage() {
   const rows = (query.data ?? []).filter(
     (t) =>
       !needle ||
-      t.name.toLowerCase().includes(needle) ||
-      t.code?.toLowerCase().includes(needle) ||
-      t.category?.toLowerCase().includes(needle) ||
-      t.description?.toLowerCase().includes(needle),
+      hasAllWords(`${t.name} ${t.code ?? ""} ${t.category ?? ""} ${t.description ?? ""}`, needle),
   );
   const rowError = [toggle, remove].find((m) => m.isError)?.error as Error | undefined;
 

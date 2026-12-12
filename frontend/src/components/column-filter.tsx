@@ -1,3 +1,4 @@
+import { hasAllWords } from "../lib/words";
 import { useState, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import clsx from "clsx";
@@ -15,7 +16,7 @@ export function ColumnFilter({ label, value, options, onChange, allLabel = "All"
   const [find, setFind] = useState("");
   const long = options.length > 8;
   const words = find.trim().toLowerCase();
-  const listed = words ? options.filter((o) => String(o.label).toLowerCase().includes(words)) : [{ value: "", label: allLabel }, ...options];
+  const listed = words ? options.filter((o) => hasAllWords(String(o.label), words)) : [{ value: "", label: allLabel }, ...options];
   return (
     <>
       <button

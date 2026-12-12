@@ -1,9 +1,8 @@
 import type { Prisma } from "@prisma/client";
 
-/** The words of a search, in no particular order: "Sharma  Mandar" and "mandar sharma" are the same two words. */
-export function searchWords(search: string | undefined | null): string[] {
-  return [...new Set((search ?? "").split(/[\s,;]+/).map((w) => w.trim()).filter(Boolean))].slice(0, 8);
-}
+import { searchWords, wordClauses } from "../common/word-search";
+
+export { searchWords };
 
 /**
  * Matches a lead when EVERY word of the search is found somewhere in the lead's name, phone, email or (optionally) channel.
@@ -11,16 +10,11 @@ export function searchWords(search: string | undefined | null): string[] {
  * "Sharma Mandar". One word behaves as before.
  */
 export function leadSearch(search: string | undefined | null, withChannel = false): Prisma.LeadWhereInput | undefined {
-  const words = searchWords(search);
-  if (!words.length) return undefined;
-  return {
-    AND: words.map((w) => ({
-      OR: [
-        { name: { contains: w, mode: "insensitive" as const } },
-        { phone: { contains: w } },
-        { email: { contains: w, mode: "insensitive" as const } },
-        ...(withChannel ? [{ channel: { contains: w, mode: "insensitive" as const } }] : []),
-      ],
-    })),
-  };
+  const AND = wordClauses(search, (w): Prisma.LeadWhereInput[] => [
+    { name: { contains: w, mode: "insensitive" } },
+    { phone: { contains: w } },
+    { email: { contains: w, mode: "insensitive" } },
+    ...(withChannel ? [{ channel: { contains: w, mode: "insensitive" } } as Prisma.LeadWhereInput] : []),
+  ]);
+  return AND.length ? { AND } : undefined;
 }
