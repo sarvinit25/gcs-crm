@@ -142,6 +142,11 @@ export class LeadsController {
     return this.leads.answerQuestions(user);
   }
 
+  @Get("sourced-by")
+  sourcedBy(@CurrentUser() user: AuthUser) {
+    return this.leads.sourcedBy(user);
+  }
+
   @Get("ca-legal-services")
   caLegalServices() {
     return this.leads.caLegalServices();

@@ -173,6 +173,17 @@ export class LeadsService implements OnApplicationBootstrap {
     await db.lead.update({ where: { id }, data: { segment, segmentNote: note, ...(closed && { segmentLocked: false }) } });
   }
 
+  /** Who or what the leads were sourced by (the names typed on them or brought in from sheets), busiest first. */
+  async sourcedBy(user: AuthUser): Promise<string[]> {
+    const rows = await this.prisma.lead.groupBy({
+      by: ["channel"],
+      where: { ...this.scopeFor(user), archivedAt: null, channel: { not: null } },
+      _count: { _all: true },
+      orderBy: { channel: "asc" },
+    });
+    return rows.sort((a, b) => b._count._all - a._count._all).flatMap((r) => (r.channel ? [r.channel] : []));
+  }
+
   /** The CA and legal services offered, as the website lists them. */
   async caLegalServices(): Promise<Service[]> {
     const rows = await this.prisma.siteContent.findMany({ where: { key: { in: ["services", "caLegal"] } } });

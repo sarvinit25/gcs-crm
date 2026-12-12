@@ -347,6 +347,9 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryFn: () => api<Assignable[]>("/team/assignable"),
     enabled: canFilterOwner,
   });
+  // the names leads were sourced by, offered in the Partner filter alongside registered partners
+  const sourcedBy = useQuery({ queryKey: ["leads-sourced-by"], queryFn: () => api<string[]>("/leads/sourced-by"), staleTime: 60_000 });
+  const byName = (id: string) => (id.startsWith("channel:") ? id.slice(8) : "");
   const partnerList = useQuery({
     queryKey: ["partners-assignable"],
     queryFn: () => api<{ id: string; name: string }[]>("/partners/assignable"),
@@ -366,12 +369,12 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, service, loanProductId, partnerId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: partnerId || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: (!byName(partnerId) && partnerId) || undefined, channel: byName(partnerId) || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
       ),
   });
 
   // The export follows the list: same search, status, segment, loan type, source, owner, period and archive view.
-  const exportFilters = { q: search, status, segment, loanProductId, partnerId, ownerId, range: timeRange, archived: "false" };
+  const exportFilters = { q: search, status, segment, loanProductId, partnerId: byName(partnerId) ? "" : partnerId, channel: byName(partnerId), ownerId, range: timeRange, archived: "false" };
 
   const sortBy = (v: LeadSortValue) => reset(() => setSort(v));
   const reset = (fn: () => void) => {
@@ -388,7 +391,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       loanProductId && { key: "loan", label: `Loan: ${nameOf(products.data, loanProductId, "")}`, clear: () => setLoanProductId("") },
       status && { key: "status", label: `Status: ${LEAD_STATUS_LABEL[status as keyof typeof LEAD_STATUS_LABEL] ?? status}`, clear: () => setStatus("") },
       source && { key: "source", label: `Source: ${entryLabel(source)}`, clear: () => setSource("") },
-      partnerId && { key: "partner", label: `Partner: ${partnerId === "none" ? "Self" : (partnerList.data?.find((x) => x.id === partnerId)?.name ?? "selected partner")}`, clear: () => setPartnerId("") },
+      partnerId && { key: "partner", label: byName(partnerId) ? `Sourced by: ${byName(partnerId)}` : `Partner: ${partnerId === "none" ? "Self" : (partnerList.data?.find((x) => x.id === partnerId)?.name ?? "selected partner")}`, clear: () => setPartnerId("") },
       ownerId && { key: "owner", label: `Owner: ${nameOf(staff.data, ownerId, "Unassigned")}`, clear: () => setOwnerId("") },
       chatbot && { key: "chatbot", label: "Chatbot contacts", clear: () => setChatbot(false) },
       dueOnly && { key: "due", label: "Follow-up due", clear: () => setDueOnly(false) },
@@ -616,7 +619,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
                   </th>
                   <th className="px-4 py-3">
                     <ColumnFilter label="Source" value={source} onChange={(v) => reset(() => setSource(v))} allLabel="All sources" options={Object.entries(ENTRY_LABEL).map(([value, label]) => ({ value, label }))} />
-                    {canFilterOwner && <ColumnFilter label="Partner" value={partnerId} onChange={(v) => reset(() => setPartnerId(v))} allLabel="All partners" options={[{ value: "none", label: "Self (no partner)" }, ...(partnerList.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />}
+                    {canFilterOwner && <ColumnFilter label="Partner" value={partnerId} onChange={(v) => reset(() => setPartnerId(v))} allLabel="All partners" options={[{ value: "none", label: "Self (no partner)" }, ...(partnerList.data ?? []).map((p) => ({ value: p.id, label: p.name })), ...(sourcedBy.data ?? []).map((n) => ({ value: `channel:${n}`, label: n }))]} />}
                     <SortArrow label="source" column="source" sort={sort} onSort={sortBy} />
                   </th>
                   <th className="px-4 py-3">
