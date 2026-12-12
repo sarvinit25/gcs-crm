@@ -101,10 +101,11 @@ export class RemarksFill implements OnApplicationBootstrap, OnModuleDestroy {
         questionnaire: fillBlanks(lead.questionnaire, p) as unknown as Prisma.InputJsonValue,
         ...(lead.amount == null && p.amount && { amount: p.amount }),
         ...(!lead.loanProductId && productId && { loanProductId: productId }),
-        ...(lead.monthlyIncome == null && p.monthlyIncome && { monthlyIncome: p.monthlyIncome }),
+        // the salary block of the note is the surer source for these two than the first figure the load picked out
+        ...(p.monthlyIncome && { monthlyIncome: p.monthlyIncome }),
         ...(!lead.employerName && p.employerName && { employerName: p.employerName }),
         ...(!lead.designation && p.designation && { designation: p.designation }),
-        ...(lead.currentExperienceYears == null && p.experienceYears != null && { currentExperienceYears: p.experienceYears }),
+        ...(p.experienceYears != null && { currentExperienceYears: p.experienceYears }),
         ...(!lead.employmentType && p.employmentType && { employmentType: p.employmentType as EmploymentType }),
       },
     });

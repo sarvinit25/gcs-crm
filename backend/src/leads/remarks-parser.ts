@@ -70,7 +70,7 @@ const years = (s: string | undefined, now: number): number | undefined => {
 };
 
 export function parseRemarks(note: string, now = new Date().getFullYear()): Parsed {
-  const text = note.replace(/\[Sheet row[^\]]*\]/g, "").replace(/[ \t]+/g, " ");
+  const text = note.replace(/\[Sheet row[^\]]*\]/g, "").replace(/[ \t]+/g, " ").replace(/\brs\./gi, "Rs ");
   const out: Parsed = { v: {}, co: [], loans: [] };
   const set = (k: string, val: string | number | undefined) => {
     if (val !== undefined && val !== "" && !out.v[k]) out.v[k] = String(val).slice(0, 600);
@@ -164,9 +164,11 @@ export function parseRemarks(note: string, now = new Date().getFullYear()): Pars
   }
 
   const earner = section(text, /additional earning member/i, /current own property|other own existing|applicant age|running loan|existing loans/i);
-  const rel = /\b(wife|husband|husbund|spouse|son|daughter|father|mother|brother|sister)\b(?!\s*\/)/i.exec(earner.slice(25))?.[1]?.toLowerCase();
+  const stated = /relationship\s*[-:]\s*(wife|husband|spouse|son|daughter|father|mother|brother|sister)\b/i.exec(earner)?.[1];
+  const rel = stated?.toLowerCase() ?? /\b(wife|husband|husbund|spouse|son|daughter|father|mother|brother|sister)\b(?!\s*\/)/i.exec(earner.slice(25))?.[1]?.toLowerCase();
   const earnerCompany = after(earner, /company name/);
-  const earnerPay = money(after(earner, /net monthly salary/) ?? /salary\s*[-:]\s*(?:₹\s*)?([\d.,]+\s*(?:k|l|lakh|lac)\b|\d{4,7})/i.exec(earner)?.[1]);
+  const net = money(after(earner, /net monthly salary/));
+  const earnerPay = (net && net >= 1000 ? net : undefined) ?? money(after(earner, /gross monthly salary/) ?? /salary\s*[-:]\s*(?:₹\s*)?([\d.,]+\s*(?:k|l|lakh|lac)\b|\d{4,7})/i.exec(earner)?.[1]);
   if (rel && (earnerCompany || earnerPay)) {
     const named: Record<string, string> = { wife: "Spouse", husband: "Spouse", husbund: "Spouse", spouse: "Spouse", son: "Son", daughter: "Daughter", father: "Father", mother: "Mother", brother: "Brother", sister: "Sister" };
     const desig = after(earner, /designation/);
@@ -174,7 +176,7 @@ export function parseRemarks(note: string, now = new Date().getFullYear()): Pars
     set("6.1", "Yes");
   }
 
-  set("7.1", yesNo(after(text, /current own property/)));
+  set("7.1", yesNo(after(text, /current own property|other own existing property details/)));
 
   // Running loans, one numbered entry each.
   const running = section(text, /running loan details|existing loans? (?:& monthly obligations|1\.)/i, /loan end use|credit \/ cibil|approx\. cibil|cibil\s*-/i);
@@ -183,7 +185,9 @@ export function parseRemarks(note: string, now = new Date().getFullYear()): Pars
     const init = money(after(part, /initial loan am(?:oun)?t/));
     if (!(emi && emi >= 500) && !init) continue;
     const head = /^(?:bank name\s*:?\s*)?([A-Za-z][A-Za-z .&]{1,40}?)\s*(?:-|,)/.exec(part)?.[1]?.trim();
-    const bank = head && !/^(bank|bank name)$/i.test(head) ? head : after(part, /bank name/);
+    const stray = /^([A-Za-z][A-Za-z ]{1,30}?) bank name\b/i.exec(part)?.[1];
+    const named = head && !/^(bank|bank name)$/i.test(head) ? head : after(part, /bank name/);
+    const bank = stray ? `${stray} Bank` : named?.replace(/^bank name\s*:?\s*/i, "");
     const type = after(part, /loan type/) ?? /^[^,]{0,60}?-\s*(HL|LAP|BL|PL|AL|CC|OD|UBL|GL)\b(?!\s*\/)/.exec(part)?.[1];
     const out_ = money(after(part, /(?:now )?o\/s|current outstanding(?: amount)?/));
     const roi = /(?:\broi|\(roi\))\s*[-:]?\s*(\d{1,2}(?:\.\d+)?)\s*%/i.exec(part)?.[1];
