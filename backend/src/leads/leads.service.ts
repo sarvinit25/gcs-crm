@@ -27,7 +27,7 @@ import { buildLeadTemplate, parseLeadFile } from "./lead-import";
 import { readCityRows, scanCityFile } from "./city-import";
 import { SettingsService } from "../settings/settings.service";
 import { rangeFilter, resolveRange } from "../common/date.util";
-import {
+import { BulkAssignDto,
   BulkLeadsDto,
   CreateFollowUpDto,
   CreateLeadDto,
@@ -583,11 +583,9 @@ export class LeadsService implements OnApplicationBootstrap {
     return days;
   }
 
-  async findAll(query: ListLeadsQuery, user: AuthUser) {
-    const page = query.page ?? 1;
-    const pageSize = Math.min(query.pageSize ?? 25, 100);
-
-    const where: Prisma.LeadWhereInput = {
+  /** What the Leads list shows for these filters. Bulk assign uses the same, so it changes exactly what is on screen. */
+  private listWhere(query: ListLeadsQuery, user: AuthUser): Prisma.LeadWhereInput {
+    return {
       ...this.scopeFor(user),
       archivedAt: query.archived === "true" ? { not: null } : null,
       // Closed leads stay out of the working list unless a status is picked (Teams → Hide closed leads).
@@ -654,6 +652,46 @@ export class LeadsService implements OnApplicationBootstrap {
         ],
       }),
     };
+  }
+
+  /** Gives every lead the filters show to one relationship officer and/or sales manager. */
+  async bulkAssign(query: ListLeadsQuery, dto: BulkAssignDto, user: AuthUser, ip?: string) {
+    const ids = [dto.assignedOfficerId, dto.assignedManagerId].filter((v): v is string => Boolean(v));
+    if (!ids.length) throw new BadRequestException("Choose who to assign these leads to");
+    const people = await this.prisma.user.findMany({ where: { id: { in: ids }, active: true }, select: { id: true, name: true } });
+    const nameOf = (id?: string) => {
+      if (!id) return undefined;
+      const found = people.find((p) => p.id === id);
+      if (!found) throw new BadRequestException("That staff member is not active");
+      return found.name;
+    };
+    const officer = nameOf(dto.assignedOfficerId);
+    const manager = nameOf(dto.assignedManagerId);
+    const { count } = await this.prisma.lead.updateMany({
+      where: this.listWhere(query, user),
+      data: { ...(officer && { assignedOfficerId: dto.assignedOfficerId }), ...(manager && { assignedManagerId: dto.assignedManagerId }) },
+    });
+    await this.audit.record({
+      actor: user,
+      action: AuditAction.UPDATE,
+      entity: "Lead",
+      entityId: "bulk-assign",
+      entityLabel: `${count} leads assigned at once`,
+      changes: {
+        ...(officer && { relationshipOfficer: { from: null, to: officer } }),
+        ...(manager && { salesManager: { from: null, to: manager } }),
+        filters: { from: null, to: JSON.stringify(query) },
+      },
+      ip,
+    });
+    return { count };
+  }
+
+  async findAll(query: ListLeadsQuery, user: AuthUser) {
+    const page = query.page ?? 1;
+    const pageSize = Math.min(query.pageSize ?? 25, 100);
+
+    const where = this.listWhere(query, user);
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.lead.findMany({

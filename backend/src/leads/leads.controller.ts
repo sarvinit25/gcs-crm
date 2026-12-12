@@ -10,6 +10,7 @@ import { TurnstileService } from "./turnstile.service";
 import { AlertsService } from "../alerts/alerts.service";
 import {
   AddRequirementDto,
+  BulkAssignDto,
   BulkLeadsDto,
   CreateFollowUpDto,
   CreateLeadDto,
@@ -140,6 +141,12 @@ export class LeadsController {
   @Get("answer-questions")
   answerQuestions(@CurrentUser() user: AuthUser) {
     return this.leads.answerQuestions(user);
+  }
+
+  @Post("bulk-assign")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  bulkAssign(@Query() query: ListLeadsQuery, @Body() dto: BulkAssignDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leads.bulkAssign(query, dto, user, ip);
   }
 
   @Get("sourced-by")

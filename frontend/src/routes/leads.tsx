@@ -1,8 +1,9 @@
+import { BulkAssignModal } from "../components/bulk-assign-modal";
 import { SelectWithOther } from "../components/select-with-other";
 import { useEffect, useState } from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
+import { AlertCircle, Archive, ChevronDown, Loader2, Plus, Search, Trash2, Upload, UserCheck } from "lucide-react";
 import clsx from "clsx";
 import { api, qs } from "../lib/api";
 import { ExportMenu } from "../components/export-menu";
@@ -365,11 +366,13 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
     queryFn: () => api<Record<LeadSegment, number> & { followUpsDue: number; chatbot: number }>("/leads/segments"),
   });
 
+  // one set of filters for the list and for bulk assign, so both always mean the same leads
+  const listFilters = { search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: (!byName(partnerId) && partnerId) || undefined, channel: byName(partnerId) || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined };
   const query = useQuery({
     queryKey: ["leads", { search, status, segment, source, chatbot, dueOnly, followUpDays, service, loanProductId, partnerId, ownerId, timeRange, sort, page }],
     queryFn: () =>
       api<Paginated<Lead>>(
-        `/leads${qs({ search, status, segment, source: source || undefined, chatbot: chatbot ? "true" : undefined, loanProductId, sourcingPartnerId: (!byName(partnerId) && partnerId) || undefined, channel: byName(partnerId) || undefined, assignedOfficerId: ownerId, range: timeRange, dueOnly: dueOnly ? "true" : undefined, followUpDates: followUpDays.join(",") || undefined, service: service || undefined, sort: sortParam(sort), page })}`,
+        `/leads${qs({ ...listFilters, sort: sortParam(sort), page })}`,
       ),
   });
 
@@ -398,6 +401,7 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
       followUpDays.length > 0 && { key: "followUpDays", label: `Follow-up on: ${followUpDays.slice(0, 3).map(dayLabel).join(", ")}${followUpDays.length > 3 ? ` +${followUpDays.length - 3} more` : ""}`, clear: () => setFollowUpDays([]) },
     ] as ({ key: string; label: string; clear: () => void } | "" | false)[]
   ).filter((c): c is { key: string; label: string; clear: () => void } => Boolean(c));
+  const [showAssign, setShowAssign] = useState(false);
   const clearAll = () => {
     setSegment("");
     setLoanProductId("");
@@ -424,6 +428,11 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
             <button onClick={() => setShowCityImport(true)} className="btn-ghost" title="A big company list: tick the cities, add only those">
               <Upload className="h-4 w-4" /> Import by city
             </button>
+            {canFilterOwner && (
+              <button onClick={() => setShowAssign(true)} className="btn-ghost" disabled={!query.data?.total} title="Assign all the leads the list shows now">
+                <UserCheck className="h-4 w-4" /> Bulk assign
+              </button>
+            )}
             <button onClick={onOpenArchive} className="btn-ghost" title="Converted and lost leads that were moved out of this list">
               <Archive className="h-4 w-4" /> Archived
             </button>
@@ -434,6 +443,16 @@ function ActiveLeadsPage({ onOpenArchive }: { onOpenArchive: () => void }) {
           </div>
         }
       />
+
+      {showAssign && (
+        <BulkAssignModal
+          query={qs(listFilters)}
+          count={query.data?.total ?? 0}
+          filters={[...(search ? [`Search: ${search}`] : []), ...(segment ? [`Priority: ${segment}`] : []), ...chips.map((chip) => chip.label)]}
+          staff={staff.data ?? []}
+          onClose={() => setShowAssign(false)}
+        />
+      )}
 
       {showImport && (
         <LeadImportModal

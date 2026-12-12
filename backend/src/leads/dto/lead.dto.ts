@@ -274,6 +274,11 @@ export class BulkLeadRowDto {
   @IsOptional() @IsArray() @ArrayMaxSize(30) details?: { label: string; value: string }[];
 }
 
+export class BulkAssignDto {
+  @IsOptional() @IsString() assignedOfficerId?: string;
+  @IsOptional() @IsString() assignedManagerId?: string;
+}
+
 export class BulkLeadsDto {
   @IsArray()
   @ArrayMinSize(1)
