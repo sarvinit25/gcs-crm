@@ -291,7 +291,7 @@ function DetailsModal({ lead, told, onClose, onSaved }: { lead: LeadDetail; told
         <Section title="Notes">
           <label className={`${BLOCK} sm:col-span-6`}>
             Notes
-            <textarea name="notes" rows={3} maxLength={4000} defaultValue={lead.notes ?? ""} placeholder="Add any additional notes…" className="field font-normal" />
+            <textarea name="notes" rows={3} maxLength={12000} defaultValue={lead.notes ?? ""} placeholder="Add any additional notes…" className="field font-normal" />
           </label>
         </Section>
 

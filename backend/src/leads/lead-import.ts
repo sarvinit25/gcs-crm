@@ -129,7 +129,7 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
       product: product || undefined,
       amount: parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
       channel: channel ? channel.slice(0, 60) : undefined,
-      notes: notes ? notes.slice(0, 2000) : undefined,
+      notes: notes ? notes.slice(0, 12000) : undefined,
       company: company ? company.slice(0, 160) : undefined,
       designation: designation ? designation.slice(0, 120) : undefined,
       secondaryPhone: secondaryPhone || undefined,
