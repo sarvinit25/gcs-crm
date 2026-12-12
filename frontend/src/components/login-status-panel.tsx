@@ -11,7 +11,7 @@ import { Modal } from "./modal";
 import { ContactLinks } from "./lender-contacts";
 import { DatePicker } from "./date-picker";
 
-const DSA_CHANNELS = ["Direct", "Urban Money Pvt Ltd", "Other"];
+const DSA_CHANNELS = ["Direct", "Urban Money Pvt Ltd"];
 
 /**
  * The bank-login leg of a file — tracked separately from the overall
