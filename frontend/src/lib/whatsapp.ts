@@ -16,6 +16,7 @@ export const noteIsStale = (c: ChatNote) => Boolean(c.lastInboundAt && (!c.insig
 
 export type Conversation = {
   id: string;
+  archivedAt?: string | null;
   phone: string;
   name: string | null;
   kind: "CUSTOMER" | "UNKNOWN";
@@ -38,6 +39,8 @@ export type ConversationList = {
   page: number;
   pageSize: number;
   needsHuman: number;
+  /** How many chats are put away, so the Archived switch can show it. */
+  archivedCount?: number;
 };
 
 export type WhatsAppMessage = {

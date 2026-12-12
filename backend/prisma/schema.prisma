@@ -1982,9 +1982,12 @@ model WhatsAppConversation {
   insight       Json?
   insightAt     DateTime?
   insightUpTo   DateTime?
+  // Set when staff put the chat away. A new message from the customer brings it back to the inbox.
+  archivedAt    DateTime?
 
   messages WhatsAppMessage[]
 
+  @@index([archivedAt])
   @@index([lastMessageAt])
   @@index([leadId])
   @@index([applicationId])
