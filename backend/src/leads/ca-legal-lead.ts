@@ -41,3 +41,13 @@ export function serviceFromDetail(detail: string | null | undefined, list: Servi
 
 /** The website's two CIBIL forms. */
 export const CIBIL_FORMS: Record<string, string> = { "cibil-report-request": "Credit report (CIBIL or other bureau)", "cibil-advisory": "CIBIL advisory" };
+
+const CA_CATEGORIES = ["Tax & Income Tax", "GST & Compliance", "Accounting & Audit", "Business Registration"];
+
+/** The tag for what WhatsApp or a phone call understood was asked about. */
+export function serviceFromCategories(categories: string[]): LeadService {
+  const divisions = new Set(categories.map((c) => (c === "CA & Legal" ? c : CA_CATEGORIES.includes(c) ? "CA" : "Legal")));
+  const only = divisions.size === 1 ? [...divisions][0]! : "CA & Legal";
+  const named = categories.filter((c) => c !== "CA & Legal").join(", ");
+  return { serviceDivision: only, serviceName: named.slice(0, 200) || null };
+}

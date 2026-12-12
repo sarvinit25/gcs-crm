@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { serviceFromCategories } from "../leads/ca-legal-lead";
 import { scrub } from "./intake/intake.service";
 import { askReply, caLegalIntent, handoffReply, hasEnoughDetail, looksLikeLoanTalk, type Category } from "./ca-legal";
 
@@ -49,6 +50,8 @@ export class CaLegalDesk {
     if (!intent) return null;
     const { categories } = intent;
     await this.put(leadId, K_SERVICE, "CA & Legal service asked about", categories.join(", "));
+    // tagged on the lead too, so it shows as a CA or legal enquiry on the Leads page
+    await this.prisma.lead.updateMany({ where: { id: leadId, serviceDivision: null }, data: serviceFromCategories(categories) });
     await this.put(leadId, K_NEED, "What they need (CA & Legal)", text);
     if (hasEnoughDetail(text)) {
       await this.put(leadId, K_STATE, "CA & Legal request", "Passed to team");

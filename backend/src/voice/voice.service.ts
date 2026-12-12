@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { LeadsService } from "../leads/leads.service";
 import { loanSlug, readCall, type CallDetails } from "./voice-payload";
+import { serviceFromCategories } from "../leads/ca-legal-lead";
 import { caLegalIntent } from "../whatsapp/ca-legal";
 import { EventsService } from "../events/events.service";
 import { answerKey, answersByKey, loanFor, parseMoney } from "../whatsapp/intake/intake.engine";
@@ -218,6 +219,7 @@ export class VoiceService {
     const legal = caLegalOf(c);
     if (!legal) return;
     try {
+      await this.prisma.lead.updateMany({ where: { id: leadId, serviceDivision: null }, data: serviceFromCategories(legal.services) });
       const put = (key: string, label: string, value: string) =>
         this.prisma.leadAnswer.upsert({
           where: { leadId_key: { leadId, key } },

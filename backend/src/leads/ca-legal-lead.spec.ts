@@ -1,4 +1,4 @@
-import { serviceFromAnswers, serviceFromDetail, serviceList } from "./ca-legal-lead";
+import { serviceFromCategories, serviceFromAnswers, serviceFromDetail, serviceList } from "./ca-legal-lead";
 
 const list = serviceList(
   { itr: { division: "CA Services", title: "ITR Filing" }, gone: { division: "CA Services", title: "Old" } },
@@ -19,6 +19,12 @@ describe("CA and legal enquiries", () => {
 
   it("reads a CIBIL request", () => {
     expect(serviceFromAnswers({ "2.0": "CIBIL service", "2.0a": "CIBIL advisory" })).toEqual({ serviceDivision: "CIBIL", serviceName: "CIBIL advisory" });
+  });
+
+  it("tags what WhatsApp or a call understood", () => {
+    expect(serviceFromCategories(["GST & Compliance"])).toEqual({ serviceDivision: "CA", serviceName: "GST & Compliance" });
+    expect(serviceFromCategories(["Redevelopment"]).serviceDivision).toBe("Legal");
+    expect(serviceFromCategories(["CA & Legal"])).toEqual({ serviceDivision: "CA & Legal", serviceName: null });
   });
 
   it("reads a website enquiry", () => {

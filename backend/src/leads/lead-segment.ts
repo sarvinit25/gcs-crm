@@ -70,7 +70,7 @@ export function classifyLead(lead: SegmentInput, now: Date = new Date()): Segmen
     return { segment: LeadSegment.FOLLOW_UP, note: `Deciding later. Follow up on ${day(lead.nextFollowUpAt)}.`, missing };
   }
 
-  if (lead.serviceDivision) {
+  if (lead.serviceDivision && !lead.loanProductId) {
     return { segment: LeadSegment.WARM, note: `${lead.serviceDivision} enquiry${lead.serviceName ? `: ${lead.serviceName}` : ""}.`, missing: [] };
   }
 
