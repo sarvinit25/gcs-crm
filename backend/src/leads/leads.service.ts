@@ -86,6 +86,12 @@ const SEGMENT_SELECT = {
 
 type Db = PrismaService | Prisma.TransactionClient;
 
+/** The first six (shown as tabs) arranged in the loan list's own order; the rest follow as they came. */
+function inTabOrder<T extends { loanProductId: string }>(busiest: T[], place: Map<string, number>): T[] {
+  const tabs = busiest.slice(0, 6).sort((a, b) => (place.get(a.loanProductId) ?? 0) - (place.get(b.loanProductId) ?? 0));
+  return [...tabs, ...busiest.slice(6)];
+}
+
 /** Text boxes on the lead form: emptying one clears the value. */
 const CLEARABLE_TEXT = ["email", "city", "secondaryPhone", "pan", "address", "pincode", "employerName", "designation", "workLocation", "officialEmail", "notes"] as const;
 
@@ -742,8 +748,10 @@ export class LeadsService implements OnApplicationBootstrap {
     const products = await this.prisma.loanProduct.findMany({
       where: { id: { in: rows.flatMap((r) => (r.loanProductId ? [r.loanProductId] : [])) } },
       select: { id: true, name: true },
+      orderBy: { sortOrder: "asc" },
     });
     const name = new Map(products.map((p) => [p.id, p.name]));
+    const place = new Map(products.map((p, i) => [p.id, i]));
     const services = await this.prisma.lead.groupBy({
       by: ["serviceDivision"],
       where: { ...this.scopeFor(user), archivedAt: null, serviceDivision: { not: null }, ...(hideClosed && { status: { notIn: [LeadStatus.CONVERTED, LeadStatus.LOST] } }) },
@@ -755,9 +763,13 @@ export class LeadsService implements OnApplicationBootstrap {
     return {
       services: { CA: of("CA"), Legal: of("Legal") },
       total: rows.reduce((n, r) => n + r._count._all, 0),
-      types: rows
-        .flatMap((r) => (r.loanProductId && name.has(r.loanProductId) ? [{ loanProductId: r.loanProductId, name: name.get(r.loanProductId)!, count: r._count._all }] : []))
+      // the six busiest first (they are the tabs), and those in the website's order
+      types: inTabOrder(
+        rows
+          .flatMap((r) => (r.loanProductId && name.has(r.loanProductId) ? [{ loanProductId: r.loanProductId, name: name.get(r.loanProductId)!, count: r._count._all }] : []))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+        place,
+      ),
     };
   }
 

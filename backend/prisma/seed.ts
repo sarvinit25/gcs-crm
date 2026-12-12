@@ -181,6 +181,7 @@ const CHECKLIST_ITEMS: [ChecklistApplicantType | null, string | null, string, st
 
 
 async function main() {
+  await prisma.loanProduct.upsert({ where: { slug: "cibil" }, update: {}, create: { slug: "cibil", name: "CIBIL", category: "CIBIL", sortOrder: 29 } });
   for (const [i, [slug, name, category]] of PRODUCTS.entries()) {
     await prisma.loanProduct.upsert({
       where: { slug },

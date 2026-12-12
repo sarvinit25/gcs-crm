@@ -170,6 +170,10 @@ export function seedFor(lead: LeadSeed | undefined, productOptions: string[]): R
   return seed;
 }
 
+/** Names the loan list used before it followed the website's: saved answers keep working. */
+const RENAMED: Record<string, string> = { "Working Capital": "Working Capital Term Loan", CC: "Cash Credit", OD: "Overdraft Limit", "Auto Loan (AL)": "New Car Loan" };
+const productNow = (p: string) => RENAMED[p] ?? p;
+
 const PRODUCT_SUBS: Record<string, string> = {
   "12A": "Lease Rental Discounting (LRD)",
   "12B": "Home Loan (HL)",
@@ -186,15 +190,15 @@ const PRODUCT_SUBS: Record<string, string> = {
   "12M": "Private Funding",
   "12N": "CGTMSE Funding",
   "12O": "Machine Loan",
-  "12P": "Working Capital",
-  "12Q": "CC",
-  "12R": "OD",
+  "12P": "Working Capital Term Loan",
+  "12Q": "Cash Credit",
+  "12R": "Overdraft Limit",
   "12S": "Bank Guarantee",
   "12T": "Letter of Credit",
   "12U": "Bill Discounting",
   "12V": "Education Loan (EL)",
   "12W": "Education Infrastructure Loan",
-  "12X": "Auto Loan (AL)",
+  "12X": "New Car Loan",
   "12Y": "Used Car Loan",
   "12Z": "Car Refinance",
   "12AA": "Commercial Vehicle Loan",
@@ -237,7 +241,7 @@ export function subApplies(subId: string, v: Record<string, string>): boolean {
     case "3C": return is(v, "3.1", "Self-Owned Property (LAP)");
     case "4A": return is(v, "1.5", "Salaried", "NRI", "Other");
     case "4B": return is(v, "1.5", "Proprietor", "Partner", "Director", "Professional", "NRI", "Other");
-    default: return PRODUCT_SUBS[subId] ? text(v, "2.1") === PRODUCT_SUBS[subId] : true;
+    default: return PRODUCT_SUBS[subId] ? productNow(text(v, "2.1")) === PRODUCT_SUBS[subId] : true;
   }
 }
 

@@ -25,6 +25,7 @@ describe("questionnaire", () => {
     for (const s of seg12.subs) expect(options.filter((o) => subApplies(s.id, { "2.1": o }))).toHaveLength(1);
     expect(questionShows(q("12P.2"), { "2.1": "Working Capital" })).toBe(true);
     expect(questionShows(q("12P.2"), { "2.1": "CC" })).toBe(false);
+    expect(questionShows(q("12P.2"), { "2.1": "Working Capital Term Loan" })).toBe(true);
   });
   it("picks 3A, 3B or 3C by transaction type and 4A or 4B by profile", () => {
     expect(subApplies("3B", { "3.1": "Builder Purchase" })).toBe(true);
