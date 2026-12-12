@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Header, HttpCode, Ip, Param, Patch, Post, Query, Req, Res } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
 import { Type } from "class-transformer";
-import { IsBoolean, IsIn, IsObject, IsOptional, IsString, Length, Min, IsInt } from "class-validator";
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsObject, IsOptional, IsString, Length, Min, IsInt } from "class-validator";
 import type { RawBodyRequest } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { Role } from "@prisma/client";
@@ -55,7 +55,13 @@ export class WhatsAppWebhookController {
 class ListQuery {
   @IsOptional() @IsString() search?: string;
   @IsOptional() @IsIn(["true", "false"]) needsHuman?: string;
+  @IsOptional() @IsIn(["true", "false"]) archived?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+}
+
+class BulkChatsDto {
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(200) @IsString({ each: true }) ids: string[];
+  @IsIn(["archive", "unarchive", "delete"]) action: "archive" | "unarchive" | "delete";
 }
 
 class ReplyDto {
@@ -84,7 +90,7 @@ export class ConversationsController {
 
   @Get()
   list(@Query() q: ListQuery, @CurrentUser() user: AuthUser) {
-    return this.conversations.list({ search: q.search, needsHuman: q.needsHuman === "true", page: q.page }, user);
+    return this.conversations.list({ search: q.search, needsHuman: q.needsHuman === "true", archived: q.archived === "true", page: q.page }, user);
   }
 
   @Get("templates")
@@ -95,6 +101,12 @@ export class ConversationsController {
   @Get("unread")
   unread(@CurrentUser() user: AuthUser) {
     return this.conversations.unreadTotal(user);
+  }
+
+  /** Archive, bring back or delete several chats at once (deleting is for Admin and Manager). */
+  @Post("bulk")
+  bulk(@Body() dto: BulkChatsDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.conversations.bulk(dto.ids, dto.action, user, ip);
   }
 
   @Post()

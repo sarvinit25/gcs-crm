@@ -8,6 +8,7 @@ import {
   Optional,
 } from "@nestjs/common";
 import {
+  AuditAction,
   NotificationRecipient,
   Prisma,
   Role,
@@ -17,6 +18,7 @@ import {
   WhatsAppSender,
 } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
+import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { StorageService } from "../documents/storage.service";
 import type { AuthUser } from "../auth/auth.decorators";
@@ -50,6 +52,7 @@ export class ConversationsService {
     private settings: SettingsService,
     @Inject(WHATSAPP_PROVIDER) private provider: WhatsAppProvider,
     @Optional() private storage?: StorageService,
+    @Optional() private audit?: AuditService,
   ) {}
 
   /** Staff see the threads of their own leads and files; Admin and Manager see all. */
@@ -130,6 +133,7 @@ export class ConversationsService {
       where: { id: conversation.id },
       data: {
         unreadCount: { increment: 1 },
+        archivedAt: null,
         lastInboundAt: input.at,
         lastMessageAt: input.at,
         lastPreview: preview,
@@ -268,13 +272,14 @@ export class ConversationsService {
     return conversation;
   }
 
-  async list(query: { search?: string; needsHuman?: boolean; page?: number }, user: AuthUser) {
+  async list(query: { search?: string; needsHuman?: boolean; archived?: boolean; page?: number }, user: AuthUser) {
     const page = query.page ?? 1;
     const search = query.search?.trim();
     const digits = search?.replace(/\D/g, "");
     const where: Prisma.WhatsAppConversationWhereInput = {
       AND: [
         this.scopeFor(user),
+        { archivedAt: query.archived ? { not: null } : null },
         ...(query.needsHuman ? [{ needsHuman: true }] : []),
         ...(search
           ? [
@@ -289,7 +294,7 @@ export class ConversationsService {
           : []),
       ],
     };
-    const [items, total, needsHuman] = await this.prisma.$transaction([
+    const [items, total, needsHuman, archivedCount] = await this.prisma.$transaction([
       this.prisma.whatsAppConversation.findMany({
         where,
         include: LIST_INCLUDE,
@@ -298,7 +303,8 @@ export class ConversationsService {
         take: PAGE,
       }),
       this.prisma.whatsAppConversation.count({ where }),
-      this.prisma.whatsAppConversation.count({ where: { AND: [this.scopeFor(user), { needsHuman: true }] } }),
+      this.prisma.whatsAppConversation.count({ where: { AND: [this.scopeFor(user), { needsHuman: true }, { archivedAt: null }] } }),
+      this.prisma.whatsAppConversation.count({ where: { AND: [this.scopeFor(user), { archivedAt: { not: null } }] } }),
     ]);
     return {
       items: items.map((c) => ({
@@ -313,6 +319,7 @@ export class ConversationsService {
       page,
       pageSize: PAGE,
       needsHuman,
+      archivedCount,
     };
   }
 
@@ -348,6 +355,27 @@ export class ConversationsService {
     return this.prisma.whatsAppConversation.update({ where: { id }, data: { needsHuman } });
   }
 
+  /**
+   * Archive, bring back, or delete several chats at once. Staff can only touch the chats they can see; deleting is for Admin and Manager,
+   * removes the messages for good, and is written to the audit log. A customer who writes again after a delete starts a fresh chat.
+   */
+  async bulk(ids: string[], action: "archive" | "unarchive" | "delete", user: AuthUser, ip?: string) {
+    const unique = [...new Set(ids)].slice(0, 200);
+    if (action === "delete" && user.role === Role.ADVISOR) throw new ForbiddenException("Only an admin or manager can delete chats. You can archive them instead.");
+    const found = await this.prisma.whatsAppConversation.findMany({ where: { id: { in: unique }, ...this.scopeFor(user) }, select: { id: true, phone: true, name: true } });
+    const ok = found.map((c) => c.id);
+    if (!ok.length) return { done: 0 };
+    if (action === "delete") {
+      await this.prisma.whatsAppConversation.deleteMany({ where: { id: { in: ok } } });
+      for (const c of found) {
+        await this.audit?.record({ actor: user, action: AuditAction.DELETE, entity: "WhatsAppConversation", entityId: c.id, entityLabel: `${c.name || "WhatsApp chat"} · ****${c.phone.slice(-4)}`, ip });
+      }
+    } else {
+      await this.prisma.whatsAppConversation.updateMany({ where: { id: { in: ok } }, data: { archivedAt: action === "archive" ? new Date() : null } });
+    }
+    return { done: ok.length };
+  }
+
   /** Templates anyone replying from the inbox may use: active, and meant for customers. */
   customerTemplates() {
     return this.prisma.notificationTemplate.findMany({
@@ -358,7 +386,7 @@ export class ConversationsService {
   }
 
   async unreadTotal(user: AuthUser) {
-    const sum = await this.prisma.whatsAppConversation.aggregate({ where: this.scopeFor(user), _sum: { unreadCount: true } });
+    const sum = await this.prisma.whatsAppConversation.aggregate({ where: { AND: [this.scopeFor(user), { archivedAt: null }] }, _sum: { unreadCount: true } });
     return { unread: sum._sum.unreadCount ?? 0 };
   }
 }

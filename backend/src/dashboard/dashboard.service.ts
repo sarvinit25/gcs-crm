@@ -180,7 +180,7 @@ export class DashboardService {
       this.prisma.websiteSubmission.groupBy({ by: ["form"], where: within("receivedAt"), _count: { _all: true }, orderBy: { form: "asc" } }),
       this.prisma.websiteSubmission.count({ where: { ...within("receivedAt"), outcome: "NEW_LEAD" } }),
       this.prisma.whatsAppConversation.count({ where: { needsHuman: true } }),
-      this.prisma.whatsAppConversation.aggregate({ _sum: { unreadCount: true } }),
+      this.prisma.whatsAppConversation.aggregate({ where: { archivedAt: null }, _sum: { unreadCount: true } }),
       this.prisma.whatsAppMessage.count({ where: { direction: "IN", ...within("createdAt") } }),
       this.prisma.whatsAppMessage.count({ where: { direction: "OUT", ...within("createdAt") } }),
       this.prisma.voiceCall.count({ where: within("receivedAt") }),

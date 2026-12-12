@@ -141,7 +141,7 @@ export async function moreNotifications(
 
   const [unread, corrections, drafts, rejected] = await Promise.all([
     manager
-      ? prisma.whatsAppConversation.findMany({ where: { unreadCount: { gt: 0 }, needsHuman: false }, orderBy: { lastMessageAt: "desc" }, take: 8, select: { id: true, name: true, phone: true, unreadCount: true, lastPreview: true, lastMessageAt: true } })
+      ? prisma.whatsAppConversation.findMany({ where: { unreadCount: { gt: 0 }, needsHuman: false, archivedAt: null }, orderBy: { lastMessageAt: "desc" }, take: 8, select: { id: true, name: true, phone: true, unreadCount: true, lastPreview: true, lastMessageAt: true } })
       : [],
     admin
       ? prisma.timeCorrectionRequest.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 8, select: { id: true, date: true, createdAt: true, user: { select: { name: true } } } })

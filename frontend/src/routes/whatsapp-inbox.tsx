@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bot, Check, CheckCheck, Clock, FileText, Hand, Loader2, MessageSquarePlus, Search, Send } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, Bot, Check, CheckCheck, Clock, FileText, Hand, Loader2, MessageSquarePlus, Search, Send, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { api, qs } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { formatDateTime } from "../lib/format";
 import { formatTimeIST } from "../lib/date";
 import {
@@ -115,14 +116,20 @@ export function WhatsAppInboxPage() {
     }
   });
   const [needsOnly, setNeedsOnly] = useState(false);
+  const [archived, setArchived] = useState(false);
+  // "Select" mode: tick several chats, then archive or delete them together.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
+  const canDelete = user?.role === "ADMIN" || user?.role === "MANAGER";
   const [selected, setSelected] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [showNote, setShowNote] = useState(true);
   const bottom = useRef<HTMLDivElement>(null);
 
   const list = useQuery({
-    queryKey: ["wa-conversations", { search, needsOnly }],
-    queryFn: () => api<ConversationList>(`/whatsapp/conversations${qs({ search, needsHuman: needsOnly ? "true" : undefined })}`),
+    queryKey: ["wa-conversations", { search, needsOnly, archived }],
+    queryFn: () => api<ConversationList>(`/whatsapp/conversations${qs({ search, needsHuman: needsOnly ? "true" : undefined, archived: archived ? "true" : undefined })}`),
     refetchInterval: 10_000,
   });
 
@@ -148,6 +155,24 @@ export function WhatsAppInboxPage() {
     },
   });
 
+  const bulk = useMutation({
+    mutationFn: (v: { ids: string[]; action: "archive" | "unarchive" | "delete" }) => api<{ done: number }>("/whatsapp/conversations/bulk", { method: "POST", body: JSON.stringify(v) }),
+    onSuccess: (_r, v) => {
+      if (selected && v.ids.includes(selected)) setSelected(null);
+      setPicked(new Set());
+      setPicking(false);
+      void queryClient.invalidateQueries({ queryKey: ["wa-conversations"] });
+      void queryClient.invalidateQueries({ queryKey: ["wa-unread"] });
+    },
+  });
+  const shown = list.data?.items ?? [];
+  const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const runBulk = (action: "archive" | "unarchive" | "delete") => {
+    const ids = [...picked];
+    if (!ids.length) return;
+    if (action === "delete" && !window.confirm(`Delete ${ids.length} chat${ids.length === 1 ? "" : "s"} and all their messages for good? This cannot be undone. If you only want them out of the way, use Archive.`)) return;
+    bulk.mutate({ ids, action });
+  };
   const flag = useMutation({
     mutationFn: (needsHuman: boolean) => api(`/whatsapp/conversations/${selected}`, { method: "PATCH", body: JSON.stringify({ needsHuman }) }),
     onSuccess: refresh,
@@ -181,10 +206,49 @@ export function WhatsAppInboxPage() {
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted/60" />
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or number" className="field pl-9" />
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-muted">
-                <input type="checkbox" checked={needsOnly} onChange={(e) => setNeedsOnly(e.target.checked)} />
-                Needs me (human takeover)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-muted">
+                  <input type="checkbox" checked={needsOnly} onChange={(e) => setNeedsOnly(e.target.checked)} />
+                  Needs me (human takeover)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { setArchived((v) => !v); setPicked(new Set()); }}
+                    aria-pressed={archived}
+                    className={clsx("rounded-full border px-2.5 py-1 text-[11px] font-semibold", archived ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40")}
+                  >
+                    Archived{list.data?.archivedCount ? ` (${list.data.archivedCount})` : ""}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setPicking((v) => !v); setPicked(new Set()); }}
+                    aria-pressed={picking}
+                    className={clsx("rounded-full border px-2.5 py-1 text-[11px] font-semibold", picking ? "border-navy bg-navy text-white" : "border-line text-navy hover:border-navy/40")}
+                  >
+                    {picking ? "Cancel" : "Select"}
+                  </button>
+                </div>
+              </div>
+              {picking && (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-bg-light px-2.5 py-2 text-[12px]">
+                  <label className="flex cursor-pointer items-center gap-1.5 font-semibold text-navy">
+                    <input type="checkbox" checked={shown.length > 0 && picked.size === shown.length} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((c) => c.id)) : new Set())} />
+                    All ({shown.length})
+                  </label>
+                  <span className="text-muted">{picked.size} chosen</span>
+                  <span className="flex-1" />
+                  <button type="button" disabled={!picked.size || bulk.isPending} onClick={() => runBulk(archived ? "unarchive" : "archive")} className="btn-ghost !px-2 !py-1 text-[12px]">
+                    {archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />} {archived ? "Move back" : "Archive"}
+                  </button>
+                  {canDelete && (
+                    <button type="button" disabled={!picked.size || bulk.isPending} onClick={() => runBulk("delete")} className="btn-ghost !border-red-200 !px-2 !py-1 text-[12px] !text-red-700 hover:!bg-red-50">
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  )}
+                </div>
+              )}
+              {bulk.isError && <p className="text-[12px] text-red-600">{(bulk.error as Error).message}</p>}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {list.isPending ? (
@@ -193,15 +257,16 @@ export function WhatsAppInboxPage() {
                 <p className="p-4 text-sm text-red-600">{(list.error as Error).message}</p>
               ) : !list.data.items.length ? (
                 <p className="p-6 text-center text-[13px] text-muted">
-                  {search || needsOnly ? "No conversation matches." : "No conversations yet. They appear here when a customer writes in."}
+                  {archived ? "No archived chats." : search || needsOnly ? "No conversation matches." : "No conversations yet. They appear here when a customer writes in."}
                 </p>
               ) : (
                 list.data.items.map((conv) => (
                   <button
                     key={conv.id}
-                    onClick={() => setSelected(conv.id)}
-                    className={clsx("flex w-full items-start gap-3 border-b border-line/70 px-3 py-3 text-left transition hover:bg-bg-light", selected === conv.id && "bg-gold-pale/30")}
+                    onClick={() => (picking ? toggle(conv.id) : setSelected(conv.id))}
+                    className={clsx("flex w-full items-start gap-3 border-b border-line/70 px-3 py-3 text-left transition hover:bg-bg-light", selected === conv.id && !picking && "bg-gold-pale/30", picking && picked.has(conv.id) && "bg-gold-pale/40")}
                   >
+                    {picking && <input type="checkbox" readOnly checked={picked.has(conv.id)} aria-label={`Choose ${conv.name ?? conv.phone}`} className="mt-2.5 shrink-0" />}
                     <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-navy/10 text-[12px] font-bold text-navy">
                       {(conv.name ?? "#").slice(0, 1).toUpperCase()}
                     </span>
@@ -280,6 +345,14 @@ export function WhatsAppInboxPage() {
                   <span className={clsx("inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold", left ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600")}>
                     <Clock className="h-3 w-3" /> {left ?? "24h window closed"}
                   </span>
+                  <button
+                    onClick={() => bulk.mutate({ ids: [c.id], action: c.archivedAt ? "unarchive" : "archive" })}
+                    disabled={bulk.isPending}
+                    title={c.archivedAt ? "Bring this chat back to the inbox" : "Put this chat away. It comes back by itself if the customer writes again"}
+                    className="btn-ghost"
+                  >
+                    {c.archivedAt ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />} {c.archivedAt ? "Move back" : "Archive"}
+                  </button>
                   <button
                     onClick={() => flag.mutate(!c.needsHuman)}
                     title={c.needsHuman ? "A person is handling this chat and Ria stays quiet. Click to hand it back to Ria" : "Take over this chat: Ria stays quiet until you hand it back. Sending a reply does this automatically"}
