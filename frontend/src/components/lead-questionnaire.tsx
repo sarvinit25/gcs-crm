@@ -301,9 +301,12 @@ export function LeadQuestionnaire({ leadId }: { leadId: string }) {
 
   const renderQuestions = (seg: SegDef, qs: QDef[]) =>
     qs.filter((x) => x.type !== "table" && questionShows(x, values)).map((x) => (
-      <label key={x.no} className="grid content-start gap-1 text-[12px] font-semibold text-navy">
+      <label key={x.no} className={clsx("grid content-start gap-1 text-[12px] font-semibold text-navy", x.no === "2.0b" && "sm:col-span-2")}>
         <span><span className="mr-1.5 font-normal text-muted">{shownNo(x.no)}</span>{x.label}</span>
-        <Answer q={x.no === "2.0a" ? { ...x, options: [...(services.data ?? []).filter((s) => s.division === serviceKind(values)).map((s) => s.title), "Other"] } : x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />
+        {x.no === "2.0b" ? (
+          // what the customer wants can run long: a large box that can be dragged taller still
+          <textarea value={values[x.no] ?? ""} onChange={(e) => setValue(x.no, e.target.value)} rows={9} maxLength={4000} placeholder={`for example ${x.eg}`} className="field min-h-52 resize-y text-[14px] leading-relaxed font-normal" />
+        ) : <Answer q={x.no === "2.0a" ? { ...x, options: [...(services.data ?? []).filter((s) => s.division === serviceKind(values)).map((s) => s.title), "Other"] } : x} value={values[x.no] ?? ""} onChange={(v) => setValue(x.no, v)} auto={autoValue(x.no, data)} />}
       </label>
     ));
 
