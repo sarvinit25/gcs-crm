@@ -95,12 +95,12 @@ function build(rows: Row[], lead: LeadBits): { data: QuestionnaireData; used: Se
 export const questionnaireFromAnswers = (rows: Row[], lead: LeadBits = {}): QuestionnaireData => build(rows, lead).data;
 
 /** The customer's answers the questionnaire has no place for. They are shown with the enquiry instead, so nothing the customer said is lost. */
-export function otherAnswers(rows: Row[], lead: LeadBits = {}): { label: string; value: string }[] {
+export function otherAnswers(rows: Row[], lead: LeadBits = {}): { key?: string; label: string; value: string }[] {
   const { used } = build(rows, lead);
   return rows
     .filter((r) => (r.value ?? "").trim() && !NOT_GIVEN.test(r.value.trim()))
     .filter((r) => !(r.key ? labelsFor(r.key, r.label) : [r.label]).some((l) => used.has(l.trim().toLowerCase())))
-    .map((r) => ({ label: r.label, value: r.value.trim() }));
+    .map((r) => ({ ...(r.key && { key: r.key }), label: r.label, value: r.value.trim() }));
 }
 
 /** What staff saved wins; the customer's own answers fill what is still blank, and a table is taken whole only when staff have none. */

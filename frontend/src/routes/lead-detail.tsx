@@ -26,7 +26,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { LeadStatusBadge, SegmentBadge } from "../components/status-badge";
 import { NewApplicationWizard } from "../components/new-application-wizard";
-import { ChannelInput } from "../components/channel-field";
+import { ChannelInput, useChannels } from "../components/channel-field";
 import { Modal } from "../components/modal";
 import { LeadDeleteDialog } from "../components/lead-delete";
 import { LeadQuestionnaire, useOtherAnswers } from "../components/lead-questionnaire";
@@ -94,12 +94,17 @@ function ExperienceSelect({ name, value }: { name: string; value: string | null 
 }
 
 /** Everything a lender asks before a meeting: the loan, the person, their work and where they live. */
-function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: () => void; onSaved: () => void }) {
+function DetailsModal({ lead, told, onClose, onSaved }: { lead: LeadDetail; told: { key?: string; label: string; value: string }[]; onClose: () => void; onSaved: () => void }) {
+  const channels = useChannels().data ?? [];
+  const queryClient = useQueryClient();
   const products = useQuery({ queryKey: ["loan-products"], queryFn: () => api<ProductOption[]>("/loan-products") });
   const [amount, setAmount] = useState(lead.amount ? String(Number(lead.amount)) : "");
   const save = useMutation({
-    mutationFn: (body: Record<string, unknown>) => api(`/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify(body) }),
-    onSuccess: onSaved,
+    mutationFn: async ({ body, changed }: { body: Record<string, unknown>; changed: { key: string; value: string }[] }) => {
+      await api(`/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      for (const c of changed) await api(`/leads/${lead.id}/told`, { method: "PATCH", body: JSON.stringify(c) });
+    },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["lead-questionnaire", lead.id] }); onSaved(); },
   });
   return (
     <Modal title="Lead details" subtitle="The more that is filled in, the higher this lead ranks" onClose={onClose} maxWidth="max-w-3xl">
@@ -110,7 +115,11 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
           const text = (k: string) => ((f.get(k) as string) ?? "").trim();
           const num = (k: string) => (text(k) ? Number(text(k)) : null);
           // An emptied box goes as null, which clears what was there.
-          save.mutate({
+          const changed = told.flatMap((a) => (a.key && text(`told:${a.key}`) !== a.value ? [{ key: a.key, value: text(`told:${a.key}`) }] : []));
+          save.mutate({ changed, body: {
+            channel: text("channel") || null,
+            meetingMode: text("meetingMode"),
+            meetingPlace: text("meetingPlace"),
             name: text("name"),
             phone: text("phone"),
             email: text("email"),
@@ -132,7 +141,7 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
             city: text("city"),
             pincode: text("pincode") || null,
             notes: text("notes"),
-          });
+          } });
         }}
         className="grid gap-3 sm:grid-cols-6"
       >
@@ -251,6 +260,33 @@ function DetailsModal({ lead, onClose, onSaved }: { lead: LeadDetail; onClose: (
             <input name="pincode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} title="6 digits" defaultValue={lead.pincode ?? ""} className="field font-normal" />
           </label>
         </Section>
+
+        <Section title="Source and meeting">
+          <label className={`${BLOCK} sm:col-span-6`}>
+            Lead source
+            <input name="channel" list="edit-lead-sources" maxLength={60} autoComplete="off" defaultValue={lead.channel ?? ""} placeholder="Where did this lead come from?" className="field font-normal" />
+            <datalist id="edit-lead-sources">{channels.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+          <label className={`${BLOCK} sm:col-span-3`}>
+            Meeting
+            <select name="meetingMode" defaultValue={lead.meetingMode ?? ""} className="field font-normal">{[...new Set(["", "In-person", "Phone", "Video", lead.meetingMode ?? ""])].map((m) => <option key={m} value={m}>{m || "Not set"}</option>)}</select>
+          </label>
+          <label className={`${BLOCK} sm:col-span-3`}>
+            Meeting place
+            <input name="meetingPlace" maxLength={200} defaultValue={lead.meetingPlace ?? ""} className="field font-normal" />
+          </label>
+        </Section>
+
+        {told.some((a) => a.key) && (
+          <Section title="More the customer told us">
+            {told.filter((a) => a.key).map((a) => (
+              <label key={a.key} className={`${BLOCK} sm:col-span-3`}>
+                {a.label}
+                <input name={`told:${a.key}`} maxLength={500} defaultValue={a.value} className="field font-normal" />
+              </label>
+            ))}
+          </Section>
+        )}
 
         <Section title="Notes">
           <label className={`${BLOCK} sm:col-span-6`}>
@@ -453,7 +489,7 @@ export function LeadDetailPage() {
       />
 
       {editing && (
-        <DetailsModal
+        <DetailsModal told={otherAnswers.data ?? []}
           lead={lead}
           onClose={() => setEditing(false)}
           onSaved={() => {
@@ -631,7 +667,8 @@ export function LeadDetailPage() {
                 <div className="sm:col-span-2">
                   <LeadRequirements leadId={leadId} requirements={lead.requirements ?? []} onChanged={invalidate} />
                 </div>
-                <Field label="Source" value={humanize(lead.source)} />
+                <Field label="Lead source" value={lead.channel} />
+                <Field label="Came in by" value={humanize(lead.source)} />
                 <Field label="Meeting" value={[lead.meetingMode, lead.meetingPlace].filter(Boolean).join(" · ") || null} />
                 {lead.status === "LOST" && <Field label="Lost because" value={lead.lostReason} />}
               </Group>

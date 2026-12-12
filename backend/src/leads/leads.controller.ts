@@ -164,6 +164,11 @@ export class LeadsController {
     return this.leads.saveStaffAnswer(id, dto, user);
   }
 
+  @Patch(":id/told")
+  editToldAnswer(@Param("id") id: string, @Body() body: { key?: string; value?: string }, @CurrentUser() user: AuthUser) {
+    return this.leads.editToldAnswer(id, body?.key, body?.value, user);
+  }
+
   @Get(":id")
   findOne(@Param("id") id: string, @CurrentUser() user: AuthUser) {
     return this.leads.findOne(id, user);

@@ -1108,6 +1108,21 @@ export class LeadsService implements OnApplicationBootstrap {
     return row;
   }
 
+  /** Staff correcting one of the "more the customer told us" lines. An emptied line is removed. */
+  async editToldAnswer(id: string, key: unknown, value: unknown, user: AuthUser) {
+    const lead = await this.prisma.lead.findFirst({ where: { id, ...this.scopeFor(user) }, select: { name: true } });
+    if (!lead) throw new NotFoundException("Lead not found");
+    if (typeof key !== "string" || !key) throw new BadRequestException("Choose the line to change");
+    const where = { leadId_key: { leadId: id, key } };
+    const row = await this.prisma.leadAnswer.findUnique({ where, select: { label: true, value: true } });
+    if (!row) throw new NotFoundException("That detail is no longer on the lead");
+    const next = typeof value === "string" ? value.trim().slice(0, 500) : "";
+    if (next) await this.prisma.leadAnswer.update({ where, data: { value: next } });
+    else await this.prisma.leadAnswer.delete({ where });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Lead", entityId: id, entityLabel: lead.name, changes: { [row.label]: { from: row.value, to: next } } });
+    return { ok: true };
+  }
+
   /**
    * Fills the lead's blank work type, monthly income and employer from the answers the customer gave (website, WhatsApp or phone).
    * Only blanks: a value staff entered is never replaced. Returns what it filled, so the page shows it at once. Never throws.
