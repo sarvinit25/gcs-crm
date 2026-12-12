@@ -42,7 +42,7 @@ describe("the leads filter on form answers", () => {
     const { svc, findMany } = build();
     await svc.findAll({ anything: "IDFC", search: "Ravi" } as never, admin);
     const where = whereOf(findMany) as unknown as { OR: unknown[]; AND: { OR: unknown[] }[] };
-    expect(where.OR).toBeDefined(); // the name / phone search is still there
+    expect(JSON.stringify(where.AND)).toContain("Ravi"); // the name / phone search is still there, alongside the other filter
     expect(where.AND[0]!.OR.length).toBeGreaterThanOrEqual(6);
     expect(JSON.stringify(where.AND[0])).toContain("IDFC");
   });
