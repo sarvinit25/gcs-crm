@@ -55,6 +55,8 @@ describe("AssistantService", () => {
       {} as never,
       audit as never,
       settings as never,
+      {} as never,
+      {} as never,
     );
 
   afterEach(() => jest.restoreAllMocks());

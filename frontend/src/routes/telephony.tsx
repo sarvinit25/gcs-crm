@@ -21,6 +21,7 @@ import {
 import { PageHeader } from "../components/app-shell";
 import { CallModeToggle, type CallMode } from "../components/call-mode-toggle";
 import { OutboundPanel } from "./outbound-calls";
+import { CallRulesPanel } from "../components/call-rules";
 import { usePeriods } from "../components/period-select";
 import { ChartCard, ColumnChart, DonutChart, HBarChart } from "../components/charts";
 import { PlivoBalanceCard } from "../components/plivo-balance";
@@ -69,7 +70,7 @@ const MODE_KEY = "telecaller-mode";
 const startMode = (): CallMode => {
   try {
     const fromLink = new URLSearchParams(window.location.search).get("mode");
-    if (fromLink === "outbound" || fromLink === "inbound") return fromLink;
+    if (fromLink === "outbound" || fromLink === "inbound" || fromLink === "rules") return fromLink;
     return localStorage.getItem(MODE_KEY) === "outbound" ? "outbound" : "inbound";
   } catch {
     return "inbound";
@@ -90,6 +91,14 @@ export function TelephonyPage() {
       /* a remembered choice is only a convenience */
     }
   };
+  if (mode === "rules") {
+    return (
+      <>
+        <PageHeader title="Telecaller" subtitle="Rules for the AI telecaller: what to say, what never to say, and today's updates" actions={<CallModeToggle mode={mode} onChange={change} />} />
+        <CallRulesPanel />
+      </>
+    );
+  }
   if (mode === "outbound") {
     return (
       <>

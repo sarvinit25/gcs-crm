@@ -187,7 +187,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <ChartCard title="Monthly trends" note="Last 6 months" empty={noTrend} emptyText="No leads, applications, sanctions or disbursals in the last 6 months.">
+      <ChartCard title="Monthly trends" to="/applications" note="Last 6 months" empty={noTrend} emptyText="No leads, applications, sanctions or disbursals in the last 6 months.">
         <LineChart
           months={months}
           labels={hub.trends.map((t) => t.label)}
@@ -201,12 +201,12 @@ export function HubCharts({ hub }: { hub: Hub }) {
         />
       </ChartCard>
 
-      <ChartCard title="Application pipeline" note="Applications by stage" empty={hub.pipeline.total === 0} emptyText="No applications in this period.">
+      <ChartCard title="Application pipeline" to="/applications" note="Applications by stage" empty={hub.pipeline.total === 0} emptyText="No applications in this period.">
         <DonutChart slices={pipelineSlices} centreValue={String(hub.pipeline.total)} centreLabel="applications" ariaLabel={`Application pipeline: ${hub.pipeline.total} files by stage`} />
       </ChartCard>
 
       <ChartCard
-        title="Lender performance"
+        title="Lender performance" to="/sanctions"
         note="Top by sanctioned amount"
         empty={hub.lenders.length === 0}
         emptyText="No sanctions from lenders in this period."
@@ -225,7 +225,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
       </ChartCard>
 
       {c && (
-        <ChartCard title="Commission breakdown" note="Due, claimed and received" empty={c.total === 0} emptyText="No commission in this period.">
+        <ChartCard title="Commission breakdown" to="/commissions" note="Due, claimed and received, with extra commissions" empty={c.total === 0} emptyText="No commission in this period.">
           <DonutChart
             slices={[
               { key: "due", label: "Due", value: c.due, display: formatCompact(c.due) },
@@ -239,7 +239,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
         </ChartCard>
       )}
 
-      <ChartCard title="Money by lender" note="Amount disbursed through each lender" empty={hub.lenderMoney.length === 0} emptyText="Nothing disbursed in this period.">
+      <ChartCard title="Money by lender" to="/disbursements" note="Amount disbursed through each lender" empty={hub.lenderMoney.length === 0} emptyText="Nothing disbursed in this period.">
         <DonutChart
           slices={hub.lenderMoney.map((l, i) => ({ key: `${i}`, label: l.lender, value: l.amount, display: formatCompact(l.amount) }))}
           centreValue={formatCompact(hub.lenderMoney.reduce((n, l) => n + l.amount, 0))}
@@ -250,7 +250,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
 
       {hub.lenderBook && (
         <>
-          <ChartCard title="Lender policies" note={`${hub.lenderBook.policies.total} policies recorded, by loan type`} empty={hub.lenderBook.policies.byProduct.length === 0} emptyText="No lender policies recorded yet.">
+          <ChartCard title="Lender policies" to="/lender-policies" note={`${hub.lenderBook.policies.total} policies recorded, by loan type`} empty={hub.lenderBook.policies.byProduct.length === 0} emptyText="No lender policies recorded yet.">
             <HBarChart
               ariaLabel="Lender policies by loan type"
               rows={hub.lenderBook.policies.byProduct.map((p) => ({ key: p.name, label: p.name, value: p.count, display: String(p.count) }))}
@@ -260,7 +260,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
         </>
       )}
 
-      <ChartCard title="Loan type breakdown" note="Applications by loan type" empty={hub.loanTypes.length === 0} emptyText="No applications in this period.">
+      <ChartCard title="Loan type breakdown" to="/applications" note="Applications by loan type" empty={hub.loanTypes.length === 0} emptyText="No applications in this period.">
         <DonutChart
           slices={hub.loanTypes.map((t, i) => ({ key: `${i}`, label: t.name, value: t.count, display: `${t.count} · ${formatCompact(t.amount)}` }))}
           centreValue={String(hub.loanTypes.reduce((n, t) => n + t.count, 0))}
@@ -270,7 +270,7 @@ export function HubCharts({ hub }: { hub: Hub }) {
       </ChartCard>
 
       {hub.rejectionReasons.length > 0 && (
-        <ChartCard title="Why applications get rejected" note="Lender reasons recorded on rejected cases">
+        <ChartCard title="Why applications get rejected" to="/applications" search={{ status: "REJECTED" }} note="Lender reasons recorded on rejected cases">
           <HBarChart
             ariaLabel="Reasons lenders rejected applications"
             rows={hub.rejectionReasons.map((r) => ({ key: r.reason, label: r.reason, value: r.count, display: String(r.count) }))}

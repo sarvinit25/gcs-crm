@@ -69,7 +69,7 @@ const L = "block text-[11px] font-bold tracking-wide text-muted uppercase";
 
 /** One line per program, for lists: "ITR Program: up to ₹1 Cr · 20 yrs". */
 export function programLine(p: Program): string {
-  const rupee = (n: number) => (n >= 1e7 ? `₹${+(n / 1e7).toFixed(2)} Cr` : n >= 1e5 ? `₹${+(n / 1e5).toFixed(2)} L` : `₹${n.toLocaleString("en-IN")}`);
+  const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   const bits = [
     p.minAmount != null && p.maxAmount != null ? `${rupee(p.minAmount)} to ${rupee(p.maxAmount)}` : p.maxAmount != null ? `up to ${rupee(p.maxAmount)}` : p.minAmount != null ? `from ${rupee(p.minAmount)}` : null,
     p.maxTenureMonths != null ? `${+(p.maxTenureMonths / 12).toFixed(1)} yrs` : null,

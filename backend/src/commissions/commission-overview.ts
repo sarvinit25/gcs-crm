@@ -29,9 +29,11 @@ export type OverviewRow = {
     splits: {
       id: string;
       amount: Money;
+      tdsAmount?: Money;
       sharePercent: Money;
       status: Status;
       stakeholderRole: string | null;
+      payments?: { amount: Money }[];
       user: Party;
       sourcingPartner: (NonNullable<Party> & { bankName?: string | null; accountNumber?: string | null; ifsc?: string | null }) | null;
     }[];
@@ -45,6 +47,13 @@ const days = (since: Date, now: Date) => Math.max(0, Math.floor((now.getTime() -
 /** What has actually arrived: the amounts recorded, or the whole figure where it was marked received by hand. */
 export const receivedOf = (c: { status: Status; grossAmount: Money; receivedAmount: Money }) =>
   c.receivedAmount == null ? (c.status === "PAID" ? num(c.grossAmount) : 0) : num(c.receivedAmount);
+
+/** What has been paid to a person: the part payments recorded, or the whole share where it was marked paid. */
+export const paidOf = (s: { status: Status; amount: Money; tdsAmount?: Money; payments?: { amount: Money }[] }) => {
+  // A person is paid their share less any TDS GCS holds back.
+  const payable = num(s.amount) - num(s.tdsAmount);
+  return s.status === "PAID" ? payable : Math.min(payable, (s.payments ?? []).reduce((t, p) => t + num(p.amount), 0));
+};
 
 export function commissionOverview(rows: OverviewRow[], now = new Date()) {
   const totals = {
@@ -60,6 +69,7 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
     payouts: 0,
     payoutsPaid: 0,
     payoutsDue: 0,
+    payoutTds: 0,
     net: 0,
   };
   const unrecorded = [];
@@ -126,10 +136,14 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
     }
 
     for (const s of c.splits) {
-      const amount = num(s.amount);
+      // What GCS must transfer: the share less TDS it holds back to deposit.
+      const amount = num(s.amount) - num(s.tdsAmount);
       const paid = s.status === "PAID";
-      totals.payouts += amount;
-      totals[paid ? "payoutsPaid" : "payoutsDue"] += amount;
+      totals.payouts += num(s.amount);
+      totals.payoutTds += num(s.tdsAmount);
+      const already = paidOf(s);
+      totals.payoutsPaid += already;
+      totals.payoutsDue += amount - already;
       const person = s.sourcingPartner ?? s.user;
       const kind = s.sourcingPartner ? "partner" : "staff";
       const id = `${kind}:${person?.id ?? "unknown"}`;
@@ -148,8 +162,13 @@ export function commissionOverview(rows: OverviewRow[], now = new Date()) {
       };
       payees.set(id, payee);
       const funded = c.status === "PAID";
-      payee[paid ? "paid" : "due"] += amount;
-      if (!paid && funded) payee.ready += amount;
+      payee.paid += already;
+      payee.due += amount - already;
+      // With part payments, each person's share of what has arrived is ready to pay.
+      if (!paid) {
+        const covered = funded ? amount : gross > 0 ? (amount * Math.min(received, gross)) / gross : 0;
+        payee.ready += Math.max(0, covered - already);
+      }
       payee.lines.push({ splitId: s.id, commissionId: c.id, applicationId: app.id, applicationNo: app.applicationNo, applicant: app.applicant, role: s.stakeholderRole, sharePercent: num(s.sharePercent), amount, status: s.status, funded });
     }
   }

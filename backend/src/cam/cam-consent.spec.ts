@@ -1,5 +1,5 @@
 import { questionnaireFromAnswers, otherAnswers } from "../leads/questionnaire-from-answers";
-import { missingCore, sectionsFor } from "./cam-schema";
+import { answersFor, missingCore, sectionsFor } from "./cam-schema";
 import { customerData, prefillFromLead } from "./cam.service";
 
 const tick = { key: "consent-given", label: "Consent given", value: "yes (wording consent-2026-11-v1, 2026-12-03T20:00:00.000Z)", stage: "home-enquiry" };
@@ -13,11 +13,17 @@ describe("consent on the CAM", () => {
     expect(customerData(prefillFromLead(lead), {}).consent).toBeUndefined();
     expect(customerData(prefillFromLead(lead), { consent: { given: "Yes", date: "2026-12-04", how: "In person" } }).consent).toBeUndefined();
     expect(customerData(prefillFromLead(lead), { consent: { given: "No" } }).consent).toEqual({ given: "No" });
-    expect(missingCore("OTHER", customerData(prefillFromLead(lead), {}), true).some((m) => m.section === "Declaration and consent")).toBe(true);
   });
-  it("keeps the date and how it was given away from the customer", () => {
-    expect(sectionsFor("HOME", true).find((s) => s.id === "consent")!.fields.map((f) => f.key)).toEqual(["given"]);
-    expect(sectionsFor("HOME").find((s) => s.id === "consent")!.fields.map((f) => f.key)).toEqual(["given", "date", "how"]);
+  it("is no longer asked on the CAM, by staff or the customer", () => {
+    expect(sectionsFor("HOME", true).map((x) => x.id)).not.toContain("consent");
+    expect(sectionsFor("HOME").map((x) => x.id)).not.toContain("consent");
+    expect(missingCore("OTHER", {}, true).some((m) => m.section === "Declaration and consent")).toBe(false);
+  });
+  it("asks the customer only part of a staff section, and sends back only those answers", () => {
+    const secs = sectionsFor("BUSINESS", true);
+    expect(secs.find((x) => x.id === "masterCase")!.fields.map((f) => f.key)).toEqual(["bankBranch", "collateralType", "caName", "caContact", "caAddress"]);
+    expect(secs.map((x) => x.id)).not.toContain("masterPd");
+    expect(answersFor(secs, { masterCase: { caName: "A", rmName: "staff only" }, masterPd: { basis: "x" } })).toEqual({ masterCase: { caName: "A" } });
   });
   it("stays out of the questionnaire", () => {
     expect(questionnaireFromAnswers([tick]).v).toEqual({});

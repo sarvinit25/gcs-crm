@@ -18,6 +18,7 @@ type Partner = {
   manager: { id: string; name: string } | null;
   name: string;
   firm: string | null;
+  freelancer?: boolean;
   phone: string;
   email: string | null;
   city: string | null;
@@ -144,7 +145,10 @@ export function PartnersPage() {
                   >
                     <td className="px-4 py-3 font-mono text-[12px] text-navy">{p.code ?? "—"}</td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-navy">{p.name}</p>
+                      <p className="font-semibold text-navy">
+                        {p.name}
+                        {p.freelancer && <span className="ml-2 rounded-full bg-gold-pale px-2 py-0.5 text-[11px] font-semibold text-gold-dark">Freelancer</span>}
+                      </p>
                       <p className="text-[12px] text-muted">{p.firm ?? "—"}</p>
                     </td>
                     <td className="px-4 py-3 text-muted">

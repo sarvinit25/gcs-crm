@@ -2,7 +2,8 @@ import { addTo, leadTrend, leaderboard, segmentMix, sourceLabel, topSources } fr
 
 describe("sources", () => {
   it("tidies a source into words", () => {
-    expect(sourceLabel("home-enquiry")).toBe("Home enquiry");
+    expect(sourceLabel("home-enquiry")).toBe("Website home page");
+    expect(sourceLabel("manual")).toBe(sourceLabel("manual-entry"));
     expect(sourceLabel("WHATSAPP")).toBe("WhatsApp");
     expect(sourceLabel("ai-telecaller")).toBe("AI telecaller");
     expect(sourceLabel("ca-legal-enquiry")).toBe("CA legal enquiry");

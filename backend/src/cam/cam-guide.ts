@@ -155,6 +155,13 @@ export function addGuide(wb: ExcelJS.Workbook) {
     guide.mergeCells(r - 1, 3, r - 1, 5);
   }
 
+  // each tab also says what it shows, as a note on its first cell (hover to read), without moving anything on the sheet
+  for (const ws of sheets) {
+    const [purpose, shows] = aboutOf(ws.name);
+    const first = ws.getCell("A1");
+    if (!first.note) first.note = [`${ws.name.trim()}: ${purpose}`, shows && `Shows: ${shows}`].filter(Boolean).join("\n\n");
+  }
+
   for (const ws of sheets) {
     const found = new Map<string, { at: string; name: string; words: string; formula: string; count: number }>();
     ws.eachRow((row, rowNo) =>

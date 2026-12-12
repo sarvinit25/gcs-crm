@@ -24,7 +24,7 @@ export const FIN_HEADS: [string, number][] = [
 ];
 
 const finTable = (key: string, label: string): Table =>
-  table(key, label, FIN_HEADS.length, [pick("head", "Head", FIN_HEADS.map((h) => h[0])), money("y1", "Latest year (₹)"), money("y2", "Year before (₹)"), money("y3", "Two years before (₹)")], "One row per head, in rupees. The Excel shows them in lakhs.");
+  table(key, label, FIN_HEADS.length, [pick("head", "Particulars", FIN_HEADS.map((h) => h[0])), money("y1", "Latest year (₹)"), money("y2", "Year before (₹)"), money("y3", "Two years before (₹)")], "One row per head, in rupees. The Excel shows them in lakhs.");
 
 const staff = { customer: false, families: "all" as const, extra: true };
 
@@ -32,7 +32,8 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterCase",
-    title: "Master CAM: case details",
+    title: "Case details",
+    ask: { title: "Your bank and accountant", fields: ["bankBranch", "collateralType", "caName", "caContact", "caAddress"], tables: [] },
     intro: "Fill only what the rest of the CAM does not already hold.",
     fields: [
       { key: "bankBranch", label: "Bank & branch name", type: "text" },
@@ -52,23 +53,25 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterFin",
-    title: "Master CAM: financials by head (Fin1, Fin2, Fin3)",
+    title: "Financials: profit and loss and balance sheet",
+    ask: { title: "Your business entities and accounts", fields: ["entity2", "entity3", "year1", "year2", "year3", "audited"], tables: [], show: { path: "income.profile", in: ["Self-employed professional", "Self-employed business"] } },
     intro: "Anything typed here replaces what is worked out from the business financials above.",
     fields: [
-      { key: "entity2", label: "Fin2 entity name", type: "text" },
-      { key: "entity3", label: "Fin3 entity name", type: "text" },
+      { key: "entity2", label: "Second business / entity name", type: "text" },
+      { key: "entity3", label: "Third business / entity name", type: "text" },
       { key: "year1", label: "Latest financial year", type: "text" },
       { key: "year2", label: "Year before", type: "text" },
       { key: "year3", label: "Two years before", type: "text" },
       { key: "audited", label: "Audited or provisional", type: "select", options: ["Audited", "Provisional"] },
       { key: "comments", label: "Comments on Financials", type: "longtext" },
     ],
-    tables: [finTable("fin1", "Fin1"), finTable("fin2", "Fin2"), finTable("fin3", "Fin3")],
+    tables: [finTable("fin1", "Profit and loss and balance sheet: main entity"), finTable("fin2", "Profit and loss and balance sheet: second entity"), finTable("fin3", "Profit and loss and balance sheet: third entity")],
   },
   {
     ...staff,
     id: "masterSales",
-    title: "Master CAM: sales and returns (Fin Snap)",
+    title: "Financial snapshot: sales and returns",
+    ask: { title: "Your industry", fields: ["industry"], tables: [], show: { path: "income.profile", in: ["Self-employed professional", "Self-employed business"] } },
     fields: [{ key: "industry", label: "Industry", type: "text" }],
     tables: [
       table("cst", "CST Returns", 12, [text("month", "Month (e.g. Oct 2026)"), money("amount", "Amount (₹)")]),
@@ -79,19 +82,19 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterEligibility",
-    title: "Master CAM: eligibility choices",
+    title: "Eligibility choices",
     fields: [
       { key: "propertyType", label: "Type of Property", type: "select", options: ["SORP", "SOCP", "Alternate Residential", "Rented Commercial"] },
       { key: "professionalType", label: "Type of Professional", type: "select", options: ["Practising Doctor", "Practising Architect", "Practising Chartered Accountant"] },
       { key: "product", label: "Product offered", type: "text" },
-      { key: "foirPct", label: "FOIR on the DSCR sheet (%)", type: "percent" },
+      { key: "foirPct", label: "Share of income allowed for EMIs, FOIR (%)", type: "percent" },
     ],
     tables: [],
   },
   {
     ...staff,
     id: "masterBanking",
-    title: "Master CAM: banking (up to 13 accounts)",
+    title: "Banking: up to 13 accounts",
     intro: "Accounts 1 and 2 are filled from the banking above; type here to add more or to change them.",
     fields: [],
     tables: [
@@ -102,14 +105,14 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterRtr",
-    title: "Master CAM: repayment track columns",
+    title: "Repayment track record of existing loans",
     fields: [],
     tables: [table("rows", "Extra columns for each loan", 20, [num("sno", "Loan S.No. on the RTR sheet"), text("account", "Loan A/c No."), text("cibil", "CIBIL"), text("banking", "Banking"), text("financials", "Financials"), text("letter", "Letter / Schedule"), date("start", "Loan start date"), num("tenure", "Tenor (months)"), money("amount", "Loan amount"), text("repay", "Repayment from which account")])],
   },
   {
     ...staff,
     id: "masterPd",
-    title: "Master CAM: PD sheet",
+    title: "Personal discussion (PD) sheet",
     fields: [
       { key: "personMet", label: "Person Met", type: "text" },
       { key: "location", label: "PD Location", type: "text" },
@@ -139,7 +142,8 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterPendency",
-    title: "Master CAM: pending items, customers and suppliers",
+    title: "Pending items, customers and suppliers",
+    ask: { title: "Your main customers and suppliers", fields: [], tables: ["customers", "suppliers"], show: { path: "income.profile", in: ["Self-employed professional", "Self-employed business"] } },
     fields: [{ key: "pending", label: "Pending items, one on each line", type: "longtext", hint: "Leave blank to list the pending documents and missing details automatically" }],
     tables: [
       table("customers", "Top major direct customers", 8, [text("name", "Name"), text("product", "Products sold"), money("amount", "Sales during previous year"), { key: "share", label: "% of total sales", type: "percent" }, text("place", "Location"), text("since", "Dealing since")]),
@@ -149,7 +153,7 @@ export const MASTER_SECTIONS: Section[] = [
   {
     ...staff,
     id: "masterRepayment",
-    title: "Master CAM: amortisation",
+    title: "Repayment schedule: disbursal and first EMI",
     fields: [
       { key: "disbursal", label: "Disbursal Date", type: "date" },
       { key: "firstEmi", label: "First EMI date", type: "date" },

@@ -3,6 +3,7 @@ import { EventsService } from "../events/events.service";
 import { classifyDocument } from "../documents/document-kinds";
 import { looksLikeIdentityPaper, parseId, whoseCard } from "./id-parse";
 import { isScannedPdf, readIdText } from "./id-ocr";
+import { neededForCam } from "./needed-for-cam";
 import { belongsToApplicant, isNewLoanPaper, limitToFileKind, onlyBlanks } from "./cam-fill";
 import { ConfigService } from "@nestjs/config";
 import { AuditAction, Prisma, Role } from "@prisma/client";
@@ -53,7 +54,7 @@ export class DocumentReaderService implements OnModuleInit {
         this.prisma.document.findUnique({ where: { id: String(p.documentId) }, include: { application: { select: { leadId: true } } } }),
       ]);
       // A sanction letter is read for the sanction's own details (amount, rate, tenure, validity, the lender's loan application number).
-      if (doc?.category === "Sanction letter") {
+      if (doc?.category === "Sanction letter" && neededForCam(doc.category, doc.fileName)) {
         await this.readDocument(doc).catch((e: Error) => this.log.warn(`Could not read the sanction letter ${doc.fileName}: ${e.message}`));
         return;
       }
@@ -68,14 +69,14 @@ export class DocumentReaderService implements OnModuleInit {
   }
 
   /** Reads one file on a lead and fills the blank CAM boxes from it. Identity papers are never read. */
-  async readLeadFile(leadId: string, fileId: string, user: AuthUser): Promise<{ fileName: string; filled: string[]; skipped?: string }> {
+  async readLeadFile(leadId: string, fileId: string, user: AuthUser, picked = false): Promise<{ fileName: string; filled: string[]; skipped?: string }> {
     const file = await this.prisma.leadFile.findFirst({ where: { id: fileId, leadId } });
     if (!file) throw new NotFoundException("File not found");
-    return this.fillFrom(leadId, { ...file, category: classifyDocument(file.fileName, file.caption) }, user);
+    return this.fillFrom(leadId, { ...file, category: classifyDocument(file.fileName, file.caption) }, user, picked);
   }
 
   /** One file, wherever it is kept, into the blank boxes of the lead's CAM. */
-  private async fillFrom(leadId: string, file: { fileName: string; objectKey: string; mimeType: string; category: string }, user: AuthUser): Promise<{ fileName: string; filled: string[]; skipped?: string }> {
+  private async fillFrom(leadId: string, file: { fileName: string; objectKey: string; mimeType: string; category: string }, user: AuthUser, picked = false): Promise<{ fileName: string; filled: string[]; skipped?: string }> {
     const skip = (skipped: string) => ({ fileName: file.fileName, filled: [] as string[], skipped });
     // Identity papers never go to the AI: they are read on our own server and fill only the lead's own details.
     if (NEVER_READ_CATEGORIES.includes(file.category)) return this.idIntoLead(leadId, file, user);
@@ -89,7 +90,10 @@ export class DocumentReaderService implements OnModuleInit {
     let patch: CamPatch | null = local ? (local.fill as unknown as CamPatch) : null;
     if (!local) {
       if (!this.aiEnabled) return skip("The reader is switched off");
+      if (!picked && !neededForCam(file.category, file.fileName)) return skip("Not a required document, so it was not sent to the AI");
+      if (!picked && (await this.readBefore(file.objectKey))) return skip("Already read by the AI, so it was not read again");
       const reading = (await this.readWithAi(buffer, file.mimeType, file.fileName)).reading;
+      await this.markRead(file.objectKey);
       patch = reading.cam ? limitToFileKind(reading.cam, file.category) : null;
       // A letter about the loan being given is not a running loan, whatever the reader called it.
       if (patch?.obligations && isNewLoanPaper(file.fileName)) delete patch.obligations;
@@ -129,23 +133,37 @@ export class DocumentReaderService implements OnModuleInit {
     return { fileName: file.fileName, filled: fill.filled };
   }
 
-  /** "Read documents into CAM": every file on the lead, in the background, so the screen is not kept waiting. */
-  async readLeadIntoCam(leadId: string, user: AuthUser): Promise<{ started: number }> {
+  /** What can be read on a lead, with the ones the AI reads by default marked, for staff to pick from. */
+  async leadPlan(leadId: string, user: AuthUser) {
     const lead = await this.prisma.lead.findFirst({ where: { id: leadId, ...(user.role === Role.ADVISOR ? { assignedOfficerId: user.id } : {}) }, select: { id: true } });
     if (!lead) throw new NotFoundException("Lead not found");
-    const all = await this.prisma.leadFile.findMany({ where: { leadId }, orderBy: { createdAt: "asc" }, take: 40, select: { id: true, fileName: true, caption: true } });
-    const files = all;
+    const files = await this.prisma.leadFile.findMany({ where: { leadId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, caption: true, aiReadAt: true } });
+    return files.map((f) => {
+      const category = classifyDocument(f.fileName, f.caption);
+      return { id: f.id, fileName: f.fileName, category, needed: neededForCam(category, f.fileName), alreadyRead: Boolean(f.aiReadAt) };
+    });
+  }
+
+  async applicationPlan(applicationId: string, user: AuthUser) {
+    await this.applicationFor(applicationId, user);
+    const docs = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 300, select: { id: true, fileName: true, category: true, aiReadAt: true, reading: { select: { documentId: true } } } });
+    return docs.map((d) => ({ id: d.id, fileName: d.fileName, category: d.category, needed: neededForCam(d.category, d.fileName), alreadyRead: Boolean(d.aiReadAt || d.reading) }));
+  }
+
+  /** "Read into CAM": the required files (identity papers too, on our own server), or exactly the ones picked. */
+  async readLeadIntoCam(leadId: string, user: AuthUser, picked?: string[]): Promise<{ started: number }> {
+    const files = (await this.leadPlan(leadId, user)).filter((f) => NEVER_READ_CATEGORIES.includes(f.category) || (picked?.length ? picked.includes(f.id) : f.needed));
     for (const f of files)
-      void this.inTurn(leadId, () => this.readLeadFile(leadId, f.id, user)).catch((e: Error) => this.log.warn(`Could not read ${f.fileName} into the CAM: ${e.message}`));
+      void this.inTurn(leadId, () => this.readLeadFile(leadId, f.id, user, Boolean(picked?.length))).catch((e: Error) => this.log.warn(`Could not read ${f.fileName} into the CAM: ${e.message}`));
     return { started: files.length };
   }
 
-  /** "Read documents into CAM" on an application: every document on it, in the background, into the lead's CAM. */
-  async readApplicationIntoCam(applicationId: string, user: AuthUser): Promise<{ started: number }> {
+  async readApplicationIntoCam(applicationId: string, user: AuthUser, picked?: string[]): Promise<{ started: number }> {
     const app = await this.applicationFor(applicationId, user);
     if (!app.leadId) throw new BadRequestException("This application has no lead, so there is no CAM to put it in.");
-    const docs = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 60 });
-    for (const d of docs) this.queueDocument(app.leadId, { ...d, applicationId }, user);
+    const all = await this.prisma.document.findMany({ where: { applicationId }, orderBy: { createdAt: "asc" }, take: 300 });
+    const docs = all.filter((d) => NEVER_READ_CATEGORIES.includes(d.category) || (picked?.length ? picked.includes(d.id) : neededForCam(d.category, d.fileName)));
+    for (const d of docs) this.queueDocument(app.leadId, { ...d, applicationId }, user, Boolean(picked?.length));
     return { started: docs.length };
   }
 
@@ -191,11 +209,11 @@ export class DocumentReaderService implements OnModuleInit {
     return result(filled);
   }
 
-  private queueDocument(leadId: string, d: { fileName: string; objectKey: string; mimeType: string; category: string; applicationId: string }, user: AuthUser) {
+  private queueDocument(leadId: string, d: { fileName: string; objectKey: string; mimeType: string; category: string; applicationId: string }, user: AuthUser, picked = false) {
     // An identity paper filed under another kind is still recognised by its name, and never sent to the reader.
     const file = NEVER_READ_CATEGORIES.includes(classifyDocument(d.fileName, null)) ? { ...d, category: classifyDocument(d.fileName, null) } : d;
     const job = async () => {
-      if (!NEVER_READ_CATEGORIES.includes(file.category)) return void (await this.fillFrom(leadId, file, user));
+      if (!NEVER_READ_CATEGORIES.includes(file.category)) return void (await this.fillFrom(leadId, file, user, picked));
       const filled = await this.idIntoApplicant(d.applicationId, file);
       if (filled.length) await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Document", entityId: d.applicationId, entityLabel: `Applicant details read on our server from ${d.fileName}: ${filled.join(", ")}`.slice(0, 190) });
     };
@@ -245,7 +263,7 @@ export class DocumentReaderService implements OnModuleInit {
       for (const d of (await this.prisma.document.findMany({ where: { applicationId, category: { in: NEVER_READ_CATEGORIES } }, orderBy: { createdAt: "asc" }, take: 12 })) ?? []) {
         await this.idIntoApplicant(applicationId, d).catch((e: Error) => this.log.warn(`Could not read ${d.fileName}: ${e.message}`));
       }
-      const docs = await this.prisma.document.findMany({ where: { applicationId, category: { notIn: NEVER_READ_CATEGORIES }, reading: null }, orderBy: { createdAt: "asc" }, take: MAX_AT_ONCE });
+      const docs = (await this.unreadNeeded(applicationId)).slice(0, MAX_AT_ONCE);
       for (const d of docs) {
         try {
           await this.readDocument(d);
@@ -359,6 +377,7 @@ export class DocumentReaderService implements OnModuleInit {
         if (looksLikeIdentityPaper(seen)) throw new BadRequestException("This looks like an identity paper, so it is not read by the AI.");
       }
       const ai = await this.readWithAi(buffer, doc.mimeType, doc.fileName);
+      await this.markRead(doc.objectKey);
       reading = ai.reading;
       cam = ai.reading.cam;
       model = ai.model;
@@ -373,7 +392,7 @@ export class DocumentReaderService implements OnModuleInit {
   /** Reads every document not yet read, a few at a time, skipping identity papers. One failing file does not stop the rest. */
   async readAll(applicationId: string, user: AuthUser) {
     await this.applicationFor(applicationId, user);
-    const docs = await this.prisma.document.findMany({ where: { applicationId, category: { notIn: NEVER_READ_CATEGORIES }, reading: null }, orderBy: { createdAt: "asc" }, take: MAX_AT_ONCE });
+    const docs = (await this.unreadNeeded(applicationId)).slice(0, MAX_AT_ONCE);
     const results: { documentId: string; fileName: string; ok: boolean; error?: string }[] = [];
     for (const d of docs) {
       try {
@@ -383,7 +402,24 @@ export class DocumentReaderService implements OnModuleInit {
         results.push({ documentId: d.id, fileName: d.fileName, ok: false, error: (e as Error).message });
       }
     }
-    return { read: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok), left: Math.max(0, (await this.prisma.document.count({ where: { applicationId, category: { notIn: NEVER_READ_CATEGORIES }, reading: null } }))) };
+    return { read: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok), left: (await this.unreadNeeded(applicationId)).length };
+  }
+
+  /** The same stored file can sit on a lead and on its application, so both are looked at. */
+  private async readBefore(objectKey: string) {
+    const where = { objectKey, aiReadAt: { not: null } };
+    const [a, b] = await Promise.all([this.prisma.document?.findFirst?.({ where, select: { id: true } }), this.prisma.leadFile?.findFirst?.({ where, select: { id: true } })]);
+    return Boolean(a || b);
+  }
+
+  private async markRead(objectKey: string) {
+    const args = { where: { objectKey }, data: { aiReadAt: new Date() } };
+    await Promise.all([this.prisma.document?.updateMany?.(args), this.prisma.leadFile?.updateMany?.(args)]);
+  }
+
+  private async unreadNeeded(applicationId: string) {
+    const docs = (await this.prisma.document.findMany({ where: { applicationId, category: { notIn: NEVER_READ_CATEGORIES }, reading: null }, orderBy: { createdAt: "asc" } })) ?? [];
+    return docs.filter((d) => !d.aiReadAt && neededForCam(d.category, d.fileName));
   }
 
   /** Puts what was read into the lead's CAM. Staff pressed the button, so these boxes take the document's figures. */
@@ -442,7 +478,11 @@ export class DocumentReaderService implements OnModuleInit {
     }
     if (!res) throw new BadGatewayException("The reader did not answer. Try again.");
     if (!res.ok) {
-      this.log.error(`The AI refused a document (${res.status}): ${(await res.text().catch(() => "")).slice(0, 200)}`);
+      const why = await res.text().catch(() => "");
+      this.log.error(`The AI refused a document (${res.status}): ${why.slice(0, 200)}`);
+      // not the file's fault: say so, so nobody goes looking for a clearer picture
+      if (/insufficient_quota/.test(why)) throw new BadGatewayException("The AI reader has run out of credit. Add credits to the OpenAI account, then press the button again.");
+      if (res.status === 429) throw new BadGatewayException("The AI reader is busy. Wait a minute and press the button again.");
       throw new BadGatewayException("The reader could not read that file. Try a clearer picture or PDF.");
     }
     const body = (await res.json()) as { output?: { content?: { type?: string; text?: string }[] }[] };

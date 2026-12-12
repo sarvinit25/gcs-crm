@@ -185,6 +185,18 @@ export function futureFollowUp(cell: Cell, now: Date): Date | undefined {
   return d && d.getTime() > now.getTime() && d.getTime() < now.getTime() + 2 * 365 * 86_400_000 ? d : undefined;
 }
 
+/**
+ * The Remarks cell carries the caller's real note, and after it a blank questionnaire the team pasted in ("Type of loan
+ * Req - HL / LAP / BL / OD, Loan Amt Req - ..."), up to 4,000 characters. Only the note is wanted. Broken apostrophes
+ * (a replacement character) are mended or dropped.
+ */
+export function cleanRemark(cell: Cell): string {
+  let t = text(cell).replace(/(?<=\w)\uFFFD(?=\w)/g, "'").replace(/\uFFFD/g, "");
+  const form = t.search(/type\s+of\s+loan\s+req/i);
+  if (form >= 0) t = t.slice(0, form);
+  return t.replace(/\s+/g, " ").replace(/^[\s,.\-–•]+|[\s,\-–•]+$/g, "").trim();
+}
+
 // ── What the remarks and the scheme column say ──────────────────────────────────────────────
 
 export type RemarkKind = "DND" | "WRONG_NUMBER" | "NOT_INTERESTED" | "CALL_BACK" | "RINGING" | "INTERESTED" | "OTHER" | "NONE";
@@ -295,7 +307,7 @@ export function cleanRow(r: Cell[], line: number, ctx: CleanContext): StagedRow 
     if (v && !(label === "CIBIL score" && Number(v) <= 0)) credit[label] = v.slice(0, 40);
   }
   const pan = text(r[COL.panOrTenure]).toUpperCase();
-  const remark = text(r[COL.remarks]).replace(/\s+/g, " ").slice(0, 500);
+  const remark = cleanRemark(r[COL.remarks]).slice(0, 500);
   return {
     line,
     batch: isBatch ? code.toUpperCase() : "OTHER CASES",

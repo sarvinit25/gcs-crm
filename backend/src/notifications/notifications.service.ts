@@ -5,7 +5,7 @@ import { SettingsService } from "../settings/settings.service";
 import { istDayEnd, istDayStart, istParts } from "../common/date.util";
 import type { AuthUser } from "../auth/auth.decorators";
 import { PlivoClient } from "../telephony/plivo.client";
-import { extraNotifications } from "./notification-extras";
+import { extraNotifications, moreNotifications } from "./notification-extras";
 
 export type Severity = "high" | "medium" | "info";
 
@@ -281,6 +281,7 @@ export class NotificationsService {
       items.push({ id: `leave-${l.id}`, kind: "leave", severity: "medium", title: `${l.user.name} asked for leave`, detail: `${f === t ? f : `${f} to ${t}`} · waiting for your decision`, path: "/attendance", since: l.createdAt.toISOString() });
     }
     items.push(...(await extraNotifications({ prisma: this.prisma, settings: this.settings, plivo: this.plivo }, user, now, appScope)));
+    items.push(...(await moreNotifications({ prisma: this.prisma }, user, now, appScope)));
     items.sort((x, y) => ORDER[x.severity] - ORDER[y.severity] || (x.since ?? "").localeCompare(y.since ?? ""));
     return {
       newLeads: { count: newLeadCount, since: seenSince.toISOString(), latest: newLeads.map((l) => ({ id: l.id, leadNo: l.leadNo, name: l.name, source: l.source, createdAt: l.createdAt.toISOString() })) },

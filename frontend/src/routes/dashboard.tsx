@@ -34,6 +34,8 @@ type Summary = {
   performance: {
     leadToApplicationPct: number;
     applicationToSanctionPct: number;
+    applicationRejectedPct: number;
+    rejectedApplications: number;
     sanctionedToDisbursedPct: number;
     averageTicket: number;
     requestedAmount: number;
@@ -45,6 +47,9 @@ type Summary = {
   sanctions: number;
   disbursements: { count: number; amount: string | number };
   commissionEarned: string | number | null;
+  commissionReceived: number | null;
+  commissionPending: number | null;
+  commissionPaidOut: number | null;
 };
 
 function Stat({
@@ -55,9 +60,12 @@ function Stat({
   tint,
   className = "",
   to,
+  sub,
 }: {
   label: string;
   value: React.ReactNode;
+  /** A short line under the figure. */
+  sub?: string;
   /** Full figure, for when the displayed value is abbreviated. */
   title?: string;
   icon: LucideIcon;
@@ -74,6 +82,7 @@ function Stat({
       <div className="min-w-0">
         <p className="truncate text-[10px] font-bold tracking-normal text-muted uppercase sm:text-[11px] sm:tracking-wide">{label}</p>
         <p className="mt-0.5 truncate text-xl font-bold text-navy">{value}</p>
+        {sub && <p className="text-[11px] leading-tight text-muted">{sub}</p>}
       </div>
     </>
   );
@@ -112,8 +121,13 @@ function exportSummary(d: Summary) {
     ["Disbursements (count)", d.disbursements.count],
     ["Disbursed amount", Number(d.disbursements.amount)],
     ["Commission earned", Number(d.commissionEarned)],
+    ["Commission received", Number(d.commissionReceived)],
+    ["Commission pending", Number(d.commissionPending)],
+    ["Paid out to people", Number(d.commissionPaidOut)],
     ["Lead to application %", d.performance.leadToApplicationPct],
     ["Application to sanction %", d.performance.applicationToSanctionPct],
+    ["Application to rejected %", d.performance.applicationRejectedPct],
+    ["Rejected without sanction", d.performance.rejectedApplications],
     ["Sanctioned to disbursed %", d.performance.sanctionedToDisbursedPct],
     ["Average ticket", d.performance.averageTicket],
     [],
@@ -149,7 +163,7 @@ function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<str
             {stages
               .filter((s) => s.width > 0)
               .map((s) => (
-                <div key={s.key} className="bar-grow h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${s.width}%`, backgroundColor: s.color }} title={`${s.label}: ${s.count} (${s.percent}%)`} />
+                <Link key={s.key} to="/leads" search={{ status: s.key } as never} className="bar-grow h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${s.width}%`, backgroundColor: s.color }} title={`${s.label}: ${s.count} (${s.percent}%)`} />
               ))}
           </div>
 
@@ -189,18 +203,18 @@ function LeadPipeline({ total, byStatus }: { total: number; byStatus: Record<str
   );
 }
 
-function Meter({ label, pct, hint }: { label: string; pct: number; hint?: string }) {
+function Meter({ label, pct, hint, red, to, search }: { label: string; pct: number; hint?: string; red?: boolean; to: string; search?: object }) {
   return (
-    <div>
+    <Link to={to as never} search={search as never} className="block rounded-lg hover:bg-bg-light/70" title={`Open: ${label}`}>
       <div className="flex items-baseline justify-between text-[12px]">
         <span className="text-muted">{label}</span>
-        <span className="font-semibold text-navy">{pct}%</span>
+        <span className={`font-semibold ${red ? "text-red-600" : "text-navy"}`}>{pct}%</span>
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-bg-light">
-        <div className="bar-grow h-full rounded-full bg-teal-500 transition-all" style={{ width: `${Math.min(pct, 100)}%` }} />
+        <div className={`bar-grow h-full rounded-full transition-all ${red ? "bg-red-500" : "bg-teal-500"}`} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
       {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
-    </div>
+    </Link>
   );
 }
 
@@ -296,6 +310,7 @@ export function DashboardPage() {
                   to="/commissions"
                   value={<CountUp value={Number(query.data.commissionEarned)} format={formatCompact} />}
                   title={formatAmount(query.data.commissionEarned)}
+                  sub={`${formatCompact(query.data.commissionReceived ?? 0)} received · ${formatCompact(query.data.commissionPending ?? 0)} pending · ${formatCompact(query.data.commissionPaidOut ?? 0)} paid out`}
                   className="col-span-2 lg:col-span-1"
                   icon={BadgeIndianRupee}
                   tint="bg-gold-pale/60 text-gold-dark"
@@ -314,16 +329,28 @@ export function DashboardPage() {
                 <div className="mt-4 space-y-3.5">
                   <Meter
                     label="Lead → converted"
+                    to="/leads"
+                    search={{ status: "CONVERTED" }}
                     pct={query.data.performance.leadToApplicationPct}
                     hint={`${query.data.leads.byStatus.CONVERTED ?? 0} of ${query.data.leads.total} leads converted`}
                   />
                   <Meter
                     label="Application → sanction"
+                    to="/sanctions"
                     pct={query.data.performance.applicationToSanctionPct}
                     hint={`${query.data.sanctions} sanctions from ${query.data.applications} applications`}
                   />
                   <Meter
+                    red
+                    label="Application → rejected"
+                    to="/applications"
+                    search={{ status: "REJECTED" }}
+                    pct={query.data.performance.applicationRejectedPct}
+                    hint={`${query.data.performance.rejectedApplications} of ${query.data.applications} applications rejected without a sanction`}
+                  />
+                  <Meter
                     label="Sanctioned → disbursed"
+                    to="/disbursements"
                     pct={query.data.performance.sanctionedToDisbursedPct}
                     hint={`${formatAmount(query.data.performance.disbursedAmount)} of ${formatAmount(query.data.performance.sanctionedAmount)}`}
                   />
@@ -353,7 +380,7 @@ export function DashboardPage() {
                     {query.data.loanDistribution.slice(0, 7).map((l) => {
                       const max = query.data.loanDistribution[0].count || 1;
                       return (
-                        <div key={l.name} className="flex items-center gap-3">
+                        <Link key={l.name} to={"/applications" as never} className="flex items-center gap-3 rounded-lg hover:bg-bg-light/70" title={`Open applications (${l.name})`}>
                           <span className="w-36 shrink-0 truncate text-[12px] text-muted" title={l.name}>
                             {l.name}
                           </span>
@@ -366,7 +393,7 @@ export function DashboardPage() {
                           <span className="w-24 shrink-0 text-right text-[12px] font-semibold text-navy">
                             {l.count} · {formatAmount(l.amount)}
                           </span>
-                        </div>
+                        </Link>
                       );
                     })}
                   </div>

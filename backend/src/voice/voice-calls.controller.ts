@@ -115,6 +115,8 @@ export class SharedRecordingController {
   @Get(":id")
   @Header("Cache-Control", "private, no-store")
   @Header("X-Robots-Tag", "noindex")
+  // The app-wide rule blocks everything, which also stopped the browser's own player from loading the audio.
+  @Header("Content-Security-Policy", "default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'")
   async open(@Param("id") id: string, @Query("e") e?: string, @Query("s") s?: string) {
     if (!shareValid(this.config.getOrThrow<string>("JWT_SECRET"), id, e, s)) throw new NotFoundException("This link has expired or is not valid");
     const call = await this.prisma.voiceCall.findUnique({ where: { id }, select: { payload: true } });

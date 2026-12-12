@@ -1,14 +1,15 @@
-import { Body, Controller, Get, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFiles, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
+import { OfferImportService } from "./offer-import.service";
 import { LenderOffersService } from "./lender-offers.service";
 
 /** Reading lender flyers into draft terms, and adding the reviewed ones to Lender match. Admins and managers only. */
 @Controller("lender-offers")
 @Roles(Role.ADMIN, Role.MANAGER)
 export class LenderOffersController {
-  constructor(private offers: LenderOffersService) {}
+  constructor(private offers: LenderOffersService, private imports: OfferImportService) {}
 
   @Get()
   list(@Query("status") status?: string, @Query("lenderId") lenderId?: string) {
@@ -19,6 +20,27 @@ export class LenderOffersController {
   @UseInterceptors(FilesInterceptor("files", 20, { limits: { fileSize: 100 * 1024 * 1024 } }))
   create(@UploadedFiles() files: Express.Multer.File[] | undefined, @Body() body: { text?: string }, @CurrentUser() user: AuthUser) {
     return this.offers.create(files ?? [], body?.text, user);
+  }
+
+  /** An upload that is not an offer: mode "leads" files people as leads, mode "cards" files visiting cards as relationship managers. */
+  @Post("import")
+  @UseInterceptors(FilesInterceptor("files", 20, { limits: { fileSize: 100 * 1024 * 1024 } }))
+  importOther(@UploadedFiles() files: Express.Multer.File[] | undefined, @Body() body: { text?: string; mode?: string }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    if (body?.mode === "leads") return this.imports.previewLeads(files ?? [], body.text);
+    if (body?.mode === "cards") return this.imports.previewCards(files ?? [], body.text);
+    throw new BadRequestException("Choose leads or visiting cards.");
+  }
+
+  /** Adds the people ticked from a reading. */
+  @Post("import/leads")
+  saveLeads(@Body() body: { people?: unknown }, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.imports.saveLeads(body?.people, user, ip);
+  }
+
+  /** Saves the visiting cards ticked from a reading. */
+  @Post("import/cards")
+  saveCards(@Body() body: { cards?: unknown }) {
+    return this.imports.saveCards(body?.cards);
   }
 
   @Get(":id")

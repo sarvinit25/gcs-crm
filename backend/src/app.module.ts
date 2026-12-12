@@ -9,6 +9,10 @@ import { JwtAuthGuard, PasswordChangeGuard, RolesGuard } from "./auth/auth.guard
 import { LeadsModule } from "./leads/leads.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { ApplicationsModule } from "./applications/applications.module";
+import { DsaPartnersModule } from "./dsa-partners/dsa-partners.module";
+import { InvoicesModule } from "./invoices/invoices.module";
+import { ExpensesModule } from "./expenses/expenses.module";
+import { MarketingKpiModule } from "./marketing-kpi/marketing-kpi.module";
 import { LendersModule } from "./lenders/lenders.module";
 import { LenderPoliciesModule } from "./lender-policies/lender-policies.module";
 import { LenderOffersModule } from "./lender-offers/lender-offers.module";
@@ -80,6 +84,10 @@ import { LoanProfileModule } from "./loan-profile/loan-profile.module";
     ApplicationsModule,
     CustomerSheetModule,
     LendersModule,
+    DsaPartnersModule,
+    InvoicesModule,
+    MarketingKpiModule,
+    ExpensesModule,
     LenderPoliciesModule,
     LenderOffersModule,
     SanctionsModule,

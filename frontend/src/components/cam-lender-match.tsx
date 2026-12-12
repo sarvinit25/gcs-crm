@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check, Loader2, RefreshCw, X } from "lucide-react";
 import { api } from "../lib/api";
+import { BestDsa } from "./best-dsa";
 
 // The lenders whose recorded rules this customer's CAM meets, worked out from the last SAVED answers (the same match
 // that fills the Excel's "Lender match" sheet). Nothing is saved or sent from here; a person confirms each lender.
@@ -76,6 +77,7 @@ export function CamLenderMatch({ leadId, savedAt, unsaved }: { leadId: string; s
               </li>
             ))}
           </ul>
+          <BestDsa lenders={fits.map((r) => r.lender)} loanType={q.data?.productName} />
         </>
       )}
     </section>

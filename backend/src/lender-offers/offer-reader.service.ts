@@ -142,6 +142,20 @@ ${BOX_PASS}` } : c));
     return verifyReadings(clean(first), other ? clean(other) : null, kind);
   }
 
+  /** Runs a different question over the same kinds of input (a list of leads, a visiting card) and returns the raw JSON answer. */
+  async readPlain(instructions: string, input: OfferInput): Promise<unknown> {
+    if (!this.enabled) throw new BadRequestException("The AI reader is not switched on: the OpenAI key is missing on the server.");
+    const content: Record<string, unknown>[] = [{ type: "input_text", text: instructions }];
+    if (input.text?.trim()) content.push({ type: "input_text", text: `Text to read:\n\n${input.text.trim().slice(0, 60_000)}` });
+    for (const img of input.images ?? []) content.push({ type: "input_image", image_url: `data:${img.mime};base64,${img.buffer.toString("base64")}` });
+    if (input.file) {
+      const uri = `data:${input.file.mime};base64,${input.file.buffer.toString("base64")}`;
+      content.push(input.file.mime === "application/pdf" ? { type: "input_file", filename: input.file.name.slice(0, 100), file_data: uri } : { type: "input_image", image_url: uri });
+    }
+    if (content.length < 2) throw new BadRequestException("Send a picture, a PDF or some text to read.");
+    return this.call(content);
+  }
+
   private async call(content: Record<string, unknown>[]): Promise<unknown> {
     const model = this.config.get<string>("OFFER_READER_MODEL")?.trim() || "gpt-4.1-mini";
     let res: Response;
@@ -166,9 +180,27 @@ ${BOX_PASS}` } : c));
     try {
       parsed = JSON.parse(out ?? "");
     } catch {
-      this.log.error("The reader's answer was not valid JSON");
-      throw new BadGatewayException("The reader gave an answer that could not be used. Try again.");
+      // A very long list can be cut off part-way: keep every row that was finished rather than losing the lot.
+      parsed = salvageList(out ?? "");
+      if (!parsed) {
+        this.log.error("The reader's answer was not valid JSON");
+        throw new BadGatewayException("The reader gave an answer that could not be used. Try again.");
+      }
+      this.log.warn("The reader's answer was cut off; the rows it finished were kept");
     }
     return parsed;
   }
+}
+
+/** Closes a JSON answer of the form {"key":[{...},{...} that stopped in the middle, keeping the finished rows. */
+export function salvageList(text: string): unknown {
+  for (let at = text.lastIndexOf("}"); at > 0; at = text.lastIndexOf("}", at - 1)) {
+    try {
+      const v = JSON.parse(text.slice(0, at + 1) + "]}");
+      if (v && typeof v === "object") return v;
+    } catch {
+      /* try an earlier closing brace */
+    }
+  }
+  return null;
 }

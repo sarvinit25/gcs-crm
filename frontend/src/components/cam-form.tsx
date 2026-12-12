@@ -120,7 +120,7 @@ export function CamForm({ sections, data, onChange, defaultOpen }: { sections: C
           <section key={s.id} className="card overflow-hidden">
             <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)} className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left">
               <span>
-                <span className="block text-sm font-bold text-navy">{s.title}{!s.customer && <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-700 uppercase">Staff only</span>}</span>
+                <span className="block text-sm font-bold text-navy">{s.title}</span>
                 <span className="block text-[12px] text-muted">{done} of {total} answered</span>
               </span>
               <ChevronDown className={clsx("h-4 w-4 shrink-0 text-muted transition-transform", isOpen && "rotate-180")} />

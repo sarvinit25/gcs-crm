@@ -4,6 +4,7 @@ import {
   batchCodes,
   classifyOutcome,
   classifyRemark,
+  cleanRemark,
   cityFromAmountColumn,
   cleanRow,
   extractMobiles,
@@ -279,5 +280,29 @@ describe("applications for old Shriram cases", () => {
     expect(applicationCandidate(person({ scheme: "UNDERWRITER REVIEW" }))).toBeUndefined();
     expect(applicationCandidate(person({ scheme: "DISBURSED", code: "KOTAK" }))).toBeUndefined();
     expect(applicationCandidate(person({ scheme: "NORMAL" }))).toBeUndefined();
+  });
+});
+
+describe("the remark, without the pasted questionnaire", () => {
+  const form = " Type of loan Req - HL / LAP / BL / OD,  Loan Amt Req -  , Property - Resale - Location -  , Salaried - JOB - Company Name -  ";
+
+  it("keeps what the caller wrote and drops the blank form after it", () => {
+    expect(cleanRemark("Call & Share our details on 27 Aug 26 - Ringing , Not Interested, Call later\uFFFD" + form)).toBe(
+      "Call & Share our details on 27 Aug 26 - Ringing , Not Interested, Call later",
+    );
+  });
+
+  it("mends a broken apostrophe and leaves a plain remark alone", () => {
+    expect(cleanRemark("We don\uFFFDt want any Loans.")).toBe("We don't want any Loans.");
+    expect(cleanRemark("  Not interested  ")).toBe("Not interested");
+  });
+
+  it("leaves nothing when the cell is only the form", () => {
+    expect(cleanRemark(form.trim())).toBe("");
+    expect(cleanRemark(null)).toBe("");
+  });
+
+  it("still sorts the real note into its kind", () => {
+    expect(classifyRemark(cleanRemark("DND Client" + form))).toBe("DND");
   });
 });

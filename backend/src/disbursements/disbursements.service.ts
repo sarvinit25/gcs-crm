@@ -71,8 +71,10 @@ export class DisbursementsService {
             : {
                 include: {
                   extras: true,
+                  receipts: { orderBy: { receivedAt: "asc" } },
                   splits: {
                     include: {
+                      payments: { orderBy: { paidAt: "asc" } },
                       user: { select: { id: true, name: true } },
                       sourcingPartner: { select: { id: true, name: true } },
                     },

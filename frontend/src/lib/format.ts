@@ -29,15 +29,8 @@ export const humanize = (value: string | null | undefined) => {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 };
 
-/** ₹52,00,000 → ₹52 L, ₹4,50,00,000 → ₹4.5 Cr — for tight spaces; show the full figure in a tooltip. */
-export const formatCompact = (value: string | number | null | undefined) => {
-  if (value == null || value === "") return "—";
-  const n = Number(value);
-  const trim = (x: number) => String(Math.round(x * 100) / 100);
-  if (Math.abs(n) >= 1e7) return `₹${trim(n / 1e7)} Cr`;
-  if (Math.abs(n) >= 1e5) return `₹${trim(n / 1e5)} L`;
-  return inr(n);
-};
+/** Kept under its old name: shows the full figure with Indian commas (₹52,00,000, ₹4,50,00,000), never "L" or "Cr". */
+export const formatCompact = (value: string | number | null | undefined) => (value == null || value === "" || Number.isNaN(Number(value)) ? "—" : inr(Number(value)));
 
 /** "commissionPercent" / "SourcingPartner" → "Commission percent" / "Sourcing partner". */
 export const humanizeKey = (key: string) => {

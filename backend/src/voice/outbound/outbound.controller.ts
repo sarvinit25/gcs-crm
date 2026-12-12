@@ -1,10 +1,13 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { Role } from "@prisma/client";
+import { AuditAction, Prisma, Role } from "@prisma/client";
 import { IsArray, IsBoolean, IsOptional, IsString, Length, ArrayMaxSize, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
 import { CurrentUser, Roles, type AuthUser } from "../../auth/auth.decorators";
 import { OutboundService } from "./outbound.service";
+import { AuditService } from "../../audit/audit.service";
+import { PrismaService } from "../../prisma/prisma.service";
+import { cleanRules, rulesText, RULES_KEY } from "./call-rules";
 
 class RowDto {
   @IsOptional() @IsString() name?: string;
@@ -34,7 +37,23 @@ class DncDto {
 @Controller("outbound-calls")
 @Roles(Role.ADMIN, Role.MANAGER)
 export class OutboundController {
-  constructor(private outbound: OutboundService) {}
+  constructor(private outbound: OutboundService, private prisma: PrismaService, private audit: AuditService) {}
+
+  /** The office's rules for the AI telecaller, and the words they become. */
+  @Get("rules")
+  async rules() {
+    const saved = cleanRules((await this.prisma.setting.findUnique({ where: { key: RULES_KEY } }))?.value);
+    return { ...saved, text: rulesText(saved.rules) };
+  }
+
+  @Put("rules")
+  async saveRules(@Body() body: Record<string, unknown>, @CurrentUser() user: AuthUser) {
+    const next = { ...cleanRules(body), updatedBy: user.name, updatedAt: new Date().toISOString() };
+    const value = next as unknown as Prisma.InputJsonValue;
+    await this.prisma.setting.upsert({ where: { key: RULES_KEY }, create: { key: RULES_KEY, value }, update: { value } });
+    await this.audit.record({ actor: user, action: AuditAction.UPDATE, entity: "Setting", entityId: RULES_KEY, entityLabel: `Telecaller call rules saved: ${next.rules.filter((r) => r.on).length} on` });
+    return { ...next, text: rulesText(next.rules) };
+  }
 
   @Get("status")
   status() {

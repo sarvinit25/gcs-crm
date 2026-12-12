@@ -147,7 +147,7 @@ function LeadsTab({ data, staff }: { data: Analytics["leads"]; staff: boolean })
         )}
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard title="Where leads come from" note="Click a slice or a name to open those leads" empty={data.sources.length === 0} emptyText="No leads in this period.">
+        <ChartCard title="Where leads come from" to="/leads" note="Click a slice or a name to open those leads" empty={data.sources.length === 0} emptyText="No leads in this period.">
           <DonutChart
             ariaLabel="Leads by source"
             centreLabel="Leads"
@@ -156,7 +156,7 @@ function LeadsTab({ data, staff }: { data: Analytics["leads"]; staff: boolean })
             onSelect={(source) => open({ source })}
           />
         </ChartCard>
-        <ChartCard title="Priority now" note="Open leads, Hot to Cold. Click to open them" empty={total === 0} emptyText="No open leads.">
+        <ChartCard title="Priority now" to="/leads" note="Open leads, Hot to Cold. Click to open them" empty={total === 0} emptyText="No open leads.">
           <DonutChart
             ariaLabel="Open leads by priority"
             centreLabel="With a priority"
@@ -166,7 +166,7 @@ function LeadsTab({ data, staff }: { data: Analytics["leads"]; staff: boolean })
           />
           {data.priority.NONE > 0 && <p className="mt-3 text-[12px] text-muted">{data.priority.NONE} more with no priority yet.</p>}
         </ChartCard>
-        <ChartCard title="Leads and conversions" note="Last 6 months, by month the lead came in" empty={noTrend} emptyText="No leads in the last 6 months.">
+        <ChartCard title="Leads and conversions" to="/leads" note="Last 6 months, by month the lead came in" empty={noTrend} emptyText="No leads in the last 6 months.">
           <LineChart
             months={trendMonths}
             labels={data.trend.map((t) => t.label)}

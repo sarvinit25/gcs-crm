@@ -10,6 +10,7 @@ import { withoutSharedStart } from "./intake.options";
 import { conflicts, constitutionSeed, incomeTypeSeed, answerKey, answersByKey, checkAnswer, checklistUrl, hasFigure, leadFacts, loanChoices, loanFor, loanGroups, nextQuestions, otherToSpecify, parseMoney, reviewReasons, sharedAnswers, sharesWordWith, supportedBy, resolveField, rupees, withSeeds, type Answers } from "./intake.engine";
 import { LANGUAGE_NAME, detectLanguage, type Language } from "./intake.language";
 import { bestNeed, loanPurposes } from "./intake.need";
+import { COMPANY_FACTS } from "./company-facts";
 import { readChange, saidApplicant, SAME_AS_BEFORE, type Change } from "./intake.said";
 import { isReference, resolveReply } from "./intake.refs";
 import { foir, ltv } from "../../credit-evaluation/credit-calcs";
@@ -94,8 +95,10 @@ export const NOT_SURE = /^\s*(not sure|i('| a)?m not sure|don'?t know|do not kno
 export const LEAVE_IT = /^\s*(leave (it|this)( for now| out)?|skip (it|this)|(i('ll| will)|will) (do|share|tell|give|send)( it| this)?( with| in| on)?\s*(you |the )?(later|letter|call|expert)|(i )?(don'?t|do not) want to (disclose|share|say|tell|answer|give)|rather not (say|share|tell|answer)|not now|ask (me )?later|baad (me|mein)|chhod do|chod do)\b/i;
 /** Words that mean "let me talk to a person" or "I am unhappy". The AI's own judgement is not enough to hand a chat over. */
 const WANTS_PERSON = /\b(agent|human|person|real person|representative|executive|manager|call me|call back|callback|talk to|speak to|complaint|complain|fraud|cheat|cheated|useless|worst)\b|बात करनी|बात करना|कॉल करो|phone karo|call karo|baat karni|baat karna/i;
+/** A plain question of their own ("is there any private funding", "do you give gold loan?"): it is answered, even if the reading missed it. */
+export const DIRECT_QUESTION = /^\s*(where (is|are)|what (is|are) (your|the)|what (services|loans|do you)|who (are|is)|tell me (about|more)|which (loans|services|cities)|how (do|does|can|much)|is there|are there|is it|do you|does (gcs|your)|do u|have you|can i|can we|can you|will you|any (option|chance)|kya (aap|koi|mil))\b/i;
 /** A question about rates, approval, documents or charges: only then does the reply answer one. */
-const ASKS_ABOUT = /\b(can i|can you|could you|how do|how can|what is|what are|why|help me|rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
+const ASKS_ABOUT = /\b(where|office|address|location|timing|timings|who are|about (you|your)|company|services|what do you|tell me|website|email|cibil|is there|are there|do you|do u|have you|private (funding|finance|lender|loan)|can i|can you|could you|how do|how can|what is|what are|why|help me|rate|rates|interest|approval|approve|approved|sure|guarantee|guaranteed|eligible|eligibility|document|documents|emi|charge|charges|fee|fees|processing|how much|how long|kitna|kitne|byaj|vyaj|kab|best bank|which bank|which lender|konsa bank|kaunsa bank|kaun sa bank|can i get|will i get)\b|\?/i;
 
 /**
  * Numbers a customer should never send in a chat. They are hidden before anything is sent to OpenAI, so the AI
@@ -318,6 +321,7 @@ export class IntakeService {
       }
       extracted.wants_person = Boolean(extracted.wants_person) && WANTS_PERSON.test(raw);
       if (!ASKS_ABOUT.test(raw)) extracted.their_question = null;
+      if (!extracted.their_question && !extracted.asked_bot && !extracted.wants_person && DIRECT_QUESTION.test(raw)) extracted.their_question = raw.slice(0, 200);
     }
     // A first message often says several things at once ("40 lakh home loan"); after that only what was asked counts, so a
     // price or an EMI mentioned in passing is never taken for the loan amount.
@@ -377,6 +381,9 @@ export class IntakeService {
     if (!tap && !media && !cityTap && lastTyped.trim()) {
       if (extracted.their_question) {
         await this.addNote(leadId, QUESTIONS_NOTE, lastTyped);
+        // Asking about another of our loans is interest worth recording by name, whatever loan the chat is on.
+        const alsoWants = bestNeed(lastTyped);
+        if (alsoWants && alsoWants !== before.loanSlug && loanFor(alsoWants)) await this.addNote(leadId, "Also asked about", loanFor(alsoWants)!.title);
       } else if (!saved.length && !corrected.length && !rejected && lastTyped.trim().length >= 15 && !extracted.wants_person && !JUST_THANKS.test(lastTyped) && !STOP_ASKING.test(lastTyped) && !RESUME_ASKING.test(lastTyped) && !NOT_SURE.test(lastTyped) && (/\d/.test(lastTyped) || lastTyped.trim().length >= 40)) {
         await this.addNote(leadId, SAID_NOTE, lastTyped);
         noted = true;
@@ -1033,6 +1040,12 @@ STAY TRUE TO WHAT YOU ARE GIVEN
 - UNDERSTAND FIRST: read their latest message. If they ask something, object, correct you or want something else, respond to THAT in one short sentence before your question; never carry on as if they had said nothing. If it is something you cannot do here, say a team member will help with it.
 - Use only the question text and the facts you are given. Never invent details (a loan type, an amount, a place, a name) and never describe the question differently from how it is written. If a question says "they" or "their", it is about another person, not the customer.
 
+ABOUT US, AND OUR PRODUCTS
+If they ask about the company, the office, our services or any loan of ours, answer from these facts in one or two short plain sentences, then carry on with your task. Never invent a fact that is not here: say our expert will confirm it.
+${COMPANY_FACTS}
+What each loan is for:
+${loanPurposes((slug) => loanFor(slug)?.title ?? slug)}
+
 SAFETY
 - Never promise anything about rates, approval, amounts or timelines: say it depends on the bank or NBFC and their profile, and an expert will confirm.
 - Never ask for an OTP, password, PIN, card number, bank account number, Aadhaar or PAN. If they sent one, kindly tell them not to share it here: our expert will collect documents safely.
@@ -1072,7 +1085,7 @@ After that, ask your first question on a new line. If your first question is whi
     if (x.asked_bot) lines.push("They asked whether they are talking to a person. Begin by saying plainly that you are Ria, an automated AI assistant, and that they can type agent to reach a team member. Then ask the question below.");
     if (x.sent_file === "saved_locked") lines.push("The document they sent is locked with a password, so it cannot be opened. Kindly ask them to send a copy without a password. Then ask the question again.");
     if (x.shared_private_number) lines.push("They sent a private number (it was hidden from you). Tell them kindly not to share such numbers here.");
-    if (x.their_question) lines.push(`They asked: "${x.their_question}". It has been noted for the expert. If it is a decision question (which bank is best, whether they will get the loan, how much they can get, what rate), do NOT guess, do NOT name any bank, rate or amount: say plainly that an expert will review their details and give a proper answer, and that you have noted the question. Otherwise answer in one or two safe sentences with no promises. Then ask the question below again, because it is still open.`);
+    if (x.their_question) lines.push(`They asked: "${x.their_question}". It has been noted for the expert. If it is a decision question (which bank is best, whether they will get the loan, how much they can get, what rate), do NOT guess, do NOT name any bank, rate or amount: say plainly that an expert will review their details and give a proper answer, and that you have noted the question. Otherwise ANSWER IT FIRST, in one or two plain sentences with no promises; never reply only that it is noted. What you may say: we arrange loans through 75+ banks and NBFCs, free to the customer. WE DO OFFER ALL OF THESE: ${loanChoices().map((l) => l.title).join(", ")}. If they ask whether we have one of them (for example private funding), answer clearly "Yes, we arrange that", say it has been noted and that eligibility depends on their profile. Only for something not in that list say our expert will confirm. Then ask the question below again, because it is still open.`);
     if (extra.retry && /too small/i.test(extra.retry)) lines.push("Their last reply was a number that is too small to be rupees. In ONE short sentence say that it looks too small and ask whether they meant lakh or crore, asking them to type it with the unit, for example 5 crore. Say nothing else and do not mention any other detail.");
     else if (extra.retry) lines.push(plan.kind === "ask" && (plan.ask[0]?.type === "amount" || plan.ask[0]?.type === "percent") ? `Their last reply could not be used (${extra.retry}). Do NOT repeat the question in the same words. In one short sentence say exactly what you need and give a concrete example answer (for an amount: the number, for example 55,000 per month, or 0 if there is none). Then stop.` : `Their last reply did not answer the question. Ask the SAME question again in other plain words, in one short sentence. Do not ask for any figure or any other detail, and do not ask a different question.`);
     else if (extra.skipped) lines.push("The previous question could not be answered here. Begin with: \"No problem, our expert can take that on the call.\" Then ask the question below. Do not mention it again.");

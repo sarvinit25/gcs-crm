@@ -108,6 +108,9 @@ export class PublicLeadDto {
 }
 
 export class CreateLeadDto extends PublicLeadDto {
+  /** The area or full address, kept apart from the city. */
+  @IsOptional() @IsString() @Length(0, 300) address?: string;
+
   @IsOptional()
   @IsString()
   assignedOfficerId?: string;
@@ -243,6 +246,8 @@ export class BulkLeadRowDto {
   @IsString() phone: string;
   @IsOptional() @IsString() @Length(0, 160) email?: string;
   @IsOptional() @IsString() @Length(0, 80) city?: string;
+  /** The area or full address, kept apart from the city. */
+  @IsOptional() @IsString() @Length(0, 300) address?: string;
   /** Loan product slug or display name. */
   @IsOptional() @IsString() @Length(0, 80) product?: string;
   @IsOptional() @IsNumber() @Min(0) amount?: number;

@@ -1,4 +1,4 @@
-import { Controller, Get, Ip, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, Ip, Param, Post } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser, type AuthUser } from "../auth/auth.decorators";
 import { DocumentReaderService } from "./document-reader.service";
@@ -10,8 +10,13 @@ export class LeadDocumentReaderController {
 
   @Throttle({ default: { limit: 4, ttl: 60_000 } })
   @Post()
-  read(@Param("leadId") id: string, @CurrentUser() user: AuthUser) {
-    return this.reader.readLeadIntoCam(id, user);
+  read(@Param("leadId") id: string, @CurrentUser() user: AuthUser, @Body() body?: { ids?: string[] }) {
+    return this.reader.readLeadIntoCam(id, user, Array.isArray(body?.ids) ? body.ids.map(String) : undefined);
+  }
+
+  @Get()
+  plan(@Param("leadId") id: string, @CurrentUser() user: AuthUser) {
+    return this.reader.leadPlan(id, user);
   }
 }
 
@@ -22,8 +27,13 @@ export class ApplicationCamReaderController {
 
   @Throttle({ default: { limit: 4, ttl: 60_000 } })
   @Post()
-  read(@Param("applicationId") id: string, @CurrentUser() user: AuthUser) {
-    return this.reader.readApplicationIntoCam(id, user);
+  read(@Param("applicationId") id: string, @CurrentUser() user: AuthUser, @Body() body?: { ids?: string[] }) {
+    return this.reader.readApplicationIntoCam(id, user, Array.isArray(body?.ids) ? body.ids.map(String) : undefined);
+  }
+
+  @Get()
+  plan(@Param("applicationId") id: string, @CurrentUser() user: AuthUser) {
+    return this.reader.applicationPlan(id, user);
   }
 }
 

@@ -53,7 +53,7 @@ describe("questionnaire", () => {
     expect(yearsReadout("")).toBe("");
   });
   it("counts answers per segment", () => {
-    expect(progress(SEGMENTS[0]!, { v: { "1.1": "A", "1.2": "9" }, tables: {} }, {})).toEqual({ done: 2, total: 7 });
+    expect(progress(SEGMENTS[0]!, { v: { "1.1": "A", "1.2": "9" }, tables: {} }, {})).toEqual({ done: 2, total: 8 });
     expect(TABLES.map((t) => t.id)).toEqual(["itr", "co", "props", "rent", "loans"]);
   });
 });

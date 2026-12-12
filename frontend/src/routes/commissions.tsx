@@ -16,6 +16,10 @@ import {
   type PayoutStatus,
 } from "../lib/types";
 import { CommissionBlock, SPLIT_STATUS_LABEL, STATUS_STYLE } from "../components/commission-block";
+import { PayoutStatementTab } from "../components/payout-statement";
+import { CaseReportTab } from "../components/commission-case-report";
+import { AgentBillsTab, ToInvoiceTab } from "../components/billing-tabs";
+import { InvoiceTab } from "../components/invoice-tab";
 import { PageHeader } from "../components/app-shell";
 import { DatePicker } from "../components/date-picker";
 import { TableSkeleton } from "../components/skeleton";
@@ -24,18 +28,22 @@ import { ask } from "../components/confirm";
 type Ledger = Paginated<CommissionRow> & { totalAmount: string | number; summary: CommissionSummary };
 
 const STAGES: PayoutStatus[] = ["PENDING", "CLAIMED", "PARTIAL", "PAID"];
-const TABS = [
-  ["ledger", "Ledger"],
-  ["record", "To record"],
-  ["payouts", "Payouts"],
-  ["lenders", "By lender"],
+/** The four kinds of money, each with its own tabs; the figures are entered once and show in all of them. */
+const SECTIONS = [
+  { label: "Commission received", tabs: [["ledger", "Ledger"], ["record", "To record"], ["lenders", "By lender"]] },
+  { label: "Invoices raised", tabs: [["toinvoice", "To invoice"], ["raised", "Invoices raised"]] },
+  { label: "Commission paid", tabs: [["payouts", "Payouts"]] },
+  { label: "Invoices received", tabs: [["bills", "Agent bills to record"], ["received", "Invoices received"]] },
+  { label: "Reports", tabs: [["report", "Case report"], ["statement", "Payout statement"]] },
 ] as const;
-type Tab = (typeof TABS)[number][0];
+type Tab = (typeof SECTIONS)[number]["tabs"][number][0];
 
 const PAGE_SIZE = 25;
 
 export function CommissionsPage() {
   const [tab, setTab] = useState<Tab>("ledger");
+  const [openInvoice, setOpenInvoice] = useState<string | null>(null);
+  const section = (SECTIONS.find((sec) => (sec.tabs as readonly (readonly [string, string])[]).some(([k]) => k === tab)) ?? SECTIONS[0]) as { label: string; tabs: readonly (readonly [Tab, string])[] };
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
@@ -115,22 +123,43 @@ export function CommissionsPage() {
           <Stat label="GCS keeps" value={t ? formatAmount(t.net) : "—"} note="commission + extras − payouts" dark />
         </div>
 
-        <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-line">
-          {TABS.map(([key, label]) => (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => setTab(key)}
-              className={clsx("-mb-px border-b-2 px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition", tab === key ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy")}
-            >
-              {label}
-              {Boolean(counts[key]) && <span className="ml-1.5 rounded-full bg-gold-pale px-1.5 py-0.5 text-[10px] font-bold text-navy">{counts[key]}</span>}
+        <div className="mb-3 inline-flex flex-wrap gap-1 rounded-lg border border-line bg-white p-1">
+          {SECTIONS.map((sec) => (
+            <button key={sec.label} onClick={() => setTab(sec.tabs[0][0] as Tab)} className={clsx("rounded-md px-3 py-1.5 text-[13px] font-semibold transition", sec.label === section.label ? "bg-navy text-white" : "text-muted hover:text-navy")}>
+              {sec.label}
             </button>
           ))}
         </div>
+        {section.tabs.length > 1 && (
+          <div role="tablist" className="mb-4 flex flex-wrap gap-1 border-b border-line">
+            {section.tabs.map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={clsx("-mb-px border-b-2 px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition", tab === key ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy")}
+              >
+                {label}
+                {Boolean(counts[key]) && <span className="ml-1.5 rounded-full bg-gold-pale px-1.5 py-0.5 text-[10px] font-bold text-navy">{counts[key]}</span>}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {tab === "ledger" ? (
+        {tab === "toinvoice" ? (
+          <ToInvoiceTab onCreated={(id) => { setOpenInvoice(id); setTab("raised"); }} />
+        ) : tab === "bills" ? (
+          <AgentBillsTab onCreated={(id) => { setOpenInvoice(id); setTab("received"); }} />
+        ) : tab === "raised" ? (
+          <InvoiceTab key={`r-${openInvoice}`} direction="RAISED" openId={openInvoice} />
+        ) : tab === "received" ? (
+          <InvoiceTab key={`i-${openInvoice}`} direction="RECEIVED" openId={openInvoice} />
+        ) : tab === "report" ? (
+          <CaseReportTab filters={filters} />
+        ) : tab === "statement" ? (
+          <PayoutStatementTab />
+        ) : tab === "ledger" ? (
           <LedgerTab
             query={ledger}
             status={status}
@@ -235,6 +264,8 @@ function LedgerTab({
                 <th className="num">Commission</th>
                 <th className="num">Received</th>
                 <th className="num">Balance</th>
+                <th className="num">Shared out</th>
+                <th className="num" title="Commission plus extras, minus every share">Left for GCS</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -245,12 +276,15 @@ function LedgerTab({
                 const received = Number(c.receivedAmount ?? (c.status === "PAID" ? gross : 0));
                 const balance = c.status === "PAID" ? 0 : Math.max(gross - received, 0);
                 const app = c.disbursement.application;
+                const shared = c.splits.reduce((t, s) => t + Number(s.amount), 0);
+                const left = gross + c.extras.reduce((t, e) => t + Number(e.amount), 0) - shared;
                 return (
                   <Fragment key={c.id}>
                     <tr onClick={() => setExpanded(open ? null : c.id)}>
                       <td className="text-muted">{open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</td>
                       <td>
                         <FileCell id={app.id} no={app.applicationNo} sub={[app.applicants[0]?.name, app.loanProduct?.name].filter(Boolean).join(" · ")} />
+                        {c.invoice && <p className="text-[11px] text-muted">Invoice {c.invoice.number ?? "draft"} · {c.invoice.payState}</p>}
                       </td>
                       <td>{app.lender?.name ?? "—"}</td>
                       <td className="num">
@@ -263,6 +297,8 @@ function LedgerTab({
                       </td>
                       <td className="num">{received > 0 ? formatAmount(received) : "—"}</td>
                       <td className={clsx("num", balance > 0 && "font-semibold text-amber-700")}>{balance > 0 ? formatAmount(balance) : "—"}</td>
+                      <td className="num">{shared > 0 ? formatAmount(shared) : "—"}</td>
+                      <td className="num font-semibold text-navy">{formatAmount(left)}</td>
                       <td>
                         <span className={clsx("rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap", STATUS_STYLE[c.status])}>{COMMISSION_STATUS_LABEL[c.status]}</span>
                       </td>
@@ -270,7 +306,7 @@ function LedgerTab({
                     {open && (
                       <tr>
                         <td />
-                        <td colSpan={7} className="wrap" style={{ cursor: "default" }}>
+                        <td colSpan={9} className="wrap" style={{ cursor: "default" }}>
                           <div className="max-w-3xl whitespace-normal">
                             <CommissionBlock applicationId={app.id} disbursementId={c.disbursement.id} amount={c.disbursement.amount} commission={{ ...c, disbursementId: c.disbursement.id }} />
                           </div>

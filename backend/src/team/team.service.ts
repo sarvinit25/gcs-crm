@@ -28,6 +28,9 @@ const PUBLIC_FIELDS = {
   reportsTo: { select: { id: true, name: true } },
   team: { select: { id: true, name: true } },
   totpEnabledAt: true,
+  takesNewLeads: true,
+  riaFiles: true,
+  leadView: true,
 } satisfies Prisma.UserSelect;
 
 @Injectable()
@@ -160,6 +163,7 @@ export class TeamService {
         reportsToId: dto.reportsToId || undefined,
         passwordHash: await AuthService.hashPassword(dto.password),
         mustChangePassword: true,
+        riaFiles: dto.riaFiles ?? false,
       },
       select: PUBLIC_FIELDS,
     });
@@ -206,6 +210,7 @@ export class TeamService {
     const { dateOfBirth, joinedAt, reportsToId, ...rest } = dto;
     const data = {
       ...rest,
+      ...(dto.leadView !== undefined && { leadView: dto.leadView || null }),
       ...(dto.email && { email: dto.email.toLowerCase() }),
       ...(dateOfBirth !== undefined && { dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null }),
       ...(joinedAt !== undefined && { joinedAt: joinedAt ? new Date(joinedAt) : null }),

@@ -141,7 +141,8 @@ export class ApplicationsService {
       if (dto.leadId) {
         await tx.lead.update({
           where: { id: dto.leadId },
-          data: { status: LeadStatus.CONVERTED },
+          // A converted lead is closed: it leaves the Hot / Warm / Cold priority the same way refreshSegment would put it.
+          data: { status: LeadStatus.CONVERTED, segment: null, segmentNote: "Closed", segmentLocked: false },
         });
       }
       return app;
@@ -240,7 +241,8 @@ export class ApplicationsService {
         loanProduct: { select: { id: true, name: true, slug: true } },
         lender: { select: { id: true, name: true } },
         owner: { select: { id: true, name: true } },
-        lead: { select: { id: true, leadNo: true, name: true, source: true } },
+        // The partner is read from the lead, so assigning or changing it there shows here at once.
+        lead: { select: { id: true, leadNo: true, name: true, source: true, sourcingPartner: { select: { name: true, code: true, applications: { select: { kind: true }, take: 1, orderBy: { createdAt: "desc" } } } } } },
         applicants: { orderBy: { isPrimary: "desc" } },
         references: true,
         documents: { orderBy: { createdAt: "desc" } },

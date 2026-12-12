@@ -243,7 +243,9 @@ export class VoiceService {
     let leadId: string | undefined;
     let error: string | undefined;
 
-    if (call.connected && call.phone) {
+    // A call where the caller never said a word (they hung up on the greeting) is not an enquiry, so no lead is made from it.
+    const callerSpoke = !call.transcript || /^(user|customer|caller)\s*:/im.test(call.transcript);
+    if (call.connected && call.phone && callerSpoke) {
       try {
         // The details the agent reported are checked against what was really said before they go on the lead.
         const basics = analyseBasics(call);

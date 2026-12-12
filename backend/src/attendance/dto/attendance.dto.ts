@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Max, Min } from "class-validator";
+import { ArrayMaxSize, IsArray, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Length, Matches, Max, Min, ValidateNested } from "class-validator";
 import { AttendanceStatus, PayoutStatus } from "@prisma/client";
 import { DateInput } from "../../common/date-input.decorator";
 
@@ -55,6 +55,16 @@ export class SavePayrollDto {
   @IsOptional() @IsNumber() @Min(0) incentives?: number;
   @IsOptional() @IsNumber() @Min(0) otherDeductions?: number;
   @IsOptional() @IsString() @Length(0, 300) note?: string;
+
+  /** Extra payslip lines, for example PF as a percentage of salary or a fixed allowance. */
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => PayslipLineDto) lines?: PayslipLineDto[];
+}
+
+export class PayslipLineDto {
+  @IsString() @Length(1, 60) label: string;
+  @IsIn(["EARNING", "DEDUCTION"]) kind: "EARNING" | "DEDUCTION";
+  @IsIn(["AMOUNT", "PERCENT"]) mode: "AMOUNT" | "PERCENT";
+  @IsNumber() @Min(0) value: number;
 }
 
 export class SalaryDto {

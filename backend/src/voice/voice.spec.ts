@@ -1,5 +1,5 @@
 import { callNote, caLegalOf, followUpReason, VoiceService } from "./voice.service";
-import { readCall, readExtra } from "./voice-payload";
+import { nameFromTranscript, readCall, readExtra } from "./voice-payload";
 
 const campaignStyle = {
   interaction_id: "int_123",
@@ -380,5 +380,14 @@ describe("VoiceService: a call about two people", () => {
     expect(intake).toHaveBeenCalledTimes(2); // Ravi, and Suresh: the name nobody said makes no lead
     expect(intake.mock.calls[1]![0]).toMatchObject({ name: "Suresh Kumar", phone: "9820592765", productSlug: "home-loan", amount: 8_000_000 });
     expect(leads.addRequirements).toHaveBeenCalledWith("L2", [{ slug: "home-loan", name: "Home loan", amount: 8_000_000 }], "ai-telecaller");
+  });
+});
+
+describe("the caller's name from the words said", () => {
+  it("does not take a word like 'searching' as a name, and uses the answer to the name question", () => {
+    const t = "agent: Hello, am I speaking with you?\nuser: Yes.\nagent: Great. May I know your full name first, please?\nuser: Mahesh Ghadge.\nagent: And what loan?\nuser: I'm searching for a home loan.";
+    expect(nameFromTranscript(t)).toBe("Mahesh Ghadge");
+    expect(nameFromTranscript("user: I'm searching for a loan")).toBeNull();
+    expect(nameFromTranscript("user: This is Asha speaking")).toBe("Asha");
   });
 });

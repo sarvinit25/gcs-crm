@@ -60,6 +60,11 @@ model User {
   teamsLed           Team[]    @relation("TeamLead")
   // When auto-assignment last gave this person a lead, so the next one goes to whoever waited longest.
   lastLeadAssignedAt DateTime?
+  // Set by an admin: this person is in the pool new leads are shared out to (any role), and what leads they can see.
+  takesNewLeads      Boolean   @default(false)
+  // Set by an admin in Allowances: this person may hand files to Ria (Super Admin always may).
+  riaFiles           Boolean   @default(false)
+  leadView           String?
 
   leadsAsOfficer   Lead[]              @relation("LeadOfficer")
   leadsAsManager   Lead[]              @relation("LeadManager")
@@ -888,6 +893,8 @@ model LeadFile {
   leadId    String
   lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
   fileName  String
+  // When the paid AI reader last read this file, so it is not paid for twice by accident.
+  aiReadAt DateTime?
   objectKey String   @unique
   mimeType  String
   sizeBytes Int
@@ -908,6 +915,8 @@ model Document {
   // The checklist line it was uploaded under on the customer form; blank for other uploads.
   checklistItem String?
   fileName     String
+  // When the paid AI reader last read this file, so it is not paid for twice by accident.
+  aiReadAt DateTime?
   objectKey    String             @unique
   mimeType     String
   sizeBytes    Int
@@ -1098,14 +1107,69 @@ model Commission {
   receivedAmount Decimal?  @db.Decimal(14, 2)
   receivedRef    String?
 
+  // Who pays GCS: blank when the lender pays directly, else the Corporate DSA in between.
+  corporateDsa String?
+  // What the bank or Corporate DSA earns on the loan (GCS's own share is grossRate / grossAmount).
+  bankRate     Decimal? @db.Decimal(5, 2)
+  bankAmount   Decimal? @db.Decimal(14, 2)
+  // GST is charged on top of the commission and is not GCS income; TDS is held back by the payer.
+  gstRate      Decimal  @default(18) @db.Decimal(5, 2)
+  tdsRate      Decimal  @default(2) @db.Decimal(5, 2)
+  tdsDeducted  Decimal  @default(0) @db.Decimal(14, 2)
+  // The GST is often paid later: GCS pays it on the GST portal, sends the B2B invoice, then the payer releases it.
+  gstPortalPaidAt   DateTime?
+  b2bInvoiceAt      DateTime?
+  gstReceivedAmount Decimal   @default(0) @db.Decimal(14, 2)
+  gstReceivedAt     DateTime?
+  gstRef            String?
+
   splits CommissionSplit[]
   extras CommissionExtra[]
+  receipts CommissionReceipt[]
 
   @@index([createdAt])
 }
 
 // Money GCS earns on a payout from someone other than the lender's commission
 // — subvention, insurance, cross-sell.
+/// One payment made to a person against their share; it may be paid in several parts.
+model SplitPayment {
+  id        String          @id @default(cuid())
+  splitId   String
+  split     CommissionSplit @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  amount    Decimal         @db.Decimal(14, 2)
+  paidAt    DateTime
+  reference String?
+  // GCS's account it was paid from, the account it went into, and the screenshot of the payment.
+  fromAccount String?
+  toAccount   String?
+  proofKey    String?
+  proofName   String?
+  proofMime   String?
+  invoicePaymentId String?
+  createdAt DateTime        @default(now())
+
+  @@index([splitId])
+}
+
+/// One payment received from the lender; a commission may arrive in several parts.
+model CommissionReceipt {
+  id           String     @id @default(cuid())
+  commissionId String
+  commission   Commission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
+  // Counts towards the commission, TDS included; the money that reached the bank is amount less tds.
+  amount       Decimal    @db.Decimal(14, 2)
+  tds          Decimal    @default(0) @db.Decimal(14, 2)
+  gst          Decimal    @default(0) @db.Decimal(14, 2)
+  // Set when this came from a payment recorded on an invoice, so taking that payment back takes this back too.
+  invoicePaymentId String?
+  receivedAt   DateTime
+  reference    String?
+  createdAt    DateTime   @default(now())
+
+  @@index([commissionId])
+}
+
 model CommissionExtra {
   id           String                @id @default(cuid())
   commissionId String
@@ -1139,8 +1203,13 @@ model CommissionSplit {
 
   sharePercent Decimal      @db.Decimal(5, 2)
   amount       Decimal      @db.Decimal(14, 2)
+  // TDS GCS holds back from this person; they are paid amount less tdsAmount.
+  tdsRate      Decimal      @default(0) @db.Decimal(5, 2)
+  tdsAmount    Decimal      @default(0) @db.Decimal(14, 2)
+  remarks      String?
   status       PayoutStatus @default(PENDING)
   paidAt       DateTime?
+  payments     SplitPayment[]
 
   @@index([commissionId])
 }
@@ -1237,6 +1306,10 @@ model PayrollRecord {
   payableDays      Decimal? @db.Decimal(5, 1)
   unpaidDays       Decimal? @db.Decimal(5, 1)
   note             String?
+  /// Manual "other cut" the Super Admin types, kept apart from the extra lines below.
+  otherCut         Decimal  @default(0) @db.Decimal(12, 2)
+  /// Extra payslip lines: [{ label, kind: "EARNING"|"DEDUCTION", mode: "AMOUNT"|"PERCENT", value }]. A percentage is of the monthly salary.
+  extraLines       Json     @default("[]")
 
   @@unique([userId, month, year])
 }
@@ -2239,4 +2312,115 @@ model MatchField {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// Partner DSA firms (aggregators) GCS can route a file through, each with its payout sheets.
+model DsaPartner {
+  id           String     @id @default(cuid())
+  name         String     @unique
+  // The part of the listed payout that comes to GCS, e.g. 95 means 95% of it.
+  sharePercent Decimal    @default(100) @db.Decimal(5, 2)
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  sheets       DsaSheet[]
+}
+
+// One editable grid, kept as it was typed or uploaded.
+model DsaSheet {
+  id        String     @id @default(cuid())
+  partnerId String
+  partner   DsaPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  name      String
+  columns   Json
+  rows      Json
+  sortOrder Int        @default(0)
+  updatedAt DateTime   @updatedAt
+
+  @@index([partnerId])
+}
+
+// The payout statement's own details: the firm's particulars, extra columns and what was typed into cells.
+model PayoutStatement {
+  id        String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Invoices ───────────────────────────────────────────────
+// RAISED: GCS bills a lender or another party. RECEIVED: a partner, freelancer or supplier bills GCS.
+
+model Invoice {
+  id             String   @id @default(cuid())
+  direction      String
+  // For RAISED invoices the number is given when the draft is issued, in sequence. RECEIVED ones carry the sender's own number.
+  number         String?
+  status         String   @default("DRAFT")
+  invoiceDate    DateTime @db.Date
+  dueDate        DateTime? @db.Date
+  partyName      String
+  partyGstin     String?
+  partyPan       String?
+  partyStateCode String?
+  partyAddress   String?
+  lenderId       String?
+  partnerId      String?
+  sacCode        String?
+  reverseCharge  Boolean  @default(false)
+  gstRate        Decimal  @default(18) @db.Decimal(5, 2)
+  tdsRate        Decimal  @default(2) @db.Decimal(5, 2)
+  subtotal       Decimal  @default(0) @db.Decimal(14, 2)
+  cgst           Decimal  @default(0) @db.Decimal(14, 2)
+  sgst           Decimal  @default(0) @db.Decimal(14, 2)
+  igst           Decimal  @default(0) @db.Decimal(14, 2)
+  total          Decimal  @default(0) @db.Decimal(14, 2)
+  tds            Decimal  @default(0) @db.Decimal(14, 2)
+  net            Decimal  @default(0) @db.Decimal(14, 2)
+  notes          String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  lines    InvoiceLine[]
+  payments InvoicePayment[]
+
+  // Numbers we raise are unique (a partial index in the database); numbers on invoices we receive may repeat.
+  @@index([direction, number])
+  @@index([direction, invoiceDate])
+}
+
+model InvoiceLine {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  srNo        Int
+  /// The bill number for this particular; several lines may share one, or each have its own.
+  billNo      String?
+  /// The commission this line bills (invoices we raise) or the agent share it bills (bills we receive). One entry, shown in both places.
+  commissionId String?
+  splitId      String?
+  /// What the Disb MIS carries for this particular: organisation, designation, product, scheme, mobile, EMI, sanction, DSA name, branch, status, disburse date, remarks, ROI, PF short fall.
+  details     Json?
+  description String
+  loanAmount  Decimal? @db.Decimal(14, 2)
+  ratePercent Decimal? @db.Decimal(8, 4)
+  amount      Decimal  @db.Decimal(14, 2)
+
+  @@index([invoiceId])
+  @@index([commissionId])
+  @@index([splitId])
+}
+
+model InvoicePayment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount      Decimal  @db.Decimal(14, 2)
+  paidOn      DateTime @db.Date
+  mode        String?
+  reference   String?
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([invoiceId])
 }

@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Ip, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Ip, Param, Patch, Post, Query, StreamableFile, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { Role } from "@prisma/client";
 import { CurrentUser, Roles, type AuthUser } from "../auth/auth.decorators";
 import { CommissionsService } from "./commissions.service";
@@ -8,10 +9,14 @@ import {
   CreateCommissionDto,
   ListCommissionsQuery,
   ReceiveCommissionDto,
+  ReceiveGstDto,
+  UpdateCommissionDetailsDto,
   UpdateCommissionDto,
   UpdateExtraDto,
   UpdateSplitDto,
+  PaySplitDto,
 } from "./dto/commission.dto";
+import { caseReportWorkbook } from "./commission-report-xlsx";
 
 @Controller("commissions")
 export class CommissionsController {
@@ -27,6 +32,33 @@ export class CommissionsController {
   @Roles(Role.ADMIN, Role.MANAGER)
   overview(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
     return this.commissions.overview(query, user);
+  }
+
+  @Get("report")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  report(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
+    return this.commissions.report(query, user);
+  }
+
+  @Get("report/export")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+  async exportReport(@Query() query: ListCommissionsQuery, @CurrentUser() user: AuthUser) {
+    return new StreamableFile(await caseReportWorkbook(await this.commissions.reportRowsForExport(query, user)), {
+      disposition: 'attachment; filename="Commission-case-report.xlsx"',
+    });
+  }
+
+  @Patch(":id/details")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  updateDetails(@Param("id") id: string, @Body() dto: UpdateCommissionDetailsDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.updateDetails(id, dto, user, ip);
+  }
+
+  @Post(":id/gst")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  receiveGst(@Param("id") id: string, @Body() dto: ReceiveGstDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.receiveGst(id, dto, user, ip);
   }
 
   @Patch(":id")
@@ -94,6 +126,25 @@ export class CommissionsController {
     @Ip() ip: string,
   ) {
     return this.commissions.removeExtra(id, extraId, user, ip);
+  }
+
+  @Post(":id/splits/:splitId/payments")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 10 * 1024 * 1024 } }))
+  paySplit(@Param("id") id: string, @Param("splitId") splitId: string, @Body() dto: PaySplitDto, @CurrentUser() user: AuthUser, @Ip() ip: string, @UploadedFile() file?: Express.Multer.File) {
+    return this.commissions.paySplit(id, splitId, dto, user, ip, file);
+  }
+
+  @Delete(":id/splits/:splitId/payments/:paymentId")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  removeSplitPayment(@Param("id") id: string, @Param("splitId") splitId: string, @Param("paymentId") paymentId: string, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.commissions.removeSplitPayment(id, splitId, paymentId, user, ip);
+  }
+
+  @Get(":id/payments/:paymentId/proof")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  proof(@Param("id") id: string, @Param("paymentId") paymentId: string, @CurrentUser() user: AuthUser) {
+    return this.commissions.proofUrl(id, paymentId, user);
   }
 
   @Patch(":id/splits/:splitId")

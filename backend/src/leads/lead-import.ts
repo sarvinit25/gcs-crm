@@ -13,6 +13,7 @@ export type ImportRow = {
   amount?: number;
   channel?: string;
   notes?: string;
+  address?: string;
 };
 
 /** Header text people actually type, mapped to the field it means. Compared with letters only, any case. */
@@ -29,6 +30,11 @@ const HEADERS: Record<string, keyof ImportRow> = {
   email: "email",
   emailaddress: "email",
   city: "city",
+  area: "address",
+  address: "address",
+  fulladdress: "address",
+  areafulladdress: "address",
+  areaorfulladdress: "address",
   product: "product",
   loantype: "product",
   loanproduct: "product",
@@ -89,15 +95,16 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
     const text = (f: keyof ImportRow) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
-    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes"] as const).map(text);
+    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address"] as const).map(text);
     if (!values.some(Boolean)) continue; // a blank line is not a lead
-    const [name, phone, email, city, product, amount, channel, notes] = values;
+    const [name, phone, email, city, product, amount, channel, notes, address] = values;
     const parsed = amount ? Number(amount.replace(/[,₹\s]/g, "")) : undefined;
     rows.push({
       name,
       phone,
       email: email || undefined,
       city: city || undefined,
+      address: address ? address.slice(0, 300) : undefined,
       product: product || undefined,
       amount: parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
       channel: channel ? channel.slice(0, 60) : undefined,
@@ -129,6 +136,7 @@ export async function buildLeadTemplate(loanTypes: string[], sources: string[]):
     { header: "Loan amount", width: 16 },
     { header: "Lead source", width: 24 },
     { header: "Notes", width: 40 },
+    { header: "Area / full address", width: 40 },
   ];
   sheet.columns = columns.map((c) => ({ header: c.header, key: c.header, width: c.width }));
   const head = sheet.getRow(1);

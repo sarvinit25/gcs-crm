@@ -32,6 +32,9 @@ type Staff = {
   reportsToId: string | null;
   reportsTo: { id: string; name: string } | null;
   totpEnabledAt: string | null;
+  takesNewLeads: boolean;
+  riaFiles?: boolean;
+  leadView: string | null;
   team: { id: string; name: string } | null;
   workload: { openLeads: number; openApplications: number; partners: number; teamsLed: number };
 };
@@ -404,6 +407,9 @@ function StaffForm({
             joinedAt: f.get("joinedAt") || undefined,
             reportsToId: (f.get("reportsToId") as string) || (isNew ? undefined : ""),
             commissionPercent: commission === "" ? undefined : Number(commission),
+            takesNewLeads: f.get("takesNewLeads") === "on",
+            riaFiles: f.get("riaFiles") === "on",
+            leadView: (f.get("leadView") as string) || "",
           };
           if (isNew) {
             body.email = f.get("email");
@@ -486,6 +492,25 @@ function StaffForm({
             className="field mt-1"
           />
         </label>
+        <label className="text-[12px] font-semibold text-muted">
+          Leads this person can see
+          <select name="leadView" defaultValue={staff?.leadView ?? ""} className="field mt-1">
+            <option value="">The usual for their role</option>
+            <option value="OWN">Only leads assigned to them</option>
+            <option value="ALL">Every lead</option>
+          </select>
+        </label>
+        <label className="flex items-start gap-2 text-[12px] font-semibold text-muted sm:self-end">
+          <input type="checkbox" name="takesNewLeads" defaultChecked={staff?.takesNewLeads ?? false} className="mt-0.5" />
+          <span>Gets new leads in turn <span className="block font-normal">Used when "Auto case assignment" is on, for any role.</span></span>
+        </label>
+        <fieldset className="rounded-md border border-line p-3 sm:col-span-2">
+          <legend className="px-1 text-[12px] font-bold text-navy">Allowances</legend>
+          <label className="flex items-start gap-2 text-[12px] font-semibold text-muted">
+            <input type="checkbox" name="riaFiles" defaultChecked={staff?.riaFiles ?? false} className="mt-0.5" />
+            <span>Can upload files to Ria <span className="block font-normal">Shows the attach button in Ria. Any file except mp4; over 10 pages asks first. Super Admin always has it.</span></span>
+          </label>
+        </fieldset>
         {isNew && (
           <label className="text-[12px] font-semibold text-muted">
             Password * (min 10 chars)

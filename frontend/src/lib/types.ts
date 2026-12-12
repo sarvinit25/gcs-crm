@@ -299,7 +299,7 @@ export type ApplicationDetail = Application & {
   /** The parts of the file the customer may see in the portal. */
   portalShared: string[];
   references: Reference[];
-  lead: { id: string; leadNo: number; name: string; source: string } | null;
+  lead: { id: string; leadNo: number; name: string; source: string; sourcingPartner?: { name: string; code: string | null; applications: { kind: string }[] } | null } | null;
   sanction: unknown | null;
   disbursements: unknown[];
   /** Money on the file; commission is null for advisors, who do not see it. */
@@ -422,9 +422,15 @@ export type CommissionSplit = {
   amount: string;
   status: PayoutStatus;
   paidAt: string | null;
+  tdsRate?: string;
+  tdsAmount?: string;
+  remarks?: string | null;
   user: Named | null;
   sourcingPartner: Named | null;
+  payments?: SplitPaymentRow[];
 };
+
+export type SplitPaymentRow = { id: string; amount: string; paidAt: string; reference: string | null; fromAccount?: string | null; toAccount?: string | null; proofName?: string | null };
 
 export type Commission = {
   id: string;
@@ -438,8 +444,72 @@ export type Commission = {
   receivedAmount: string | null;
   receivedRef: string | null;
   createdAt: string;
+  corporateDsa?: string | null;
+  bankRate?: string | null;
+  bankAmount?: string | null;
+  gstRate?: string;
+  tdsRate?: string;
+  tdsDeducted?: string;
+  gstPortalPaidAt?: string | null;
+  b2bInvoiceAt?: string | null;
+  gstReceivedAmount?: string;
+  gstReceivedAt?: string | null;
   splits: CommissionSplit[];
   extras: CommissionExtra[];
+  receipts?: { id: string; amount: string; tds?: string; gst?: string; receivedAt: string; reference: string | null }[];
+};
+
+export type CaseReportRow = {
+  invoice?: { id: string; number: string | null; payState: string } | null;
+  commissionId: string;
+  applicationNo: string;
+  applicant: string | null;
+  lender: string | null;
+  product: string | null;
+  route: string;
+  corporateDsa: string | null;
+  sanctioned: number | null;
+  disbursementStatus: string;
+  disbursed: number;
+  disbursedAt: string;
+  bankRate: number | null;
+  bankAmount: number | null;
+  gcsRate: number;
+  gcsAmount: number;
+  taxable: number;
+  gstRate: number;
+  gst: number;
+  tdsRate: number;
+  tdsExpected: number;
+  netCommission: number;
+  invoiceTotal: number;
+  status: PayoutStatus;
+  commissionReceived: number;
+  tdsDeducted: number;
+  cashReceived: number;
+  commissionPending: number;
+  commissionReceivedAt: string | null;
+  gstPortalPaidAt: string | null;
+  b2bInvoiceAt: string | null;
+  gstReceived: number;
+  gstPending: number;
+  gstReceivedAt: string | null;
+  agents: { name: string; role: string | null; rate: number; amount: number; tdsRate: number; tds: number; net: number; paid: number; pending: number; status: PayoutStatus; paidAt: string | null; remarks: string | null }[];
+  agentGross: number;
+  agentTds: number;
+  agentNet: number;
+  agentPaid: number;
+  agentPending: number;
+  retained: number;
+};
+
+export type CaseReport = {
+  rows: CaseReportRow[];
+  totals: Record<
+    | "cases" | "commissionReceivable" | "commissionReceived" | "commissionPending" | "tdsDeductedByPayers" | "gstReceivable" | "gstReceived" | "gstPending"
+    | "agentsPayable" | "agentTdsHeld" | "agentsPaid" | "agentsPending" | "netIncome",
+    number
+  >;
 };
 
 export type RoiType = "FIXED" | "FLOATING";
@@ -492,6 +562,7 @@ export type DisbursementRow = Disbursement & {
 };
 
 export type CommissionRow = Omit<Commission, "disbursementId"> & {
+  invoice?: { id: string; number: string | null; payState: string } | null;
   disbursement: {
     id: string;
     amount: string;
@@ -601,7 +672,7 @@ export type CommissionPayee = {
 export type CommissionOverview = {
   totals: Record<
     | "disbursed" | "cases" | "commission" | "received" | "outstanding" | "unrecordedCount" | "unrecordedExpected"
-    | "extras" | "extrasDue" | "payouts" | "payoutsPaid" | "payoutsDue" | "net",
+    | "extras" | "extrasDue" | "payouts" | "payoutsPaid" | "payoutsDue" | "payoutTds" | "net",
     number
   >;
   unrecorded: {

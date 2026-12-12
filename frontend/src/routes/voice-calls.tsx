@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Loader2, Search, X } from "lucide-react";
 import clsx from "clsx";
-import { api, qs, tokenStore } from "../lib/api";
+import { api, qs } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { formatPhone } from "../lib/whatsapp";
 import { PageHeader } from "../components/app-shell";
@@ -13,35 +13,31 @@ type Row = { id: string; receivedAt: string; phone: string | null; status: strin
 type Result = { items: Row[]; total: number; page: number; pageSize: number; counts: Record<string, number> };
 type Detail = Row & { transcript: string | null; error: string | null; recordingUrl: string | null; recordingAvailable: boolean };
 
-/** Loads the audio with the staff login (a plain audio tag cannot send it), then plays it. */
+/** Plays through a signed link from our own address: the page's security rules do not allow audio built inside the browser. */
 function RecordingPlayer({ callId }: { callId: string }) {
   const [src, setSrc] = useState<string | null>(null);
-  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
   const load = async () => {
-    setState("loading");
+    setLoading(true);
+    setMessage("");
     try {
-      const token = tokenStore.get();
-      const res = await fetch(`/crm/api/voice-calls/${callId}/recording`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.message ?? "Could not load the recording");
-      }
-      setSrc(URL.createObjectURL(await res.blob()));
-      setState("idle");
+      setSrc((await api<{ path: string }>(`/voice-calls/${callId}/share-link`)).path);
     } catch (e) {
       setMessage((e as Error).message);
-      setState("error");
     }
+    setLoading(false);
   };
-  if (src) return <audio controls autoPlay src={src} className="w-full" />;
   return (
     <div className="space-y-1">
-      <button className="btn-ghost" onClick={() => void load()} disabled={state === "loading"}>
-        {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Load recording
-      </button>
-      {state === "error" && <p className="text-[12px] text-red-700">{message}</p>}
+      {src ? (
+        <audio controls autoPlay src={src} className="w-full" onError={() => setMessage("The recording could not be played. Sarvam may not have it yet; try again in a few minutes.")} />
+      ) : (
+        <button className="btn-ghost" onClick={() => void load()} disabled={loading}>
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Load recording
+        </button>
+      )}
+      {message && <p className="text-[12px] text-red-700">{message}</p>}
     </div>
   );
 }

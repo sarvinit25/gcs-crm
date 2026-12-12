@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileSpreadsheet, Loader2, ScanText } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import { api } from "../lib/api";
+import { ReadPicker } from "./read-picker";
 
 type Summary = { progress: number; familyLabel: string; link: { state: string | null } };
 
@@ -10,7 +11,7 @@ export function LeadCamCard({ leadId }: { leadId: string }) {
   const queryClient = useQueryClient();
   const q = useQuery({ queryKey: ["cam", leadId], queryFn: () => api<Summary>(`/leads/${leadId}/cam`), refetchOnWindowFocus: false });
   const read = useMutation({
-    mutationFn: () => api<{ started: number }>(`/leads/${leadId}/read-documents`, { method: "POST" }),
+    mutationFn: (ids: string[] | undefined) => api<{ started: number }>(`/leads/${leadId}/read-documents`, { method: "POST", body: JSON.stringify({ ids }) }),
     // Reading runs in the background, so the figure is checked again a few times as files finish.
     onSuccess: () => [15, 45, 90, 180].forEach((s) => setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["cam", leadId] }), s * 1000)),
   });
@@ -28,9 +29,7 @@ export function LeadCamCard({ leadId }: { leadId: string }) {
         {read.isError && <p className="mt-1 text-[12px] font-semibold text-red-700">{(read.error as Error).message}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-ghost" disabled={read.isPending} onClick={() => read.mutate()}>
-          {read.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanText className="h-4 w-4" />} Read documents into CAM
-        </button>
+        <ReadPicker label="Read required documents into CAM" url={`/leads/${leadId}/read-documents`} uploadUrl={`/leads/${leadId}/files`} busy={read.isPending} onRead={(ids) => read.mutate(ids)} />
         <Link to="/leads/$leadId/cam" params={{ leadId }} className="btn-primary">Open CAM</Link>
       </div>
     </section>

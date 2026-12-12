@@ -1,3 +1,6 @@
+import { StorageService } from "../documents/storage.service";
+import { detectFile, safeFileName } from "../documents/file-sniff";
+import { randomUUID } from "crypto";
 import { otherNote } from "../common/other-note";
 import { EventsService } from "../events/events.service";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
@@ -13,19 +16,24 @@ import {
   CreateCommissionDto,
   ListCommissionsQuery,
   ReceiveCommissionDto,
+  ReceiveGstDto,
+  UpdateCommissionDetailsDto,
   UpdateCommissionDto,
   UpdateExtraDto,
   UpdateSplitDto,
+  PaySplitDto,
 } from "./dto/commission.dto";
 import { percentOf, round2 } from "../common/loan-math";
 import { commissionOverview, type OverviewRow } from "./commission-overview";
+import { gstOf, reportRow, reportTotals } from "./commission-report";
 
 const SPLIT_INCLUDE = {
   user: { select: { id: true, name: true } },
   sourcingPartner: { select: { id: true, name: true } },
+  payments: { orderBy: { paidAt: "asc" as const } },
 };
 
-const COMMISSION_INCLUDE = { splits: { include: SPLIT_INCLUDE }, extras: true };
+const COMMISSION_INCLUDE = { splits: { include: SPLIT_INCLUDE }, extras: true, receipts: { orderBy: { receivedAt: "asc" as const } } };
 
 const APPLICATION_SUMMARY = {
   select: {
@@ -47,6 +55,7 @@ export class CommissionsService {
     private audit: AuditService,
     private settings: SettingsService,
     private events?: EventsService,
+    private storage?: StorageService,
   ) {}
 
   private scopeFor(user: AuthUser): Prisma.ApplicationWhereInput {
@@ -118,6 +127,9 @@ export class CommissionsService {
         userId: split.userId,
         sourcingPartnerId: split.sourcingPartnerId,
         stakeholderRole: split.stakeholderRole,
+        tdsRate: split.tdsRate ?? 0,
+        tdsAmount: round2((amount * (split.tdsRate ?? 0)) / 100),
+        remarks: split.remarks?.trim() || null,
         sharePercent: split.sharePercent ?? percentOf(amount, grossAmount),
         amount,
       };
@@ -134,6 +146,11 @@ export class CommissionsService {
           grossRate,
           grossAmount,
           receivedAt: dto.receivedAt,
+          corporateDsa: dto.corporateDsa?.trim() || null,
+          bankRate: dto.bankRate ?? (dto.bankAmount !== undefined ? percentOf(dto.bankAmount, payout) : null),
+          bankAmount: dto.bankAmount ?? (dto.bankRate !== undefined ? round2(payout * (dto.bankRate / 100)) : null),
+          ...(dto.gstRate !== undefined && { gstRate: dto.gstRate }),
+          ...(dto.tdsRate !== undefined && { tdsRate: dto.tdsRate }),
         },
       });
 
@@ -265,6 +282,13 @@ export class CommissionsService {
         `Only ${outstanding.toFixed(2)} is still outstanding on this commission`,
       );
     }
+    // The payer may have held back TDS out of this amount; the rest, and any GST, is what reached the bank.
+    const tds = round2(dto.tds ?? 0);
+    if (tds > amount + 0.01) throw new BadRequestException("The TDS can't be more than the amount received");
+    const gst = round2(dto.gst ?? 0);
+    const gstDue = gstOf(commission.grossAmount, commission.gstRate);
+    const gstIn = Number(commission.gstReceivedAmount);
+    if (gst > round2(gstDue - gstIn) + 0.01) throw new BadRequestException(`Only ${round2(gstDue - gstIn).toFixed(2)} of GST is still to come`);
     const total = round2(already + amount);
     const settled = total >= gross - 0.01;
     const status = settled ? PayoutStatus.PAID : PayoutStatus.PARTIAL;
@@ -275,6 +299,9 @@ export class CommissionsService {
         status,
         receivedAmount: total,
         receivedAt: dto.receivedAt ?? new Date(),
+        tdsDeducted: round2(Number(commission.tdsDeducted) + tds),
+        ...(gst > 0 && { gstReceivedAmount: round2(gstIn + gst), gstReceivedAt: dto.receivedAt ?? new Date() }),
+        receipts: { create: { amount, tds, gst, receivedAt: dto.receivedAt ?? new Date(), reference: dto.reference || null } },
         ...(dto.reference && { receivedRef: dto.reference }),
       },
       include: COMMISSION_INCLUDE,
@@ -292,6 +319,74 @@ export class CommissionsService {
       ip,
     });
     this.events?.emit("COMMISSION_STATUS", { commissionId: id });
+    return updated;
+  }
+
+  /** The GST on a commission, received on its own: a Corporate DSA pays it a month later, after GCS has paid it on the portal and sent the B2B invoice. */
+  async receiveGst(id: string, dto: ReceiveGstDto, user: AuthUser, ip?: string) {
+    const commission = await this.loadForLifecycle(id, user);
+    const due = gstOf(commission.grossAmount, commission.gstRate);
+    const already = Number(commission.gstReceivedAmount);
+    const outstanding = round2(due - already);
+    const amount = dto.amount === undefined ? 0 : round2(dto.amount);
+    if (amount > outstanding + 0.01) throw new BadRequestException(`Only ${outstanding.toFixed(2)} of GST is still to come`);
+    const receivedAt = dto.receivedAt ?? new Date();
+    const updated = await this.prisma.commission.update({
+      where: { id },
+      data: {
+        ...(dto.portalPaidAt !== undefined && { gstPortalPaidAt: dto.portalPaidAt }),
+        ...(dto.b2bInvoiceAt !== undefined && { b2bInvoiceAt: dto.b2bInvoiceAt }),
+        ...(amount > 0 && {
+          gstReceivedAmount: round2(already + amount),
+          gstReceivedAt: receivedAt,
+          ...(dto.reference && { gstRef: dto.reference }),
+          receipts: { create: { amount: 0, gst: amount, receivedAt, reference: dto.reference || null } },
+        }),
+      },
+      include: COMMISSION_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "Commission",
+      entityId: id,
+      entityLabel: this.applicationNo(commission.disbursement.application),
+      changes: { gstReceived: { from: already, to: round2(already + amount) } },
+      ip,
+    });
+    return updated;
+  }
+
+  /** Who pays GCS, the bank's own rate and the GST and TDS rates for this commission. */
+  async updateDetails(id: string, dto: UpdateCommissionDetailsDto, user: AuthUser, ip?: string) {
+    const commission = await this.loadForLifecycle(id, user);
+    const payout = Number(commission.disbursement.amount);
+    const bankAmount = dto.bankAmount ?? (dto.bankRate !== undefined ? round2(payout * (dto.bankRate / 100)) : undefined);
+    const bankRate = dto.bankRate ?? (dto.bankAmount !== undefined ? percentOf(dto.bankAmount, payout) : undefined);
+    const updated = await this.prisma.commission.update({
+      where: { id },
+      data: {
+        ...(dto.corporateDsa !== undefined && { corporateDsa: dto.corporateDsa.trim() || null }),
+        ...(bankRate !== undefined && { bankRate }),
+        ...(bankAmount !== undefined && { bankAmount }),
+        ...(dto.gstRate !== undefined && { gstRate: dto.gstRate }),
+        ...(dto.tdsRate !== undefined && { tdsRate: dto.tdsRate }),
+        ...(dto.gstPortalPaidAt !== undefined && { gstPortalPaidAt: dto.gstPortalPaidAt }),
+        ...(dto.b2bInvoiceAt !== undefined && { b2bInvoiceAt: dto.b2bInvoiceAt }),
+      },
+      include: COMMISSION_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "Commission",
+      entityId: id,
+      entityLabel: this.applicationNo(commission.disbursement.application),
+      changes: {
+        ...(dto.corporateDsa !== undefined && { corporateDsa: { from: commission.corporateDsa, to: dto.corporateDsa.trim() || null } }),
+        ...(dto.gstRate !== undefined && { gstRate: { from: commission.gstRate.toString(), to: dto.gstRate } }),
+        ...(dto.tdsRate !== undefined && { tdsRate: { from: commission.tdsRate.toString(), to: dto.tdsRate } }),
+      },
+      ip,
+    });
     return updated;
   }
 
@@ -386,6 +481,8 @@ export class CommissionsService {
           ? { paidAt: dto.paidAt }
           : dto.status && { paidAt: dto.status === PayoutStatus.PAID ? (split.paidAt ?? new Date()) : null }),
         ...(dto.stakeholderRole !== undefined && { stakeholderRole: dto.stakeholderRole }),
+        ...(dto.remarks !== undefined && { remarks: dto.remarks.trim() || null }),
+        ...(dto.tdsRate !== undefined && { tdsRate: dto.tdsRate, tdsAmount: round2((Number(split.amount) * dto.tdsRate) / 100) }),
       },
       include: SPLIT_INCLUDE,
     });
@@ -402,6 +499,89 @@ export class CommissionsService {
     });
 
     return updated;
+  }
+
+  /** Records one payment to a person; the share is marked paid once the payments add up to it. */
+  async paySplit(commissionId: string, splitId: string, dto: PaySplitDto, user: AuthUser, ip?: string, file?: { originalname: string; size: number; buffer: Buffer }) {
+    const split = await this.prisma.commissionSplit.findFirst({
+      where: { id: splitId, commissionId, commission: { disbursement: { application: this.scopeFor(user) } } },
+      include: { payments: true, commission: { include: { disbursement: { include: { application: { select: { seq: true, createdAt: true } } } } } } },
+    });
+    if (!split) throw new NotFoundException("Commission split not found");
+    const already = round2(split.payments.reduce((t, p) => t + Number(p.amount), 0));
+    // The person is paid their share less any TDS GCS holds back.
+    const payable = round2(Number(split.amount) - Number(split.tdsAmount));
+    const due = split.status === PayoutStatus.PAID ? 0 : round2(payable - already);
+    const amount = round2(dto.amount);
+    if (amount > due + 0.01) throw new BadRequestException(`Only ${due.toFixed(2)} is still to be paid on this share`);
+    const settled = already + amount >= payable - 0.01;
+    const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
+    // The screenshot is filed first, so one that is refused leaves nothing half recorded. It is kept apart from the
+    // application's documents, which a customer can see.
+    const proof = file ? await this.storeProof(splitId, file) : {};
+    const updated = await this.prisma.commissionSplit.update({
+      where: { id: splitId },
+      data: {
+        status: settled ? PayoutStatus.PAID : PayoutStatus.PARTIAL,
+        paidAt: settled ? paidAt : null,
+        payments: { create: { amount, paidAt, reference: dto.reference || null, fromAccount: dto.fromAccount?.trim() || null, toAccount: dto.toAccount?.trim() || null, ...proof } },
+      },
+      include: SPLIT_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "CommissionSplit",
+      entityId: splitId,
+      entityLabel: this.applicationNo(split.commission.disbursement.application),
+      changes: { paidAmount: { from: already, to: round2(already + amount) } },
+      ip,
+    });
+    return updated;
+  }
+
+  /** Takes back a payment recorded by mistake; the share's status follows what is left. */
+  async removeSplitPayment(commissionId: string, splitId: string, paymentId: string, user: AuthUser, ip?: string) {
+    const split = await this.prisma.commissionSplit.findFirst({
+      where: { id: splitId, commissionId, commission: { disbursement: { application: this.scopeFor(user) } } },
+      include: { payments: true, commission: { include: { disbursement: { include: { application: { select: { seq: true, createdAt: true } } } } } } },
+    });
+    const payment = split?.payments.find((p) => p.id === paymentId);
+    if (!split || !payment) throw new NotFoundException("Payment not found");
+    const before = round2(split.payments.reduce((t, p) => t + Number(p.amount), 0));
+    const left = round2(before - Number(payment.amount));
+    const settled = left >= Number(split.amount) - Number(split.tdsAmount) - 0.01;
+    await this.prisma.splitPayment.delete({ where: { id: paymentId } });
+    const updated = await this.prisma.commissionSplit.update({
+      where: { id: splitId },
+      data: { status: settled ? PayoutStatus.PAID : left > 0 ? PayoutStatus.PARTIAL : PayoutStatus.PENDING, ...(!settled && { paidAt: null }) },
+      include: SPLIT_INCLUDE,
+    });
+    await this.audit.recordUpdate({
+      actor: user,
+      entity: "CommissionSplit",
+      entityId: splitId,
+      entityLabel: this.applicationNo(split.commission.disbursement.application),
+      changes: { paidAmount: { from: before, to: left } },
+      ip,
+    });
+    return updated;
+  }
+
+  private async storeProof(splitId: string, file: { originalname: string; size: number; buffer: Buffer }) {
+    const detected = detectFile(file.buffer);
+    if (!detected) throw new BadRequestException("The payment screenshot must be a picture or a PDF");
+    const proofKey = `payments/${splitId}/${randomUUID()}${detected.extension}`;
+    await this.storage!.put(proofKey, file.buffer, detected.mime);
+    return { proofKey, proofName: safeFileName(file.originalname, detected.extension), proofMime: detected.mime };
+  }
+
+  async proofUrl(commissionId: string, paymentId: string, user: AuthUser) {
+    const payment = await this.prisma.splitPayment.findFirst({
+      where: { id: paymentId, split: { commissionId, commission: { disbursement: { application: this.scopeFor(user) } } } },
+    });
+    if (!payment?.proofKey) throw new NotFoundException("No screenshot on this payment");
+    const minutes = this.settings.get<number>("documents.downloadLinkMinutes");
+    return { url: await this.storage!.signedDownloadUrl(payment.proofKey, payment.proofName!, minutes * 60, payment.proofMime!) };
   }
 
   private buildWhere(query: ListCommissionsQuery, user: AuthUser): Prisma.CommissionWhereInput {
@@ -456,6 +636,7 @@ export class CommissionsService {
             extras: true,
             splits: {
               include: {
+                payments: true,
                 user: { select: { id: true, name: true } },
                 sourcingPartner: { select: { id: true, name: true, bankName: true, accountNumber: true, ifsc: true } },
               },
@@ -502,6 +683,86 @@ export class CommissionsService {
     return commissionOverview(rows);
   }
 
+  /** The invoice each commission was billed on, with where its payment stands. */
+  private async invoiceFor(commissionIds: string[]) {
+    const lines = await this.prisma.invoiceLine.findMany({
+      where: { commissionId: { in: commissionIds }, invoice: { direction: "RAISED", status: { not: "CANCELLED" } } },
+      select: { commissionId: true, invoice: { select: { id: true, number: true, status: true, net: true, payments: { select: { amount: true } } } } },
+    });
+    return new Map(
+      lines.map((l) => {
+        const paid = l.invoice.payments.reduce((t, p) => t + Number(p.amount), 0);
+        const payState = l.invoice.status === "DRAFT" ? "Draft" : paid <= 0 ? "Pending" : paid + 0.005 >= Number(l.invoice.net) ? "Paid" : "Part paid";
+        return [l.commissionId!, { id: l.invoice.id, number: l.invoice.number, payState }];
+      }),
+    );
+  }
+
+  private async reportRows(query: ListCommissionsQuery, user: AuthUser) {
+    const where = this.buildWhere(query, user);
+    const found = await this.prisma.commission.findMany({
+      where,
+      orderBy: { disbursement: { disbursedAt: "desc" } },
+      take: 2000,
+      include: {
+        receipts: true,
+        splits: { include: { payments: true, user: { select: { name: true } }, sourcingPartner: { select: { name: true } } } },
+        disbursement: {
+          select: {
+            amount: true,
+            disbursedAt: true,
+            applicationId: true,
+            application: {
+              select: {
+                seq: true,
+                createdAt: true,
+                loanProduct: { select: { name: true } },
+                lender: { select: { name: true } },
+                applicants: { where: { isPrimary: true }, take: 1, select: { name: true } },
+                sanction: { select: { sanctionedAmount: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    // How much of each loan has been drawn in all, not just in the dates asked for.
+    const drawn = await this.prisma.disbursement.groupBy({
+      by: ["applicationId"],
+      where: { applicationId: { in: [...new Set(found.map((c) => c.disbursement.applicationId))] } },
+      _sum: { amount: true },
+    });
+    const drawnBy = new Map(drawn.map((d) => [d.applicationId, d._sum.amount]));
+    const invoices = await this.invoiceFor(found.map((c) => c.id));
+    const rows = found.map((c) => {
+      const d = c.disbursement;
+      const { receipts, splits, disbursement, ...commission } = c;
+      void disbursement;
+      return { ...reportRow({
+        applicationNo: this.applicationNo(d.application),
+        applicant: d.application.applicants[0]?.name ?? null,
+        lender: d.application.lender?.name ?? null,
+        product: d.application.loanProduct?.name ?? null,
+        sanctioned: d.application.sanction?.sanctionedAmount ?? null,
+        disbursedTotal: drawnBy.get(d.applicationId) ?? d.amount,
+        disbursedAmount: d.amount,
+        disbursedAt: d.disbursedAt,
+        commission: { ...commission, receipts, splits },
+      }), invoice: invoices.get(c.id) ?? null };
+    });
+    return rows;
+  }
+
+  /** One line per case with the whole commission cycle, and the totals across them. */
+  async report(query: ListCommissionsQuery, user: AuthUser) {
+    const rows = await this.reportRows(query, user);
+    return { rows, totals: reportTotals(rows) };
+  }
+
+  async reportRowsForExport(query: ListCommissionsQuery, user: AuthUser) {
+    return this.reportRows(query, user);
+  }
+
   /** Firm-wide commission ledger. */
   async findAll(query: ListCommissionsQuery, user: AuthUser) {
     const page = query.page ?? 1;
@@ -526,6 +787,7 @@ export class CommissionsService {
       this.prisma.commission.aggregate({ where, _sum: { grossAmount: true } }),
     ]);
 
+    const invoices = await this.invoiceFor(items.map((c) => c.id));
     const byStatus = await this.prisma.commission.groupBy({
       by: ["status"],
       where,
@@ -552,6 +814,7 @@ export class CommissionsService {
     return {
       items: items.map((c) => ({
         ...c,
+        invoice: invoices.get(c.id) ?? null,
         disbursement: {
           ...c.disbursement,
           application: {
