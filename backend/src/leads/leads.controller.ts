@@ -106,6 +106,14 @@ export class LeadsController {
     return this.leads.cityStart(file, body, user, ip);
   }
 
+  /** A big prepared file (.jsonl.gz) of people from the old calling workbook, loaded in the background. */
+  @Post("import-batch")
+  @Roles(Role.ADMIN)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 60 * 1024 * 1024 } }))
+  batchStart(@UploadedFile() file: Express.Multer.File | undefined, @CurrentUser() user: AuthUser, @Ip() ip: string) {
+    return this.leads.batchStart(file, user, ip);
+  }
+
   @Get("import-cities/:id")
   cityProgress(@Param("id") id: string) {
     return this.leads.cityProgress(id);

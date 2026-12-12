@@ -7,6 +7,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from "@nestjs/config";
 import { checkFollowUpToken } from "./follow-up-token";
 import { answersFromDetail, mergeAnswers, slug } from "./lead-answers";
+import { parseBatchFile, type BatchOptions, type BatchRow } from "./lead-batch";
 import { sanitiseQuestionnaire } from "./questionnaire-data";
 import { mergeSeed, otherAnswers, questionnaireFromAnswers } from "./questionnaire-from-answers";
 import { consentFrom } from "../common/consent";
@@ -1356,7 +1357,39 @@ export class LeadsService implements OnApplicationBootstrap {
     return buildLeadTemplate(products.map((p) => p.name), sources);
   }
 
-  async bulkCreate(dto: BulkLeadsDto, user: AuthUser, ip?: string) {
+  /**
+   * Loads a big prepared file in the background. The leads carry the batch name, so they raise no "new lead" or "no owner"
+   * alerts and can be filtered or removed together; nobody is made their owner. Sending the same file again only adds
+   * those not yet there, so a stopped load is finished by repeating it. Progress is read from cityProgress.
+   */
+  async batchStart(file: Express.Multer.File | undefined, user: AuthUser, ip: string) {
+    if (!file) throw new BadRequestException("Choose a file to upload.");
+    const rows = parseBatchFile(file.buffer);
+    if ([...this.cityJobs.values()].some((j) => j.state === "running")) throw new BadRequestException("An import is already running. Wait for it to finish.");
+    const batch = `sheet-${new Date().toISOString().slice(0, 10)}`;
+    const id = randomUUID();
+    const job = { state: "running" as "running" | "done" | "failed", total: rows.length, done: 0, created: 0, duplicates: 0, invalid: 0, error: undefined as string | undefined, at: Date.now() };
+    this.cityJobs.set(id, job);
+    void (async () => {
+      try {
+        for (let i = 0; i < rows.length; i += 200) {
+          const res = await this.bulkCreate({ rows: rows.slice(i, i + 200) }, user, ip, { batch });
+          job.created += res.created;
+          job.duplicates += res.results.filter((r) => r.status === "duplicate").length;
+          job.invalid += res.results.filter((r) => r.status === "invalid").length;
+          job.done = Math.min(rows.length, i + 200);
+        }
+        job.state = "done";
+      } catch (err) {
+        job.state = "failed";
+        job.error = err instanceof Error ? err.message : "Something went wrong";
+        this.logger.error(`Batch import stopped: ${job.error}`);
+      }
+    })();
+    return { id, total: rows.length };
+  }
+
+  async bulkCreate(dto: { rows: (BulkLeadsDto["rows"][number] | BatchRow)[] }, user: AuthUser, ip?: string, options?: BatchOptions) {
     const products = await this.prisma.loanProduct.findMany({ select: { id: true, slug: true, name: true } });
     const productKey = new Map<string, string>();
     for (const p of products) {
@@ -1418,9 +1451,11 @@ export class LeadsService implements OnApplicationBootstrap {
           // the morning of that day, India time
           nextFollowUpAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined,
           source: "bulk-upload",
+          importBatch: options?.batch,
+          legacyRef: "legacyRef" in row ? row.legacyRef?.slice(0, 80) : undefined,
           channel: row.channel?.trim() || undefined,
           loanProductId,
-          assignedOfficerId: owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined,
+          assignedOfficerId: options ? undefined : (owner ?? (await this.assignment.pickOfficer(this.prisma, {})) ?? undefined),
         },
         select: { id: true },
       });
@@ -1430,7 +1465,14 @@ export class LeadsService implements OnApplicationBootstrap {
         return label && value ? [{ key: `import:${label.toLowerCase()}`.slice(0, 80), label, value }] : [];
       });
       if (details.length) await this.saveAnswers(this.prisma, imported.id, "import", details);
-      if (row.followUp || row.log) {
+      const logs = "logs" in row ? (row.logs ?? []) : [];
+      if (logs.length) {
+        // dated as they happened, so "last contact" does not read as today
+        await this.prisma.followUp.createMany({
+          data: logs.slice(0, 20).map((l) => ({ leadId: imported.id, userId: user.id, note: String(l.note).slice(0, 12000), ...(l.at && /^\d{4}-\d{2}-\d{2}$/.test(l.at) && { createdAt: new Date(`${l.at}T10:00:00+05:30`) }) })),
+        });
+        if (row.followUp) await this.prisma.followUp.create({ data: { leadId: imported.id, userId: user.id, note: "Follow-up date from the uploaded sheet", dueAt: new Date(`${row.followUp}T10:00:00+05:30`) } });
+      } else if (row.followUp || row.log) {
         await this.prisma.followUp.create({
           data: { leadId: imported.id, userId: user.id, note: row.log || "Follow-up date from the uploaded sheet", dueAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined },
         });
