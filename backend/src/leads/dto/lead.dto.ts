@@ -254,6 +254,10 @@ export class BulkLeadRowDto {
   /** The lead source (channel) it came from. */
   @IsOptional() @IsString() @Length(0, 60) channel?: string;
   @IsOptional() @IsString() @Length(0, 2000) notes?: string;
+  @IsOptional() @IsString() @Length(0, 160) company?: string;
+  @IsOptional() @IsString() @Length(0, 120) designation?: string;
+  @IsOptional() @IsString() @Length(0, 30) secondaryPhone?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(30) details?: { label: string; value: string }[];
 }
 
 export class BulkLeadsDto {

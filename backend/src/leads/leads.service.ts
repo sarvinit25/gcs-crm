@@ -1394,6 +1394,9 @@ export class LeadsService implements OnApplicationBootstrap {
           address: row.address?.trim() || undefined,
           amount: row.amount,
           notes: row.notes,
+          employerName: row.company?.trim() || undefined,
+          designation: row.designation?.trim() || undefined,
+          secondaryPhone: /^[6-9]\d{9}$/.test(normalisePhone(row.secondaryPhone ?? "")) ? normalisePhone(row.secondaryPhone!) : undefined,
           source: "bulk-upload",
           channel: row.channel?.trim() || undefined,
           loanProductId,
@@ -1401,6 +1404,12 @@ export class LeadsService implements OnApplicationBootstrap {
         },
         select: { id: true },
       });
+      const details = (row.details ?? []).flatMap((d) => {
+        const label = String(d?.label ?? "").trim().slice(0, 80);
+        const value = String(d?.value ?? "").trim().slice(0, 500);
+        return label && value ? [{ key: `import:${label.toLowerCase()}`.slice(0, 80), label, value }] : [];
+      });
+      if (details.length) await this.saveAnswers(this.prisma, imported.id, "import", details);
       await this.mirrorPrimaryRequirement(imported.id);
       await this.refreshSegment(imported.id);
       results.push({ row: line, name: row.name, status: "created" });

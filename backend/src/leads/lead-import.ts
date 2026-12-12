@@ -14,10 +14,20 @@ export type ImportRow = {
   channel?: string;
   notes?: string;
   address?: string;
+  company?: string;
+  designation?: string;
+  secondaryPhone?: string;
+  /** Columns headed "Detail: something" are kept on the lead under that name. */
+  details?: { label: string; value: string }[];
 };
 
 /** Header text people actually type, mapped to the field it means. Compared with letters only, any case. */
-const HEADERS: Record<string, keyof ImportRow> = {
+const HEADERS: Record<string, Exclude<keyof ImportRow, "details">> = {
+  company: "company",
+  companyname: "company",
+  designation: "designation",
+  secondaryphone: "secondaryPhone",
+  othernumber: "secondaryPhone",
   name: "name",
   contactpersonname: "name",
   contactperson: "name",
@@ -81,8 +91,11 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   }
   if (!sheet) throw new BadRequestException("The file has no sheets.");
 
-  const columns = new Map<keyof ImportRow, number>();
+  const columns = new Map<Exclude<keyof ImportRow, "details">, number>();
+  const extra: { label: string; col: number }[] = [];
   sheet.getRow(1).eachCell((cell, col) => {
+    const detail = /^detail\s*:\s*(.+)$/i.exec(cellText(cell.value));
+    if (detail) extra.push({ label: detail[1]!.trim().slice(0, 80), col });
     const field = HEADERS[key(cellText(cell.value))];
     if (field && !columns.has(field)) columns.set(field, col);
   });
@@ -94,10 +107,11 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   const sheetRows: number[] = [];
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
-    const text = (f: keyof ImportRow) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
-    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address"] as const).map(text);
+    const text = (f: Exclude<keyof ImportRow, "details">) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
+    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone"] as const).map(text);
     if (!values.some(Boolean)) continue; // a blank line is not a lead
-    const [name, phone, email, city, product, amount, channel, notes, address] = values;
+    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone] = values;
+    const details = extra.map((e) => ({ label: e.label, value: cellText(row.getCell(e.col).value).slice(0, 500) })).filter((d) => d.value);
     const parsed = amount ? Number(amount.replace(/[,₹\s]/g, "")) : undefined;
     rows.push({
       name,
@@ -109,6 +123,10 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
       amount: parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined,
       channel: channel ? channel.slice(0, 60) : undefined,
       notes: notes ? notes.slice(0, 2000) : undefined,
+      company: company ? company.slice(0, 160) : undefined,
+      designation: designation ? designation.slice(0, 120) : undefined,
+      secondaryPhone: secondaryPhone || undefined,
+      ...(details.length && { details }),
     });
     sheetRows.push(r);
     if (rows.length > MAX_IMPORT_ROWS) {
