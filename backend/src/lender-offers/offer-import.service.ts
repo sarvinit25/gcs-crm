@@ -148,14 +148,14 @@ export class OfferImportService {
       if (product && !known.has(product.toLowerCase())) details.push({ label: "Loan asked", value: product });
       const notes = str(p.notes, 500) || undefined;
 
-      let lead = await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true } });
+      let lead = await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true, channel: true } });
       const had = Boolean(lead);
       if (lead) {
-        await this.prisma.lead.update({ where: { id: lead.id }, data: { ...(!lead.email && email && { email }), ...(!lead.city && city && { city }), ...(lead.amount === null && amount && { amount }) } });
+        await this.prisma.lead.update({ where: { id: lead.id }, data: { ...(!lead.email && email && { email }), ...(!lead.city && city && { city }), ...(lead.amount === null && amount && { amount }), ...(from && (!lead.channel || lead.channel === "OCR upload") && { channel: from }) } });
         if (notes) details.push({ label: "Note from upload", value: notes });
       } else {
         const made = await this.leads.bulkCreate({ rows: [{ name, phone, email, city, amount, notes, product: product && known.has(product.toLowerCase()) ? product : undefined, channel: from || "OCR upload" }] } as never, user, ip);
-        lead = made.created ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true } }) : null;
+        lead = made.created ? await this.prisma.lead.findFirst({ where: { phone }, select: { id: true, email: true, city: true, amount: true, channel: true } }) : null;
         if (!lead) {
           results.push({ name, status: "skipped", message: made.results[0]?.message ?? "Could not be added" });
           continue;

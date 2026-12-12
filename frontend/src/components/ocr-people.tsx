@@ -100,7 +100,7 @@ export function OcrPeople({ people, original, onClose, readings = [] }: { readin
         <button type="button" className="btn-ghost" onClick={() => setShowOriginal(!showOriginal)}>{showOriginal ? "Hide the original" : "Show the original"}</button>
       </div>
       <label className="mb-2 grid gap-1 text-[12px] font-semibold text-navy">
-        Source: who gave these leads
+        Lead source: who gave these leads
         <input className="field font-normal" value={source} onChange={(e) => setSource(e.target.value)} list="ocr-lead-sources" maxLength={60} autoComplete="off" placeholder="A person, company or place, e.g. Ramesh (CA), Mulund property expo" />
         <datalist id="ocr-lead-sources">{channels.map((c) => <option key={c} value={c} />)}</datalist>
       </label>
