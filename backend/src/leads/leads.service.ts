@@ -1398,6 +1398,10 @@ export class LeadsService implements OnApplicationBootstrap {
           designation: row.designation?.trim() || undefined,
           secondaryPhone: /^[6-9]\d{9}$/.test(normalisePhone(row.secondaryPhone ?? "")) ? normalisePhone(row.secondaryPhone!) : undefined,
           monthlyIncome: row.monthlyIncome,
+          employmentType: (row.employmentType as EmploymentType | undefined) || undefined,
+          currentExperienceYears: row.experienceYears,
+          pincode: row.pincode || undefined,
+          workLocation: row.workLocation || undefined,
           // the morning of that day, India time
           nextFollowUpAt: row.followUp ? new Date(`${row.followUp}T10:00:00+05:30`) : undefined,
           source: "bulk-upload",

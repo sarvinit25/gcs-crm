@@ -20,6 +20,10 @@ export type ImportRow = {
   monthlyIncome?: number;
   /** yyyy-mm-dd */
   followUp?: string;
+  employmentType?: string;
+  experienceYears?: number;
+  pincode?: string;
+  workLocation?: string;
   /** Columns headed "Detail: something" are kept on the lead under that name. */
   details?: { label: string; value: string }[];
 };
@@ -27,6 +31,10 @@ export type ImportRow = {
 /** Header text people actually type, mapped to the field it means. Compared with letters only, any case. */
 const HEADERS: Record<string, Exclude<keyof ImportRow, "details">> = {
   company: "company",
+  employmenttype: "employmentType",
+  yearsincurrentjob: "experienceYears",
+  pincode: "pincode",
+  worklocation: "workLocation",
   monthlyincome: "monthlyIncome",
   followupdate: "followUp",
   followup: "followUp",
@@ -114,9 +122,11 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
   for (let r = 2; r <= sheet.rowCount; r++) {
     const row = sheet.getRow(r);
     const text = (f: Exclude<keyof ImportRow, "details">) => (columns.has(f) ? cellText(row.getCell(columns.get(f)!).value) : "");
-    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone", "monthlyIncome", "followUp"] as const).map(text);
+    const values = (["name", "phone", "email", "city", "product", "amount", "channel", "notes", "address", "company", "designation", "secondaryPhone", "monthlyIncome", "followUp", "employmentType", "experienceYears", "pincode", "workLocation"] as const).map(text);
     if (!values.some(Boolean)) continue; // a blank line is not a lead
-    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone, income, followUp] = values;
+    const [name, phone, email, city, product, amount, channel, notes, address, company, designation, secondaryPhone, income, followUp, employment, years, pincode, workLocation] = values;
+    const kind = employment.toUpperCase().replace(/[^A-Z]+/g, "_");
+    const exp = years ? Number(years) : NaN;
     const monthly = income ? Number(income.replace(/[,₹\s]/g, "")) : undefined;
     const details = extra.map((e) => ({ label: e.label, value: cellText(row.getCell(e.col).value).slice(0, 500) })).filter((d) => d.value);
     const parsed = amount ? Number(amount.replace(/[,₹\s]/g, "")) : undefined;
@@ -134,6 +144,10 @@ export async function parseLeadFile(buffer: Buffer, fileName: string): Promise<{
       designation: designation ? designation.slice(0, 120) : undefined,
       secondaryPhone: secondaryPhone || undefined,
       monthlyIncome: monthly !== undefined && Number.isFinite(monthly) ? monthly : undefined,
+      employmentType: ["SALARIED", "SELF_EMPLOYED", "PROFESSIONAL", "BUSINESS"].includes(kind) ? kind : undefined,
+      experienceYears: exp >= 0 && exp <= 80 ? exp : undefined,
+      pincode: /^\d{6}$/.test(pincode) ? pincode : undefined,
+      workLocation: workLocation ? workLocation.slice(0, 120) : undefined,
       followUp: followUp && /^\d{4}-\d{2}-\d{2}$/.test(followUp) ? followUp : undefined,
       ...(details.length && { details }),
     });
